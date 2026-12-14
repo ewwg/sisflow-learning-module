@@ -1,0 +1,217 @@
+.hypnosis-player {
+  color: var(--lf-ink, #20202a);
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+.hypnosis-player__header {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  align-items: flex-start;
+}
+.hypnosis-player__eyebrow,
+.hypnosis-player__kicker {
+  color: var(--lf-accent, #a56c88);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.hypnosis-player__header h2 { margin: 6px 0; font-size: 23px; }
+.hypnosis-player__header p {
+  margin: 0;
+  max-width: 620px;
+  color: var(--lf-muted, #777);
+  line-height: 1.5;
+}
+.hypnosis-player__stats {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 5px;
+  white-space: nowrap;
+  color: var(--lf-muted, #777);
+  font-size: 12px;
+}
+.hypnosis-player__stats strong {
+  color: var(--lf-ink, #20202a);
+  font-size: 18px;
+}
+
+.hypnosis-player__panel {
+  border: 1px solid var(--lf-border, #e5e1e7);
+  border-radius: 16px;
+  padding: clamp(18px, 4vw, 32px);
+  background: var(--lf-card, #fff);
+}
+.hypnosis-player__panel h3 { margin: 6px 0 16px; font-size: 20px; }
+.hypnosis-player__hint {
+  color: var(--lf-muted, #777);
+  font-size: 13px;
+  line-height: 1.55;
+  margin: 0 0 18px;
+}
+
+.hypnosis-player__button {
+  border: 0;
+  border-radius: 10px;
+  padding: 12px 22px;
+  color: #fff;
+  background: var(--lf-accent, #8b5877);
+  font-weight: 700;
+  cursor: pointer;
+}
+.hypnosis-player__button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+.hypnosis-player__button--stop {
+  background: transparent;
+  color: var(--lf-muted, #777);
+  border: 1px solid var(--lf-border, #e5e1e7);
+}
+
+/* ── Consent ──────────────────────────────────────────────────────────── */
+.hypnosis-player__consent {
+  border-color: #f0b4a4;
+}
+.hypnosis-player__warnings {
+  list-style: none;
+  margin: 0 0 18px;
+  padding: 14px 16px 14px 16px;
+  border-radius: 10px;
+  background: #fef2f2;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.hypnosis-player__warnings li {
+  position: relative;
+  padding-left: 22px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: #7f1d1d;
+}
+.hypnosis-player__warnings li::before {
+  content: "!";
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #b91c1c;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.hypnosis-player__consent-check {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 18px;
+  font-size: 14px;
+  cursor: pointer;
+}
+.hypnosis-player__consent-check input {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--lf-accent, #8b5877);
+}
+
+/* ── Параметры ────────────────────────────────────────────────────────── */
+.hypnosis-player__params {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 12px;
+  margin-bottom: 18px;
+}
+.hypnosis-player__params > div {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 12px;
+  border-radius: 10px;
+  background: var(--lf-soft, #f7f4f7);
+}
+.hypnosis-player__params span {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--lf-muted, #777);
+}
+.hypnosis-player__params strong {
+  font-size: 18px;
+  font-weight: 800;
+}
+.hypnosis-player__params em {
+  font-size: 11px;
+  font-style: normal;
+  color: var(--lf-accent, #a56c88);
+}
+.hypnosis-player__vol {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 18px;
+  font-size: 13px;
+  color: var(--lf-muted, #777);
+}
+.hypnosis-player__vol input[type="range"] {
+  flex: 1;
+  max-width: 300px;
+  accent-color: var(--lf-accent, #8b5877);
+}
+
+/* ── Стейдж ──────────────────────────────────────────────────────────── */
+.hypnosis-player__stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+  padding: 24px;
+  border-radius: 16px;
+  background: #0a0a12;
+}
+.hypnosis-player__canvas {
+  width: min(80vw, 480px);
+  height: min(80vw, 480px);
+  border-radius: 50%;
+  background: #14141e;
+}
+.hypnosis-player__phase-bar {
+  width: 100%;
+  max-width: 600px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.hypnosis-player__phase-label {
+  display: flex;
+  justify-content: space-between;
+  color: #fff;
+  font-size: 14px;
+}
+.hypnosis-player__phase-label strong { font-size: 16px; }
+.hypnosis-player__phase-label span { color: rgba(255, 255, 255, 0.7); }
+.hypnosis-player__phase-progress {
+  height: 6px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.15);
+  overflow: hidden;
+}
+.hypnosis-player__phase-fill {
+  height: 100%;
+  background: var(--lf-accent, #a56c88);
+  transition: width 0.4s ease;
+}
+.hypnosis-player__stage .hypnosis-player__button--stop {
+  align-self: flex-end;
+  background: rgba(255, 255, 255, 0.1);
+  color: rgba(255, 255, 255, 0.85);
+  border-color: rgba(255, 255, 255, 0.2);
+}

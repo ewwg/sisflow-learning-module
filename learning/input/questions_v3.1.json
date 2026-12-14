@@ -1,0 +1,725 @@
+{
+ "trainer": "hotspot",
+ "version": "3.1",
+ "questions": [
+  {
+   "question_id": "q_001",
+   "file_name": "001.jpg",
+   "question_type": "F_relation",
+   "skill_id": "garment_visual_attributes",
+   "concept": "композиция принта",
+   "difficulty": "medium",
+   "interaction": "hotspot_click",
+   "prompt": "Рисунок платья построен симметрично относительно одной оси. Отметьте участок, который эту ось задаёт.",
+   "answer": {
+    "hotspot_id": "hs_001",
+    "target": "leopard_center_panel"
+   },
+   "distractors": [
+    {
+     "hotspot_id": "hs_002",
+     "target": "left_pink_stripe",
+     "why_wrong": "Входит в симметричную пару, сама оси не задаёт: справа есть зеркальная полоса."
+    },
+    {
+     "hotspot_id": "hs_003",
+     "target": "right_pink_stripe",
+     "why_wrong": "Вторая половина пары; ось находится между парными полосами."
+    },
+    {
+     "hotspot_id": "hs_006",
+     "target": "right_sleeve",
+     "why_wrong": "Принт рукава повторяет полосы, но к оси корпуса отношения не имеет."
+    }
+   ],
+   "reasoning_steps": [
+    "Найти элементы, повторяющиеся зеркально по обе стороны.",
+    "Найти элемент без пары, расположенный между парными.",
+    "Исключить рукав: он не относится к корпусной композиции."
+   ],
+   "knowledge_required": "Осевая композиция принта: центральная вставка и парные полосы по бокам.",
+   "surface_trap": "Розовые полосы тоже выглядят как главный элемент.",
+   "basis": "Центральная леопардовая вставка единственная не имеет пары; полосы расположены симметрично по обе стороны от неё."
+  },
+  {
+   "question_id": "q_002",
+   "file_name": "002.jpg",
+   "question_type": "A_criterion",
+   "skill_id": "garment_silhouette",
+   "concept": "начало клёша",
+   "difficulty": "medium",
+   "interaction": "hotspot_click",
+   "prompt": "Отметьте место, по которому эти джинсы называют «клёш от колена», а не «клёш от бедра».",
+   "answer": {
+    "hotspot_id": "hs_004",
+    "target": "left_knee_zone"
+   },
+   "distractors": [
+    {
+     "hotspot_id": "hs_005",
+     "target": "left_thigh_zone",
+     "why_wrong": "Выше колена штанина облегает ногу, расширения нет."
+    },
+    {
+     "hotspot_id": "hs_006",
+     "target": "left_leg_hem",
+     "why_wrong": "Низ самый широкий, но показывает результат клёша, а не место его начала."
+    }
+   ],
+   "reasoning_steps": [
+    "Вспомнить: «клёш от колена» значит расширение ниже колена.",
+    "Сопоставить ширину штанины на бедре и ниже.",
+    "Выбрать зону, где ширина начинает увеличиваться."
+   ],
+   "knowledge_required": "Классификация клёша по линии начала расширения.",
+   "surface_trap": "Самая заметная ширина находится внизу.",
+   "basis": "Штанина облегает ногу до колена и заметно расширяется ниже него."
+  },
+  {
+   "question_id": "q_003",
+   "file_name": "003.jpg",
+   "question_type": "H_lookalike",
+   "skill_id": "garment_construction",
+   "concept": "шлёвки и пуговица пояса",
+   "difficulty": "medium",
+   "interaction": "hotspot_click_multi",
+   "prompt": "Отметьте детали шорт, которые держат ремень, а не застёгивают пояс.",
+   "answer": [
+    {
+     "hotspot_id": "hs_005",
+     "target": "left_belt_loop"
+    },
+    {
+     "hotspot_id": "hs_006",
+     "target": "right_belt_loop"
+    }
+   ],
+   "distractors": [
+    {
+     "hotspot_id": "hs_004",
+     "target": "shorts_button",
+     "why_wrong": "Застёжка пояса: ремень не удерживает."
+    },
+    {
+     "hotspot_id": "hs_008",
+     "target": "left_pocket",
+     "why_wrong": "Карман: даёт доступ внутрь изделия, к поясу не относится."
+    }
+   ],
+   "reasoning_steps": [
+    "Вспомнить функцию шлёвки: пропустить ремень.",
+    "Найти узкие вертикальные петли над поясом.",
+    "Исключить застёжку и карман."
+   ],
+   "knowledge_required": "Шлёвки как деталь для ремня.",
+   "surface_trap": "Пуговица на поясе заметнее всего.",
+   "basis": "Шлёвки — узкие вертикальные петли на поясе; пуговица в центре работает как застёжка."
+  },
+  {
+   "question_id": "q_004",
+   "file_name": "004.jpg",
+   "question_type": "C_odd_one_out",
+   "skill_id": "garment_construction",
+   "concept": "сборка на поясе и на стыках ярусов",
+   "difficulty": "hard",
+   "interaction": "hotspot_click",
+   "prompt": "Присборенные полосы на юбке выглядят похоже. Отметьте ту, которая не соединяет два яруса, а обрабатывает верхний срез.",
+   "answer": {
+    "hotspot_id": "hs_001",
+    "target": "elastic_waistband"
+   },
+   "distractors": [
+    {
+     "hotspot_id": "hs_002",
+     "target": "frill_seam_1",
+     "why_wrong": "Присборенный шов между ярусами."
+    },
+    {
+     "hotspot_id": "hs_003",
+     "target": "frill_seam_2",
+     "why_wrong": "Присборенный шов между ярусами."
+    },
+    {
+     "hotspot_id": "hs_004",
+     "target": "frill_seam_3",
+     "why_wrong": "Присборенный шов между ярусами."
+    }
+   ],
+   "reasoning_steps": [
+    "Сопоставить все присборенные полосы.",
+    "Определить, какие стоят на стыке двух полотен.",
+    "Выбрать ту, выше которой полотна нет.",
+    "Связать это с функцией: посадка по талии."
+   ],
+   "knowledge_required": "Различие функций сборки: посадка по талии и соединение ярусов.",
+   "surface_trap": "Все полосы выглядят одинаково собранными.",
+   "basis": "Верхняя полоса оформляет верхний срез и растягивается по талии; три другие лежат на стыках ярусов."
+  },
+  {
+   "question_id": "q_005",
+   "file_name": "005.jpg",
+   "question_type": "E_function",
+   "skill_id": "garment_construction",
+   "concept": "трикотажная манжета",
+   "difficulty": "medium",
+   "interaction": "hotspot_click_multi",
+   "prompt": "Три трикотажные детали свитшота выполнены одной вязкой. Отметьте те, что не дают срезу рукава расширяться и сползать.",
+   "answer": [
+    {
+     "hotspot_id": "hs_001",
+     "target": "left_cuff"
+    },
+    {
+     "hotspot_id": "hs_002",
+     "target": "right_cuff"
+    }
+   ],
+   "distractors": [
+    {
+     "hotspot_id": "hs_003",
+     "target": "ribbed_hem_band",
+     "why_wrong": "Та же рибана, но удерживает низ корпуса."
+    },
+    {
+     "hotspot_id": "hs_004",
+     "target": "back_neck_rib",
+     "why_wrong": "Та же рибана, но обхватывает горловину."
+    }
+   ],
+   "reasoning_steps": [
+    "Заметить, что рибана использована в нескольких узлах.",
+    "Определить функцию каждого узла.",
+    "Выбрать узлы на концах рукавов."
+   ],
+   "knowledge_required": "Одна трикотажная тесьма выполняет разные функции в разных узлах.",
+   "surface_trap": "Одинаковая фактура у всех трёх деталей.",
+   "basis": "Манжеты стягивают срезы рукавов; рибана по низу удерживает корпус; рибана горловины обхватывает шею."
+  },
+  {
+   "question_id": "q_006",
+   "file_name": "006.jpg",
+   "question_type": "A_criterion",
+   "skill_id": "garment_construction",
+   "concept": "необработанный срез",
+   "difficulty": "medium",
+   "interaction": "hotspot_click_multi",
+   "prompt": "Отметьте края, где срез штанины оставлен без подгиба и нити свободно висят.",
+   "answer": [
+    {
+     "hotspot_id": "hs_004",
+     "target": "frayed_ankle_hem_raised_leg"
+    },
+    {
+     "hotspot_id": "hs_005",
+     "target": "frayed_ankle_hem_standing_leg"
+    }
+   ],
+   "distractors": [
+    {
+     "hotspot_id": "hs_001",
+     "target": "elastic_waistband",
+     "why_wrong": "Край пояса закрыт резинкой."
+    },
+    {
+     "hotspot_id": "hs_002",
+     "target": "left_back_pocket",
+     "why_wrong": "Край кармана закреплён отделочной строчкой."
+    }
+   ],
+   "reasoning_steps": [
+    "Найти края без подгиба.",
+    "Отличить закреплённый край от бахромчатого среза.",
+    "Выбрать нижние срезы штанин."
+   ],
+   "knowledge_required": "Необработанный (бахромчатый) срез как приём отделки.",
+   "surface_trap": "Строчка по краю кармана тоже заметна.",
+   "basis": "На нижних срезах видна бахрома из нитей; пояс и карман закрыты и закреплены."
+  },
+  {
+   "question_id": "q_007",
+   "file_name": "007.jpg",
+   "question_type": "H_lookalike",
+   "skill_id": "garment_construction",
+   "concept": "реглан и втачной рукав",
+   "difficulty": "hard",
+   "interaction": "hotspot_click",
+   "prompt": "Чем рукав этого джемпера отличается от втачного? Отметьте место, где это видно.",
+   "answer": {
+    "hotspot_id": "hs_001",
+    "target": "right_raglan_seam"
+   },
+   "distractors": [
+    {
+     "hotspot_id": "hs_002",
+     "target": "right_shoulder_point_zone",
+     "why_wrong": "Здесь у втачного рукава проходил бы шов, но на этом изделии шва по плечу нет."
+    },
+    {
+     "hotspot_id": "hs_003",
+     "target": "boat_neckline",
+     "why_wrong": "Горловина показывает форму выреза, а не способ соединения рукава."
+    }
+   ],
+   "reasoning_steps": [
+    "Вспомнить, где проходит шов втачного рукава.",
+    "Найти линию соединения рукава с корпусом на этом изделии.",
+    "Увидеть, что она идёт от горловины к подмышке."
+   ],
+   "knowledge_required": "Реглан: рукав включает часть плеча, шов идёт от горловины к подмышке.",
+   "surface_trap": "Область плеча кажется очевидным местом шва.",
+   "basis": "Шов идёт наискось от горловины вниз, а не по линии плеча — признак реглана."
+  },
+  {
+   "question_id": "q_008",
+   "file_name": "008.jpg",
+   "question_type": "H_lookalike",
+   "skill_id": "garment_construction",
+   "concept": "фигурный край в разных узлах",
+   "difficulty": "hard",
+   "interaction": "hotspot_click",
+   "prompt": "Фигурный край использован в трёх узлах: вырез, рукава, низ. Отметьте тот, который идёт горизонтальной линией по всему обхвату изделия.",
+   "answer": {
+    "hotspot_id": "hs_002",
+    "target": "scalloped_hem_band"
+   },
+   "distractors": [
+    {
+     "hotspot_id": "hs_001",
+     "target": "scalloped_neckline",
+     "why_wrong": "Фигурная линия, но сходится к центру груди."
+    },
+    {
+     "hotspot_id": "hs_003",
+     "target": "left_sleeve_edge",
+     "why_wrong": "Охватывает только рукав."
+    },
+    {
+     "hotspot_id": "hs_004",
+     "target": "right_sleeve_edge",
+     "why_wrong": "Охватывает только рукав."
+    }
+   ],
+   "reasoning_steps": [
+    "Найти все участки с фигурным краем.",
+    "Определить форму линии каждого.",
+    "Выбрать горизонтальный и охватывающий корпус."
+   ],
+   "knowledge_required": "Фигурный край как приём, отделывающий разные узлы.",
+   "surface_trap": "Одинаковые зубчики на всех трёх краях.",
+   "basis": "Нижняя полоса идёт по всему обхвату корпуса; вырез сходится в центр, рукава охватывают только руки."
+  },
+  {
+   "question_id": "q_009",
+   "file_name": "009.jpg",
+   "question_type": "A_criterion",
+   "skill_id": "garment_silhouette",
+   "concept": "зауженная штанина",
+   "difficulty": "easy",
+   "interaction": "hotspot_click",
+   "prompt": "Отметьте участок, по которому видно, что эти джинсы зауженные книзу, а не прямые.",
+   "answer": {
+    "hotspot_id": "hs_008",
+    "target": "left_ankle_zone"
+   },
+   "distractors": [
+    {
+     "hotspot_id": "hs_009",
+     "target": "left_thigh_zone",
+     "why_wrong": "На бедре штанина самая широкая."
+    },
+    {
+     "hotspot_id": "hs_003",
+     "target": "jeans_waistband",
+     "why_wrong": "Пояс показывает посадку, а не форму штанины."
+    }
+   ],
+   "reasoning_steps": [
+    "Сопоставить ширину штанины вверху и внизу.",
+    "Найти участок с наименьшей шириной."
+   ],
+   "knowledge_required": "Различие прямого и зауженного силуэта.",
+   "surface_trap": "Широкое бедро заметнее всего.",
+   "basis": "Штанина заметно уже у щиколотки, чем на бедре."
+  },
+  {
+   "question_id": "q_010",
+   "file_name": "010.jpg",
+   "question_type": "G_surface",
+   "skill_id": "garment_construction",
+   "concept": "сборка под резинкой",
+   "difficulty": "medium",
+   "interaction": "hotspot_click",
+   "prompt": "Отметьте участок, где ткань собирается мелкими складками из-за стягивающего элемента выше.",
+   "answer": {
+    "hotspot_id": "hs_003",
+    "target": "gray_gather_zone"
+   },
+   "distractors": [
+    {
+     "hotspot_id": "hs_002",
+     "target": "gray_waistband_ribbed",
+     "why_wrong": "Сама резинка стягивает, но складки образует ткань ниже."
+    },
+    {
+     "hotspot_id": "hs_004",
+     "target": "gray_left_cuff",
+     "why_wrong": "Отворот внизу, к стягиванию на талии не относится."
+    }
+   ],
+   "reasoning_steps": [
+    "Понять, что резинка уменьшает обхват верха.",
+    "Найти ткань, которой «слишком много» и она собралась.",
+    "Выбрать участок сразу под резинкой."
+   ],
+   "knowledge_required": "Причина сборки: разница между обхватом резинки и шириной полотна.",
+   "surface_trap": "Резинка сама выглядит собранной.",
+   "basis": "Ниже серого пояса видны частые мягкие складки полотна, стянутого резинкой."
+  },
+  {
+   "question_id": "q_011",
+   "file_name": "011.jpg",
+   "question_type": "B_evidence",
+   "skill_id": "garment_construction",
+   "concept": "окантовка",
+   "difficulty": "hard",
+   "interaction": "hotspot_click_multi",
+   "prompt": "Отметьте края, обработанные полосой другого цвета, а не просто подогнутые.",
+   "answer": [
+    {
+     "hotspot_id": "hs_001",
+     "target": "neckline_binding"
+    },
+    {
+     "hotspot_id": "hs_002",
+     "target": "armhole_binding_left"
+    }
+   ],
+   "distractors": [
+    {
+     "hotspot_id": "hs_006",
+     "target": "frayed_lower_hem",
+     "why_wrong": "Бахрома того же цвета, окантовки нет."
+    },
+    {
+     "hotspot_id": "hs_003",
+     "target": "cherry_graphic",
+     "why_wrong": "Напечатанный рисунок, а не обработка края."
+    }
+   ],
+   "reasoning_steps": [
+    "Найти края с контрастным цветом.",
+    "Отличить окантовку от печатного рисунка.",
+    "Исключить бахромчатый срез юбки."
+   ],
+   "knowledge_required": "Окантовка как способ обработки среза.",
+   "surface_trap": "Красный цвет есть и в принте вишен.",
+   "basis": "Красные узкие полосы идут вдоль выреза и проймы и закрывают срез."
+  },
+  {
+   "question_id": "q_012",
+   "file_name": "012.jpg",
+   "question_type": "H_lookalike",
+   "skill_id": "garment_construction",
+   "concept": "отворот",
+   "difficulty": "medium",
+   "interaction": "hotspot_click_multi",
+   "prompt": "Низ этих капри оформлен не простым подгибом внутрь. Отметьте место, где это видно.",
+   "answer": [
+    {
+     "hotspot_id": "hs_008",
+     "target": "left_cuffed_hem"
+    },
+    {
+     "hotspot_id": "hs_009",
+     "target": "right_cuffed_hem"
+    }
+   ],
+   "distractors": [
+    {
+     "hotspot_id": "hs_007",
+     "target": "inseam_contrast_stitching",
+     "why_wrong": "Контрастная строчка на шве, к оформлению низа не относится."
+    },
+    {
+     "hotspot_id": "hs_004",
+     "target": "left_pocket_stitching",
+     "why_wrong": "Декоративная строчка кармана."
+    }
+   ],
+   "reasoning_steps": [
+    "Вспомнить, что отворот отогнут на лицевую сторону.",
+    "Найти нижний край с видимым отгибом.",
+    "Исключить декоративные строчки."
+   ],
+   "knowledge_required": "Отворот и подгиб внутрь — разные способы оформления низа.",
+   "surface_trap": "Контрастная строчка выделяется сильнее всего.",
+   "basis": "Низ каждой штанины отогнут наружу: виден внутренний слой и строчка по линии отгиба."
+  },
+  {
+   "question_id": "q_013",
+   "file_name": "013.jpg",
+   "question_type": "H_lookalike",
+   "skill_id": "garment_construction",
+   "concept": "ширринг",
+   "difficulty": "hard",
+   "interaction": "hotspot_click",
+   "prompt": "Отметьте участок, где резиновые нити вшиты частыми строчками, а не пришита отдельная лента.",
+   "answer": {
+    "hotspot_id": "hs_001",
+    "target": "smocked_waistband"
+   },
+   "distractors": [
+    {
+     "hotspot_id": "hs_003",
+     "target": "tier_joint_seam",
+     "why_wrong": "Шов с присборкой, но резина в него не вшита."
+    },
+    {
+     "hotspot_id": "hs_002",
+     "target": "ruffle_tier_1",
+     "why_wrong": "Оборка, собранная в волны, резиновых нитей нет."
+    }
+   ],
+   "reasoning_steps": [
+    "Определить, что нужна растяжимая зона без отдельной ленты.",
+    "Найти плоскую зону с частыми параллельными строчками.",
+    "Исключить оборки и швы."
+   ],
+   "knowledge_required": "Ширринг: ряды строчек резиновой нитью формируют растяжимую зону.",
+   "surface_trap": "Присборка на оборках тоже создаёт складки.",
+   "basis": "Верх юбки сформирован мелкой регулярной сборкой по частым строчкам; оборки ниже собраны свободно."
+  },
+  {
+   "question_id": "q_014",
+   "file_name": "015.jpg",
+   "question_type": "E_function",
+   "skill_id": "garment_construction",
+   "concept": "складки на поясе",
+   "difficulty": "medium",
+   "interaction": "hotspot_click_multi",
+   "prompt": "Отметьте детали, которые добавляют брюкам свободу в бёдрах.",
+   "answer": [
+    {
+     "hotspot_id": "hs_001",
+     "target": "left_waist_pleats"
+    },
+    {
+     "hotspot_id": "hs_002",
+     "target": "right_waist_pleats"
+    }
+   ],
+   "distractors": [
+    {
+     "hotspot_id": "hs_003",
+     "target": "trouser_waistband",
+     "why_wrong": "Пояс держит посадку, объём не добавляет."
+    },
+    {
+     "hotspot_id": "hs_004",
+     "target": "left_trouser_hem",
+     "why_wrong": "Низ штанины к объёму в бёдрах отношения не имеет."
+    }
+   ],
+   "reasoning_steps": [
+    "Вспомнить, что заложенные складки дают запас ткани.",
+    "Найти складки по линии пояса.",
+    "Исключить пояс и низ."
+   ],
+   "knowledge_required": "Складки на поясе как источник свободы в бёдрах.",
+   "surface_trap": "Пояс виден лучше складок.",
+   "basis": "Идущие от пояса складки распускаются книзу и дают запас ткани."
+  },
+  {
+   "question_id": "q_015",
+   "file_name": "016.jpg",
+   "question_type": "G_surface",
+   "skill_id": "garment_visual_attributes",
+   "concept": "плотность кружева",
+   "difficulty": "medium",
+   "interaction": "hotspot_click",
+   "prompt": "Отметьте участок, где кружево плотнее, чем на спине.",
+   "answer": {
+    "hotspot_id": "hs_001",
+    "target": "dense_lace_hem_band"
+   },
+   "distractors": [
+    {
+     "hotspot_id": "hs_002",
+     "target": "sheer_back_upper",
+     "why_wrong": "Ажурное сквозное кружево, виден нижний слой."
+    },
+    {
+     "hotspot_id": "hs_003",
+     "target": "sheer_back_lower",
+     "why_wrong": "Ажурное сквозное кружево."
+    },
+    {
+     "hotspot_id": "hs_005",
+     "target": "right_sleeve_edge",
+     "why_wrong": "Фигурный край кружева, но не плотная полоса."
+    }
+   ],
+   "reasoning_steps": [
+    "Оценить прозрачность каждого участка.",
+    "Найти участок, сквозь который почти ничего не видно."
+   ],
+   "knowledge_required": "Различие сквозного и плотного кружева по просвету.",
+   "surface_trap": "Весь верх выглядит одинаково кружевным.",
+   "basis": "Полоса по низу плотнее: сквозь неё не видно шорты и тело, как на спине."
+  },
+  {
+   "question_id": "q_016",
+   "file_name": "017.jpg",
+   "question_type": "A_criterion",
+   "skill_id": "garment_visual_attributes",
+   "concept": "бордюрный принт",
+   "difficulty": "medium",
+   "interaction": "hotspot_click",
+   "prompt": "Отметьте зону, где рисунок специально размещён по низу изделия, а не распределён по всему полотну равномерно.",
+   "answer": {
+    "hotspot_id": "hs_005",
+    "target": "border_print_zone"
+   },
+   "distractors": [
+    {
+     "hotspot_id": "hs_007",
+     "target": "sparse_print_skirt_upper",
+     "why_wrong": "Рисунок редкий, продолжает общий фон."
+    },
+    {
+     "hotspot_id": "hs_003",
+     "target": "left_sleeve",
+     "why_wrong": "Единичные цветы по всему полотну."
+    },
+    {
+     "hotspot_id": "hs_001",
+     "target": "gathered_waist",
+     "why_wrong": "Талия: посадка, а не зона размещения рисунка."
+    }
+   ],
+   "reasoning_steps": [
+    "Сравнить плотность рисунка по высоте платья.",
+    "Найти зону, где он плотнее и крупнее."
+   ],
+   "knowledge_required": "Бордюрный (размещённый) принт.",
+   "surface_trap": "Цветы есть на всех участках платья.",
+   "basis": "К низу рисунок становится плотнее и крупнее — это бордюр."
+  },
+  {
+   "question_id": "q_017",
+   "file_name": "018.jpg",
+   "question_type": "D_compare",
+   "skill_id": "garment_construction",
+   "concept": "высота пояса",
+   "difficulty": "easy",
+   "interaction": "hotspot_click",
+   "prompt": "Какая из двух моделей имеет более высокий пояс? Отметьте его.",
+   "answer": {
+    "hotspot_id": "hs_001",
+    "target": "black_waistband"
+   },
+   "distractors": [
+    {
+     "hotspot_id": "hs_002",
+     "target": "cream_waistband",
+     "why_wrong": "Пояс заметно ниже."
+    },
+    {
+     "hotspot_id": "hs_007",
+     "target": "cream_ribbed_leg",
+     "why_wrong": "Это штанина, а не пояс."
+    }
+   ],
+   "reasoning_steps": [
+    "Найти пояса обеих моделей.",
+    "Сравнить их высоту."
+   ],
+   "knowledge_required": "Высокий пояс леггинсов.",
+   "surface_trap": "Вторая модель стоит ближе к зрителю.",
+   "basis": "Чёрный пояс занимает заметно больше высоты изделия, чем молочный (проверьте перспективу)."
+  },
+  {
+   "question_id": "q_018",
+   "file_name": "019.jpg",
+   "question_type": "G_surface",
+   "skill_id": "garment_visual_attributes",
+   "concept": "эффект заломов (усы)",
+   "difficulty": "hard",
+   "interaction": "hotspot_click_multi",
+   "prompt": "Отметьте участки, где износ имитирован обработкой ткани без разрыва.",
+   "answer": [
+    {
+     "hotspot_id": "hs_006",
+     "target": "left_hip_whisker_creases"
+    },
+    {
+     "hotspot_id": "hs_007",
+     "target": "right_hip_whisker_creases"
+    }
+   ],
+   "distractors": [
+    {
+     "hotspot_id": "hs_001",
+     "target": "left_knee_hole",
+     "why_wrong": "Это разрыв: ткань повреждена."
+    },
+    {
+     "hotspot_id": "hs_003",
+     "target": "left_thigh_patch",
+     "why_wrong": "Повреждение с нитями, а не эффект обработки."
+    }
+   ],
+   "reasoning_steps": [
+    "Вспомнить, что заломы создаются обработкой без разрыва.",
+    "Найти зоны со светлыми горизонтальными заломами.",
+    "Исключить разрывы."
+   ],
+   "knowledge_required": "Эффект «усов» (заломов) как имитация износа.",
+   "surface_trap": "Разрывы привлекают больше внимания.",
+   "basis": "У бёдер видны светлые горизонтальные заломы без нарушения целостности ткани."
+  },
+  {
+   "question_id": "q_019",
+   "file_name": "020.jpg",
+   "question_type": "F_relation",
+   "skill_id": "garment_construction",
+   "concept": "боковой шов",
+   "difficulty": "medium",
+   "interaction": "hotspot_click",
+   "prompt": "Отметьте линию, по которой соединены переднее и заднее полотна штанины.",
+   "answer": {
+    "hotspot_id": "hs_005",
+    "target": "lifted_leg_side_seam"
+   },
+   "distractors": [
+    {
+     "hotspot_id": "hs_003",
+     "target": "lifted_leg_flare_hem",
+     "why_wrong": "Нижний край штанины, а не шов."
+    },
+    {
+     "hotspot_id": "hs_002",
+     "target": "knee_bend_zone",
+     "why_wrong": "Сгиб колена: складки образует движение, а не шов."
+    }
+   ],
+   "reasoning_steps": [
+    "Вспомнить, что боковой шов идёт вдоль всей штанины.",
+    "Найти длинную тонкую линию на поднятой ноге."
+   ],
+   "knowledge_required": "Боковой шов как линия соединения полотен.",
+   "surface_trap": "Складки на колене тоже выглядят как линии.",
+   "basis": "На поднятой ноге виден тонкий шов, идущий вдоль всей штанины."
+  }
+ ],
+ "notes": [
+  "005.jpg: шов спущенного плеча на фото почти не виден — хотспот не создан.",
+  "007.jpg: левый реглановый шов нечётко виден — не размечен.",
+  "014.jpg: хотспоты есть, вопрос не включён: нет деталей для вопроса-дилеммы.",
+  "019.jpg: светлые пятна на бёдрах нельзя уверенно отличить от сквозного отверстия на белом фоне — только как дистракторы.",
+  "018.jpg: вопрос про высоту пояса зависит от перспективы."
+ ],
+ "generation_summary": {
+  "generated_count": 19
+ }
+}

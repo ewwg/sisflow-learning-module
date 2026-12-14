@@ -1,0 +1,1822 @@
+{
+  "contents": {
+    "c-multi-1": {
+      "data": {
+        "next": {
+          "action": "next",
+          "label": "Дальше"
+        },
+        "task": {
+          "hint": "Вспомни, что casual — это повседневное.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Деним и карманы"
+            },
+            {
+              "id": "b",
+              "label": "Люрекс и пайетки"
+            },
+            {
+              "id": "c",
+              "label": "Утилитарные складки"
+            },
+            {
+              "id": "d",
+              "label": "Свободный крой"
+            }
+          ],
+          "prompt": "Выбери все признаки, которые говорят о стиле casual."
+        },
+        "title": {
+          "text": "Признаки casual"
+        }
+      },
+      "id": "c-multi-1",
+      "version": "1.0"
+    },
+    "exam-quiz-1": {
+      "data": {
+        "next": {},
+        "task": {},
+        "title": {
+          "data": "Экзамен · часть 1"
+        }
+      },
+      "id": "exam-quiz-1",
+      "version": "1.0"
+    },
+    "exam-quiz-2": {
+      "data": {
+        "next": {},
+        "task": {},
+        "title": {
+          "data": "Экзамен · часть 2"
+        }
+      },
+      "id": "exam-quiz-2",
+      "version": "1.0"
+    },
+    "exam-summary": {
+      "data": {
+        "body": {},
+        "done": {},
+        "title": {
+          "data": "Курс пройден"
+        }
+      },
+      "id": "exam-summary",
+      "version": "1.0"
+    },
+    "exam-welcome": {
+      "data": {
+        "body": {},
+        "next": {},
+        "title": {
+          "data": "Итоговый экзамен"
+        }
+      },
+      "id": "exam-welcome",
+      "version": "1.0"
+    },
+    "m1-levels": {
+      "id": "m1-levels",
+      "version": "1.0",
+      "data": {
+        "title": {
+          "text": "Три уровня описания"
+        },
+        "photo": {
+          "src": "@m1-levels",
+          "alt": "Пример фото из корпуса",
+          "caption": "Три уровня: факт → имя → вывод"
+        },
+        "body": {
+          "markdown": "Описание вещи проходит три уровня.\n\n**Уровень 1 — факты.** Что видно: силуэт, длина, ткань, цвет, детали. Без оценок.\n\n**Уровень 2 — термин.** Как это называется в словаре моды: «плиссе», «трапеция», «оверсайз».\n\n**Уровень 3 — вывод.** Уместность, стиль, повод. Только после факта и термина."
+        },
+        "back": {
+          "label": "Назад",
+          "action": "previous"
+        },
+        "next": {
+          "label": "Проверка модуля 1",
+          "action": "next"
+        }
+      }
+    },
+    "m1-method": {
+      "data": {
+        "back": {
+          "action": "previous",
+          "label": "Назад"
+        },
+        "body": {
+          "markdown": "Всё обучение построено на одном цикле: **смотреть — называть — объяснять**.\n\nСначала вы описываете признак фактами: «юбка расширяется книзу, складки жёсткие, свет ложится матово». Затем даёте ему имя из словаря моды: «плиссе». И только потом делаете вывод о стиле или поводе.\n\nПравило курса: **сначала факты, потом термины, потом вывод**."
+        },
+        "next": {
+          "action": "next",
+          "label": "Три уровня описания"
+        },
+        "photo": {
+          "alt": "Пример фото из корпуса",
+          "caption": "Разбираем вещь по признакам",
+          "src": "@m1-method"
+        },
+        "title": {
+          "text": "Метод: смотреть — называть — объяснять"
+        }
+      },
+      "id": "m1-method",
+      "version": "1.0"
+    },
+    "m1-quiz-1": {
+      "data": {
+        "next": {
+          "action": "next",
+          "label": "К итогу модуля"
+        },
+        "task": {
+          "hint": "Вспомни правило курса: сначала — признак, потом — имя, потом — вывод.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Ничего, оценка — это нормально"
+            },
+            {
+              "id": "b",
+              "label": "Пропущен шаг «факты»: сразу вывод без признаков"
+            },
+            {
+              "id": "c",
+              "label": "Слишком короткое описание"
+            }
+          ],
+          "prompt": "Ты описываешь юбку и первым делом говоришь: «мне кажется, она элегантная». Что нарушено?"
+        },
+        "title": {
+          "text": "Проверка модуля 1"
+        }
+      },
+      "id": "m1-quiz-1",
+      "version": "1.0"
+    },
+    "m1-summary": {
+      "data": {
+        "body": {
+          "markdown": "Ты освоил метод курса: цикл «смотреть — называть — объяснять», три уровня описания и правило уважительной лексики.\n\nДальше — алфавит гардероба: типы вещей от юбок до сумок."
+        },
+        "done": {
+          "action": "next",
+          "label": "К модулю 2"
+        },
+        "title": {
+          "text": "Модуль 1 пройден"
+        }
+      },
+      "id": "m1-summary",
+      "version": "1.0"
+    },
+    "m1-welcome": {
+      "data": {
+        "body": {
+          "markdown": "День 1 · 1,5 ч · 2 занятия\n\nМодуль закладывает метод всего курса: сначала — как смотреть, потом — как называть, и только потом — как объяснять. Без этого фундамента остальные модули превращаются в набор терминов без адресата."
+        },
+        "next": {
+          "action": "next",
+          "label": "Начать модуль"
+        },
+        "title": {
+          "text": "Модуль 1. Рамка: как смотреть и о чём говорить"
+        }
+      },
+      "id": "m1-welcome",
+      "version": "1.0"
+    },
+    "m2-other": {
+      "data": {
+        "back": {},
+        "body": {},
+        "next": {},
+        "photo": {
+          "data": "@m2-other"
+        },
+        "title": {
+          "data": "Платья, верх, верхняя одежда, обувь"
+        }
+      },
+      "id": "m2-other",
+      "version": "1.0"
+    },
+    "m2-quiz-1": {
+      "data": {
+        "next": {},
+        "task": {},
+        "title": {
+          "data": "Проверка: юбки"
+        }
+      },
+      "id": "m2-quiz-1",
+      "version": "1.0"
+    },
+    "m2-quiz-2": {
+      "data": {
+        "next": {},
+        "task": {},
+        "title": {
+          "data": "Проверка: остальное"
+        }
+      },
+      "id": "m2-quiz-2",
+      "version": "1.0"
+    },
+    "m2-skirts": {
+      "data": {
+        "back": {},
+        "body": {},
+        "next": {},
+        "photo": {
+          "data": "@m2-skirts"
+        },
+        "title": {
+          "data": "Юбки: полный словарь семейства"
+        }
+      },
+      "id": "m2-skirts",
+      "version": "1.0"
+    },
+    "m2-summary": {
+      "data": {
+        "body": {},
+        "done": {},
+        "title": {
+          "data": "Модуль 2 пройден"
+        }
+      },
+      "id": "m2-summary",
+      "version": "1.0"
+    },
+    "m2-welcome": {
+      "data": {
+        "body": {},
+        "next": {},
+        "title": {
+          "data": "Модуль 2. Алфавит гардероба"
+        }
+      },
+      "id": "m2-welcome",
+      "version": "1.0"
+    },
+    "m3-color": {
+      "data": {
+        "back": {},
+        "body": {},
+        "next": {},
+        "photo": {
+          "data": "@m3-color"
+        },
+        "title": {
+          "data": "Цвет: четыре оси"
+        }
+      },
+      "id": "m3-color",
+      "version": "1.0"
+    },
+    "m3-fabrics": {
+      "data": {
+        "back": {},
+        "body": {},
+        "next": {},
+        "photo": {
+          "data": "@m3-fabrics"
+        },
+        "title": {
+          "data": "Ткани: базовые и декоративные"
+        }
+      },
+      "id": "m3-fabrics",
+      "version": "1.0"
+    },
+    "m3-quiz-1": {
+      "data": {
+        "next": {},
+        "task": {},
+        "title": {
+          "data": "Проверка: ткани"
+        }
+      },
+      "id": "m3-quiz-1",
+      "version": "1.0"
+    },
+    "m3-quiz-2": {
+      "data": {
+        "next": {},
+        "task": {},
+        "title": {
+          "data": "Проверка: поверхность"
+        }
+      },
+      "id": "m3-quiz-2",
+      "version": "1.0"
+    },
+    "m3-summary": {
+      "data": {
+        "body": {},
+        "done": {},
+        "title": {
+          "data": "Модуль 3 пройден"
+        }
+      },
+      "id": "m3-summary",
+      "version": "1.0"
+    },
+    "m3-surface": {
+      "data": {
+        "back": {},
+        "body": {},
+        "next": {},
+        "photo": {
+          "data": "@m3-surface"
+        },
+        "title": {
+          "data": "Поверхность: прозрачность, блеск, принт против фактуры"
+        }
+      },
+      "id": "m3-surface",
+      "version": "1.0"
+    },
+    "m3-welcome": {
+      "data": {
+        "body": {},
+        "next": {},
+        "title": {
+          "data": "Модуль 3. Ткань, цвет, поверхность"
+        }
+      },
+      "id": "m3-welcome",
+      "version": "1.0"
+    },
+    "m4-construct": {
+      "data": {
+        "back": {},
+        "body": {},
+        "next": {},
+        "photo": {
+          "data": "@m4-construct"
+        },
+        "title": {
+          "data": "Конструкция как система решений"
+        }
+      },
+      "id": "m4-construct",
+      "version": "1.0"
+    },
+    "m4-fit": {
+      "data": {
+        "back": {},
+        "body": {},
+        "next": {},
+        "photo": {
+          "data": "@m4-fit"
+        },
+        "title": {
+          "data": "Посадка и силуэт"
+        }
+      },
+      "id": "m4-fit",
+      "version": "1.0"
+    },
+    "m4-quiz-1": {
+      "data": {
+        "next": {},
+        "task": {},
+        "title": {
+          "data": "Проверка: конструкция и посадка"
+        }
+      },
+      "id": "m4-quiz-1",
+      "version": "1.0"
+    },
+    "m4-quiz-2": {
+      "data": {
+        "next": {},
+        "task": {},
+        "title": {
+          "data": "Проверка: размер"
+        }
+      },
+      "id": "m4-quiz-2",
+      "version": "1.0"
+    },
+    "m4-size": {
+      "data": {
+        "back": {},
+        "body": {},
+        "next": {},
+        "photo": {
+          "data": "@m4-size"
+        },
+        "title": {
+          "data": "Размер — не число"
+        }
+      },
+      "id": "m4-size",
+      "version": "1.0"
+    },
+    "m4-summary": {
+      "data": {
+        "body": {},
+        "done": {},
+        "title": {
+          "data": "Модуль 4 пройден"
+        }
+      },
+      "id": "m4-summary",
+      "version": "1.0"
+    },
+    "m4-welcome": {
+      "data": {
+        "body": {},
+        "next": {},
+        "title": {
+          "data": "Модуль 4. Конструкция, посадка, размер"
+        }
+      },
+      "id": "m4-welcome",
+      "version": "1.0"
+    },
+    "m5-body": {
+      "data": {
+        "back": {},
+        "body": {},
+        "next": {},
+        "photo": {
+          "data": "@m5-body"
+        },
+        "title": {
+          "data": "Фигура и баланс"
+        }
+      },
+      "id": "m5-body",
+      "version": "1.0"
+    },
+    "m5-codes": {
+      "data": {
+        "back": {},
+        "body": {},
+        "next": {},
+        "photo": {
+          "data": "@m5-codes"
+        },
+        "title": {
+          "data": "Дресс-коды и поводы"
+        }
+      },
+      "id": "m5-codes",
+      "version": "1.0"
+    },
+    "m5-quiz-1": {
+      "data": {
+        "next": {},
+        "task": {},
+        "title": {
+          "data": "Проверка: стиль"
+        }
+      },
+      "id": "m5-quiz-1",
+      "version": "1.0"
+    },
+    "m5-quiz-2": {
+      "data": {
+        "next": {},
+        "task": {},
+        "title": {
+          "data": "Проверка: повод и капсула"
+        }
+      },
+      "id": "m5-quiz-2",
+      "version": "1.0"
+    },
+    "m5-styles": {
+      "data": {
+        "back": {},
+        "body": {},
+        "next": {},
+        "photo": {
+          "data": "@m5-styles"
+        },
+        "title": {
+          "data": "Стилевые архетипы"
+        }
+      },
+      "id": "m5-styles",
+      "version": "1.0"
+    },
+    "m5-summary": {
+      "data": {
+        "body": {},
+        "done": {},
+        "title": {
+          "data": "Модуль 5 пройден"
+        }
+      },
+      "id": "m5-summary",
+      "version": "1.0"
+    },
+    "m5-welcome": {
+      "data": {
+        "body": {},
+        "next": {},
+        "title": {
+          "data": "Модуль 5. Стиль, повод, фигура"
+        }
+      },
+      "id": "m5-welcome",
+      "version": "1.0"
+    },
+    "m6-1900": {
+      "data": {
+        "back": {},
+        "body": {},
+        "next": {},
+        "photo": {
+          "data": "@m6-1900"
+        },
+        "title": {
+          "data": "1900–1945: освобождение силуэта"
+        }
+      },
+      "id": "m6-1900",
+      "version": "1.0"
+    },
+    "m6-mini": {
+      "data": {
+        "back": {},
+        "body": {},
+        "next": {},
+        "photo": {
+          "data": "@m6-mini"
+        },
+        "title": {
+          "data": "1964–1979: мини-революция и диско"
+        }
+      },
+      "id": "m6-mini",
+      "version": "1.0"
+    },
+    "m6-newlook": {
+      "data": {
+        "back": {},
+        "body": {},
+        "next": {},
+        "photo": {
+          "data": "@m6-newlook"
+        },
+        "title": {
+          "data": "1947–1963: New Look и талия"
+        }
+      },
+      "id": "m6-newlook",
+      "version": "1.0"
+    },
+    "m6-quiz-1": {
+      "data": {
+        "next": {},
+        "task": {},
+        "title": {
+          "data": "Проверка: New Look"
+        }
+      },
+      "id": "m6-quiz-1",
+      "version": "1.0"
+    },
+    "m6-quiz-2": {
+      "data": {
+        "next": {},
+        "task": {},
+        "title": {
+          "data": "Проверка: эпохи"
+        }
+      },
+      "id": "m6-quiz-2",
+      "version": "1.0"
+    },
+    "m6-summary": {
+      "data": {
+        "body": {},
+        "done": {},
+        "title": {
+          "data": "Модуль 6 пройден"
+        }
+      },
+      "id": "m6-summary",
+      "version": "1.0"
+    },
+    "m6-today": {
+      "data": {
+        "back": {},
+        "body": {},
+        "next": {},
+        "photo": {
+          "data": "@m6-today"
+        },
+        "title": {
+          "data": "1980 — сегодня: множественность"
+        }
+      },
+      "id": "m6-today",
+      "version": "1.0"
+    },
+    "m6-welcome": {
+      "data": {
+        "body": {},
+        "next": {},
+        "title": {
+          "data": "Модуль 6. История женской моды XX–XXI века"
+        }
+      },
+      "id": "m6-welcome",
+      "version": "1.0"
+    },
+    "m7-light": {
+      "data": {
+        "back": {},
+        "body": {},
+        "next": {},
+        "photo": {
+          "data": "@m7-light"
+        },
+        "title": {
+          "data": "Свет как доказательство"
+        }
+      },
+      "id": "m7-light",
+      "version": "1.0"
+    },
+    "m7-quiz-1": {
+      "data": {
+        "next": {},
+        "task": {},
+        "title": {
+          "data": "Проверка: сцена"
+        }
+      },
+      "id": "m7-quiz-1",
+      "version": "1.0"
+    },
+    "m7-scene": {
+      "data": {
+        "back": {},
+        "body": {},
+        "next": {},
+        "photo": {
+          "data": "@m7-scene"
+        },
+        "title": {
+          "data": "Сцена и композиция"
+        }
+      },
+      "id": "m7-scene",
+      "version": "1.0"
+    },
+    "m7-summary": {
+      "data": {
+        "body": {},
+        "done": {},
+        "title": {
+          "data": "Модуль 7 пройден"
+        }
+      },
+      "id": "m7-summary",
+      "version": "1.0"
+    },
+    "m7-welcome": {
+      "data": {
+        "body": {},
+        "next": {},
+        "title": {
+          "data": "Модуль 7. Фото как улика: сцена, свет, субъекты"
+        }
+      },
+      "id": "m7-welcome",
+      "version": "1.0"
+    },
+    "m8-care": {
+      "data": {
+        "back": {},
+        "body": {},
+        "next": {},
+        "photo": {
+          "data": "@m8-care"
+        },
+        "title": {
+          "data": "Уход и хранение"
+        }
+      },
+      "id": "m8-care",
+      "version": "1.0"
+    },
+    "m8-gifts": {
+      "data": {
+        "back": {},
+        "body": {},
+        "next": {},
+        "photo": {
+          "data": "@m8-gifts"
+        },
+        "title": {
+          "data": "Подарки по стилю"
+        }
+      },
+      "id": "m8-gifts",
+      "version": "1.0"
+    },
+    "m8-language": {
+      "data": {
+        "back": {},
+        "body": {},
+        "next": {},
+        "photo": {
+          "data": "@m8-language"
+        },
+        "title": {
+          "data": "Язык и общение"
+        }
+      },
+      "id": "m8-language",
+      "version": "1.0"
+    },
+    "m8-quiz-1": {
+      "data": {
+        "next": {},
+        "task": {},
+        "title": {
+          "data": "Проверка: покупки"
+        }
+      },
+      "id": "m8-quiz-1",
+      "version": "1.0"
+    },
+    "m8-shopping": {
+      "data": {
+        "back": {},
+        "body": {},
+        "next": {},
+        "photo": {
+          "data": "@m8-shopping"
+        },
+        "title": {
+          "data": "Покупки и размеры"
+        }
+      },
+      "id": "m8-shopping",
+      "version": "1.0"
+    },
+    "m8-summary": {
+      "data": {
+        "body": {},
+        "done": {},
+        "title": {
+          "data": "Модуль 8 пройден"
+        }
+      },
+      "id": "m8-summary",
+      "version": "1.0"
+    },
+    "m8-welcome": {
+      "data": {
+        "body": {},
+        "next": {},
+        "title": {
+          "data": "Модуль 8. Прикладное применение"
+        }
+      },
+      "id": "m8-welcome",
+      "version": "1.0"
+    }
+  },
+  "course": {
+    "entry": "m1-01",
+    "id": "womens-fashion-inside",
+    "title": "Женская мода изнутри",
+    "units": [
+      {
+        "content": "m1-welcome",
+        "id": "m1-01",
+        "next": "m1-02",
+        "screen": "screen-welcome",
+        "type": "welcome"
+      },
+      {
+        "content": "m1-method",
+        "id": "m1-02",
+        "next": "m1-03",
+        "screen": "screen-topic",
+        "type": "topic"
+      },
+      {
+        "content": "m1-levels",
+        "id": "m1-03",
+        "next": "m1-04",
+        "screen": "screen-topic",
+        "type": "topic"
+      },
+      {
+        "content": "m1-quiz-1",
+        "exercise": "m1-ex-1",
+        "id": "m1-04",
+        "onCorrect": "m1-05",
+        "onWrong": "m1-02",
+        "screen": "screen-exercise",
+        "type": "exercise"
+      },
+      {
+        "content": "c-multi-1",
+        "exercise": "ex-mc-1",
+        "id": "u-mc",
+        "next": "m2-02",
+        "onCorrect": "m2-06",
+        "onWrong": "m3-04",
+        "screen": "scr-multi",
+        "type": "exercise"
+      },
+      {
+        "content": "m1-summary",
+        "id": "m1-05",
+        "next": "m2-01",
+        "screen": "screen-summary",
+        "type": "summary"
+      },
+      {
+        "content": "m2-welcome",
+        "id": "m2-01",
+        "next": "m2-02",
+        "screen": "screen-welcome",
+        "type": "welcome"
+      },
+      {
+        "content": "m2-skirts",
+        "id": "m2-02",
+        "next": "m2-03",
+        "screen": "screen-topic",
+        "type": "topic"
+      },
+      {
+        "content": "m2-quiz-1",
+        "exercise": "m2-ex-1",
+        "id": "m2-03",
+        "onCorrect": "m2-04",
+        "onWrong": "m2-02",
+        "screen": "screen-exercise",
+        "type": "exercise"
+      },
+      {
+        "content": "m2-other",
+        "id": "m2-04",
+        "next": "m2-05",
+        "screen": "screen-topic",
+        "type": "topic"
+      },
+      {
+        "content": "m2-quiz-2",
+        "exercise": "m2-ex-2",
+        "id": "m2-05",
+        "onCorrect": "m2-06",
+        "onWrong": "m2-04",
+        "screen": "screen-exercise",
+        "type": "exercise"
+      },
+      {
+        "content": "m2-summary",
+        "id": "m2-06",
+        "next": "m3-01",
+        "screen": "screen-summary",
+        "type": "summary"
+      },
+      {
+        "content": "m3-welcome",
+        "id": "m3-01",
+        "next": "m3-02",
+        "screen": "screen-welcome",
+        "type": "welcome"
+      },
+      {
+        "content": "m3-fabrics",
+        "id": "m3-02",
+        "next": "m3-03",
+        "screen": "screen-topic",
+        "type": "topic"
+      },
+      {
+        "content": "m3-quiz-1",
+        "exercise": "m3-ex-1",
+        "id": "m3-03",
+        "onCorrect": "m3-04",
+        "onWrong": "m3-02",
+        "screen": "screen-exercise",
+        "type": "exercise"
+      },
+      {
+        "content": "m3-color",
+        "id": "m3-04",
+        "next": "m3-05",
+        "screen": "screen-topic",
+        "type": "topic"
+      },
+      {
+        "content": "m3-surface",
+        "id": "m3-05",
+        "next": "m3-06",
+        "screen": "screen-topic",
+        "type": "topic"
+      },
+      {
+        "content": "m3-quiz-2",
+        "exercise": "m3-ex-2",
+        "id": "m3-06",
+        "onCorrect": "m3-07",
+        "onWrong": "m3-04",
+        "screen": "screen-exercise",
+        "type": "exercise"
+      },
+      {
+        "content": "m3-summary",
+        "id": "m3-07",
+        "next": "m4-01",
+        "screen": "screen-summary",
+        "type": "summary"
+      },
+      {
+        "content": "m4-welcome",
+        "id": "m4-01",
+        "next": "m4-02",
+        "screen": "screen-welcome",
+        "type": "welcome"
+      },
+      {
+        "content": "m4-construct",
+        "id": "m4-02",
+        "next": "m4-03",
+        "screen": "screen-topic",
+        "type": "topic"
+      },
+      {
+        "content": "m4-fit",
+        "id": "m4-03",
+        "next": "m4-04",
+        "screen": "screen-topic",
+        "type": "topic"
+      },
+      {
+        "content": "m4-quiz-1",
+        "exercise": "m4-ex-1",
+        "id": "m4-04",
+        "onCorrect": "m4-05",
+        "onWrong": "m4-02",
+        "screen": "screen-exercise",
+        "type": "exercise"
+      },
+      {
+        "content": "m4-size",
+        "id": "m4-05",
+        "next": "m4-06",
+        "screen": "screen-topic",
+        "type": "topic"
+      },
+      {
+        "content": "m4-quiz-2",
+        "exercise": "m4-ex-2",
+        "id": "m4-06",
+        "onCorrect": "m4-07",
+        "onWrong": "m4-05",
+        "screen": "screen-exercise",
+        "type": "exercise"
+      },
+      {
+        "content": "m4-summary",
+        "id": "m4-07",
+        "next": "m5-01",
+        "screen": "screen-summary",
+        "type": "summary"
+      },
+      {
+        "content": "m5-welcome",
+        "id": "m5-01",
+        "next": "m5-02",
+        "screen": "screen-welcome",
+        "type": "welcome"
+      },
+      {
+        "content": "m5-styles",
+        "id": "m5-02",
+        "next": "m5-03",
+        "screen": "screen-topic",
+        "type": "topic"
+      },
+      {
+        "content": "m5-quiz-1",
+        "exercise": "m5-ex-1",
+        "id": "m5-03",
+        "onCorrect": "m5-04",
+        "onWrong": "m5-02",
+        "screen": "screen-exercise",
+        "type": "exercise"
+      },
+      {
+        "content": "m5-codes",
+        "id": "m5-04",
+        "next": "m5-05",
+        "screen": "screen-topic",
+        "type": "topic"
+      },
+      {
+        "content": "m5-body",
+        "id": "m5-05",
+        "next": "m5-06",
+        "screen": "screen-topic",
+        "type": "topic"
+      },
+      {
+        "content": "m5-quiz-2",
+        "exercise": "m5-ex-2",
+        "id": "m5-06",
+        "onCorrect": "m5-07",
+        "onWrong": "m5-04",
+        "screen": "screen-exercise",
+        "type": "exercise"
+      },
+      {
+        "content": "m5-summary",
+        "id": "m5-07",
+        "next": "m6-01",
+        "screen": "screen-summary",
+        "type": "summary"
+      },
+      {
+        "content": "m6-welcome",
+        "id": "m6-01",
+        "next": "m6-02",
+        "screen": "screen-welcome",
+        "type": "welcome"
+      },
+      {
+        "content": "m6-1900",
+        "id": "m6-02",
+        "next": "m6-03",
+        "screen": "screen-topic",
+        "type": "topic"
+      },
+      {
+        "content": "m6-newlook",
+        "id": "m6-03",
+        "next": "m6-04",
+        "screen": "screen-topic",
+        "type": "topic"
+      },
+      {
+        "content": "m6-quiz-1",
+        "exercise": "m6-ex-1",
+        "id": "m6-04",
+        "onCorrect": "m6-05",
+        "onWrong": "m6-03",
+        "screen": "screen-exercise",
+        "type": "exercise"
+      },
+      {
+        "content": "m6-mini",
+        "id": "m6-05",
+        "next": "m6-06",
+        "screen": "screen-topic",
+        "type": "topic"
+      },
+      {
+        "content": "m6-today",
+        "id": "m6-06",
+        "next": "m6-07",
+        "screen": "screen-topic",
+        "type": "topic"
+      },
+      {
+        "content": "m6-quiz-2",
+        "exercise": "m6-ex-2",
+        "id": "m6-07",
+        "onCorrect": "m6-08",
+        "onWrong": "m6-05",
+        "screen": "screen-exercise",
+        "type": "exercise"
+      },
+      {
+        "content": "m6-summary",
+        "id": "m6-08",
+        "next": "m7-01",
+        "screen": "screen-summary",
+        "type": "summary"
+      },
+      {
+        "content": "m7-welcome",
+        "id": "m7-01",
+        "next": "m7-02",
+        "screen": "screen-welcome",
+        "type": "welcome"
+      },
+      {
+        "content": "m7-scene",
+        "id": "m7-02",
+        "next": "m7-03",
+        "screen": "screen-topic",
+        "type": "topic"
+      },
+      {
+        "content": "m7-quiz-1",
+        "exercise": "m7-ex-1",
+        "id": "m7-03",
+        "onCorrect": "m7-04",
+        "onWrong": "m7-02",
+        "screen": "screen-exercise",
+        "type": "exercise"
+      },
+      {
+        "content": "m7-light",
+        "id": "m7-04",
+        "next": "m7-05",
+        "screen": "screen-topic",
+        "type": "topic"
+      },
+      {
+        "content": "m7-summary",
+        "id": "m7-05",
+        "next": "m8-01",
+        "screen": "screen-summary",
+        "type": "summary"
+      },
+      {
+        "content": "m8-welcome",
+        "id": "m8-01",
+        "next": "m8-02",
+        "screen": "screen-welcome",
+        "type": "welcome"
+      },
+      {
+        "content": "m8-language",
+        "id": "m8-02",
+        "next": "m8-03",
+        "screen": "screen-topic",
+        "type": "topic"
+      },
+      {
+        "content": "m8-shopping",
+        "id": "m8-03",
+        "next": "m8-04",
+        "screen": "screen-topic",
+        "type": "topic"
+      },
+      {
+        "content": "m8-quiz-1",
+        "exercise": "m8-ex-1",
+        "id": "m8-04",
+        "onCorrect": "m8-05",
+        "onWrong": "m8-03",
+        "screen": "screen-exercise",
+        "type": "exercise"
+      },
+      {
+        "content": "m8-gifts",
+        "id": "m8-05",
+        "next": "m8-06",
+        "screen": "screen-topic",
+        "type": "topic"
+      },
+      {
+        "content": "m8-care",
+        "id": "m8-06",
+        "next": "m8-07",
+        "screen": "screen-topic",
+        "type": "topic"
+      },
+      {
+        "content": "m8-summary",
+        "id": "m8-07",
+        "next": "exam-01",
+        "screen": "screen-summary",
+        "type": "summary"
+      },
+      {
+        "content": "exam-welcome",
+        "id": "exam-01",
+        "next": "exam-02",
+        "screen": "screen-welcome",
+        "type": "welcome"
+      },
+      {
+        "content": "exam-quiz-1",
+        "exercise": "exam-ex-1",
+        "id": "exam-02",
+        "onCorrect": "exam-03",
+        "onWrong": "exam-01",
+        "screen": "screen-exercise",
+        "type": "exercise"
+      },
+      {
+        "content": "exam-quiz-2",
+        "exercise": "exam-ex-2",
+        "id": "exam-03",
+        "onCorrect": "exam-04",
+        "onWrong": "exam-02",
+        "screen": "screen-exercise",
+        "type": "exercise"
+      },
+      {
+        "content": "exam-summary",
+        "id": "exam-04",
+        "next": null,
+        "screen": "screen-summary",
+        "type": "summary"
+      }
+    ],
+    "version": "1.0"
+  },
+  "exercises": {
+    "ex-mc-1": {
+      "correctAnswers": [
+        "a",
+        "c",
+        "d"
+      ],
+      "id": "ex-mc-1",
+      "operation": "casual-markers",
+      "type": "multi_choice",
+      "version": "1.0"
+    },
+    "exam-ex-1": {
+      "correctAnswer": "b",
+      "id": "exam-ex-1",
+      "operation": "final-sheen",
+      "type": "single_choice",
+      "version": "1.0"
+    },
+    "exam-ex-2": {
+      "correctAnswer": "b",
+      "id": "exam-ex-2",
+      "operation": "final-markers",
+      "type": "single_choice",
+      "version": "1.0"
+    },
+    "m1-ex-1": {
+      "correctAnswer": "b",
+      "id": "m1-ex-1",
+      "operation": "method-cycle",
+      "type": "single_choice",
+      "version": "1.0"
+    },
+    "m2-ex-1": {
+      "correctAnswer": "b",
+      "id": "m2-ex-1",
+      "operation": "skirt-shape",
+      "type": "single_choice",
+      "version": "1.0"
+    },
+    "m2-ex-2": {
+      "correctAnswer": "b",
+      "id": "m2-ex-2",
+      "operation": "top-types",
+      "type": "single_choice",
+      "version": "1.0"
+    },
+    "m3-ex-1": {
+      "correctAnswer": "b",
+      "id": "m3-ex-1",
+      "operation": "fabric-basic",
+      "type": "single_choice",
+      "version": "1.0"
+    },
+    "m3-ex-2": {
+      "correctAnswer": "c",
+      "id": "m3-ex-2",
+      "operation": "surface-sheen",
+      "type": "single_choice",
+      "version": "1.0"
+    },
+    "m4-ex-1": {
+      "correctAnswer": "b",
+      "id": "m4-ex-1",
+      "operation": "fit-vs-fabric",
+      "type": "single_choice",
+      "version": "1.0"
+    },
+    "m4-ex-2": {
+      "correctAnswer": "b",
+      "id": "m4-ex-2",
+      "operation": "size-not-num",
+      "type": "single_choice",
+      "version": "1.0"
+    },
+    "m5-ex-1": {
+      "correctAnswer": "b",
+      "id": "m5-ex-1",
+      "operation": "style-romantic",
+      "type": "single_choice",
+      "version": "1.0"
+    },
+    "m5-ex-2": {
+      "correctAnswer": "b",
+      "id": "m5-ex-2",
+      "operation": "capsule-rule",
+      "type": "single_choice",
+      "version": "1.0"
+    },
+    "m6-ex-1": {
+      "correctAnswer": "b",
+      "id": "m6-ex-1",
+      "operation": "newlook",
+      "type": "single_choice",
+      "version": "1.0"
+    },
+    "m6-ex-2": {
+      "correctAnswer": "b",
+      "id": "m6-ex-2",
+      "operation": "minimalism",
+      "type": "single_choice",
+      "version": "1.0"
+    },
+    "m7-ex-1": {
+      "correctAnswer": "b",
+      "id": "m7-ex-1",
+      "operation": "scene-type",
+      "type": "single_choice",
+      "version": "1.0"
+    },
+    "m8-ex-1": {
+      "correctAnswer": "b",
+      "id": "m8-ex-1",
+      "operation": "gift-safe",
+      "type": "single_choice",
+      "version": "1.0"
+    }
+  },
+  "photo_slots": {
+    "m1-levels": {
+      "role": "lesson",
+      "score_by": "person",
+      "tags_any": [
+        "cat:dress",
+        "cat:top",
+        "cat:bottom"
+      ]
+    },
+    "m1-method": {
+      "role": "lesson",
+      "score_by": "person",
+      "tags_any": [
+        "cat:dress",
+        "cat:top",
+        "cat:bottom"
+      ]
+    },
+    "m2-other": {
+      "role": "lesson",
+      "score_by": "person",
+      "tags_any": [
+        "cat:dress",
+        "cat:top",
+        "cat:outerwear"
+      ]
+    },
+    "m2-skirts": {
+      "role": "lesson",
+      "score_by": "garment",
+      "tags_like_any": [
+        "type:%skirt%"
+      ]
+    },
+    "m3-color": {
+      "role": "lesson",
+      "score_by": "garment",
+      "tags_any": [
+        "color:white",
+        "color:black",
+        "color:beige",
+        "color:light blue"
+      ]
+    },
+    "m3-fabrics": {
+      "role": "lesson",
+      "score_by": "garment",
+      "tags_like_any": [
+        "mat:%denim%",
+        "mat:%cotton knit%",
+        "mat:%cotton jersey%"
+      ]
+    },
+    "m3-surface": {
+      "role": "lesson",
+      "score_by": "garment",
+      "tags_like_any": [
+        "fin:%matte%",
+        "mat:%leather%",
+        "mat:%lace%"
+      ]
+    },
+    "m4-construct": {
+      "role": "lesson",
+      "score_by": "person",
+      "tags_any": [
+        "type:jeans",
+        "type:trousers",
+        "type:shorts"
+      ]
+    },
+    "m4-fit": {
+      "role": "lesson",
+      "score_by": "person",
+      "tags_any": [
+        "cat:bottom"
+      ]
+    },
+    "m4-size": {
+      "role": "lesson",
+      "score_by": "person",
+      "tags_any": [
+        "cat:bottom"
+      ]
+    },
+    "m5-body": {
+      "role": "lesson",
+      "score_by": "person",
+      "tags_any": [
+        "cat:dress"
+      ]
+    },
+    "m5-codes": {
+      "role": "lesson",
+      "score_by": "person",
+      "tags_any": [
+        "form:smart_casual",
+        "form:formal",
+        "style:smart_casual"
+      ]
+    },
+    "m5-styles": {
+      "role": "lesson",
+      "score_by": "person",
+      "tags_any": [
+        "style:romantic",
+        "style:boho",
+        "style:streetwear",
+        "style:minimalist"
+      ]
+    },
+    "m6-1900": {
+      "role": "lesson",
+      "score_by": "person",
+      "tags_any": [
+        "cat:dress"
+      ]
+    },
+    "m6-mini": {
+      "role": "lesson",
+      "score_by": "person",
+      "tags_like_any": [
+        "type:%mini%",
+        "len:%mini%"
+      ]
+    },
+    "m6-newlook": {
+      "role": "lesson",
+      "score_by": "person",
+      "tags_any": [
+        "cat:dress",
+        "style:romantic"
+      ]
+    },
+    "m6-today": {
+      "role": "lesson",
+      "score_by": "person",
+      "tags_any": [
+        "type:jeans",
+        "cat:dress"
+      ]
+    },
+    "m7-light": {
+      "role": "lesson",
+      "score_by": "garment",
+      "tags_like_any": [
+        "fin:%glossy%",
+        "fin:%sheen%",
+        "fin:%shiny%"
+      ]
+    },
+    "m7-scene": {
+      "role": "lesson",
+      "score_by": "person",
+      "tags_any": [
+        "scene:studio",
+        "scene:indoor"
+      ]
+    },
+    "m8-care": {
+      "role": "lesson",
+      "score_by": "garment",
+      "tags_like_any": [
+        "mat:%cotton knit%",
+        "mat:%cotton jersey%"
+      ]
+    },
+    "m8-gifts": {
+      "role": "lesson",
+      "score_by": "garment",
+      "tags_any": [
+        "cat:outerwear"
+      ]
+    },
+    "m8-language": {
+      "role": "lesson",
+      "score_by": "person",
+      "tags_any": [
+        "cat:dress",
+        "cat:top"
+      ]
+    },
+    "m8-shopping": {
+      "role": "lesson",
+      "score_by": "person",
+      "tags_any": [
+        "cat:top",
+        "cat:bottom"
+      ]
+    }
+  },
+  "screens": {
+    "scr-multi": {
+      "bindings": [
+        {
+          "element": "title",
+          "property": "data",
+          "required": true,
+          "source": "data.title"
+        },
+        {
+          "element": "task",
+          "property": "data",
+          "required": true,
+          "source": "data.task"
+        },
+        {
+          "element": "next",
+          "property": "data",
+          "required": true,
+          "source": "data.next"
+        }
+      ],
+      "elements": [
+        {
+          "id": "title",
+          "props": {
+            "level": 2
+          },
+          "type": "heading"
+        },
+        {
+          "id": "task",
+          "type": "multi_choice"
+        },
+        {
+          "id": "next",
+          "props": {
+            "variant": "primary"
+          },
+          "type": "button"
+        }
+      ],
+      "id": "scr-multi",
+      "layout": {
+        "direction": "column",
+        "gap": "18px",
+        "type": "stack"
+      },
+      "version": "1.0"
+    },
+    "screen-exercise": {
+      "bindings": [
+        {
+          "element": "title",
+          "property": "data",
+          "required": true,
+          "source": "data.title"
+        },
+        {
+          "element": "task",
+          "property": "data",
+          "required": true,
+          "source": "data.task"
+        },
+        {
+          "element": "next",
+          "property": "data",
+          "required": true,
+          "source": "data.next"
+        }
+      ],
+      "elements": [
+        {
+          "id": "title",
+          "props": {
+            "level": 2
+          },
+          "type": "heading"
+        },
+        {
+          "id": "task",
+          "type": "single_choice"
+        },
+        {
+          "id": "next",
+          "props": {
+            "variant": "primary"
+          },
+          "type": "button"
+        }
+      ],
+      "id": "screen-exercise",
+      "layout": {
+        "direction": "column",
+        "gap": "18px",
+        "type": "stack"
+      },
+      "version": "1.0"
+    },
+    "screen-summary": {
+      "bindings": [
+        {
+          "element": "title",
+          "property": "data",
+          "required": true,
+          "source": "data.title"
+        },
+        {
+          "element": "body",
+          "property": "data",
+          "required": true,
+          "source": "data.body"
+        },
+        {
+          "element": "done",
+          "property": "data",
+          "required": true,
+          "source": "data.done"
+        }
+      ],
+      "elements": [
+        {
+          "id": "title",
+          "props": {
+            "level": 1
+          },
+          "type": "heading"
+        },
+        {
+          "id": "body",
+          "type": "text"
+        },
+        {
+          "id": "done",
+          "props": {
+            "variant": "primary"
+          },
+          "type": "button"
+        }
+      ],
+      "id": "screen-summary",
+      "layout": {
+        "align": "center",
+        "direction": "column",
+        "gap": "18px",
+        "type": "stack"
+      },
+      "version": "1.0"
+    },
+    "screen-topic": {
+      "bindings": [
+        {
+          "element": "title",
+          "property": "data",
+          "required": true,
+          "source": "data.title"
+        },
+        {
+          "element": "photo",
+          "property": "data",
+          "required": true,
+          "source": "data.photo"
+        },
+        {
+          "element": "body",
+          "property": "data",
+          "required": true,
+          "source": "data.body"
+        },
+        {
+          "element": "back",
+          "property": "data",
+          "required": true,
+          "source": "data.back"
+        },
+        {
+          "element": "next",
+          "property": "data",
+          "required": true,
+          "source": "data.next"
+        }
+      ],
+      "elements": [
+        {
+          "id": "title",
+          "props": {
+            "level": 1
+          },
+          "type": "heading"
+        },
+        {
+          "id": "photo",
+          "props": {
+            "aspect": "landscape",
+            "rounded": true
+          },
+          "type": "image"
+        },
+        {
+          "id": "body",
+          "type": "text"
+        },
+        {
+          "id": "back",
+          "props": {
+            "variant": "ghost"
+          },
+          "type": "button"
+        },
+        {
+          "id": "next",
+          "props": {
+            "variant": "primary"
+          },
+          "type": "button"
+        }
+      ],
+      "id": "screen-topic",
+      "layout": {
+        "direction": "column",
+        "gap": "18px",
+        "type": "stack"
+      },
+      "version": "1.0"
+    },
+    "screen-welcome": {
+      "bindings": [
+        {
+          "element": "title",
+          "property": "data",
+          "required": true,
+          "source": "data.title"
+        },
+        {
+          "element": "body",
+          "property": "data",
+          "required": true,
+          "source": "data.body"
+        },
+        {
+          "element": "next",
+          "property": "data",
+          "required": true,
+          "source": "data.next"
+        }
+      ],
+      "elements": [
+        {
+          "id": "title",
+          "props": {
+            "level": 1
+          },
+          "type": "heading"
+        },
+        {
+          "id": "body",
+          "type": "text"
+        },
+        {
+          "id": "next",
+          "props": {
+            "variant": "primary"
+          },
+          "type": "button"
+        }
+      ],
+      "id": "screen-welcome",
+      "layout": {
+        "direction": "column",
+        "gap": "20px",
+        "type": "stack"
+      },
+      "version": "1.0"
+    }
+  }
+}

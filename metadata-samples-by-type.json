@@ -1,0 +1,382 @@
+{
+  "clothing-described": [
+    {
+      "source_metadata": "C:\\GO\\SISFLOW-LEARNING-MODULE-V2\\EXTRACTED\\clothing-described\\train-00000-of-00004\\metadata.json",
+      "record": {
+        "record_id": 1,
+        "photo": "001.jpg",
+        "photo_exists": true,
+        "source": {
+          "dataset": "clothing-described",
+          "parquet": "train-00000-of-00004.parquet",
+          "row": 1
+        },
+        "fields": {
+          "image": {
+            "bytes": {
+              "_type": "binary",
+              "available": true,
+              "size": 378997
+            },
+            "path": "-1001907208679768439.png"
+          },
+          "text": "womens leopard print color block bodycon dress"
+        }
+      }
+    },
+    {
+      "source_metadata": "C:\\GO\\SISFLOW-LEARNING-MODULE-V2\\EXTRACTED\\clothing-described\\train-00000-of-00004\\metadata.json",
+      "record": {
+        "record_id": 2,
+        "photo": "002.jpg",
+        "photo_exists": true,
+        "source": {
+          "dataset": "clothing-described",
+          "parquet": "train-00000-of-00004.parquet",
+          "row": 2
+        },
+        "fields": {
+          "image": {
+            "bytes": {
+              "_type": "binary",
+              "available": true,
+              "size": 602841
+            },
+            "path": "-100574316867150511.png"
+          },
+          "text": "flare leg jeans"
+        }
+      }
+    }
+  ],
+  "deepfashion-captions": [
+    {
+      "source_metadata": "C:\\GO\\SISFLOW-LEARNING-MODULE-V2\\EXTRACTED\\deepfashion-captions\\train-00000-of-00007-e409c2e99be0ff5a\\metadata.json",
+      "record": {
+        "record_id": 1,
+        "photo": "001.jpg",
+        "photo_exists": true,
+        "source": {
+          "dataset": "deepfashion-captions",
+          "parquet": "train-00000-of-00007-e409c2e99be0ff5a.parquet",
+          "row": 1
+        },
+        "fields": {
+          "image": {
+            "bytes": {
+              "_type": "binary",
+              "available": true,
+              "size": 128855
+            },
+            "path": "00000_00.jpg"
+          },
+          "openpose": {
+            "bytes": {
+              "_type": "binary",
+              "available": true,
+              "size": 7135
+            },
+            "path": "00000_00.jpg"
+          },
+          "cloth": {
+            "bytes": {
+              "_type": "binary",
+              "available": true,
+              "size": 58269
+            },
+            "path": "00000_00.jpg"
+          },
+          "caption": "levi's women's white graphic t - shirt"
+        }
+      }
+    },
+    {
+      "source_metadata": "C:\\GO\\SISFLOW-LEARNING-MODULE-V2\\EXTRACTED\\deepfashion-captions\\train-00000-of-00007-e409c2e99be0ff5a\\metadata.json",
+      "record": {
+        "record_id": 2,
+        "photo": "002.jpg",
+        "photo_exists": true,
+        "source": {
+          "dataset": "deepfashion-captions",
+          "parquet": "train-00000-of-00007-e409c2e99be0ff5a.parquet",
+          "row": 2
+        },
+        "fields": {
+          "image": {
+            "bytes": {
+              "_type": "binary",
+              "available": true,
+              "size": 118719
+            },
+            "path": "00001_00.jpg"
+          },
+          "openpose": {
+            "bytes": {
+              "_type": "binary",
+              "available": true,
+              "size": 7350
+            },
+            "path": "00001_00.jpg"
+          },
+          "cloth": {
+            "bytes": {
+              "_type": "binary",
+              "available": true,
+              "size": 67238
+            },
+            "path": "00001_00.jpg"
+          },
+          "caption": "a woman wearing a black shirt and black leather skirt"
+        }
+      }
+    }
+  ],
+  "fashion-models": [
+    {
+      "source_metadata": "C:\\GO\\SISFLOW-LEARNING-MODULE-V2\\EXTRACTED\\fashion-models\\train-00000-of-00010\\metadata.json",
+      "record": {
+        "record_id": 1,
+        "photo": "001.jpg",
+        "photo_exists": true,
+        "source": {
+          "dataset": "fashion-models",
+          "parquet": "train-00000-of-00010.parquet",
+          "row": 1
+        },
+        "fields": {
+          "image": {
+            "bytes": {
+              "_type": "binary",
+              "available": true,
+              "size": 103287
+            },
+            "path": "0041b04f-467b-497c-a6c8-2362059266891612959128806-3.jpg"
+          },
+          "caption": "1girl, solo, long hair, looking at viewer, smile, simple background, brown hair, white background, dress, brown eyes, standing, full body, shoes, hand up, black dress, sandals, pink footwear fashon model, indian model, realistic,ultra detailed, hyperrealistic, indian women\n"
+        }
+      }
+    },
+    {
+      "source_metadata": "C:\\GO\\SISFLOW-LEARNING-MODULE-V2\\EXTRACTED\\fashion-models\\train-00000-of-00010\\metadata.json",
+      "record": {
+        "record_id": 2,
+        "photo": "002.jpg",
+        "photo_exists": true,
+        "source": {
+          "dataset": "fashion-models",
+          "parquet": "train-00000-of-00010.parquet",
+          "row": 2
+        },
+        "fields": {
+          "image": {
+            "bytes": {
+              "_type": "binary",
+              "available": true,
+              "size": 117129
+            },
+            "path": "00630c43-8aed-4649-8f9e-9379077140811616818920211-5.jpg"
+          },
+          "caption": "1girl, solo, short hair, skirt, simple background, brown hair, black hair, dress, jewelry, standing, full body, earrings, sleeveless, grey background, from behind, high heels, floral print, white footwear, realistic, arms at sides, fashion fashon model, indian model, realistic,ultra detailed, hyperrealistic, indian women\n"
+        }
+      }
+    }
+  ],
+  "fashion-product-images-small": [
+    {
+      "source_metadata": "C:\\GO\\SISFLOW-LEARNING-MODULE-V2\\EXTRACTED\\fashion-product-images-small\\train-00000-of-00002-6cff4c59f91661c3\\metadata.json",
+      "record": {
+        "record_id": 1,
+        "photo": "001.jpg",
+        "photo_exists": true,
+        "source": {
+          "dataset": "fashion-product-images-small",
+          "parquet": "train-00000-of-00002-6cff4c59f91661c3.parquet",
+          "row": 1
+        },
+        "fields": {
+          "id": 15970,
+          "gender": "Men",
+          "masterCategory": "Apparel",
+          "subCategory": "Topwear",
+          "articleType": "Shirts",
+          "baseColour": "Navy Blue",
+          "season": "Fall",
+          "year": 2011.0,
+          "usage": "Casual",
+          "productDisplayName": "Turtle Check Men Navy Blue Shirt",
+          "image": {
+            "bytes": {
+              "_type": "binary",
+              "available": true,
+              "size": 1474
+            },
+            "path": null
+          }
+        }
+      }
+    },
+    {
+      "source_metadata": "C:\\GO\\SISFLOW-LEARNING-MODULE-V2\\EXTRACTED\\fashion-product-images-small\\train-00000-of-00002-6cff4c59f91661c3\\metadata.json",
+      "record": {
+        "record_id": 2,
+        "photo": "002.jpg",
+        "photo_exists": true,
+        "source": {
+          "dataset": "fashion-product-images-small",
+          "parquet": "train-00000-of-00002-6cff4c59f91661c3.parquet",
+          "row": 2
+        },
+        "fields": {
+          "id": 39386,
+          "gender": "Men",
+          "masterCategory": "Apparel",
+          "subCategory": "Bottomwear",
+          "articleType": "Jeans",
+          "baseColour": "Blue",
+          "season": "Summer",
+          "year": 2012.0,
+          "usage": "Casual",
+          "productDisplayName": "Peter England Men Party Blue Jeans",
+          "image": {
+            "bytes": {
+              "_type": "binary",
+              "available": true,
+              "size": 1879
+            },
+            "path": null
+          }
+        }
+      }
+    }
+  ],
+  "fashion200k": [
+    {
+      "source_metadata": "C:\\GO\\SISFLOW-LEARNING-MODULE-V2\\EXTRACTED\\fashion200k\\data-00000-of-00009\\metadata.json",
+      "record": {
+        "record_id": 1,
+        "photo": "001.jpg",
+        "photo_exists": true,
+        "source": {
+          "dataset": "fashion200k",
+          "parquet": "data-00000-of-00009.parquet",
+          "row": 1
+        },
+        "fields": {
+          "image": {
+            "bytes": {
+              "_type": "binary",
+              "available": true,
+              "size": 9951
+            },
+            "path": "51727804_0.jpeg"
+          },
+          "category1": "dresses",
+          "category2": "mini and short dresses",
+          "category3": "green seamed a-line dress",
+          "text": "green dress. the dress is made of a shiny material and has a boat neckline. it is a short dress with a straight cut and is worn by a woman.",
+          "item_ID": "51727804_0"
+        }
+      }
+    },
+    {
+      "source_metadata": "C:\\GO\\SISFLOW-LEARNING-MODULE-V2\\EXTRACTED\\fashion200k\\data-00000-of-00009\\metadata.json",
+      "record": {
+        "record_id": 2,
+        "photo": "002.jpg",
+        "photo_exists": true,
+        "source": {
+          "dataset": "fashion200k",
+          "parquet": "data-00000-of-00009.parquet",
+          "row": 2
+        },
+        "fields": {
+          "image": {
+            "bytes": {
+              "_type": "binary",
+              "available": true,
+              "size": 18710
+            },
+            "path": "54686996_0.jpeg"
+          },
+          "category1": "dresses",
+          "category2": "casual and day dresses",
+          "category3": "red contemporary metallic floral print cami dress",
+          "text": "dress with a multicolored pattern. the dress has a strapless design and a flowy skirt. the pattern consists of a mix of blue, red, and white colors. the dress is a summer style and is suitable for a beach or a casual outing.",
+          "item_ID": "54686996_0"
+        }
+      }
+    }
+  ],
+  "figaro1k": [
+    {
+      "source_metadata": "C:\\GO\\SISFLOW-LEARNING-MODULE-V2\\EXTRACTED\\figaro1k\\test-00000-of-00001\\metadata.json",
+      "record": {
+        "record_id": 1,
+        "photo": "001.jpg",
+        "photo_exists": true,
+        "source": {
+          "dataset": "figaro1k",
+          "parquet": "test-00000-of-00001.parquet",
+          "row": 1
+        },
+        "fields": {
+          "image": {
+            "bytes": {
+              "_type": "binary",
+              "available": true,
+              "size": 349006
+            },
+            "path": "Frame00010.png"
+          },
+          "mask": {
+            "bytes": {
+              "_type": "binary",
+              "available": true,
+              "size": 2841
+            },
+            "path": "Frame00010_mask.png"
+          },
+          "frame": 10,
+          "hairstyle": 0,
+          "width": 428,
+          "height": 571
+        }
+      }
+    },
+    {
+      "source_metadata": "C:\\GO\\SISFLOW-LEARNING-MODULE-V2\\EXTRACTED\\figaro1k\\test-00000-of-00001\\metadata.json",
+      "record": {
+        "record_id": 2,
+        "photo": "002.jpg",
+        "photo_exists": true,
+        "source": {
+          "dataset": "figaro1k",
+          "parquet": "test-00000-of-00001.parquet",
+          "row": 2
+        },
+        "fields": {
+          "image": {
+            "bytes": {
+              "_type": "binary",
+              "available": true,
+              "size": 459134
+            },
+            "path": "Frame00013.png"
+          },
+          "mask": {
+            "bytes": {
+              "_type": "binary",
+              "available": true,
+              "size": 3655
+            },
+            "path": "Frame00013_mask.png"
+          },
+          "frame": 13,
+          "hairstyle": 0,
+          "width": 926,
+          "height": 514
+        }
+      }
+    }
+  ]
+}

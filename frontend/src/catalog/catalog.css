@@ -1,0 +1,135 @@
+.catalog-page {
+    min-height: 100vh;
+    background: #f4f4f6;
+    color: #18181b;
+    font-family:
+        "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI",
+        Roboto, "Helvetica Neue", Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
+}
+
+.catalog-page__inner {
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 64px 24px 96px;
+}
+
+.catalog-header {
+    margin-bottom: 40px;
+}
+
+.catalog-header h1 {
+    margin: 0 0 8px;
+    font-size: 40px;
+    letter-spacing: -0.03em;
+    font-weight: 700;
+    color: #18181b;
+}
+
+.catalog-header p {
+    margin: 0;
+    color: #71717a;
+    font-size: 17px;
+}
+
+.catalog-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.catalog-card {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    padding: 24px 26px;
+    background: #fff;
+    border: 1px solid #e4e4e7;
+    border-radius: 16px;
+    text-decoration: none;
+    color: inherit;
+    transition:
+        border-color 0.15s,
+        transform 0.1s,
+        box-shadow 0.15s;
+}
+
+.catalog-card:hover {
+    border-color: #6d28d9;
+    transform: translateY(-1px);
+    box-shadow:
+        0 1px 2px rgba(0, 0, 0, 0.02),
+        0 8px 24px rgba(109, 40, 217, 0.08);
+}
+
+.catalog-card__body {
+    flex: 1;
+    min-width: 0;
+}
+
+.catalog-card h2 {
+    margin: 0 0 6px;
+    font-size: 20px;
+    font-weight: 600;
+    letter-spacing: -0.015em;
+    color: #18181b;
+}
+
+.catalog-card p {
+    margin: 0 0 12px;
+    color: #71717a;
+    font-size: 15px;
+    line-height: 1.5;
+}
+
+.catalog-card__meta {
+    color: #a1a1aa;
+    font-size: 13px;
+}
+
+.catalog-card__arrow {
+    flex: 0 0 32px;
+    width: 32px;
+    height: 32px;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background: #f3f0ff;
+    color: #6d28d9;
+    font-size: 18px;
+    font-weight: 700;
+    transition: background 0.15s;
+}
+
+.catalog-card:hover .catalog-card__arrow {
+    background: #6d28d9;
+    color: #fff;
+}
+
+.catalog-page__loading,
+.catalog-page__error {
+    max-width: 480px;
+    margin: 96px auto;
+    padding: 32px;
+    text-align: center;
+    color: #71717a;
+}
+
+.catalog-page__error {
+    color: #b91c1c;
+    background: #fef2f2;
+    border: 1px solid #fca5a5;
+    border-radius: 12px;
+}
+
+.catalog-empty {
+    padding: 40px;
+    text-align: center;
+    color: #71717a;
+    background: #fff;
+    border: 1px solid #e4e4e7;
+    border-radius: 16px;
+}

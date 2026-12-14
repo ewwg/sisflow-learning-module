@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SisFlow: как строится курс</title>
+<style>
+:root{--cream:#FBF8F5;--surface:#FFF;--powder:#F3E3E0;--rose:#B77A86;--plum:#5C3B46;--text:#2E292B;--muted:#7A7175;--border:#EADFDC;}
+*{box-sizing:border-box;}
+body{margin:0;background:var(--cream);color:var(--text);font:16px/1.6 "Manrope","Segoe UI",system-ui,sans-serif;}
+header{background:var(--surface);border-bottom:1px solid var(--border);padding:30px 40px;}
+.kicker{color:var(--rose);font-size:12px;letter-spacing:1.6px;text-transform:uppercase;font-weight:700;}
+h1{font-family:Georgia,serif;font-weight:400;color:var(--plum);font-size:32px;margin:8px 0 8px;}
+header p{margin:0;color:var(--muted);font-size:14.5px;max-width:900px;}
+main{max-width:1080px;margin:0 auto;padding:30px 40px 80px;}
+h2{font-family:Georgia,serif;font-weight:400;color:var(--plum);font-size:24px;margin:40px 0 12px;}
+p.lead{margin:0 0 14px;color:#4A3F43;}
+.flow{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin:18px 0 8px;}
+.step{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:14px 16px;position:relative;}
+.step .n{font-family:ui-monospace,Consolas,monospace;font-size:11px;color:var(--rose);}
+.step .t{color:var(--plum);font-weight:700;margin:4px 0 4px;font-size:14px;}
+.step .d{color:var(--muted);font-size:12.5px;line-height:1.45;}
+.table-wrap{overflow-x:auto;background:var(--surface);border:1px solid var(--border);border-radius:14px;margin:14px 0 8px;}
+table{border-collapse:collapse;width:100%;font-size:14px;}
+th{background:var(--powder);color:var(--plum);text-align:left;padding:11px 14px;font-weight:700;border-bottom:1px solid var(--border);}
+td{padding:11px 14px;border-bottom:1px solid #F2EAE7;vertical-align:top;}
+tr:last-child td{border-bottom:none;}
+tr:nth-child(even) td{background:#FDFAF8;}
+td:first-child{font-weight:600;color:var(--plum);}
+code{font-family:ui-monospace,Consolas,monospace;font-size:12.5px;background:#F6EEEA;padding:1px 5px;border-radius:4px;}
+.chain{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:12px 0 6px;font-size:13.5px;}
+.node{background:var(--surface);border:1px solid var(--border);border-radius:999px;padding:6px 14px;color:var(--plum);}
+.node.ex{border-color:var(--rose);background:#FBF1F3;}
+.arrow{color:var(--rose);}
+.note{background:var(--surface);border:1px solid var(--border);border-left:4px solid var(--rose);border-radius:14px;padding:16px 20px;margin:24px 0 0;font-size:14px;color:#4A3F43;}
+ul{margin:8px 0 0 18px;padding:0;} li{margin:6px 0;}
+@media (max-width:820px){header,main{padding:18px;} .flow{grid-template-columns:1fr 1fr;} h1{font-size:26px;}}
+</style>
+</head>
+<body>
+<header>
+  <div class="kicker">Архитектура · sisflow-learning-module-v2</div>
+  <h1>Как строится курс</h1>
+  <p>Курс — это граф юнитов в JSON. Go-рантайм его исполняет, React-фронтенд рисует по декларативным экранам, метрики уходят событиями.</p>
+</header>
+<main>
+
+<h2>Пять блоков одного файла курса</h2>
+<div class="table-wrap">
+<table>
+<thead><tr><th>Блок</th><th>Что задаёт</th><th>Пример</th></tr></thead>
+<tbody>
+<tr><td>course</td><td>id, версия, заголовок, точка входа и список юнитов</td><td><code>entry: "u-welcome"</code>, массив <code>units[]</code></td></tr>
+<tr><td>units</td><td>шаги прохождения и переходы: <code>next</code>, <code>onCorrect</code>, <code>onWrong</code></td><td>тема → упражнение → при ошибке возврат в повторение</td></tr>
+<tr><td>screens</td><td>декларативная вёрстка: layout + elements + bindings на <code>data.*</code></td><td><code>scr-choice</code>: заголовок, single_choice, кнопка</td></tr>
+<tr><td>contents</td><td>тексты и данные экрана: title, body, prompt, options</td><td>markdown в <code>body</code>, варианты в <code>options[]</code></td></tr>
+<tr><td>exercises</td><td>типизированные задания с правильными ответами и базисом</td><td><code>single_choice</code>, <code>image_hotspot</code>, <code>matching</code></td></tr>
+</tbody>
+</table>
+</div>
+
+<h2>Путь контента</h2>
+<div class="flow">
+  <div class="step"><div class="n">01</div><div class="t">Материал</div><div class="d">фото, описания, датасеты в <code>importphotos/</code>, <code>importdescriptions/</code></div></div>
+  <div class="step"><div class="n">02</div><div class="t">План</div><div class="d"><code>generate_*_exercises.py</code>, plan JSON: урок → активности → проверка</div></div>
+  <div class="step"><div class="n">03</div><div class="t">Сборка</div><div class="d"><code>cmd/build-course</code> собирает конфиг курса и бандл</div></div>
+  <div class="step"><div class="n">04</div><div class="t">Исполнение</div><div class="d">Go-рантайм ведёт юнит, оценивает ответ, решает следующий шаг</div></div>
+  <div class="step"><div class="n">05</div><div class="t">Наблюдение</div><div class="d">события и метрики: ответ, попытка, подсказка, пропуск, время</div></div>
+</div>
+
+<h2>Граф юнитов</h2>
+<p class="lead">Ветвление задаётся прямо в юните: ошибка уводит в повторение и возвращает к тому же упражнению.</p>
+<div class="chain">
+  <span class="node">welcome</span><span class="arrow">→</span>
+  <span class="node">topic</span><span class="arrow">→</span>
+  <span class="node ex">exercise</span><span class="arrow">— верно →</span>
+  <span class="node">следующая тема</span>
+</div>
+<div class="chain">
+  <span class="node ex">exercise</span><span class="arrow">— ошибка →</span>
+  <span class="node">remedial topic</span><span class="arrow">→</span>
+  <span class="node ex">то же упражнение</span>
+</div>
+
+<h2>Восемь типов упражнений</h2>
+<div class="table-wrap">
+<table>
+<thead><tr><th>Тип</th><th>Что проверяет</th><th>Ключ ответа</th></tr></thead>
+<tbody>
+<tr><td>single_choice</td><td>один вариант из списка</td><td><code>correctAnswer</code></td></tr>
+<tr><td>image_choice</td><td>выбор по фотографии</td><td><code>correctAnswer</code></td></tr>
+<tr><td>true_false</td><td>верно / неверно</td><td><code>correctAnswer</code></td></tr>
+<tr><td>multi_choice</td><td>несколько верных вариантов</td><td><code>correctAnswers[]</code></td></tr>
+<tr><td>text_input</td><td>свободный ввод с допусками</td><td><code>acceptedAnswers[]</code></td></tr>
+<tr><td>matching</td><td>соотнесение пар</td><td><code>correctMatches</code></td></tr>
+<tr><td>ordering</td><td>порядок элементов</td><td><code>correctAnswers[]</code></td></tr>
+<tr><td>image_hotspot</td><td>клик по области на фото</td><td><code>hotspots[]</code> с координатами</td></tr>
+</tbody>
+</table>
+</div>
+
+<h2>Что делает рантайм</h2>
+<ul>
+  <li><b>LearningRuntime</b> держит текущий юнит, принимает действия, отдаёт оценку и обратную связь.</li>
+  <li><b>Progress</b> решает, куда идти дальше: <code>next</code>, <code>onCorrect</code>, <code>onWrong</code>.</li>
+  <li><b>Metrics</b> пишет сырые события: экран открыт, ответ, попытка, подсказка, пропуск, время на экране.</li>
+  <li><b>Assessment</b> собирает итог, <b>Mentoring</b> и <b>Development</b> — поддерживающие слои.</li>
+</ul>
+
+<div class="note">
+<b>Ключевой принцип.</b> Контент версионируется и лежит вне Go-логики: движок ничего не знает про женскую одежду. Новый курс — это новый каталог <code>learning/courses/&lt;slug&gt;/config/default.json</code> и запись в <code>courses.index.json</code>. Фронтенд рисует экран по <code>screens</code> и <code>bindings</code>, поэтому новый тип контента не требует правок в React, пока он укладывается в существующие элементы.
+</div>
+
+</main>
+</body>
+</html>

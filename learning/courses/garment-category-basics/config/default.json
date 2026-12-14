@@ -1,0 +1,580 @@
+{
+  "course": {
+    "id": "garment-category-basics",
+    "version": "1.0",
+    "title": "Определение категории одежды",
+    "entry": "gcb-01",
+    "units": [
+      {
+        "id": "gcb-01",
+        "type": "welcome",
+        "title": "Определяем категорию изделия",
+        "screen": "scr-welcome",
+        "content": "c-gcb-welcome",
+        "next": "gcb-02"
+      },
+      {
+        "id": "gcb-02",
+        "type": "topic",
+        "title": "Футболка",
+        "screen": "scr-topic",
+        "content": "c-gcb-t-shirt-topic",
+        "next": "gcb-03"
+      },
+      {
+        "id": "gcb-03",
+        "type": "exercise",
+        "title": "Определи категорию: Футболка",
+        "screen": "scr-exercise",
+        "content": "c-gcb-t-shirt-quiz",
+        "exercise": "ex-gcb-t-shirt",
+        "next": "gcb-04"
+      },
+      {
+        "id": "gcb-04",
+        "type": "topic",
+        "title": "Рубашка",
+        "screen": "scr-topic",
+        "content": "c-gcb-shirt-topic",
+        "next": "gcb-05"
+      },
+      {
+        "id": "gcb-05",
+        "type": "exercise",
+        "title": "Определи категорию: Рубашка",
+        "screen": "scr-exercise",
+        "content": "c-gcb-shirt-quiz",
+        "exercise": "ex-gcb-shirt",
+        "next": "gcb-06"
+      },
+      {
+        "id": "gcb-06",
+        "type": "topic",
+        "title": "Блузка",
+        "screen": "scr-topic",
+        "content": "c-gcb-blouse-topic",
+        "next": "gcb-07"
+      },
+      {
+        "id": "gcb-07",
+        "type": "exercise",
+        "title": "Определи категорию: Блузка",
+        "screen": "scr-exercise",
+        "content": "c-gcb-blouse-quiz",
+        "exercise": "ex-gcb-blouse",
+        "next": "gcb-08"
+      },
+      {
+        "id": "gcb-08",
+        "type": "summary",
+        "title": "Футболка, рубашка и блузка — итог",
+        "screen": "scr-summary",
+        "content": "c-gcb-summary",
+        "next": null
+      }
+    ]
+  },
+  "screens": {
+    "scr-exercise": {
+      "id": "scr-exercise",
+      "version": "1.0",
+      "layout": {
+        "type": "stack",
+        "direction": "column",
+        "gap": "18px"
+      },
+      "elements": [
+        {
+          "id": "title",
+          "type": "heading",
+          "props": {
+            "level": 2
+          }
+        },
+        {
+          "id": "photo",
+          "type": "image",
+          "props": {
+            "aspect": "portrait",
+            "rounded": true
+          }
+        },
+        {
+          "id": "task",
+          "type": "single_choice"
+        },
+        {
+          "id": "next",
+          "type": "button",
+          "props": {
+            "variant": "primary"
+          }
+        }
+      ],
+      "bindings": [
+        {
+          "element": "title",
+          "property": "data",
+          "source": "data.title",
+          "required": true
+        },
+        {
+          "element": "photo",
+          "property": "data",
+          "source": "data.photo",
+          "required": true
+        },
+        {
+          "element": "task",
+          "property": "data",
+          "source": "data",
+          "required": true
+        },
+        {
+          "element": "next",
+          "property": "data",
+          "source": "data.next",
+          "required": true
+        }
+      ]
+    },
+    "scr-summary": {
+      "id": "scr-summary",
+      "version": "1.0",
+      "layout": {
+        "type": "stack",
+        "direction": "column",
+        "align": "center",
+        "gap": "18px"
+      },
+      "elements": [
+        {
+          "id": "title",
+          "type": "heading",
+          "props": {
+            "level": 1
+          }
+        },
+        {
+          "id": "body",
+          "type": "text"
+        },
+        {
+          "id": "done",
+          "type": "button",
+          "props": {
+            "variant": "primary"
+          }
+        }
+      ],
+      "bindings": [
+        {
+          "element": "title",
+          "property": "data",
+          "source": "data.title",
+          "required": true
+        },
+        {
+          "element": "body",
+          "property": "data",
+          "source": "data.body",
+          "required": true
+        },
+        {
+          "element": "done",
+          "property": "data",
+          "source": "data.done",
+          "required": true
+        }
+      ]
+    },
+    "scr-topic": {
+      "id": "scr-topic",
+      "version": "1.0",
+      "layout": {
+        "type": "stack",
+        "direction": "column",
+        "gap": "18px"
+      },
+      "elements": [
+        {
+          "id": "title",
+          "type": "heading",
+          "props": {
+            "level": 1
+          }
+        },
+        {
+          "id": "photo",
+          "type": "image",
+          "props": {
+            "aspect": "portrait",
+            "rounded": true
+          }
+        },
+        {
+          "id": "body",
+          "type": "text"
+        },
+        {
+          "id": "back",
+          "type": "button",
+          "props": {
+            "variant": "ghost"
+          }
+        },
+        {
+          "id": "next",
+          "type": "button",
+          "props": {
+            "variant": "primary"
+          }
+        }
+      ],
+      "bindings": [
+        {
+          "element": "title",
+          "property": "data",
+          "source": "data.title",
+          "required": true
+        },
+        {
+          "element": "photo",
+          "property": "data",
+          "source": "data.photo",
+          "required": true
+        },
+        {
+          "element": "body",
+          "property": "data",
+          "source": "data.body",
+          "required": true
+        },
+        {
+          "element": "back",
+          "property": "data",
+          "source": "data.back",
+          "required": true
+        },
+        {
+          "element": "next",
+          "property": "data",
+          "source": "data.next",
+          "required": true
+        }
+      ]
+    },
+    "scr-welcome": {
+      "id": "scr-welcome",
+      "version": "1.0",
+      "layout": {
+        "type": "stack",
+        "direction": "column",
+        "gap": "18px"
+      },
+      "elements": [
+        {
+          "id": "title",
+          "type": "heading",
+          "props": {
+            "level": 1
+          }
+        },
+        {
+          "id": "body",
+          "type": "text"
+        },
+        {
+          "id": "next",
+          "type": "button",
+          "props": {
+            "variant": "primary"
+          }
+        }
+      ],
+      "bindings": [
+        {
+          "element": "title",
+          "property": "data",
+          "source": "data.title",
+          "required": true
+        },
+        {
+          "element": "body",
+          "property": "data",
+          "source": "data.body",
+          "required": true
+        },
+        {
+          "element": "next",
+          "property": "data",
+          "source": "data.next",
+          "required": true
+        }
+      ]
+    }
+  },
+  "contents": {
+    "c-gcb-blouse-quiz": {
+      "id": "c-gcb-blouse-quiz",
+      "version": "1.0",
+      "data": {
+        "hint": "Смотри на конструкцию изделия в целом.",
+        "next": {
+          "action": "next",
+          "label": "Дальше"
+        },
+        "options": [
+          {
+            "id": "a",
+            "label": "Футболка"
+          },
+          {
+            "id": "b",
+            "label": "Рубашка"
+          },
+          {
+            "id": "c",
+            "label": "Блузка"
+          }
+        ],
+        "photo": {
+          "alt": "",
+          "src": "@s-gcb-blouse-quiz"
+        },
+        "prompt": "Какой категории соответствует изделие на фотографии?",
+        "title": {
+          "text": "Определи категорию"
+        }
+      }
+    },
+    "c-gcb-blouse-topic": {
+      "id": "c-gcb-blouse-topic",
+      "version": "1.0",
+      "data": {
+        "back": {
+          "action": "previous",
+          "label": "Назад"
+        },
+        "body": {
+          "markdown": "Блузка: оценивай совокупность конструктивных признаков, а не только ткань или цвет."
+        },
+        "hint": "Смотри на конструкцию изделия в целом.",
+        "next": {
+          "action": "next",
+          "label": "Проверим"
+        },
+        "photo": {
+          "alt": "Блузка",
+          "src": "@s-gcb-blouse"
+        },
+        "title": {
+          "text": "Блузка"
+        }
+      }
+    },
+    "c-gcb-shirt-quiz": {
+      "id": "c-gcb-shirt-quiz",
+      "version": "1.0",
+      "data": {
+        "hint": "Проверь воротник и застёжку.",
+        "next": {
+          "action": "next",
+          "label": "Дальше"
+        },
+        "options": [
+          {
+            "id": "a",
+            "label": "Футболка"
+          },
+          {
+            "id": "b",
+            "label": "Рубашка"
+          },
+          {
+            "id": "c",
+            "label": "Блузка"
+          }
+        ],
+        "photo": {
+          "alt": "",
+          "src": "@s-gcb-shirt-quiz"
+        },
+        "prompt": "Какой категории соответствует изделие на фотографии?",
+        "title": {
+          "text": "Определи категорию"
+        }
+      }
+    },
+    "c-gcb-shirt-topic": {
+      "id": "c-gcb-shirt-topic",
+      "version": "1.0",
+      "data": {
+        "back": {
+          "action": "previous",
+          "label": "Назад"
+        },
+        "body": {
+          "markdown": "Рубашка: ищи характерные признаки конструкции, например воротник и застёжку."
+        },
+        "hint": "Проверь воротник и застёжку.",
+        "next": {
+          "action": "next",
+          "label": "Проверим"
+        },
+        "photo": {
+          "alt": "Рубашка",
+          "src": "@s-gcb-shirt"
+        },
+        "title": {
+          "text": "Рубашка"
+        }
+      }
+    },
+    "c-gcb-summary": {
+      "id": "c-gcb-summary",
+      "version": "1.0",
+      "data": {
+        "body": {
+          "markdown": "Разобрали 3 формы. Продолжаем."
+        },
+        "done": {
+          "action": "finish_screen",
+          "label": "Завершить"
+        },
+        "title": {
+          "text": "Футболка, рубашка и блузка — итог"
+        }
+      }
+    },
+    "c-gcb-t-shirt-quiz": {
+      "id": "c-gcb-t-shirt-quiz",
+      "version": "1.0",
+      "data": {
+        "hint": "Начни с горловины и конструкции изделия.",
+        "next": {
+          "action": "next",
+          "label": "Дальше"
+        },
+        "options": [
+          {
+            "id": "a",
+            "label": "Футболка"
+          },
+          {
+            "id": "b",
+            "label": "Рубашка"
+          },
+          {
+            "id": "c",
+            "label": "Блузка"
+          }
+        ],
+        "photo": {
+          "alt": "",
+          "src": "@s-gcb-t-shirt-quiz"
+        },
+        "prompt": "Какой категории соответствует изделие на фотографии?",
+        "title": {
+          "text": "Определи категорию"
+        }
+      }
+    },
+    "c-gcb-t-shirt-topic": {
+      "id": "c-gcb-t-shirt-topic",
+      "version": "1.0",
+      "data": {
+        "back": {
+          "action": "previous",
+          "label": "Назад"
+        },
+        "body": {
+          "markdown": "Футболка: обращай внимание на конструкцию горловины, материал и способ обработки краёв."
+        },
+        "hint": "Начни с горловины и конструкции изделия.",
+        "next": {
+          "action": "next",
+          "label": "Проверим"
+        },
+        "photo": {
+          "alt": "Футболка",
+          "src": "@s-gcb-t-shirt"
+        },
+        "title": {
+          "text": "Футболка"
+        }
+      }
+    },
+    "c-gcb-welcome": {
+      "id": "c-gcb-welcome",
+      "version": "1.0",
+      "data": {
+        "body": {
+          "markdown": "Категорию одежды определяют по конструкции изделия и совокупности видимых признаков. Сначала выдели само изделие, затем рассмотри горловину, воротник, центральную часть переда, застёжку, рукава и другие конструктивные детали. Цвет, принт и длина рукава сами по себе не доказывают принадлежность к категории. Если важные детали скрыты, не делай уверенный вывод без достаточных оснований."
+        },
+        "next": {
+          "action": "next",
+          "label": "Начать"
+        },
+        "title": {
+          "text": "Определяем категорию изделия"
+        }
+      }
+    }
+  },
+  "exercises": {
+    "ex-gcb-blouse": {
+      "id": "ex-gcb-blouse",
+      "version": "1.0",
+      "type": "single_choice",
+      "operation": "identify",
+      "correctAnswer": "c"
+    },
+    "ex-gcb-shirt": {
+      "id": "ex-gcb-shirt",
+      "version": "1.0",
+      "type": "single_choice",
+      "operation": "identify",
+      "correctAnswer": "b"
+    },
+    "ex-gcb-t-shirt": {
+      "id": "ex-gcb-t-shirt",
+      "version": "1.0",
+      "type": "single_choice",
+      "operation": "identify",
+      "correctAnswer": "a"
+    }
+  },
+  "photo_slots": {
+    "s-gcb-blouse": {
+      "role": "lesson",
+      "code": "039",
+      "score_by": "person"
+    },
+    "s-gcb-blouse-quiz": {
+      "role": "lesson",
+      "code": "042",
+      "score_by": "person"
+    },
+    "s-gcb-shirt": {
+      "role": "lesson",
+      "code": "144",
+      "score_by": "person"
+    },
+    "s-gcb-shirt-quiz": {
+      "role": "lesson",
+      "code": "295",
+      "score_by": "person"
+    },
+    "s-gcb-t-shirt": {
+      "role": "lesson",
+      "code": "114",
+      "score_by": "person"
+    },
+    "s-gcb-t-shirt-quiz": {
+      "role": "lesson",
+      "code": "115",
+      "score_by": "person"
+    }
+  }
+}

@@ -1,0 +1,44 @@
+.learning-hint {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 16px;
+}
+
+.learning-hint__toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    align-self: flex-start;
+    padding: 10px 16px;
+    border: 1px solid var(--accent-soft-2);
+    background: var(--accent-soft);
+    color: var(--accent);
+    border-radius: 12px;
+    font: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.15s, border-color 0.15s;
+}
+
+.learning-hint__toggle:hover {
+    background: var(--accent-soft-2);
+    border-color: var(--accent);
+}
+
+.learning-hint__icon {
+    font-size: 14px;
+    line-height: 1;
+}
+
+.learning-hint__body {
+    padding: 14px 18px;
+    background: #fffaf5;
+    border: 1px solid var(--accent-soft-2);
+    border-radius: 12px;
+    font-size: 14px;
+    line-height: 1.55;
+    color: var(--ink-2);
+    white-space: pre-wrap;
+}

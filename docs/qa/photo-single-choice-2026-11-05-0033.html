@@ -1,0 +1,36 @@
+<!DOCTYPE html><html lang="ru"><head><meta charset="UTF-8"><title>PhotoSingleChoice E2E</title>
+<style>
+:root{--cream:#FBF8F5;--surface:#FFF;--powder:#F3E3E0;--plum:#5C3B46;--muted:#7A7175;--border:#EADFDC;}
+body{margin:0;background:var(--cream);font:15px/1.5 "Segoe UI",sans-serif;color:#2E292B}
+header{background:var(--surface);border-bottom:1px solid var(--border);padding:22px 32px}
+h1{font-family:Georgia,serif;font-weight:400;color:var(--plum);margin:0 0 6px}
+p{margin:0;color:var(--muted);font-size:13px}
+main{max-width:1000px;margin:0 auto;padding:22px 32px 60px}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:18px}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:14px}
+.card b{font-size:24px;color:#B77A86;font-family:Georgia,serif}
+table{width:100%;border-collapse:collapse;background:var(--surface);border:1px solid var(--border);border-radius:12px;overflow:hidden;font-size:13px}
+th{background:var(--powder);color:var(--plum);text-align:left;padding:9px 12px}
+td{padding:8px 12px;border-bottom:1px solid #F2EAE7;vertical-align:top}
+tr.pass td.st{color:#5F7A5C;font-weight:700}
+tr.fail td.st{color:#A05E5E;font-weight:700}
+tr.skip td.st{color:#8A6C3F;font-weight:700}
+tr.d td{padding:0 12px 8px}
+tr.d pre{margin:0;background:var(--cream);border-radius:8px;padding:8px;font-size:11px;white-space:pre-wrap;max-height:200px;overflow:auto}
+</style></head><body>
+<header><h1>PhotoSingleChoice — прогон</h1><p>2026-11-05 00:35 · курс dresses-topic-1-4</p></header>
+<main>
+<div class="cards">
+<div class="card"><b>1</b><div>PASS</div></div>
+<div class="card"><b>5</b><div>FAIL</div></div>
+<div class="card"><b>5</b><div>SKIP</div></div>
+</div>
+<table><thead><tr><th>Тест</th><th>Статус</th><th>Результат</th></tr></thead><tbody><tr class="pass"><td>1. Загрузка упражнения</td><td class="st">PASS</td><td>фото: 1, вариантов: 3, ошибок JS: 0</td></tr><tr class="d"><td colspan="3"><pre>{&quot;images&quot;: [{&quot;src&quot;: &quot;http://localhost:5173/media/clothing-described/train-00000-of-00004/017.jpg&quot;, &quot;w&quot;: 600}], &quot;options&quot;: [&quot;Цельное изделие для верхней и нижней частей тела&quot;, &quot;Обязательная длина до колена&quot;, &quot;Обязательно приталенный крой&quot;], &quot;errors&quot;: []}</pre></td></tr><tr class="fail"><td>2. Выбор варианта</td><td class="st">FAIL</td><td>optionId=b, attemptId=b1a72ff5-76c3-4403-888e-b4c436878d2a, отмечено=0</td></tr><tr class="d"><td colspan="3"><pre>{&quot;payload&quot;: {&quot;action&quot;: &quot;submit&quot;, &quot;clientRequestId&quot;: &quot;44fe9b29-22c5-4b33-b620-3ae256e4f3d9&quot;, &quot;elementId&quot;: &quot;task&quot;, &quot;optionId&quot;: &quot;b&quot;}, &quot;evaluation&quot;: {&quot;attemptId&quot;: &quot;b1a72ff5-76c3-4403-888e-b4c436878d2a&quot;, &quot;submittedAt&quot;: &quot;2026-11-04T21:34:11.4095446Z&quot;, &quot;exerciseId&quot;: &quot;q-dress-category&quot;, &quot;elementId&quot;: &quot;task&quot;, &quot;operation&quot;: &quot;recognize&quot;, &quot;skill&quot;: &quot;&quot;, &quot;answer&quot;: &quot;b&quot;, &quot;correct&quot;: false, &quot;result&quot;: &quot;wrong&quot;}}</pre></td></tr><tr class="fail"><td>3. Защита от двойной отправки</td><td class="st">FAIL</td><td>ошибка сценария</td></tr><tr class="d"><td colspan="3"><pre>Page.wait_for_selector: Timeout 10000ms exceeded.
+Call log:
+  - waiting for locator(&quot;text=Цельное изделие&quot;) to be visible
+</pre></td></tr><tr class="fail"><td>4. Ошибка сети и повторная отправка</td><td class="st">FAIL</td><td>ошибка сценария</td></tr><tr class="d"><td colspan="3"><pre>Locator.click: Timeout 30000ms exceeded.
+Call log:
+  - waiting for get_by_text(&quot;Далее&quot;, exact=True).first
+</pre></td></tr><tr class="skip"><td>5. Использование подсказок</td><td class="st">SKIP</td><td>в текущей сборке нет кнопки подсказки</td></tr><tr class="d"><td colspan="3"><pre>DOM не содержит элемента hint; behavior.allowHint не отображается в интерфейсе</pre></td></tr><tr class="skip"><td>6. Повторная попытка</td><td class="st">SKIP</td><td>нет явного действия «повторить»</td></tr><tr class="d"><td colspan="3"><pre>Повторный вход возможен только перезагрузкой курса; отдельного retry-контрола нет</pre></td></tr><tr class="fail"><td>10. Корректность телеметрии</td><td class="st">FAIL</td><td>метрик найдено 0 из 10</td></tr><tr class="d"><td colspan="3"><pre>есть: 
+нет: first_response_time_ms, decision_time_ms, attempt_duration_ms, answer_changes, selection_sequence, focus_change_count, hint_usage_count, clientAttemptId, serverAttemptId, correctness</pre></td></tr><tr class="fail"><td>11. Сохранение после перезагрузки</td><td class="st">FAIL</td><td>курс восстановлен: False</td></tr><tr class="d"><td colspan="3"><pre></pre></td></tr><tr class="skip"><td>7. Изменение количества вариантов</td><td class="st">SKIP</td><td>нет API для обновления конфигурации на лету</td></tr><tr class="d"><td colspan="3"><pre>Варианты приходят в screen.elements[].task.options из course config; обновление требует пересборки bundle</pre></td></tr><tr class="skip"><td>8. Изменение behavior на лету</td><td class="st">SKIP</td><td>нет канала доставки обновления behavior</td></tr><tr class="d"><td colspan="3"><pre>behavior читается из конфига курса при сборке; runtime не принимает patch</pre></td></tr><tr class="skip"><td>9. Замена изображения и вариантов</td><td class="st">SKIP</td><td>см. п.7</td></tr><tr class="d"><td colspan="3"><pre>Изображение задаётся photo slot и резолвится при открытии юнита</pre></td></tr></tbody></table>
+</main></body></html>

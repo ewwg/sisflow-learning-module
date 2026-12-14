@@ -1,0 +1,30 @@
+.learning-assessment {
+    width: min(100% - 32px, 960px);
+    margin: 12px auto 0;
+    padding: 12px 16px;
+    border: 1px solid var(--lp-border, #e5e7eb);
+    border-radius: 12px;
+    background: var(--lp-card, #fff);
+}
+.learning-assessment__heading,
+.learning-assessment__row {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 12px;
+}
+.learning-assessment__heading { font-size: 14px; }
+.learning-assessment__heading span,
+.learning-assessment__meta,
+.learning-assessment__note { color: var(--lp-muted, #6b7280); font-size: 12px; }
+.learning-assessment__items { display: grid; gap: 10px; margin-top: 10px; }
+.learning-assessment__row { font-size: 13px; }
+.learning-assessment__row strong { font-weight: 600; white-space: nowrap; }
+.learning-assessment__meta { margin-top: 3px; }
+.learning-assessment__track { height: 5px; margin-top: 5px; overflow: hidden; border-radius: 5px; background: #e5e7eb; }
+.learning-assessment__fill { height: 100%; border-radius: inherit; background: #64748b; }
+.learning-assessment__note { margin: 10px 0 0; line-height: 1.4; }
+@media (max-width: 560px) {
+    .learning-assessment { width: calc(100% - 20px); padding: 10px 12px; }
+    .learning-assessment__row { align-items: flex-start; flex-direction: column; gap: 2px; }
+}

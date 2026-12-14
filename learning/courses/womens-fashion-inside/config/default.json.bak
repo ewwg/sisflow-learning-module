@@ -1,0 +1,1853 @@
+{
+    "course": {
+        "id": "womens-fashion-inside",
+        "version": "1.0",
+        "title": "Женская мода изнутри",
+        "entry": "m1-01",
+        "units": [
+
+            {
+                "id": "m1-01",
+                "type": "welcome",
+                "screen": "screen-welcome",
+                "content": "m1-welcome",
+                "next": "m1-02"
+            },
+            {
+                "id": "m1-02",
+                "type": "topic",
+                "screen": "screen-topic",
+                "content": "m1-method",
+                "next": "m1-03"
+            },
+            {
+                "id": "m1-03",
+                "type": "topic",
+                "screen": "screen-topic",
+                "content": "m1-levels",
+                "next": "m1-04"
+            },
+            {
+                "id": "m1-04",
+                "type": "exercise",
+                "screen": "screen-exercise",
+                "content": "m1-quiz-1",
+                "exercise": "m1-ex-1",
+                "onCorrect": "m1-05",
+                "onWrong": "m1-02"
+            },
+                        {
+                "id": "u-mc",
+                "type": "exercise",
+                "screen": "scr-multi",
+                "content": "c-multi-1",
+                "exercise": "ex-mc-1",
+                "next": "m2-02",
+                "onCorrect": "m2-06",
+                "onWrong": "m3-04"
+            },
+            {
+                "id": "m1-05",
+                "type": "summary",
+                "screen": "screen-summary",
+                "content": "m1-summary",
+                "next": "m2-01"
+            },
+            {
+                "id": "m2-01",
+                "type": "welcome",
+                "screen": "screen-welcome",
+                "content": "m2-welcome",
+                "next": "m2-02"
+            },
+            {
+                "id": "m2-02",
+                "type": "topic",
+                "screen": "screen-topic",
+                "content": "m2-skirts",
+                "next": "m2-03"
+            },
+            {
+                "id": "m2-03",
+                "type": "exercise",
+                "screen": "screen-exercise",
+                "content": "m2-quiz-1",
+                "exercise": "m2-ex-1",
+                "onCorrect": "m2-04",
+                "onWrong": "m2-02"
+            },
+            {
+                "id": "m2-04",
+                "type": "topic",
+                "screen": "screen-topic",
+                "content": "m2-other",
+                "next": "m2-05"
+            },
+            {
+                "id": "m2-05",
+                "type": "exercise",
+                "screen": "screen-exercise",
+                "content": "m2-quiz-2",
+                "exercise": "m2-ex-2",
+                "onCorrect": "m2-06",
+                "onWrong": "m2-04"
+            },
+            {
+                "id": "m2-06",
+                "type": "summary",
+                "screen": "screen-summary",
+                "content": "m2-summary",
+                "next": "m3-01"
+            },
+            {
+                "id": "m3-01",
+                "type": "welcome",
+                "screen": "screen-welcome",
+                "content": "m3-welcome",
+                "next": "m3-02"
+            },
+            {
+                "id": "m3-02",
+                "type": "topic",
+                "screen": "screen-topic",
+                "content": "m3-fabrics",
+                "next": "m3-03"
+            },
+            {
+                "id": "m3-03",
+                "type": "exercise",
+                "screen": "screen-exercise",
+                "content": "m3-quiz-1",
+                "exercise": "m3-ex-1",
+                "onCorrect": "m3-04",
+                "onWrong": "m3-02"
+            },
+            {
+                "id": "m3-04",
+                "type": "topic",
+                "screen": "screen-topic",
+                "content": "m3-color",
+                "next": "m3-05"
+            },
+            {
+                "id": "m3-05",
+                "type": "topic",
+                "screen": "screen-topic",
+                "content": "m3-surface",
+                "next": "m3-06"
+            },
+            {
+                "id": "m3-06",
+                "type": "exercise",
+                "screen": "screen-exercise",
+                "content": "m3-quiz-2",
+                "exercise": "m3-ex-2",
+                "onCorrect": "m3-07",
+                "onWrong": "m3-04"
+            },
+            {
+                "id": "m3-07",
+                "type": "summary",
+                "screen": "screen-summary",
+                "content": "m3-summary",
+                "next": "m4-01"
+            },
+            {
+                "id": "m4-01",
+                "type": "welcome",
+                "screen": "screen-welcome",
+                "content": "m4-welcome",
+                "next": "m4-02"
+            },
+            {
+                "id": "m4-02",
+                "type": "topic",
+                "screen": "screen-topic",
+                "content": "m4-construct",
+                "next": "m4-03"
+            },
+            {
+                "id": "m4-03",
+                "type": "topic",
+                "screen": "screen-topic",
+                "content": "m4-fit",
+                "next": "m4-04"
+            },
+            {
+                "id": "m4-04",
+                "type": "exercise",
+                "screen": "screen-exercise",
+                "content": "m4-quiz-1",
+                "exercise": "m4-ex-1",
+                "onCorrect": "m4-05",
+                "onWrong": "m4-02"
+            },
+            {
+                "id": "m4-05",
+                "type": "topic",
+                "screen": "screen-topic",
+                "content": "m4-size",
+                "next": "m4-06"
+            },
+            {
+                "id": "m4-06",
+                "type": "exercise",
+                "screen": "screen-exercise",
+                "content": "m4-quiz-2",
+                "exercise": "m4-ex-2",
+                "onCorrect": "m4-07",
+                "onWrong": "m4-05"
+            },
+            {
+                "id": "m4-07",
+                "type": "summary",
+                "screen": "screen-summary",
+                "content": "m4-summary",
+                "next": "m5-01"
+            },
+            {
+                "id": "m5-01",
+                "type": "welcome",
+                "screen": "screen-welcome",
+                "content": "m5-welcome",
+                "next": "m5-02"
+            },
+            {
+                "id": "m5-02",
+                "type": "topic",
+                "screen": "screen-topic",
+                "content": "m5-styles",
+                "next": "m5-03"
+            },
+            {
+                "id": "m5-03",
+                "type": "exercise",
+                "screen": "screen-exercise",
+                "content": "m5-quiz-1",
+                "exercise": "m5-ex-1",
+                "onCorrect": "m5-04",
+                "onWrong": "m5-02"
+            },
+            {
+                "id": "m5-04",
+                "type": "topic",
+                "screen": "screen-topic",
+                "content": "m5-codes",
+                "next": "m5-05"
+            },
+            {
+                "id": "m5-05",
+                "type": "topic",
+                "screen": "screen-topic",
+                "content": "m5-body",
+                "next": "m5-06"
+            },
+            {
+                "id": "m5-06",
+                "type": "exercise",
+                "screen": "screen-exercise",
+                "content": "m5-quiz-2",
+                "exercise": "m5-ex-2",
+                "onCorrect": "m5-07",
+                "onWrong": "m5-04"
+            },
+            {
+                "id": "m5-07",
+                "type": "summary",
+                "screen": "screen-summary",
+                "content": "m5-summary",
+                "next": "m6-01"
+            },
+            {
+                "id": "m6-01",
+                "type": "welcome",
+                "screen": "screen-welcome",
+                "content": "m6-welcome",
+                "next": "m6-02"
+            },
+            {
+                "id": "m6-02",
+                "type": "topic",
+                "screen": "screen-topic",
+                "content": "m6-1900",
+                "next": "m6-03"
+            },
+            {
+                "id": "m6-03",
+                "type": "topic",
+                "screen": "screen-topic",
+                "content": "m6-newlook",
+                "next": "m6-04"
+            },
+            {
+                "id": "m6-04",
+                "type": "exercise",
+                "screen": "screen-exercise",
+                "content": "m6-quiz-1",
+                "exercise": "m6-ex-1",
+                "onCorrect": "m6-05",
+                "onWrong": "m6-03"
+            },
+            {
+                "id": "m6-05",
+                "type": "topic",
+                "screen": "screen-topic",
+                "content": "m6-mini",
+                "next": "m6-06"
+            },
+            {
+                "id": "m6-06",
+                "type": "topic",
+                "screen": "screen-topic",
+                "content": "m6-today",
+                "next": "m6-07"
+            },
+            {
+                "id": "m6-07",
+                "type": "exercise",
+                "screen": "screen-exercise",
+                "content": "m6-quiz-2",
+                "exercise": "m6-ex-2",
+                "onCorrect": "m6-08",
+                "onWrong": "m6-05"
+            },
+            {
+                "id": "m6-08",
+                "type": "summary",
+                "screen": "screen-summary",
+                "content": "m6-summary",
+                "next": "m7-01"
+            },
+            {
+                "id": "m7-01",
+                "type": "welcome",
+                "screen": "screen-welcome",
+                "content": "m7-welcome",
+                "next": "m7-02"
+            },
+            {
+                "id": "m7-02",
+                "type": "topic",
+                "screen": "screen-topic",
+                "content": "m7-scene",
+                "next": "m7-03"
+            },
+            {
+                "id": "m7-03",
+                "type": "exercise",
+                "screen": "screen-exercise",
+                "content": "m7-quiz-1",
+                "exercise": "m7-ex-1",
+                "onCorrect": "m7-04",
+                "onWrong": "m7-02"
+            },
+            {
+                "id": "m7-04",
+                "type": "topic",
+                "screen": "screen-topic",
+                "content": "m7-light",
+                "next": "m7-05"
+            },
+            {
+                "id": "m7-05",
+                "type": "summary",
+                "screen": "screen-summary",
+                "content": "m7-summary",
+                "next": "m8-01"
+            },
+            {
+                "id": "m8-01",
+                "type": "welcome",
+                "screen": "screen-welcome",
+                "content": "m8-welcome",
+                "next": "m8-02"
+            },
+            {
+                "id": "m8-02",
+                "type": "topic",
+                "screen": "screen-topic",
+                "content": "m8-language",
+                "next": "m8-03"
+            },
+            {
+                "id": "m8-03",
+                "type": "topic",
+                "screen": "screen-topic",
+                "content": "m8-shopping",
+                "next": "m8-04"
+            },
+            {
+                "id": "m8-04",
+                "type": "exercise",
+                "screen": "screen-exercise",
+                "content": "m8-quiz-1",
+                "exercise": "m8-ex-1",
+                "onCorrect": "m8-05",
+                "onWrong": "m8-03"
+            },
+            {
+                "id": "m8-05",
+                "type": "topic",
+                "screen": "screen-topic",
+                "content": "m8-gifts",
+                "next": "m8-06"
+            },
+            {
+                "id": "m8-06",
+                "type": "topic",
+                "screen": "screen-topic",
+                "content": "m8-care",
+                "next": "m8-07"
+            },
+            {
+                "id": "m8-07",
+                "type": "summary",
+                "screen": "screen-summary",
+                "content": "m8-summary",
+                "next": "exam-01"
+            },
+            {
+                "id": "exam-01",
+                "type": "welcome",
+                "screen": "screen-welcome",
+                "content": "exam-welcome",
+                "next": "exam-02"
+            },
+            {
+                "id": "exam-02",
+                "type": "exercise",
+                "screen": "screen-exercise",
+                "content": "exam-quiz-1",
+                "exercise": "exam-ex-1",
+                "onCorrect": "exam-03",
+                "onWrong": "exam-01"
+            },
+            {
+                "id": "exam-03",
+                "type": "exercise",
+                "screen": "screen-exercise",
+                "content": "exam-quiz-2",
+                "exercise": "exam-ex-2",
+                "onCorrect": "exam-04",
+                "onWrong": "exam-02"
+            },
+            {
+                "id": "exam-04",
+                "type": "summary",
+                "screen": "screen-summary",
+                "content": "exam-summary",
+                "next": null
+            }
+        ]
+    },
+    "screens": {
+        "screen-welcome": {
+            "id": "screen-welcome",
+            "version": "1.0",
+            "layout": {
+                "type": "stack",
+                "direction": "column",
+                "gap": "20px"
+            },
+            "elements": [
+                {
+                    "id": "title",
+                    "type": "heading",
+                    "props": {
+                        "level": 1
+                    }
+                },
+                {
+                    "id": "body",
+                    "type": "text"
+                },
+                {
+                    "id": "next",
+                    "type": "button",
+                    "props": {
+                        "variant": "primary"
+                    }
+                }
+            ],
+            "bindings": [
+                {
+                    "element": "title",
+                    "property": "text",
+                    "source": "data.title",
+                    "required": true
+                },
+                {
+                    "element": "body",
+                    "property": "markdown",
+                    "source": "data.text",
+                    "required": true
+                },
+                {
+                    "element": "next",
+                    "property": "label",
+                    "source": "data.buttonLabel",
+                    "default": "Продолжить"
+                },
+                {
+                    "element": "next",
+                    "property": "action",
+                    "source": "data.buttonAction",
+                    "default": "next"
+                }
+            ]
+        },
+        "scr-multi": {
+  "id": "scr-multi",
+  "version": "1.0",
+  "layout": { "type": "stack", "direction": "column", "gap": "18px" },
+  "elements": [
+    { "id": "title", "type": "heading",       "props": { "level": 2 } },
+    { "id": "task",  "type": "multi_choice" },
+    { "id": "next",  "type": "button",        "props": { "variant": "primary" } }
+  ],
+  "bindings": [
+    { "element": "title", "property": "text",    "source": "data.title",       "required": true },
+    { "element": "task",  "property": "prompt",  "source": "data.prompt",      "required": true },
+    { "element": "task",  "property": "options", "source": "data.options",     "required": true },
+    { "element": "task",  "property": "hint",    "source": "data.hint" },
+    { "element": "next",  "property": "label",   "source": "data.nextLabel",   "default": "Дальше" },
+    { "element": "next",  "property": "action",  "source": "data.nextAction",  "default": "next" }
+  ]
+},
+        "screen-topic": {
+            "id": "screen-topic",
+            "version": "1.0",
+            "layout": {
+                "type": "stack",
+                "direction": "column",
+                "gap": "18px"
+            },
+            "elements": [
+                {
+                    "id": "title",
+                    "type": "heading",
+                    "props": {
+                        "level": 1
+                    }
+                },
+                {
+                    "id": "photo",
+                    "type": "image",
+                    "props": {
+                        "aspect": "landscape",
+                        "rounded": true
+                    }
+                },
+                {
+                    "id": "body",
+                    "type": "text"
+                },
+                {
+                    "id": "back",
+                    "type": "button",
+                    "props": {
+                        "variant": "ghost"
+                    }
+                },
+                {
+                    "id": "next",
+                    "type": "button",
+                    "props": {
+                        "variant": "primary"
+                    }
+                }
+            ],
+            "bindings": [
+                {
+                    "element": "title",
+                    "property": "text",
+                    "source": "data.title",
+                    "required": true
+                },
+                {
+                    "element": "photo",
+                    "property": "src",
+                    "source": "data.photo",
+                    "required": true
+                },
+                {
+                    "element": "photo",
+                    "property": "alt",
+                    "source": "data.photoAlt",
+                    "default": ""
+                },
+                {
+                    "element": "photo",
+                    "property": "caption",
+                    "source": "data.photoCaption"
+                },
+                {
+                    "element": "body",
+                    "property": "markdown",
+                    "source": "data.markdown",
+                    "required": true
+                },
+                {
+                    "element": "back",
+                    "property": "label",
+                    "source": "data.backLabel",
+                    "default": "Назад"
+                },
+                {
+                    "element": "back",
+                    "property": "action",
+                    "source": "data.backAction",
+                    "default": "previous"
+                },
+                {
+                    "element": "next",
+                    "property": "label",
+                    "source": "data.nextLabel",
+                    "default": "Дальше"
+                },
+                {
+                    "element": "next",
+                    "property": "action",
+                    "source": "data.nextAction",
+                    "default": "next"
+                }
+            ]
+        },
+        "screen-exercise": {
+            "id": "screen-exercise",
+            "version": "1.0",
+            "layout": {
+                "type": "stack",
+                "direction": "column",
+                "gap": "18px"
+            },
+            "elements": [
+                {
+                    "id": "title",
+                    "type": "heading",
+                    "props": {
+                        "level": 2
+                    }
+                },
+                {
+                    "id": "task",
+                    "type": "single_choice"
+                },
+                {
+                    "id": "next",
+                    "type": "button",
+                    "props": {
+                        "variant": "primary"
+                    }
+                }
+            ],
+            "bindings": [
+                {
+                    "element": "title",
+                    "property": "text",
+                    "source": "data.title",
+                    "required": true
+                },
+                {
+                    "element": "task",
+                    "property": "prompt",
+                    "source": "data.prompt",
+                    "required": true
+                },
+                {
+                    "element": "task",
+                    "property": "options",
+                    "source": "data.options",
+                    "required": true
+                },
+                {
+                    "element": "task",
+                    "property": "hint",
+                    "source": "data.hint"
+                },
+                {
+                    "element": "next",
+                    "property": "label",
+                    "source": "data.nextLabel",
+                    "default": "Дальше"
+                },
+                {
+                    "element": "next",
+                    "property": "action",
+                    "source": "data.nextAction",
+                    "default": "next"
+                }
+            ]
+        },
+        "screen-summary": {
+            "id": "screen-summary",
+            "version": "1.0",
+            "layout": {
+                "type": "stack",
+                "direction": "column",
+                "align": "center",
+                "gap": "18px"
+            },
+            "elements": [
+                {
+                    "id": "title",
+                    "type": "heading",
+                    "props": {
+                        "level": 1
+                    }
+                },
+                {
+                    "id": "body",
+                    "type": "text"
+                },
+                {
+                    "id": "done",
+                    "type": "button",
+                    "props": {
+                        "variant": "primary"
+                    }
+                }
+            ],
+            "bindings": [
+                {
+                    "element": "title",
+                    "property": "text",
+                    "source": "data.title",
+                    "required": true
+                },
+                {
+                    "element": "body",
+                    "property": "markdown",
+                    "source": "data.text",
+                    "required": true
+                },
+                {
+                    "element": "done",
+                    "property": "label",
+                    "source": "data.buttonLabel",
+                    "default": "Дальше"
+                },
+                {
+                    "element": "done",
+                    "property": "action",
+                    "source": "data.buttonAction",
+                    "default": "next"
+                }
+            ]
+        }
+    },
+    "contents": {
+        "m1-welcome": {
+            "id": "m1-welcome",
+            "version": "1.0",
+            "data": {
+                "title": "Модуль 1. Рамка: как смотреть и о чём говорить",
+                "text": "День 1 · 1,5 ч · 2 занятия\n\nМодуль закладывает метод всего курса: сначала — как смотреть, потом — как называть, и только потом — как объяснять. Без этого фундамента остальные модули превращаются в набор терминов без адресата.",
+                "buttonLabel": "Начать модуль"
+            }
+        },
+        "m1-method": {
+            "id": "m1-method",
+            "version": "1.0",
+            "data": {
+                "title": "Метод: смотреть — называть — объяснять",
+                "markdown": "Всё обучение построено на одном цикле: **смотреть — называть — объяснять**.\n\nСначала вы описываете признак фактами: «юбка расширяется книзу, складки жёсткие, свет ложится матово». Затем даёте ему имя из словаря моды: «плиссе». И только потом делаете вывод о стиле или поводе.\n\nПравило курса: **сначала факты, потом термины, потом вывод**.",
+                "photo": "@m1-method",
+                "photoAlt": "Пример фото из корпуса",
+                "photoCaption": "Разбираем вещь по признакам",
+                "nextLabel": "Три уровня описания"
+            }
+        },
+        "c-multi-1": {
+  "id": "c-multi-1",
+  "version": "1.0",
+  "data": {
+    "title": "Признаки casual",
+    "prompt": "Выбери все признаки, которые говорят о стиле casual.",
+    "options": [
+      { "id": "a", "label": "Деним и карманы" },
+      { "id": "b", "label": "Люрекс и пайетки" },
+      { "id": "c", "label": "Утилитарные складки" },
+      { "id": "d", "label": "Свободный крой" }
+    ],
+    "hint": "Вспомни, что casual — это повседневное.",
+    "nextLabel": "Дальше"
+  }
+},
+        "m1-levels": {
+            "id": "m1-levels",
+            "version": "1.0",
+            "data": {
+                "title": "Три уровня описания",
+                "markdown": "Любую вещь можно описать на трёх уровнях.\n\n**1. Вещь.** Сама юбка: тип, силуэт, ткань, конструкция.\n\n**2. Комплект.** Как вещь работает вместе с верхом, обувью, сумкой.\n\n**3. Образ.** Что всё вместе сообщает о поводе и человеке.\n\nМы всегда идём по уровням снизу вверх. Нельзя сделать вывод об образе, не разобрав вещь.\n\nВторой камень фундамента — **уважительная лексика**. Говорим о вещи, а не о теле. Оцениваем посадку, а не фигуру.",
+                "photo": "@m1-levels",
+                "photoAlt": "Иллюстрация к теме",
+                "nextLabel": "Проверить себя"
+            }
+        },
+        "m1-quiz-1": {
+            "id": "m1-quiz-1",
+            "version": "1.0",
+            "data": {
+                "title": "Проверка модуля 1",
+                "prompt": "Ты описываешь юбку и первым делом говоришь: «мне кажется, она элегантная». Что нарушено?",
+                "options": [
+                    {
+                        "id": "a",
+                        "label": "Ничего, оценка — это нормально"
+                    },
+                    {
+                        "id": "b",
+                        "label": "Пропущен шаг «факты»: сразу вывод без признаков"
+                    },
+                    {
+                        "id": "c",
+                        "label": "Слишком короткое описание"
+                    }
+                ],
+                "hint": "Вспомни правило курса: сначала — признак, потом — имя, потом — вывод.",
+                "nextLabel": "К итогу модуля"
+            }
+        },
+        "m1-summary": {
+            "id": "m1-summary",
+            "version": "1.0",
+            "data": {
+                "title": "Модуль 1 пройден",
+                "text": "Ты освоил метод курса: цикл «смотреть — называть — объяснять», три уровня описания и правило уважительной лексики.\n\nДальше — алфавит гардероба: типы вещей от юбок до сумок.",
+                "buttonLabel": "К модулю 2"
+            }
+        },
+        "m2-welcome": {
+            "id": "m2-welcome",
+            "version": "1.0",
+            "data": {
+                "title": "Модуль 2. Алфавит гардероба",
+                "text": "Дни 2–3 · 4 ч · 4 занятия\n\nУчимся безошибочно называть тип вещи. Юбки — идеальный тренажёр: корпус из девяти мини-юбок показывает весь разброс решений при одном типе изделия.",
+                "buttonLabel": "Начать модуль"
+            }
+        },
+        "m2-skirts": {
+            "id": "m2-skirts",
+            "version": "1.0",
+            "data": {
+                "title": "Юбки: полный словарь семейства",
+                "markdown": "Классификация юбок идёт по трём осям.\n\n**Длина.** Мини — выше середины бедра. Миди — до середины икры. Макси — до щиколотки.\n\n**Силуэт.** Карандаш — прямо по фигуре. A-line (трапеция) — расширяется книзу. Солнце — круглая юбка с фалдами. Колокол — расширение начинается от талии.\n\n**Конструктив.** Плиссе — мелкие регулярные складки. Волан — полоса ткани, добавляющая объём по низу. Карманы — маркер утилитарности.\n\nЭти три оси переносятся на все остальные типы одежды.",
+                "photo": "@m2-skirts",
+                "photoAlt": "Иллюстрация к теме",
+                "nextLabel": "Проверка"
+            }
+        },
+        "m2-quiz-1": {
+            "id": "m2-quiz-1",
+            "version": "1.0",
+            "data": {
+                "title": "Проверка: юбки",
+                "prompt": "Юбка расширяется от талии плавным конусом. Длина — до середины икры. Как назвать её силуэт?",
+                "options": [
+                    {
+                        "id": "a",
+                        "label": "Карандаш"
+                    },
+                    {
+                        "id": "b",
+                        "label": "A-line (трапеция)"
+                    },
+                    {
+                        "id": "c",
+                        "label": "Солнце"
+                    }
+                ],
+                "hint": "Плавное расширение книзу без фалд — это трапеция.",
+                "nextLabel": "Дальше"
+            }
+        },
+        "m2-other": {
+            "id": "m2-other",
+            "version": "1.0",
+            "data": {
+                "title": "Платья, верх, верхняя одежда, обувь",
+                "markdown": "**Платья.** Футляр — прямое, повторяет фигуру. Рубашка — со сквозной застёжкой на пуговицы. Слип — тонкие бретели, сатин. Сарафан — без рукавов и без бретелей.\n\n**Верх.** Блузка отличается от рубашки мягкостью и посадкой по плечу. Топ — узкая майка. Камисоль — тонкая бретель. Боди — как купальник, но снизу застёжка.\n\n**Верхняя одежда.** Пальто, тренч, блейзер, куртка.\n\n**Обувь и сумки.** Лодочки, балетки, лоферы, ботильоны. Структурированная сумка — для работы, клатч — для вечера.",
+                "photo": "@m2-other",
+                "photoAlt": "Иллюстрация к теме",
+                "nextLabel": "Проверка"
+            }
+        },
+        "m2-quiz-2": {
+            "id": "m2-quiz-2",
+            "version": "1.0",
+            "data": {
+                "title": "Проверка: остальное",
+                "prompt": "Чем блузка отличается от рубашки?",
+                "options": [
+                    {
+                        "id": "a",
+                        "label": "Тканью — блузка всегда шёлковая"
+                    },
+                    {
+                        "id": "b",
+                        "label": "Мягкостью посадки по плечу и отсутствием жёсткой застёжки"
+                    },
+                    {
+                        "id": "c",
+                        "label": "Длиной рукава"
+                    }
+                ],
+                "hint": "Рубашка идёт от мужского кроя, блузка — от лёгкого, мягкого.",
+                "nextLabel": "К итогу модуля"
+            }
+        },
+        "m2-summary": {
+            "id": "m2-summary",
+            "version": "1.0",
+            "data": {
+                "title": "Модуль 2 пройден",
+                "text": "Ты освоил алфавит гардероба: юбки, платья, верх, низ, верхняя одежда, обувь, сумки. Умеешь называть тип вещи по трём осям.\n\nДальше — что вещь сделана из чего.",
+                "buttonLabel": "К модулю 3"
+            }
+        },
+        "m3-welcome": {
+            "id": "m3-welcome",
+            "version": "1.0",
+            "data": {
+                "title": "Модуль 3. Ткань, цвет, поверхность",
+                "text": "Дни 4–5 · 3,8 ч · 4 занятия\n\nТкань определяет и внешний вид вещи, и её поведение на теле. Девять мини-юбок корпуса дают девять разных материалов при одном типе изделия.",
+                "buttonLabel": "Начать модуль"
+            }
+        },
+        "m3-fabrics": {
+            "id": "m3-fabrics",
+            "version": "1.0",
+            "data": {
+                "title": "Ткани: базовые и декоративные",
+                "markdown": "Для каждого материала осваивается формула: **название + три свойства** — вес, растяжимость, жёсткость.\n\n**Базовые.** Деним — плотный хлопок, почти не тянется. Джерси — трикотаж, тянется. Плотный хлопок — держит форму. Кожа и эко-кожа — отличаются по блику.\n\n**Декоративные.** Кружево — ажурное, полупрозрачное. Глазеты — ажурная вышивка по хлопку. Пайетки — блестящие пластины. Люрекс — металлическая нить в трикотаже. Плиссе — не ткань, а обработка складок.",
+                "photo": "@m3-fabrics",
+                "photoAlt": "Иллюстрация к теме",
+                "nextLabel": "Проверка"
+            }
+        },
+        "m3-quiz-1": {
+            "id": "m3-quiz-1",
+            "version": "1.0",
+            "data": {
+                "title": "Проверка: ткани",
+                "prompt": "Юбка тянется, ложится мягкими волнами, матовая. Что это скорее всего?",
+                "options": [
+                    {
+                        "id": "a",
+                        "label": "Деним"
+                    },
+                    {
+                        "id": "b",
+                        "label": "Джерси (трикотаж)"
+                    },
+                    {
+                        "id": "c",
+                        "label": "Кожа"
+                    }
+                ],
+                "hint": "Растяжимость + мягкая драпировка — это трикотаж.",
+                "nextLabel": "Дальше"
+            }
+        },
+        "m3-color": {
+            "id": "m3-color",
+            "version": "1.0",
+            "data": {
+                "title": "Цвет: четыре оси",
+                "markdown": "Цвет описывается по четырём осям.\n\n**Температура** — тёплый или холодный. Пыльно-розовый — тёплый, пудровый — холодный.\n\n**Глубина** — светлый, средний, тёмный. Слоновая кость светлее чистого белого.\n\n**Насыщенность** — чистый цвет или приглушённый. Кобальт насыщенный, серо-голубой — нет.\n\n**Яркость** — как много света отражает.\n\nТочное имя оттенка опирается на все четыре оси. «Розовый» — не имя.",
+                "photo": "@m3-color",
+                "photoAlt": "Иллюстрация к теме",
+                "nextLabel": "Поверхность"
+            }
+        },
+        "m3-surface": {
+            "id": "m3-surface",
+            "version": "1.0",
+            "data": {
+                "title": "Поверхность: прозрачность, блеск, принт против фактуры",
+                "markdown": "**Прозрачность.** `opaque` — непрозрачное полотно. `semi_sheer` — полупрозрачное (кружево, глазеты).\n\n**Блеск.** `matte` — матовый, свет рассеивается. `metallic` — металлический, россыпь мелких искр. `glossy` — глянцевый, длинные полосы света.\n\n**Принт против фактуры.** Принт — узор напечатан поверх полотна. Фактура — узор создан самой структурой ткани. Критерий один: **напечатан или соткан**.",
+                "photo": "@m3-surface",
+                "photoAlt": "Иллюстрация к теме",
+                "nextLabel": "Проверка"
+            }
+        },
+        "m3-quiz-2": {
+            "id": "m3-quiz-2",
+            "version": "1.0",
+            "data": {
+                "title": "Проверка: поверхность",
+                "prompt": "По полотну идут длинные узкие полосы света вдоль складок. Какой класс блеска?",
+                "options": [
+                    {
+                        "id": "a",
+                        "label": "Matte"
+                    },
+                    {
+                        "id": "b",
+                        "label": "Metallic"
+                    },
+                    {
+                        "id": "c",
+                        "label": "Glossy"
+                    }
+                ],
+                "hint": "Длинные полосы — растянутый блик. Металлик даёт искры, а не полосы.",
+                "nextLabel": "К итогу модуля"
+            }
+        },
+        "m3-summary": {
+            "id": "m3-summary",
+            "version": "1.0",
+            "data": {
+                "title": "Модуль 3 пройден",
+                "text": "Ты умеешь описывать материал формулой «название + три свойства», называть цвет по четырём осям и различать прозрачность, блеск и принт против фактуры.\n\nДальше — как вещь собрана и как она встречает фигуру.",
+                "buttonLabel": "К модулю 4"
+            }
+        },
+        "m4-welcome": {
+            "id": "m4-welcome",
+            "version": "1.0",
+            "data": {
+                "title": "Модуль 4. Конструкция, посадка, размер",
+                "text": "Дни 6–7 · 3,7 ч · 4 занятия\n\nКонструкция — то, как вещь собрана. Посадка — то, как она встречает фигуру. Размер — начало разговора о посадке, а не его конец.",
+                "buttonLabel": "Начать модуль"
+            }
+        },
+        "m4-construct": {
+            "id": "m4-construct",
+            "version": "1.0",
+            "data": {
+                "title": "Конструкция как система решений",
+                "markdown": "Конструкция — это пояс, подол, швы, складки, карманы, застёжки, подкладка.\n\n**Источник линий.** Складки и швы создают линию конструкцией. Кружево и оборки — декором. Край мягкого клёша — просто контуром формы.\n\n**Правило.** Если линия держится сама (складка заложена, шов прошит) — конструкция. Если линия навешена сверху — декор.\n\nПорядок описания: **талия — подол — швы — застёжка — подкладка**.",
+                "photo": "@m4-construct",
+                "photoAlt": "Иллюстрация к теме",
+                "nextLabel": "Посадка"
+            }
+        },
+        "m4-fit": {
+            "id": "m4-fit",
+            "version": "1.0",
+            "data": {
+                "title": "Посадка и силуэт",
+                "markdown": "Три уровня посадки.\n\n**Bodycon** — плотно по телу. **Fitted** — по фигуре, но с воздухом. **Relaxed** — свободно, мягко.\n\nПосадка и силуэт — **разные вещи**. Силуэт — форма, которую создаёт вещь. Посадка — как эта форма сидит на конкретном человеке.\n\nСтрейч меняет посадку: юбка bodycon из джерси сядет по фигуре, из плотного денима — будет теснее.\n\nО посадке говорим про вещь, не про фигуру.",
+                "photo": "@m4-fit",
+                "photoAlt": "Иллюстрация к теме",
+                "nextLabel": "Проверка"
+            }
+        },
+        "m4-quiz-1": {
+            "id": "m4-quiz-1",
+            "version": "1.0",
+            "data": {
+                "title": "Проверка: конструкция и посадка",
+                "prompt": "Юбка из плотного денима и такая же по крою из джерси. Что различает их посадка?",
+                "options": [
+                    {
+                        "id": "a",
+                        "label": "Ничего, крой одинаковый"
+                    },
+                    {
+                        "id": "b",
+                        "label": "Джерси тянется, садится плотнее; деним держит форму"
+                    },
+                    {
+                        "id": "c",
+                        "label": "Деним всегда сидит свободнее"
+                    }
+                ],
+                "hint": "Растяжимость материала меняет посадку при том же крое.",
+                "nextLabel": "Дальше"
+            }
+        },
+        "m4-size": {
+            "id": "m4-size",
+            "version": "1.0",
+            "data": {
+                "title": "Размер — не число",
+                "markdown": "Женские размерные сетки различаются по странам: EU, US, UK, IT. Один и тот же размер у разных брендов сидит по-разному.\n\nПочему: **размер зависит от кроя**. Маркировка 42 у бренда A и 42 у бренда B — два разных кроя. Поэтому размер на этикетке — это **начало разговора о посадке**, а не его конец.\n\nПравило честного `unknown`: если на фото этикетки цифра не читается — мы пишем «unknown», а не догадываемся.",
+                "photo": "@m4-size",
+                "photoAlt": "Иллюстрация к теме",
+                "nextLabel": "Проверка"
+            }
+        },
+        "m4-quiz-2": {
+            "id": "m4-quiz-2",
+            "version": "1.0",
+            "data": {
+                "title": "Проверка: размер",
+                "prompt": "Почему один и тот же размер у разных брендов сидит по-разному?",
+                "options": [
+                    {
+                        "id": "a",
+                        "label": "Всегда ошибка производителя"
+                    },
+                    {
+                        "id": "b",
+                        "label": "Размер зависит от кроя и бренда, единого стандарта нет"
+                    },
+                    {
+                        "id": "c",
+                        "label": "Из-за ткани — разная усадка"
+                    }
+                ],
+                "hint": "Размер — маркировка, а не физическая величина.",
+                "nextLabel": "К итогу модуля"
+            }
+        },
+        "m4-summary": {
+            "id": "m4-summary",
+            "version": "1.0",
+            "data": {
+                "title": "Модуль 4 пройден",
+                "text": "Ты описываешь конструкцию системно (талия — подол — швы — застёжка — подкладка), различаешь посадку и силуэт, читаешь размерную этикетку.\n\nДальше — стиль, повод и баланс.",
+                "buttonLabel": "К модулю 5"
+            }
+        },
+        "m5-welcome": {
+            "id": "m5-welcome",
+            "version": "1.0",
+            "data": {
+                "title": "Модуль 5. Стиль, повод, фигура",
+                "text": "Дни 8–9 · 3,7 ч · 4 занятия\n\nСтиль — это язык, на котором вещь сообщает повод и настроение. Стиль выводится из маркеров, а не из ощущения.",
+                "buttonLabel": "Начать модуль"
+            }
+        },
+        "m5-styles": {
+            "id": "m5-styles",
+            "version": "1.0",
+            "data": {
+                "title": "Стилевые архетипы",
+                "markdown": "Семь базовых архетипов.\n\n**Casual** — карманы, складки, деним, утилитарность.\n**Romantic** — кружево, пастель, зубчатый край, волан.\n**Evening** — люрекс, пайетки, глянец, тёмная палитра.\n**Smart casual** — кожа, насыщенный цвет при строгом крое.\n**Business** — костюм, минимум декора, прямая линия.\n**Athleisure** — трикотаж, функциональность.\n**Boho** — свободные формы, натуральные ткани, многослойность.\n\nПравило: стиль **выводится из перечисленных маркеров**.",
+                "photo": "@m5-styles",
+                "photoAlt": "Иллюстрация к теме",
+                "nextLabel": "Проверка"
+            }
+        },
+        "m5-quiz-1": {
+            "id": "m5-quiz-1",
+            "version": "1.0",
+            "data": {
+                "title": "Проверка: стиль",
+                "prompt": "Юбка с кружевом, пастельно-розовая, с зубчатым краем. Какой архетип?",
+                "options": [
+                    {
+                        "id": "a",
+                        "label": "Casual"
+                    },
+                    {
+                        "id": "b",
+                        "label": "Romantic"
+                    },
+                    {
+                        "id": "c",
+                        "label": "Business"
+                    }
+                ],
+                "hint": "Кружево + пастель + зубчатый край — три маркера одного архетипа.",
+                "nextLabel": "Дальше"
+            }
+        },
+        "m5-codes": {
+            "id": "m5-codes",
+            "version": "1.0",
+            "data": {
+                "title": "Дресс-коды и поводы",
+                "markdown": "Лестница кодов от формального к свободному.\n\n**Formal** — вечернее длинное, строгие ткани, закрытая обувь.\n**Cocktail** — короткое вечернее, но не длинное.\n**Business formal** — костюм.\n**Business casual** — smart casual в офисном контексте.\n**Casual** — повседневное.\n\nПравило уместности: **код задаёт повод, а не наоборот**. На свадьбу — код выше повседневного. На ужин — smart casual.",
+                "photo": "@m5-codes",
+                "photoAlt": "Иллюстрация к теме",
+                "nextLabel": "Фигура и баланс"
+            }
+        },
+        "m5-body": {
+            "id": "m5-body",
+            "version": "1.0",
+            "data": {
+                "title": "Фигура и баланс",
+                "markdown": "Пять базовых типов силуэта тела. Но разговор ведётся **про вещи, а не про тела**.\n\nПринцип баланса: пояс и линия талии — главный инструмент. Юбка с высокой посадкой визуально удлиняет ноги, с низкой — укорачивает. A-line балансирует верх, карандаш подчёркивает прямую линию.\n\nКапсула — 10–12 базовых вещей. Правило трёх цветов: три цвета на комплект. Акцентная вещь — та, что задаёт образ.",
+                "photo": "@m5-body",
+                "photoAlt": "Иллюстрация к теме",
+                "nextLabel": "Проверка"
+            }
+        },
+        "m5-quiz-2": {
+            "id": "m5-quiz-2",
+            "version": "1.0",
+            "data": {
+                "title": "Проверка: повод и капсула",
+                "prompt": "Ты собираешь капсулу. Какое правило ограничивает палитру?",
+                "options": [
+                    {
+                        "id": "a",
+                        "label": "Только чёрное и белое"
+                    },
+                    {
+                        "id": "b",
+                        "label": "Три цвета на комплект, не больше"
+                    },
+                    {
+                        "id": "c",
+                        "label": "Один цвет на всю капсулу"
+                    }
+                ],
+                "hint": "Речь о правиле «трёх цветов» из капсульной логики.",
+                "nextLabel": "К итогу модуля"
+            }
+        },
+        "m5-summary": {
+            "id": "m5-summary",
+            "version": "1.0",
+            "data": {
+                "title": "Модуль 5 пройден",
+                "text": "Ты выводишь стиль из маркеров, знаешь лестницу дресс-кодов, понимаешь баланс и умеешь собрать капсулу.\n\nДальше — история моды: откуда взялись сегодняшние силуэты.",
+                "buttonLabel": "К модулю 6"
+            }
+        },
+        "m6-welcome": {
+            "id": "m6-welcome",
+            "version": "1.0",
+            "data": {
+                "title": "Модуль 6. История женской моды XX–XXI века",
+                "text": "Дни 10–11 · 4 ч · 4 занятия\n\nИстория объясняет, почему современные вещи выглядят именно так. Четыре шага — четыре формулы «силуэт — ткань — код».",
+                "buttonLabel": "Начать модуль"
+            }
+        },
+        "m6-1900": {
+            "id": "m6-1900",
+            "version": "1.0",
+            "data": {
+                "title": "1900–1945: освобождение силуэта",
+                "markdown": "**Силуэт.** От корсета к прямой линии. Шанель вводит простоту как революцию. Маленькое чёрное платье 1926 года.\n\n**Ткань.** Джерси выходит из спортивного слоя в вечерний — впервые трикотаж становится приличным для выхода.\n\n**Код.** Простота = свобода. Уходит корсет — уходит жёсткая линия талии.",
+                "photo": "@m6-1900",
+                "photoAlt": "Иллюстрация к теме",
+                "nextLabel": "Дальше"
+            }
+        },
+        "m6-newlook": {
+            "id": "m6-newlook",
+            "version": "1.0",
+            "data": {
+                "title": "1947–1963: New Look и талия",
+                "markdown": "**Силуэт.** Dior Bar Suit 1947: подплеченные плечи, осиная талия, пышная юбка. Возвращение женственности после войны.\n\n**Ткань.** Плотные ткани держат форму — тафта, шерсть.\n\n**Код.** Талия — центр моды послевоенного десятилетия. Линия талии становится главным элементом кроя.",
+                "photo": "@m6-newlook",
+                "photoAlt": "Иллюстрация к теме",
+                "nextLabel": "Проверка"
+            }
+        },
+        "m6-quiz-1": {
+            "id": "m6-quiz-1",
+            "version": "1.0",
+            "data": {
+                "title": "Проверка: New Look",
+                "prompt": "Что сделал Dior в 1947 году?",
+                "options": [
+                    {
+                        "id": "a",
+                        "label": "Ввёл мини-юбку"
+                    },
+                    {
+                        "id": "b",
+                        "label": "Вернул акцент на талию после войны"
+                    },
+                    {
+                        "id": "c",
+                        "label": "Отменил корсет"
+                    }
+                ],
+                "hint": "New Look = талия как центр моды.",
+                "nextLabel": "Дальше"
+            }
+        },
+        "m6-mini": {
+            "id": "m6-mini",
+            "version": "1.0",
+            "data": {
+                "title": "1964–1979: мини-революция и диско",
+                "markdown": "**Силуэт.** Мэри Куант, Твигги, мод 60-х: мини как заявление о молодости и свободе. После 1964 длина перестаёт быть жёстким кодом приличия и становится регистром стиля.\n\n**Ткань.** В 70-е — диско: люрекс, струящиеся ткани, блеск.\n\n**Код.** Мини из вызова становится выбором.",
+                "photo": "@m6-mini",
+                "photoAlt": "Иллюстрация к теме",
+                "nextLabel": "Дальше"
+            }
+        },
+        "m6-today": {
+            "id": "m6-today",
+            "version": "1.0",
+            "data": {
+                "title": "1980 — сегодня: множественность",
+                "markdown": "**1980-е.** Костюм власти: подплечники, прямая линия, дорогая ткань.\n\n**1990-е.** Минимализм, slip dress, чёрная труба. Простота как ответ на избыток 80-х.\n\n**2000-е.** Гламур и деним. Джинсовая юбка с принтом — прямая наследница.\n\n**2010–2020-е.** Все регистры сразу. Устойчивая мода, вторичное использование.",
+                "photo": "@m6-today",
+                "photoAlt": "Иллюстрация к теме",
+                "nextLabel": "Проверка"
+            }
+        },
+        "m6-quiz-2": {
+            "id": "m6-quiz-2",
+            "version": "1.0",
+            "data": {
+                "title": "Проверка: эпохи",
+                "prompt": "Чёрная труба 1990-х — наследница какого направления?",
+                "options": [
+                    {
+                        "id": "a",
+                        "label": "New Look Диора"
+                    },
+                    {
+                        "id": "b",
+                        "label": "Минимализма 90-х: простота против избытка 80-х"
+                    },
+                    {
+                        "id": "c",
+                        "label": "Диско 70-х"
+                    }
+                ],
+                "hint": "Чёрная труба = отказ от украшений, прямая линия.",
+                "nextLabel": "К итогу модуля"
+            }
+        },
+        "m6-summary": {
+            "id": "m6-summary",
+            "version": "1.0",
+            "data": {
+                "title": "Модуль 6 пройден",
+                "text": "Ты знаешь четыре эпохи и их формулы, понимаешь мини-революцию и её связь с корпусом, видишь след десятилетия в современной вещи.\n\nДальше — фотография как главный формат встречи с модой.",
+                "buttonLabel": "К модулю 7"
+            }
+        },
+        "m7-welcome": {
+            "id": "m7-welcome",
+            "version": "1.0",
+            "data": {
+                "title": "Модуль 7. Фото как улика: сцена, свет, субъекты",
+                "text": "День 12 · 2,5 ч · 3 занятия\n\nМода встречает нас фотографией: магазины, каталоги, соцсети. Модуль переводит словарь в навык чтения кадра.",
+                "buttonLabel": "Начать модуль"
+            }
+        },
+        "m7-scene": {
+            "id": "m7-scene",
+            "version": "1.0",
+            "data": {
+                "title": "Сцена и композиция",
+                "markdown": "Тип съёмки определяется по уликам.\n\n**Product shot** — бесшовный студийный фон, ровный свет, вещь в центре. Цель — показать саму вещь.\n\n**Lifestyle** — помещение или улица, естественный свет, вещь в контексте.\n\n**Indoor** — помещение, но без постановки.\n\nУлики: фон (гладкий или текстурный), тени (жёсткие или рассеянные), ориентация кадра.",
+                "photo": "@m7-scene",
+                "photoAlt": "Иллюстрация к теме",
+                "nextLabel": "Проверка"
+            }
+        },
+        "m7-quiz-1": {
+            "id": "m7-quiz-1",
+            "version": "1.0",
+            "data": {
+                "title": "Проверка: сцена",
+                "prompt": "Вещь висит на вешалке у стены, свет из окна, тени мягкие. Какой тип съёмки?",
+                "options": [
+                    {
+                        "id": "a",
+                        "label": "Studio product shot"
+                    },
+                    {
+                        "id": "b",
+                        "label": "Indoor / lifestyle"
+                    },
+                    {
+                        "id": "c",
+                        "label": "Outdoor"
+                    }
+                ],
+                "hint": "Стена, окно, мягкие тени — не студийный бесшовный фон.",
+                "nextLabel": "Дальше"
+            }
+        },
+        "m7-light": {
+            "id": "m7-light",
+            "version": "1.0",
+            "data": {
+                "title": "Свет как доказательство",
+                "markdown": "По характеру блика восстанавливаются свойства поверхности.\n\n**Длинные полосы света** — глянец. Растянутый блик вдоль складок.\n\n**Россыпь мелких искр** — металлик. Люрекс, пайетки.\n\n**Мягкое рассеивание** — матовость. Свет ложится ровно, без резких пятен.\n\nЭто обратный вывод: не «это глянец, потому что блестит», а «свет ложится длинными полосами, значит глянец».",
+                "photo": "@m7-light",
+                "photoAlt": "Иллюстрация к теме",
+                "nextLabel": "К итогу модуля"
+            }
+        },
+        "m7-summary": {
+            "id": "m7-summary",
+            "version": "1.0",
+            "data": {
+                "title": "Модуль 7 пройден",
+                "text": "Ты определяешь тип съёмки по уликам, восстанавливаешь свойства материала по бликам, находишь субъектов и связи в кадре.\n\nДальше — прикладное применение.",
+                "buttonLabel": "К модулю 8"
+            }
+        },
+        "m8-welcome": {
+            "id": "m8-welcome",
+            "version": "1.0",
+            "data": {
+                "title": "Модуль 8. Прикладное применение",
+                "text": "День 13 · 3,5 ч · 4 занятия\n\nФинальный модуль превращает знание в навыки повседневного применения: язык, покупки, подарки, уход.",
+                "buttonLabel": "Начать модуль"
+            }
+        },
+        "m8-language": {
+            "id": "m8-language",
+            "version": "1.0",
+            "data": {
+                "title": "Язык и общение",
+                "markdown": "Точные термины против оценочных слов.\n\n**Комплимент вещи, а не телу.** «Эта юбка отлично держит линию» — про вещь. «Тебе идёт» — про тело.\n\n**Фразы-ловушки.** «Ты не должна так одеваться» — оценка человека. «Этот крой тебе не подходит» — оценка вещи.\n\n**Как спросить о стиле.** «Из чего эта юбка?» — про вещь. «Как ты выбирала длину?» — про решение.",
+                "photo": "@m8-language",
+                "photoAlt": "Иллюстрация к теме",
+                "nextLabel": "Покупки"
+            }
+        },
+        "m8-shopping": {
+            "id": "m8-shopping",
+            "version": "1.0",
+            "data": {
+                "title": "Покупки и размеры",
+                "markdown": "Как читать размерные сетки. Размер меняется от бренда к бренду — смотрите таблицу конкретного бренда.\n\n**Чек-лист примерки.** Состав ткани, посадка по плечу, длина, движение, подкладка, швы.\n\n**Политика возврата.** Срок, условия, что считается ношеным.\n\n**Покупка для другого.** Правило «размер — не число» работает вдвойне. Безопаснее выбирать аксессуары.",
+                "photo": "@m8-shopping",
+                "photoAlt": "Иллюстрация к теме",
+                "nextLabel": "Проверка"
+            }
+        },
+        "m8-quiz-1": {
+            "id": "m8-quiz-1",
+            "version": "1.0",
+            "data": {
+                "title": "Проверка: покупки",
+                "prompt": "Какая категория подарка самая безопасная?",
+                "options": [
+                    {
+                        "id": "a",
+                        "label": "Платье"
+                    },
+                    {
+                        "id": "b",
+                        "label": "Шарф, перчатки, сумка"
+                    },
+                    {
+                        "id": "c",
+                        "label": "Обувь"
+                    }
+                ],
+                "hint": "Безопасны категории, где размер не критичен.",
+                "nextLabel": "Дальше"
+            }
+        },
+        "m8-gifts": {
+            "id": "m8-gifts",
+            "version": "1.0",
+            "data": {
+                "title": "Подарки по стилю",
+                "markdown": "Безопасные категории: шарфы, перчатки, сумки, украшения. **Рискованные:** платья, обувь, юбки.\n\n**Профиль вкуса по стилю.**\n\n**Casual** — утилитарность, деним, простые формы. **Romantic** — кружево, пастель, мягкость. **Evening** — блеск, драгоценности. **Smart casual** — кожа, насыщенный цвет, строгий крой.\n\n**Как снизить цену ошибки.** Оставляйте бирки, уточняйте обмен, добавляйте открытку.",
+                "photo": "@m8-gifts",
+                "photoAlt": "Иллюстрация к теме",
+                "nextLabel": "Уход"
+            }
+        },
+        "m8-care": {
+            "id": "m8-care",
+            "version": "1.0",
+            "data": {
+                "title": "Уход и хранение",
+                "markdown": "Символы ухода: стирка, сушка, глажение, химчистка.\n\n**Деликатные ткани.** Кружево — ручная стирка, холодная вода, без отжима. Пайетки — выворачивать наизнанку, стирка в мешке. Люрекс — деликатный режим. Эко-кожа — протирать влажной тряпкой.\n\n**Хранение юбок.** На вешалке с клипсами — за пояс, не за ткань. Плиссе — подвешенным.",
+                "photo": "@m8-care",
+                "photoAlt": "Иллюстрация к теме",
+                "nextLabel": "К итогу модуля"
+            }
+        },
+        "m8-summary": {
+            "id": "m8-summary",
+            "version": "1.0",
+            "data": {
+                "title": "Модуль 8 пройден",
+                "text": "Ты говоришь о женской одежде точно и корректно, читаешь размерные сетки, выбираешь подарки по профилю вкуса, знаешь правила ухода для деликатных тканей.\n\nВпереди — экзамен.",
+                "buttonLabel": "К экзамену"
+            }
+        },
+        "exam-welcome": {
+            "id": "exam-welcome",
+            "version": "1.0",
+            "data": {
+                "title": "Итоговый экзамен",
+                "text": "День 14 · 3 ч\n\nЭкзамен имитирует реальную задачу: по новому фото провести полный цикл разбора — вещь, ткань, конструкция, посадка, стиль с маркерами, повод, историческая линия, прикладные рекомендации.",
+                "buttonLabel": "Начать экзамен"
+            }
+        },
+        "exam-quiz-1": {
+            "id": "exam-quiz-1",
+            "version": "1.0",
+            "data": {
+                "title": "Экзамен · часть 1",
+                "prompt": "Юбка из плотного полотна, слегка расширяется книзу, на поясе пуговица, матовая. Какой класс блеска и силуэт?",
+                "options": [
+                    {
+                        "id": "a",
+                        "label": "Glossy, карандаш"
+                    },
+                    {
+                        "id": "b",
+                        "label": "Matte, A-line (трапеция)"
+                    },
+                    {
+                        "id": "c",
+                        "label": "Metallic, солнце"
+                    }
+                ],
+                "hint": "Свет ложится ровно = matte. Расширение книзу = A-line.",
+                "nextLabel": "Дальше"
+            }
+        },
+        "exam-quiz-2": {
+            "id": "exam-quiz-2",
+            "version": "1.0",
+            "data": {
+                "title": "Экзамен · часть 2",
+                "prompt": "Юбка с кружевом и пастельной палитрой, повод — романтический ужин. Какие маркеры ведут к этому выводу?",
+                "options": [
+                    {
+                        "id": "a",
+                        "label": "Карманы и утилитарность"
+                    },
+                    {
+                        "id": "b",
+                        "label": "Кружево, пастель, зубчатый край"
+                    },
+                    {
+                        "id": "c",
+                        "label": "Люрекс и пайетки"
+                    }
+                ],
+                "hint": "Вспомни три маркера романтического архетипа из модуля 5.",
+                "nextLabel": "К финалу"
+            }
+        },
+        "exam-summary": {
+            "id": "exam-summary",
+            "version": "1.0",
+            "data": {
+                "title": "Курс пройден",
+                "text": "Ты прошёл все восемь модулей и итоговый экзамен.\n\nТеперь ты свободно владеешь темами женского гардероба — от ткани до истории.\n\nСледующий уровень — «Визуальный анализ одежды».",
+                "buttonLabel": "Завершить курс",
+                "buttonAction": "finish_screen"
+            }
+        }
+    },
+    "exercises": {
+        "ex-mc-1": {
+  "id": "ex-mc-1",
+  "version": "1.0",
+  "type": "multi_choice",
+  "operation": "casual-markers",
+  "correctAnswers": ["a", "c", "d"]
+},
+        "m1-ex-1": {
+            "id": "m1-ex-1",
+            "version": "1.0",
+            "type": "single_choice",
+            "operation": "method-cycle",
+            "correctAnswer": "b"
+        },
+        "m2-ex-1": {
+            "id": "m2-ex-1",
+            "version": "1.0",
+            "type": "single_choice",
+            "operation": "skirt-shape",
+            "correctAnswer": "b"
+        },
+        "m2-ex-2": {
+            "id": "m2-ex-2",
+            "version": "1.0",
+            "type": "single_choice",
+            "operation": "top-types",
+            "correctAnswer": "b"
+        },
+        "m3-ex-1": {
+            "id": "m3-ex-1",
+            "version": "1.0",
+            "type": "single_choice",
+            "operation": "fabric-basic",
+            "correctAnswer": "b"
+        },
+        "m3-ex-2": {
+            "id": "m3-ex-2",
+            "version": "1.0",
+            "type": "single_choice",
+            "operation": "surface-sheen",
+            "correctAnswer": "c"
+        },
+        "m4-ex-1": {
+            "id": "m4-ex-1",
+            "version": "1.0",
+            "type": "single_choice",
+            "operation": "fit-vs-fabric",
+            "correctAnswer": "b"
+        },
+        "m4-ex-2": {
+            "id": "m4-ex-2",
+            "version": "1.0",
+            "type": "single_choice",
+            "operation": "size-not-num",
+            "correctAnswer": "b"
+        },
+        "m5-ex-1": {
+            "id": "m5-ex-1",
+            "version": "1.0",
+            "type": "single_choice",
+            "operation": "style-romantic",
+            "correctAnswer": "b"
+        },
+        "m5-ex-2": {
+            "id": "m5-ex-2",
+            "version": "1.0",
+            "type": "single_choice",
+            "operation": "capsule-rule",
+            "correctAnswer": "b"
+        },
+        "m6-ex-1": {
+            "id": "m6-ex-1",
+            "version": "1.0",
+            "type": "single_choice",
+            "operation": "newlook",
+            "correctAnswer": "b"
+        },
+        "m6-ex-2": {
+            "id": "m6-ex-2",
+            "version": "1.0",
+            "type": "single_choice",
+            "operation": "minimalism",
+            "correctAnswer": "b"
+        },
+        "m7-ex-1": {
+            "id": "m7-ex-1",
+            "version": "1.0",
+            "type": "single_choice",
+            "operation": "scene-type",
+            "correctAnswer": "b"
+        },
+        "m8-ex-1": {
+            "id": "m8-ex-1",
+            "version": "1.0",
+            "type": "single_choice",
+            "operation": "gift-safe",
+            "correctAnswer": "b"
+        },
+        "exam-ex-1": {
+            "id": "exam-ex-1",
+            "version": "1.0",
+            "type": "single_choice",
+            "operation": "final-sheen",
+            "correctAnswer": "b"
+        },
+        "exam-ex-2": {
+            "id": "exam-ex-2",
+            "version": "1.0",
+            "type": "single_choice",
+            "operation": "final-markers",
+            "correctAnswer": "b"
+        }
+    },
+  
+        "photo_slots": {
+  "m2-skirts":    { "role": "lesson", "code": "197" },
+  "m6-mini":      { "role": "lesson", "code": "061" },
+  "m6-newlook":   { "role": "lesson", "code": "089" },
+  "m4-fit":       { "role": "lesson", "code": "202" },
+  "m5-body":      { "role": "lesson", "code": "098" },
+  "m3-fabrics":   { "role": "lesson", "code": "228" },
+  "m1-method":    { "role": "lesson", "code": "198" },
+
+  "m1-levels":    { "role": "lesson", "tags_any": ["cat:dress", "cat:top"] },
+  "m2-other":     { "role": "lesson", "tags_any": ["cat:dress"] },
+ 
+
+        "m1-method": {
+            "role": "lesson",
+            "tags_any": [
+                "cat:dress",
+                "cat:top",
+                "cat:bottom"
+            ],
+            "score_by": "person"
+        },
+        "m1-levels": {
+            "role": "lesson",
+            "tags_any": [
+                "cat:dress",
+                "cat:top",
+                "cat:bottom"
+            ],
+            "score_by": "person"
+        },
+        "m2-skirts": {
+            "role": "lesson",
+            "tags_like_any": [
+                "type:%skirt%"
+            ],
+            "score_by": "garment"
+        },
+        "m2-other": {
+            "role": "lesson",
+            "tags_any": [
+                "cat:dress",
+                "cat:top",
+                "cat:outerwear"
+            ],
+            "score_by": "person"
+        },
+        "m3-fabrics": {
+            "role": "lesson",
+            "tags_like_any": [
+                "mat:%denim%",
+                "mat:%cotton knit%",
+                "mat:%cotton jersey%"
+            ],
+            "score_by": "garment"
+        },
+        "m3-color": {
+            "role": "lesson",
+            "tags_any": [
+                "color:white",
+                "color:black",
+                "color:beige",
+                "color:light blue"
+            ],
+            "score_by": "garment"
+        },
+        "m3-surface": {
+            "role": "lesson",
+            "tags_like_any": [
+                "fin:%matte%",
+                "mat:%leather%",
+                "mat:%lace%"
+            ],
+            "score_by": "garment"
+        },
+        "m4-construct": {
+            "role": "lesson",
+            "tags_any": [
+                "type:jeans",
+                "type:trousers",
+                "type:shorts"
+            ],
+            "score_by": "person"
+        },
+        "m4-fit": {
+            "role": "lesson",
+            "tags_any": [
+                "cat:bottom"
+            ],
+            "score_by": "person"
+        },
+        "m4-size": {
+            "role": "lesson",
+            "tags_any": [
+                "cat:bottom"
+            ],
+            "score_by": "person"
+        },
+        "m5-styles": {
+            "role": "lesson",
+            "tags_any": [
+                "style:romantic",
+                "style:boho",
+                "style:streetwear",
+                "style:minimalist"
+            ],
+            "score_by": "person"
+        },
+        "m5-codes": {
+            "role": "lesson",
+            "tags_any": [
+                "form:smart_casual",
+                "form:formal",
+                "style:smart_casual"
+            ],
+            "score_by": "person"
+        },
+        "m5-body": {
+            "role": "lesson",
+            "tags_any": [
+                "cat:dress"
+            ],
+            "score_by": "person"
+        },
+        "m6-1900": {
+            "role": "lesson",
+            "tags_any": [
+                "cat:dress"
+            ],
+            "score_by": "person"
+        },
+        "m6-newlook": {
+            "role": "lesson",
+            "tags_any": [
+                "cat:dress",
+                "style:romantic"
+            ],
+            "score_by": "person"
+        },
+        "m6-mini": {
+            "role": "lesson",
+            "tags_like_any": [
+                "type:%mini%",
+                "len:%mini%"
+            ],
+            "score_by": "person"
+        },
+        "m6-today": {
+            "role": "lesson",
+            "tags_any": [
+                "type:jeans",
+                "cat:dress"
+            ],
+            "score_by": "person"
+        },
+        "m7-scene": {
+            "role": "lesson",
+            "tags_any": [
+                "scene:studio",
+                "scene:indoor"
+            ],
+            "score_by": "person"
+        },
+        "m7-light": {
+            "role": "lesson",
+            "tags_like_any": [
+                "fin:%glossy%",
+                "fin:%sheen%",
+                "fin:%shiny%"
+            ],
+            "score_by": "garment"
+        },
+        "m8-language": {
+            "role": "lesson",
+            "tags_any": [
+                "cat:dress",
+                "cat:top"
+            ],
+            "score_by": "person"
+        },
+        "m8-shopping": {
+            "role": "lesson",
+            "tags_any": [
+                "cat:top",
+                "cat:bottom"
+            ],
+            "score_by": "person"
+        },
+        "m8-gifts": {
+            "role": "lesson",
+            "tags_any": [
+                "cat:outerwear"
+            ],
+            "score_by": "garment"
+        },
+        "m8-care": {
+            "role": "lesson",
+            "tags_like_any": [
+                "mat:%cotton knit%",
+                "mat:%cotton jersey%"
+            ],
+            "score_by": "garment"
+        }
+    }
+}

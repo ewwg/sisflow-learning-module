@@ -1,0 +1,41 @@
+{
+  "version": "2.1.0",
+  "mappings": [
+    {
+      "concept_id": "skirt_silhouette_identification",
+      "topic_id": "1",
+      "topic_code": "2.1",
+      "skill_id": "188",
+      "skill_code": "silhouette_differentiation",
+      "role": "primary",
+      "weight": 1.0,
+      "required": true
+    },
+    {
+      "concept_id": "dress_recognition_and_description",
+      "topic_id": "21",
+      "topic_code": "1.4",
+      "skill_id": "21",
+      "skill_code": "t1_4_platya",
+      "role": "primary",
+      "weight": 1.0,
+      "required": true
+    }
+  ],
+  "policies": [
+    {
+      "skill_id": "188",
+      "skill_code": "silhouette_differentiation",
+      "version": "1.0.0",
+      "aggregation": "minimum",
+      "minimum_assessed": 1
+    },
+    {
+      "skill_id": "21",
+      "skill_code": "t1_4_platya",
+      "version": "1.0.0",
+      "aggregation": "minimum",
+      "minimum_assessed": 1
+    }
+  ]
+}

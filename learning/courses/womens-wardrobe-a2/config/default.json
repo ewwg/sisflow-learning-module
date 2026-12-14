@@ -1,0 +1,5919 @@
+{
+ "course": {
+  "id": "womens-wardrobe-a2",
+  "version": "2.0",
+  "title": "Материалы женской одежды: полный курс",
+  "entry": "u001",
+  "units": [
+   {
+    "id": "u001",
+    "type": "welcome",
+    "screen": "scr-welcome",
+    "content": "c-u001",
+    "next": "u002",
+    "onCorrect": null,
+    "onWrong": null,
+    "exercise": null
+   },
+   {
+    "id": "u002",
+    "type": "topic",
+    "screen": "scr-text",
+    "content": "c-u002",
+    "next": "u003",
+    "onCorrect": null,
+    "onWrong": null,
+    "exercise": null
+   },
+   {
+    "id": "u003",
+    "type": "topic",
+    "screen": "scr-text",
+    "content": "c-u003",
+    "next": "u004",
+    "onCorrect": null,
+    "onWrong": null,
+    "exercise": null
+   },
+   {
+    "id": "u004",
+    "type": "exercise",
+    "screen": "scr-single",
+    "content": "c-u004",
+    "next": null,
+    "onCorrect": "u005",
+    "onWrong": "r001",
+    "exercise": "ex-u004"
+   },
+   {
+    "id": "r001",
+    "type": "topic",
+    "screen": "scr-text",
+    "content": "c-r001",
+    "next": "u005",
+    "onCorrect": null,
+    "onWrong": null,
+    "exercise": null
+   },
+   {
+    "id": "u005",
+    "type": "exercise",
+    "screen": "scr-tf",
+    "content": "c-u005",
+    "next": null,
+    "onCorrect": "u006",
+    "onWrong": "r002",
+    "exercise": "ex-u005"
+   },
+   {
+    "id": "r002",
+    "type": "topic",
+    "screen": "scr-text",
+    "content": "c-r002",
+    "next": "u006",
+    "onCorrect": null,
+    "onWrong": null,
+    "exercise": null
+   },
+   {
+    "id": "u006",
+    "type": "topic",
+    "screen": "scr-topic",
+    "content": "c-u006",
+    "next": "u007",
+    "onCorrect": null,
+    "onWrong": null,
+    "exercise": null
+   },
+   {
+    "id": "u007",
+    "type": "topic",
+    "screen": "scr-topic",
+    "content": "c-u007",
+    "next": "u008",
+    "onCorrect": null,
+    "onWrong": null,
+    "exercise": null
+   },
+   {
+    "id": "u008",
+    "type": "topic",
+    "screen": "scr-topic",
+    "content": "c-u008",
+    "next": "u009",
+    "onCorrect": null,
+    "onWrong": null,
+    "exercise": null
+   },
+   {
+    "id": "u009",
+    "type": "topic",
+    "screen": "scr-topic",
+    "content": "c-u009",
+    "next": "u010",
+    "onCorrect": null,
+    "onWrong": null,
+    "exercise": null
+   },
+   {
+    "id": "u010",
+    "type": "topic",
+    "screen": "scr-compare4",
+    "content": "c-u010",
+    "next": "u011",
+    "onCorrect": null,
+    "onWrong": null,
+    "exercise": null
+   },
+   {
+    "id": "u011",
+    "type": "exercise",
+    "screen": "scr-match",
+    "content": "c-u011",
+    "next": null,
+    "onCorrect": "u012",
+    "onWrong": "r003",
+    "exercise": "ex-u011"
+   },
+   {
+    "id": "r003",
+    "type": "topic",
+    "screen": "scr-text",
+    "content": "c-r003",
+    "next": "u012",
+    "onCorrect": null,
+    "onWrong": null,
+    "exercise": null
+   },
+   {
+    "id": "u012",
+    "type": "topic",
+    "screen": "scr-topic",
+    "content": "c-u012",
+    "next": "u013",
+    "onCorrect": null,
+    "onWrong": null,
+    "exercise": null
+   },
+   {
+    "id": "u013",
+    "type": "topic",
+    "screen": "scr-topic",
+    "content": "c-u013",
+    "next": "u014",
+    "onCorrect": null,
+    "onWrong": null,
+    "exercise": null
+   },
+   {
+    "id": "u014",
+    "type": "exercise",
+    "screen": "scr-single",
+    "content": "c-u014",
+    "next": null,
+    "onCorrect": "u015",
+    "onWrong": "r004",
+    "exercise": "ex-u014"
+   },
+   {
+    "id": "r004",
+    "type": "topic",
+    "screen": "scr-text",
+    "content": "c-r004",
+    "next": "u015",
+    "onCorrect": null,
+    "onWrong": null,
+    "exercise": null
+   },
+   {
+    "id": "u015",
+    "type": "exercise",
+    "screen": "scr-multi",
+    "content": "c-u015",
+    "next": null,
+    "onCorrect": "u016",
+    "onWrong": "r005",
+    "exercise": "ex-u015"
+   },
+   {
+    "id": "r005",
+    "type": "topic",
+    "screen": "scr-text",
+    "content": "c-r005",
+    "next": "u016",
+    "onCorrect": null,
+    "onWrong": null,
+    "exercise": null
+   },
+   {
+    "id": "u016",
+    "type": "exercise",
+    "screen": "scr-tf",
+    "content": "c-u016",
+    "next": null,
+    "onCorrect": "u017",
+    "onWrong": "r006",
+    "exercise": "ex-u016"
+   },
+   {
+    "id": "r006",
+    "type": "topic",
+    "screen": "scr-text",
+    "content": "c-r006",
+    "next": "u017",
+    "onCorrect": null,
+    "onWrong": null,
+    "exercise": null
+   },
+   {
+    "id": "u017",
+    "type": "topic",
+    "screen": "scr-topic",
+    "content": "c-u017",
+    "next": "u018",
+    "onCorrect": null,
+    "onWrong": null,
+    "exercise": null
+   },
+   {
+    "id": "u018",
+    "type": "topic",
+    "screen": "scr-topic",
+    "content": "c-u018",
+    "next": "u019",
+    "onCorrect": null,
+    "onWrong": null,
+    "exercise": null
+   },
+   {
+    "id": "u019",
+    "type": "topic",
+    "screen": "scr-topic",
+    "content": "c-u019",
+    "next": "u020",
+    "onCorrect": null,
+    "onWrong": null,
+    "exercise": null
+   },
+   {
+    "id": "u020",
+    "type": "exercise",
+    "screen": "scr-imgchoice",
+    "content": "c-u020",
+    "next": null,
+    "onCorrect": "u021",
+    "onWrong": "r007",
+    "exercise": "ex-u020"
+   },
+   {
+    "id": "r007",
+    "type": "topic",
+    "screen": "scr-text",
+    "content": "c-r007",
+    "next": "u021",
+    "onCorrect": null,
+    "onWrong": null,
+    "exercise": null
+   },
+   {
+    "id": "u021",
+    "type": "exercise",
+    "screen": "scr-single",
+    "content": "c-u021",
+    "next": null,
+    "onCorrect": "u022",
+    "onWrong": "r008",
+    "exercise": "ex-u021"
+   },
+   {
+    "id": "r008",
+    "type": "topic",
+    "screen": "scr-text",
+    "content": "c-r008",
+    "next": "u022",
+    "onCorrect": null,
+    "onWrong": null,
+    "exercise": null
+   },
+   {
+    "id": "u022",
+    "type": "exercise",
+    "screen": "scr-match",
+    "content": "c-u022",
+    "next": null,
+    "onCorrect": "u023",
+    "onWrong": "r009",
+    "exercise": "ex-u022"
+   },
+   {
+    "id": "r009",
+    "type": "topic",
+    "screen": "scr-text",
+    "content": "c-r009",
+    "next": "u023",
+    "onCorrect": null,
+    "onWrong": null,
+    "exercise": null
+   },
+   {
+    "id": "u023",
+    "type": "exercise",
+    "screen": "scr-order",
+    "content": "c-u023",
+    "next": null,
+    "onCorrect": "u024",
+    "onWrong": "r010",
+    "exercise": "ex-u023"
+   },
+   {
+    "id": "r010",
+    "type": "topic",
+    "screen": "scr-text",
+    "content": "c-r010",
+    "next": "u024",
+    "onCorrect": null,
+    "onWrong": null,
+    "exercise": null
+   },
+   {
+    "id": "u024",
+    "type": "topic",
+    "screen": "scr-text",
+    "content": "c-u024",
+    "next": "u025",
+    "onCorrect": null,
+    "onWrong": null,
+    "exercise": null
+   },
+   {
+    "id": "u025",
+    "type": "exercise",
+    "screen": "scr-single",
+    "content": "c-u025",
+    "next": null,
+    "onCorrect": "u026",
+    "onWrong": "r011",
+    "exercise": "ex-u025"
+   },
+   {
+    "id": "r011",
+    "type": "topic",
+    "screen": "scr-text",
+    "content": "c-r011",
+    "next": "u026",
+    "onCorrect": null,
+    "onWrong": null,
+    "exercise": null
+   },
+   {
+    "id": "u026",
+    "type": "exercise",
+    "screen": "scr-single",
+    "content": "c-u026",
+    "next": null,
+    "onCorrect": "u027",
+    "onWrong": "r012",
+    "exercise": "ex-u026"
+   },
+   {
+    "id": "r012",
+    "type": "topic",
+    "screen": "scr-text",
+    "content": "c-r012",
+    "next": "u027",
+    "onCorrect": null,
+    "onWrong": null,
+    "exercise": null
+   },
+   {
+    "id": "u027",
+    "type": "exercise",
+    "screen": "scr-tf",
+    "content": "c-u027",
+    "next": null,
+    "onCorrect": "u028",
+    "onWrong": "r013",
+    "exercise": "ex-u027"
+   },
+   {
+    "id": "r013",
+    "type": "topic",
+    "screen": "scr-text",
+    "content": "c-r013",
+    "next": "u028",
+    "onCorrect": null,
+    "onWrong": null,
+    "exercise": null
+   },
+   {
+    "id": "u028",
+    "type": "topic",
+    "screen": "scr-topic",
+    "content": "c-u028",
+    "next": "u029",
+    "onCorrect": null,
+    "onWrong": null,
+    "exercise": null
+   },
+   {
+    "id": "u029",
+    "type": "topic",
+    "screen": "scr-topic",
+    "content": "c-u029",
+    "next": "u030",
+    "onCorrect": null,
+    "onWrong": null,
+    "exercise": null
+   },
+   {
+    "id": "u030",
+    "type": "exercise",
+    "screen": "scr-imgchoice",
+    "content": "c-u030",
+    "next": null,
+    "onCorrect": "u031",
+    "onWrong": "r014",
+    "exercise": "ex-u030"
+   },
+   {
+    "id": "r014",
+    "type": "topic",
+    "screen": "scr-text",
+    "content": "c-r014",
+    "next": "u031",
+    "onCorrect": null,
+    "onWrong": null,
+    "exercise": null
+   },
+   {
+    "id": "u031",
+    "type": "exercise",
+    "screen": "scr-tf",
+    "content": "c-u031",
+    "next": null,
+    "onCorrect": "u032",
+    "onWrong": "r015",
+    "exercise": "ex-u031"
+   },
+   {
+    "id": "r015",
+    "type": "topic",
+    "screen": "scr-text",
+    "content": "c-r015",
+    "next": "u032",
+    "onCorrect": null,
+    "onWrong": null,
+    "exercise": null
+   },
+   {
+    "id": "u032",
+    "type": "topic",
+    "screen": "scr-topic",
+    "content": "c-u032",
+    "next": "u033",
+    "onCorrect": null,
+    "onWrong": null,
+    "exercise": null
+   },
+   {
+    "id": "u033",
+    "type": "topic",
+    "screen": "scr-topic",
+    "content": "c-u033",
+    "next": "u034",
+    "onCorrect": null,
+    "onWrong": null,
+    "exercise": null
+   },
+   {
+    "id": "u034",
+    "type": "exercise",
+    "screen": "scr-order",
+    "content": "c-u034",
+    "next": null,
+    "onCorrect": "u035",
+    "onWrong": "r016",
+    "exercise": "ex-u034"
+   },
+   {
+    "id": "r016",
+    "type": "topic",
+    "screen": "scr-text",
+    "content": "c-r016",
+    "next": "u035",
+    "onCorrect": null,
+    "onWrong": null,
+    "exercise": null
+   },
+   {
+    "id": "u035",
+    "type": "exercise",
+    "screen": "scr-single",
+    "content": "c-u035",
+    "next": null,
+    "onCorrect": "u036",
+    "onWrong": "r017",
+    "exercise": "ex-u035"
+   },
+   {
+    "id": "r017",
+    "type": "topic",
+    "screen": "scr-text",
+    "content": "c-r017",
+    "next": "u036",
+    "onCorrect": null,
+    "onWrong": null,
+    "exercise": null
+   },
+   {
+    "id": "u036",
+    "type": "exercise",
+    "screen": "scr-imgchoice",
+    "content": "c-u036",
+    "next": null,
+    "onCorrect": "u037",
+    "onWrong": "r018",
+    "exercise": "ex-u036"
+   },
+   {
+    "id": "r018",
+    "type": "topic",
+    "screen": "scr-text",
+    "content": "c-r018",
+    "next": "u037",
+    "onCorrect": null,
+    "onWrong": null,
+    "exercise": null
+   },
+   {
+    "id": "u037",
+    "type": "exercise",
+    "screen": "scr-exercise",
+    "content": "c-u037",
+    "next": null,
+    "onCorrect": "u038",
+    "onWrong": "r019",
+    "exercise": "ex-u037"
+   },
+   {
+    "id": "r019",
+    "type": "topic",
+    "screen": "scr-text",
+    "content": "c-r019",
+    "next": "u038",
+    "onCorrect": null,
+    "onWrong": null,
+    "exercise": null
+   },
+   {
+    "id": "u038",
+    "type": "topic",
+    "screen": "scr-topic",
+    "content": "c-u038",
+    "next": "u039",
+    "onCorrect": null,
+    "onWrong": null,
+    "exercise": null
+   },
+   {
+    "id": "u039",
+    "type": "topic",
+    "screen": "scr-topic",
+    "content": "c-u039",
+    "next": "u040",
+    "onCorrect": null,
+    "onWrong": null,
+    "exercise": null
+   },
+   {
+    "id": "u040",
+    "type": "topic",
+    "screen": "scr-topic",
+    "content": "c-u040",
+    "next": "u041",
+    "onCorrect": null,
+    "onWrong": null,
+    "exercise": null
+   },
+   {
+    "id": "u041",
+    "type": "topic",
+    "screen": "scr-compare3",
+    "content": "c-u041",
+    "next": "u042",
+    "onCorrect": null,
+    "onWrong": null,
+    "exercise": null
+   },
+   {
+    "id": "u042",
+    "type": "exercise",
+    "screen": "scr-imgchoice",
+    "content": "c-u042",
+    "next": null,
+    "onCorrect": "u043",
+    "onWrong": "r020",
+    "exercise": "ex-u042"
+   },
+   {
+    "id": "r020",
+    "type": "topic",
+    "screen": "scr-text",
+    "content": "c-r020",
+    "next": "u043",
+    "onCorrect": null,
+    "onWrong": null,
+    "exercise": null
+   },
+   {
+    "id": "u043",
+    "type": "exercise",
+    "screen": "scr-match",
+    "content": "c-u043",
+    "next": null,
+    "onCorrect": "u044",
+    "onWrong": "r021",
+    "exercise": "ex-u043"
+   },
+   {
+    "id": "r021",
+    "type": "topic",
+    "screen": "scr-text",
+    "content": "c-r021",
+    "next": "u044",
+    "onCorrect": null,
+    "onWrong": null,
+    "exercise": null
+   },
+   {
+    "id": "u044",
+    "type": "topic",
+    "screen": "scr-topic",
+    "content": "c-u044",
+    "next": "u045",
+    "onCorrect": null,
+    "onWrong": null,
+    "exercise": null
+   },
+   {
+    "id": "u045",
+    "type": "exercise",
+    "screen": "scr-ti",
+    "content": "c-u045",
+    "next": null,
+    "onCorrect": "u046",
+    "onWrong": "r022",
+    "exercise": "ex-u045"
+   },
+   {
+    "id": "r022",
+    "type": "topic",
+    "screen": "scr-text",
+    "content": "c-r022",
+    "next": "u046",
+    "onCorrect": null,
+    "onWrong": null,
+    "exercise": null
+   },
+   {
+    "id": "u046",
+    "type": "exercise",
+    "screen": "scr-exercise",
+    "content": "c-u046",
+    "next": null,
+    "onCorrect": "u047",
+    "onWrong": "r023",
+    "exercise": "ex-u046"
+   },
+   {
+    "id": "r023",
+    "type": "topic",
+    "screen": "scr-text",
+    "content": "c-r023",
+    "next": "u047",
+    "onCorrect": null,
+    "onWrong": null,
+    "exercise": null
+   },
+   {
+    "id": "u047",
+    "type": "exercise",
+    "screen": "scr-multi",
+    "content": "c-u047",
+    "next": null,
+    "onCorrect": "u048",
+    "onWrong": "r024",
+    "exercise": "ex-u047"
+   },
+   {
+    "id": "r024",
+    "type": "topic",
+    "screen": "scr-text",
+    "content": "c-r024",
+    "next": "u048",
+    "onCorrect": null,
+    "onWrong": null,
+    "exercise": null
+   },
+   {
+    "id": "u048",
+    "type": "topic",
+    "screen": "scr-topic",
+    "content": "c-u048",
+    "next": "u049",
+    "onCorrect": null,
+    "onWrong": null,
+    "exercise": null
+   },
+   {
+    "id": "u049",
+    "type": "exercise",
+    "screen": "scr-single",
+    "content": "c-u049",
+    "next": null,
+    "onCorrect": "u050",
+    "onWrong": "r025",
+    "exercise": "ex-u049"
+   },
+   {
+    "id": "r025",
+    "type": "topic",
+    "screen": "scr-text",
+    "content": "c-r025",
+    "next": "u050",
+    "onCorrect": null,
+    "onWrong": null,
+    "exercise": null
+   },
+   {
+    "id": "u050",
+    "type": "topic",
+    "screen": "scr-topic",
+    "content": "c-u050",
+    "next": "u051",
+    "onCorrect": null,
+    "onWrong": null,
+    "exercise": null
+   },
+   {
+    "id": "u051",
+    "type": "topic",
+    "screen": "scr-topic",
+    "content": "c-u051",
+    "next": "u052",
+    "onCorrect": null,
+    "onWrong": null,
+    "exercise": null
+   },
+   {
+    "id": "u052",
+    "type": "topic",
+    "screen": "scr-compare2",
+    "content": "c-u052",
+    "next": "u053",
+    "onCorrect": null,
+    "onWrong": null,
+    "exercise": null
+   },
+   {
+    "id": "u053",
+    "type": "exercise",
+    "screen": "scr-imgchoice",
+    "content": "c-u053",
+    "next": null,
+    "onCorrect": "u054",
+    "onWrong": "r026",
+    "exercise": "ex-u053"
+   },
+   {
+    "id": "r026",
+    "type": "topic",
+    "screen": "scr-text",
+    "content": "c-r026",
+    "next": "u054",
+    "onCorrect": null,
+    "onWrong": null,
+    "exercise": null
+   },
+   {
+    "id": "u054",
+    "type": "exercise",
+    "screen": "scr-exercise",
+    "content": "c-u054",
+    "next": null,
+    "onCorrect": "u055",
+    "onWrong": "r027",
+    "exercise": "ex-u054"
+   },
+   {
+    "id": "r027",
+    "type": "topic",
+    "screen": "scr-text",
+    "content": "c-r027",
+    "next": "u055",
+    "onCorrect": null,
+    "onWrong": null,
+    "exercise": null
+   },
+   {
+    "id": "u055",
+    "type": "topic",
+    "screen": "scr-topic",
+    "content": "c-u055",
+    "next": "u056",
+    "onCorrect": null,
+    "onWrong": null,
+    "exercise": null
+   },
+   {
+    "id": "u056",
+    "type": "topic",
+    "screen": "scr-topic",
+    "content": "c-u056",
+    "next": "u057",
+    "onCorrect": null,
+    "onWrong": null,
+    "exercise": null
+   },
+   {
+    "id": "u057",
+    "type": "exercise",
+    "screen": "scr-single",
+    "content": "c-u057",
+    "next": null,
+    "onCorrect": "u058",
+    "onWrong": "r028",
+    "exercise": "ex-u057"
+   },
+   {
+    "id": "r028",
+    "type": "topic",
+    "screen": "scr-text",
+    "content": "c-r028",
+    "next": "u058",
+    "onCorrect": null,
+    "onWrong": null,
+    "exercise": null
+   },
+   {
+    "id": "u058",
+    "type": "exercise",
+    "screen": "scr-tf",
+    "content": "c-u058",
+    "next": null,
+    "onCorrect": "u059",
+    "onWrong": "r029",
+    "exercise": "ex-u058"
+   },
+   {
+    "id": "r029",
+    "type": "topic",
+    "screen": "scr-text",
+    "content": "c-r029",
+    "next": "u059",
+    "onCorrect": null,
+    "onWrong": null,
+    "exercise": null
+   },
+   {
+    "id": "u059",
+    "type": "exercise",
+    "screen": "scr-ti",
+    "content": "c-u059",
+    "next": null,
+    "onCorrect": "u060",
+    "onWrong": "r030",
+    "exercise": "ex-u059"
+   },
+   {
+    "id": "r030",
+    "type": "topic",
+    "screen": "scr-text",
+    "content": "c-r030",
+    "next": "u060",
+    "onCorrect": null,
+    "onWrong": null,
+    "exercise": null
+   },
+   {
+    "id": "u060",
+    "type": "topic",
+    "screen": "scr-topic",
+    "content": "c-u060",
+    "next": "u061",
+    "onCorrect": null,
+    "onWrong": null,
+    "exercise": null
+   },
+   {
+    "id": "u061",
+    "type": "topic",
+    "screen": "scr-topic",
+    "content": "c-u061",
+    "next": "u062",
+    "onCorrect": null,
+    "onWrong": null,
+    "exercise": null
+   },
+   {
+    "id": "u062",
+    "type": "exercise",
+    "screen": "scr-imgchoice",
+    "content": "c-u062",
+    "next": null,
+    "onCorrect": "u063",
+    "onWrong": "r031",
+    "exercise": "ex-u062"
+   },
+   {
+    "id": "r031",
+    "type": "topic",
+    "screen": "scr-text",
+    "content": "c-r031",
+    "next": "u063",
+    "onCorrect": null,
+    "onWrong": null,
+    "exercise": null
+   },
+   {
+    "id": "u063",
+    "type": "exercise",
+    "screen": "scr-match",
+    "content": "c-u063",
+    "next": null,
+    "onCorrect": "u064",
+    "onWrong": "r032",
+    "exercise": "ex-u063"
+   },
+   {
+    "id": "r032",
+    "type": "topic",
+    "screen": "scr-text",
+    "content": "c-r032",
+    "next": "u064",
+    "onCorrect": null,
+    "onWrong": null,
+    "exercise": null
+   },
+   {
+    "id": "u064",
+    "type": "exercise",
+    "screen": "scr-single",
+    "content": "c-u064",
+    "next": null,
+    "onCorrect": "u065",
+    "onWrong": "r033",
+    "exercise": "ex-u064"
+   },
+   {
+    "id": "r033",
+    "type": "topic",
+    "screen": "scr-text",
+    "content": "c-r033",
+    "next": "u065",
+    "onCorrect": null,
+    "onWrong": null,
+    "exercise": null
+   },
+   {
+    "id": "u065",
+    "type": "exercise",
+    "screen": "scr-tf",
+    "content": "c-u065",
+    "next": null,
+    "onCorrect": "u066",
+    "onWrong": "r034",
+    "exercise": "ex-u065"
+   },
+   {
+    "id": "r034",
+    "type": "topic",
+    "screen": "scr-text",
+    "content": "c-r034",
+    "next": "u066",
+    "onCorrect": null,
+    "onWrong": null,
+    "exercise": null
+   },
+   {
+    "id": "u066",
+    "type": "topic",
+    "screen": "scr-topic",
+    "content": "c-u066",
+    "next": "u067",
+    "onCorrect": null,
+    "onWrong": null,
+    "exercise": null
+   },
+   {
+    "id": "u067",
+    "type": "exercise",
+    "screen": "scr-imgchoice",
+    "content": "c-u067",
+    "next": null,
+    "onCorrect": "u068",
+    "onWrong": "r035",
+    "exercise": "ex-u067"
+   },
+   {
+    "id": "r035",
+    "type": "topic",
+    "screen": "scr-text",
+    "content": "c-r035",
+    "next": "u068",
+    "onCorrect": null,
+    "onWrong": null,
+    "exercise": null
+   },
+   {
+    "id": "u068",
+    "type": "topic",
+    "screen": "scr-text",
+    "content": "c-u068",
+    "next": "u069",
+    "onCorrect": null,
+    "onWrong": null,
+    "exercise": null
+   },
+   {
+    "id": "u069",
+    "type": "exercise",
+    "screen": "scr-single",
+    "content": "c-u069",
+    "next": null,
+    "onCorrect": "u070",
+    "onWrong": "r036",
+    "exercise": "ex-u069"
+   },
+   {
+    "id": "r036",
+    "type": "topic",
+    "screen": "scr-text",
+    "content": "c-r036",
+    "next": "u070",
+    "onCorrect": null,
+    "onWrong": null,
+    "exercise": null
+   },
+   {
+    "id": "u070",
+    "type": "topic",
+    "screen": "scr-text",
+    "content": "c-u070",
+    "next": "u071",
+    "onCorrect": null,
+    "onWrong": null,
+    "exercise": null
+   },
+   {
+    "id": "u071",
+    "type": "exercise",
+    "screen": "scr-multi",
+    "content": "c-u071",
+    "next": null,
+    "onCorrect": "u072",
+    "onWrong": "r037",
+    "exercise": "ex-u071"
+   },
+   {
+    "id": "r037",
+    "type": "topic",
+    "screen": "scr-text",
+    "content": "c-r037",
+    "next": "u072",
+    "onCorrect": null,
+    "onWrong": null,
+    "exercise": null
+   },
+   {
+    "id": "u072",
+    "type": "exercise",
+    "screen": "scr-tf",
+    "content": "c-u072",
+    "next": null,
+    "onCorrect": "u073",
+    "onWrong": "r038",
+    "exercise": "ex-u072"
+   },
+   {
+    "id": "r038",
+    "type": "topic",
+    "screen": "scr-text",
+    "content": "c-r038",
+    "next": "u073",
+    "onCorrect": null,
+    "onWrong": null,
+    "exercise": null
+   },
+   {
+    "id": "u073",
+    "type": "topic",
+    "screen": "scr-text",
+    "content": "c-u073",
+    "next": "u074",
+    "onCorrect": null,
+    "onWrong": null,
+    "exercise": null
+   },
+   {
+    "id": "u074",
+    "type": "exercise",
+    "screen": "scr-ti",
+    "content": "c-u074",
+    "next": null,
+    "onCorrect": "u075",
+    "onWrong": "r039",
+    "exercise": "ex-u074"
+   },
+   {
+    "id": "r039",
+    "type": "topic",
+    "screen": "scr-text",
+    "content": "c-r039",
+    "next": "u075",
+    "onCorrect": null,
+    "onWrong": null,
+    "exercise": null
+   },
+   {
+    "id": "u075",
+    "type": "exercise",
+    "screen": "scr-single",
+    "content": "c-u075",
+    "next": null,
+    "onCorrect": "u076",
+    "onWrong": "r040",
+    "exercise": "ex-u075"
+   },
+   {
+    "id": "r040",
+    "type": "topic",
+    "screen": "scr-text",
+    "content": "c-r040",
+    "next": "u076",
+    "onCorrect": null,
+    "onWrong": null,
+    "exercise": null
+   },
+   {
+    "id": "u076",
+    "type": "topic",
+    "screen": "scr-text",
+    "content": "c-u076",
+    "next": "u077",
+    "onCorrect": null,
+    "onWrong": null,
+    "exercise": null
+   },
+   {
+    "id": "u077",
+    "type": "exercise",
+    "screen": "scr-single",
+    "content": "c-u077",
+    "next": null,
+    "onCorrect": "u078",
+    "onWrong": "r041",
+    "exercise": "ex-u077"
+   },
+   {
+    "id": "r041",
+    "type": "topic",
+    "screen": "scr-text",
+    "content": "c-r041",
+    "next": "u078",
+    "onCorrect": null,
+    "onWrong": null,
+    "exercise": null
+   },
+   {
+    "id": "u078",
+    "type": "exercise",
+    "screen": "scr-single",
+    "content": "c-u078",
+    "next": null,
+    "onCorrect": "u079",
+    "onWrong": "r042",
+    "exercise": "ex-u078"
+   },
+   {
+    "id": "r042",
+    "type": "topic",
+    "screen": "scr-text",
+    "content": "c-r042",
+    "next": "u079",
+    "onCorrect": null,
+    "onWrong": null,
+    "exercise": null
+   },
+   {
+    "id": "u079",
+    "type": "exercise",
+    "screen": "scr-single",
+    "content": "c-u079",
+    "next": null,
+    "onCorrect": "u080",
+    "onWrong": "r043",
+    "exercise": "ex-u079"
+   },
+   {
+    "id": "r043",
+    "type": "topic",
+    "screen": "scr-text",
+    "content": "c-r043",
+    "next": "u080",
+    "onCorrect": null,
+    "onWrong": null,
+    "exercise": null
+   },
+   {
+    "id": "u080",
+    "type": "exercise",
+    "screen": "scr-multi",
+    "content": "c-u080",
+    "next": null,
+    "onCorrect": "u081",
+    "onWrong": "r044",
+    "exercise": "ex-u080"
+   },
+   {
+    "id": "r044",
+    "type": "topic",
+    "screen": "scr-text",
+    "content": "c-r044",
+    "next": "u081",
+    "onCorrect": null,
+    "onWrong": null,
+    "exercise": null
+   },
+   {
+    "id": "u081",
+    "type": "topic",
+    "screen": "scr-text",
+    "content": "c-u081",
+    "next": "u082",
+    "onCorrect": null,
+    "onWrong": null,
+    "exercise": null
+   },
+   {
+    "id": "u082",
+    "type": "exercise",
+    "screen": "scr-single",
+    "content": "c-u082",
+    "next": null,
+    "onCorrect": "u083",
+    "onWrong": "r045",
+    "exercise": "ex-u082"
+   },
+   {
+    "id": "r045",
+    "type": "topic",
+    "screen": "scr-text",
+    "content": "c-r045",
+    "next": "u083",
+    "onCorrect": null,
+    "onWrong": null,
+    "exercise": null
+   },
+   {
+    "id": "u083",
+    "type": "exercise",
+    "screen": "scr-tf",
+    "content": "c-u083",
+    "next": null,
+    "onCorrect": "u084",
+    "onWrong": "r046",
+    "exercise": "ex-u083"
+   },
+   {
+    "id": "r046",
+    "type": "topic",
+    "screen": "scr-text",
+    "content": "c-r046",
+    "next": "u084",
+    "onCorrect": null,
+    "onWrong": null,
+    "exercise": null
+   },
+   {
+    "id": "u084",
+    "type": "topic",
+    "screen": "scr-text",
+    "content": "c-u084",
+    "next": "u085",
+    "onCorrect": null,
+    "onWrong": null,
+    "exercise": null
+   },
+   {
+    "id": "u085",
+    "type": "exercise",
+    "screen": "scr-single",
+    "content": "c-u085",
+    "next": null,
+    "onCorrect": "u086",
+    "onWrong": "r047",
+    "exercise": "ex-u085"
+   },
+   {
+    "id": "r047",
+    "type": "topic",
+    "screen": "scr-text",
+    "content": "c-r047",
+    "next": "u086",
+    "onCorrect": null,
+    "onWrong": null,
+    "exercise": null
+   },
+   {
+    "id": "u086",
+    "type": "exercise",
+    "screen": "scr-tf",
+    "content": "c-u086",
+    "next": null,
+    "onCorrect": "u087",
+    "onWrong": "r048",
+    "exercise": "ex-u086"
+   },
+   {
+    "id": "r048",
+    "type": "topic",
+    "screen": "scr-text",
+    "content": "c-r048",
+    "next": "u087",
+    "onCorrect": null,
+    "onWrong": null,
+    "exercise": null
+   },
+   {
+    "id": "u087",
+    "type": "exercise",
+    "screen": "scr-match",
+    "content": "c-u087",
+    "next": null,
+    "onCorrect": "u088",
+    "onWrong": "r049",
+    "exercise": "ex-u087"
+   },
+   {
+    "id": "r049",
+    "type": "topic",
+    "screen": "scr-text",
+    "content": "c-r049",
+    "next": "u088",
+    "onCorrect": null,
+    "onWrong": null,
+    "exercise": null
+   },
+   {
+    "id": "u088",
+    "type": "exercise",
+    "screen": "scr-imgchoice",
+    "content": "c-u088",
+    "next": null,
+    "onCorrect": "u089",
+    "onWrong": "r050",
+    "exercise": "ex-u088"
+   },
+   {
+    "id": "r050",
+    "type": "topic",
+    "screen": "scr-text",
+    "content": "c-r050",
+    "next": "u089",
+    "onCorrect": null,
+    "onWrong": null,
+    "exercise": null
+   },
+   {
+    "id": "u089",
+    "type": "exercise",
+    "screen": "scr-order",
+    "content": "c-u089",
+    "next": null,
+    "onCorrect": "u090",
+    "onWrong": "r051",
+    "exercise": "ex-u089"
+   },
+   {
+    "id": "r051",
+    "type": "topic",
+    "screen": "scr-text",
+    "content": "c-r051",
+    "next": "u090",
+    "onCorrect": null,
+    "onWrong": null,
+    "exercise": null
+   },
+   {
+    "id": "u090",
+    "type": "exercise",
+    "screen": "scr-multi",
+    "content": "c-u090",
+    "next": null,
+    "onCorrect": "u091",
+    "onWrong": "r052",
+    "exercise": "ex-u090"
+   },
+   {
+    "id": "r052",
+    "type": "topic",
+    "screen": "scr-text",
+    "content": "c-r052",
+    "next": "u091",
+    "onCorrect": null,
+    "onWrong": null,
+    "exercise": null
+   },
+   {
+    "id": "u091",
+    "type": "exercise",
+    "screen": "scr-ti",
+    "content": "c-u091",
+    "next": null,
+    "onCorrect": "u092",
+    "onWrong": "r053",
+    "exercise": "ex-u091"
+   },
+   {
+    "id": "r053",
+    "type": "topic",
+    "screen": "scr-text",
+    "content": "c-r053",
+    "next": "u092",
+    "onCorrect": null,
+    "onWrong": null,
+    "exercise": null
+   },
+   {
+    "id": "u092",
+    "type": "exercise",
+    "screen": "scr-single",
+    "content": "c-u092",
+    "next": null,
+    "onCorrect": "u093",
+    "onWrong": "r054",
+    "exercise": "ex-u092"
+   },
+   {
+    "id": "r054",
+    "type": "topic",
+    "screen": "scr-text",
+    "content": "c-r054",
+    "next": "u093",
+    "onCorrect": null,
+    "onWrong": null,
+    "exercise": null
+   },
+   {
+    "id": "u093",
+    "type": "exercise",
+    "screen": "scr-tf",
+    "content": "c-u093",
+    "next": null,
+    "onCorrect": "u094",
+    "onWrong": "r055",
+    "exercise": "ex-u093"
+   },
+   {
+    "id": "r055",
+    "type": "topic",
+    "screen": "scr-text",
+    "content": "c-r055",
+    "next": "u094",
+    "onCorrect": null,
+    "onWrong": null,
+    "exercise": null
+   },
+   {
+    "id": "u094",
+    "type": "exercise",
+    "screen": "scr-single",
+    "content": "c-u094",
+    "next": null,
+    "onCorrect": "u095",
+    "onWrong": "r056",
+    "exercise": "ex-u094"
+   },
+   {
+    "id": "r056",
+    "type": "topic",
+    "screen": "scr-text",
+    "content": "c-r056",
+    "next": "u095",
+    "onCorrect": null,
+    "onWrong": null,
+    "exercise": null
+   },
+   {
+    "id": "u095",
+    "type": "exercise",
+    "screen": "scr-single",
+    "content": "c-u095",
+    "next": null,
+    "onCorrect": "u096",
+    "onWrong": "r057",
+    "exercise": "ex-u095"
+   },
+   {
+    "id": "r057",
+    "type": "topic",
+    "screen": "scr-text",
+    "content": "c-r057",
+    "next": "u096",
+    "onCorrect": null,
+    "onWrong": null,
+    "exercise": null
+   },
+   {
+    "id": "u096",
+    "type": "summary",
+    "screen": "scr-summary",
+    "content": "c-u096",
+    "next": null,
+    "onCorrect": null,
+    "onWrong": null,
+    "exercise": null
+   }
+  ]
+ },
+ "screens": {
+  "scr-welcome": {
+   "id": "scr-welcome",
+   "version": "1.0",
+   "layout": {
+    "type": "stack",
+    "direction": "column",
+    "gap": "18px"
+   },
+   "elements": [
+    {
+     "id": "title",
+     "type": "heading",
+     "props": {
+      "level": 1
+     }
+    },
+    {
+     "id": "body",
+     "type": "text"
+    },
+    {
+     "id": "next",
+     "type": "button",
+     "props": {
+      "variant": "primary"
+     }
+    }
+   ],
+   "bindings": [
+    {
+     "element": "title",
+     "property": "data",
+     "source": "data.title",
+     "required": true
+    },
+    {
+     "element": "body",
+     "property": "data",
+     "source": "data.body",
+     "required": true
+    },
+    {
+     "element": "next",
+     "property": "data",
+     "source": "data.next",
+     "required": true
+    }
+   ]
+  },
+  "scr-topic": {
+   "id": "scr-topic",
+   "version": "1.0",
+   "layout": {
+    "type": "stack",
+    "direction": "column",
+    "gap": "18px"
+   },
+   "elements": [
+    {
+     "id": "title",
+     "type": "heading",
+     "props": {
+      "level": 1
+     }
+    },
+    {
+     "id": "photo",
+     "type": "image",
+     "props": {
+      "aspect": "portrait",
+      "rounded": true
+     }
+    },
+    {
+     "id": "body",
+     "type": "text"
+    },
+    {
+     "id": "back",
+     "type": "button",
+     "props": {
+      "variant": "ghost"
+     }
+    },
+    {
+     "id": "next",
+     "type": "button",
+     "props": {
+      "variant": "primary"
+     }
+    }
+   ],
+   "bindings": [
+    {
+     "element": "title",
+     "property": "data",
+     "source": "data.title",
+     "required": true
+    },
+    {
+     "element": "photo",
+     "property": "data",
+     "source": "data.photo",
+     "required": true
+    },
+    {
+     "element": "body",
+     "property": "data",
+     "source": "data.body",
+     "required": true
+    },
+    {
+     "element": "back",
+     "property": "data",
+     "source": "data.back",
+     "required": true
+    },
+    {
+     "element": "next",
+     "property": "data",
+     "source": "data.next",
+     "required": true
+    }
+   ]
+  },
+  "scr-text": {
+   "id": "scr-text",
+   "version": "1.0",
+   "layout": {
+    "type": "stack",
+    "direction": "column",
+    "gap": "18px"
+   },
+   "elements": [
+    {
+     "id": "title",
+     "type": "heading",
+     "props": {
+      "level": 1
+     }
+    },
+    {
+     "id": "body",
+     "type": "text"
+    },
+    {
+     "id": "back",
+     "type": "button",
+     "props": {
+      "variant": "ghost"
+     }
+    },
+    {
+     "id": "next",
+     "type": "button",
+     "props": {
+      "variant": "primary"
+     }
+    }
+   ],
+   "bindings": [
+    {
+     "element": "title",
+     "property": "data",
+     "source": "data.title",
+     "required": true
+    },
+    {
+     "element": "body",
+     "property": "data",
+     "source": "data.body",
+     "required": true
+    },
+    {
+     "element": "back",
+     "property": "data",
+     "source": "data.back",
+     "required": true
+    },
+    {
+     "element": "next",
+     "property": "data",
+     "source": "data.next",
+     "required": true
+    }
+   ]
+  },
+  "scr-exercise": {
+   "id": "scr-exercise",
+   "version": "1.0",
+   "layout": {
+    "type": "stack",
+    "direction": "column",
+    "gap": "18px"
+   },
+   "elements": [
+    {
+     "id": "title",
+     "type": "heading",
+     "props": {
+      "level": 2
+     }
+    },
+    {
+     "id": "photo",
+     "type": "image",
+     "props": {
+      "aspect": "portrait",
+      "rounded": true
+     }
+    },
+    {
+     "id": "task",
+     "type": "single_choice"
+    },
+    {
+     "id": "next",
+     "type": "button",
+     "props": {
+      "variant": "primary"
+     }
+    }
+   ],
+   "bindings": [
+    {
+     "element": "title",
+     "property": "data",
+     "source": "data.title",
+     "required": true
+    },
+    {
+     "element": "photo",
+     "property": "data",
+     "source": "data.photo",
+     "required": true
+    },
+    {
+     "element": "task",
+     "property": "data",
+     "source": "data",
+     "required": true
+    },
+    {
+     "element": "next",
+     "property": "data",
+     "source": "data.next",
+     "required": true
+    }
+   ]
+  },
+  "scr-single": {
+   "id": "scr-single",
+   "version": "1.0",
+   "layout": {
+    "type": "stack",
+    "direction": "column",
+    "gap": "18px"
+   },
+   "elements": [
+    {
+     "id": "title",
+     "type": "heading",
+     "props": {
+      "level": 2
+     }
+    },
+    {
+     "id": "task",
+     "type": "single_choice"
+    },
+    {
+     "id": "next",
+     "type": "button",
+     "props": {
+      "variant": "primary"
+     }
+    }
+   ],
+   "bindings": [
+    {
+     "element": "title",
+     "property": "data",
+     "source": "data.title",
+     "required": true
+    },
+    {
+     "element": "task",
+     "property": "data",
+     "source": "data",
+     "required": true
+    },
+    {
+     "element": "next",
+     "property": "data",
+     "source": "data.next",
+     "required": true
+    }
+   ]
+  },
+  "scr-multi": {
+   "id": "scr-multi",
+   "version": "1.0",
+   "layout": {
+    "type": "stack",
+    "direction": "column",
+    "gap": "18px"
+   },
+   "elements": [
+    {
+     "id": "title",
+     "type": "heading",
+     "props": {
+      "level": 2
+     }
+    },
+    {
+     "id": "task",
+     "type": "multi_choice"
+    },
+    {
+     "id": "next",
+     "type": "button",
+     "props": {
+      "variant": "primary"
+     }
+    }
+   ],
+   "bindings": [
+    {
+     "element": "title",
+     "property": "data",
+     "source": "data.title",
+     "required": true
+    },
+    {
+     "element": "task",
+     "property": "data",
+     "source": "data",
+     "required": true
+    },
+    {
+     "element": "next",
+     "property": "data",
+     "source": "data.next",
+     "required": true
+    }
+   ]
+  },
+  "scr-tf": {
+   "id": "scr-tf",
+   "version": "1.0",
+   "layout": {
+    "type": "stack",
+    "direction": "column",
+    "gap": "18px"
+   },
+   "elements": [
+    {
+     "id": "title",
+     "type": "heading",
+     "props": {
+      "level": 2
+     }
+    },
+    {
+     "id": "task",
+     "type": "true_false"
+    },
+    {
+     "id": "next",
+     "type": "button",
+     "props": {
+      "variant": "primary"
+     }
+    }
+   ],
+   "bindings": [
+    {
+     "element": "title",
+     "property": "data",
+     "source": "data.title",
+     "required": true
+    },
+    {
+     "element": "task",
+     "property": "data",
+     "source": "data",
+     "required": true
+    },
+    {
+     "element": "next",
+     "property": "data",
+     "source": "data.next",
+     "required": true
+    }
+   ]
+  },
+  "scr-ti": {
+   "id": "scr-ti",
+   "version": "1.0",
+   "layout": {
+    "type": "stack",
+    "direction": "column",
+    "gap": "18px"
+   },
+   "elements": [
+    {
+     "id": "title",
+     "type": "heading",
+     "props": {
+      "level": 2
+     }
+    },
+    {
+     "id": "task",
+     "type": "text_input"
+    },
+    {
+     "id": "next",
+     "type": "button",
+     "props": {
+      "variant": "primary"
+     }
+    }
+   ],
+   "bindings": [
+    {
+     "element": "title",
+     "property": "data",
+     "source": "data.title",
+     "required": true
+    },
+    {
+     "element": "task",
+     "property": "prompt",
+     "source": "data.prompt",
+     "required": true
+    },
+    {
+     "element": "task",
+     "property": "placeholder",
+     "source": "data.placeholder"
+    },
+    {
+     "element": "task",
+     "property": "hint",
+     "source": "data.hint"
+    },
+    {
+     "element": "next",
+     "property": "data",
+     "source": "data.next",
+     "required": true
+    }
+   ]
+  },
+  "scr-order": {
+   "id": "scr-order",
+   "version": "1.0",
+   "layout": {
+    "type": "stack",
+    "direction": "column",
+    "gap": "18px"
+   },
+   "elements": [
+    {
+     "id": "title",
+     "type": "heading",
+     "props": {
+      "level": 2
+     }
+    },
+    {
+     "id": "task",
+     "type": "ordering"
+    },
+    {
+     "id": "next",
+     "type": "button",
+     "props": {
+      "variant": "primary"
+     }
+    }
+   ],
+   "bindings": [
+    {
+     "element": "title",
+     "property": "data",
+     "source": "data.title",
+     "required": true
+    },
+    {
+     "element": "task",
+     "property": "data",
+     "source": "data",
+     "required": true
+    },
+    {
+     "element": "next",
+     "property": "data",
+     "source": "data.next",
+     "required": true
+    }
+   ]
+  },
+  "scr-match": {
+   "id": "scr-match",
+   "version": "1.0",
+   "layout": {
+    "type": "stack",
+    "direction": "column",
+    "gap": "18px"
+   },
+   "elements": [
+    {
+     "id": "title",
+     "type": "heading",
+     "props": {
+      "level": 2
+     }
+    },
+    {
+     "id": "task",
+     "type": "matching"
+    },
+    {
+     "id": "next",
+     "type": "button",
+     "props": {
+      "variant": "primary"
+     }
+    }
+   ],
+   "bindings": [
+    {
+     "element": "title",
+     "property": "data",
+     "source": "data.title",
+     "required": true
+    },
+    {
+     "element": "task",
+     "property": "data",
+     "source": "data",
+     "required": true
+    },
+    {
+     "element": "next",
+     "property": "data",
+     "source": "data.next",
+     "required": true
+    }
+   ]
+  },
+  "scr-imgchoice": {
+   "id": "scr-imgchoice",
+   "version": "1.0",
+   "layout": {
+    "type": "stack",
+    "direction": "column",
+    "gap": "18px"
+   },
+   "elements": [
+    {
+     "id": "title",
+     "type": "heading",
+     "props": {
+      "level": 2
+     }
+    },
+    {
+     "id": "task",
+     "type": "image_choice"
+    },
+    {
+     "id": "next",
+     "type": "button",
+     "props": {
+      "variant": "primary"
+     }
+    }
+   ],
+   "bindings": [
+    {
+     "element": "title",
+     "property": "data",
+     "source": "data.title",
+     "required": true
+    },
+    {
+     "element": "task",
+     "property": "data",
+     "source": "data",
+     "required": true
+    },
+    {
+     "element": "next",
+     "property": "data",
+     "source": "data.next",
+     "required": true
+    }
+   ]
+  },
+  "scr-summary": {
+   "id": "scr-summary",
+   "version": "1.0",
+   "layout": {
+    "type": "stack",
+    "direction": "column",
+    "align": "center",
+    "gap": "18px"
+   },
+   "elements": [
+    {
+     "id": "title",
+     "type": "heading",
+     "props": {
+      "level": 1
+     }
+    },
+    {
+     "id": "body",
+     "type": "text"
+    },
+    {
+     "id": "done",
+     "type": "button",
+     "props": {
+      "variant": "primary"
+     }
+    }
+   ],
+   "bindings": [
+    {
+     "element": "title",
+     "property": "data",
+     "source": "data.title",
+     "required": true
+    },
+    {
+     "element": "body",
+     "property": "data",
+     "source": "data.body",
+     "required": true
+    },
+    {
+     "element": "done",
+     "property": "data",
+     "source": "data.done",
+     "required": true
+    }
+   ]
+  },
+  "scr-compare2": {
+   "id": "scr-compare2",
+   "version": "1.0",
+   "layout": {
+    "type": "stack",
+    "direction": "column",
+    "gap": "18px"
+   },
+   "elements": [
+    {
+     "id": "title",
+     "type": "heading",
+     "props": {
+      "level": 1
+     }
+    },
+    {
+     "id": "photo1",
+     "type": "image",
+     "props": {
+      "aspect": "portrait",
+      "rounded": true
+     }
+    },
+    {
+     "id": "photo2",
+     "type": "image",
+     "props": {
+      "aspect": "portrait",
+      "rounded": true
+     }
+    },
+    {
+     "id": "body",
+     "type": "text"
+    },
+    {
+     "id": "back",
+     "type": "button",
+     "props": {
+      "variant": "ghost"
+     }
+    },
+    {
+     "id": "next",
+     "type": "button",
+     "props": {
+      "variant": "primary"
+     }
+    }
+   ],
+   "bindings": [
+    {
+     "element": "title",
+     "property": "data",
+     "source": "data.title",
+     "required": true
+    },
+    {
+     "element": "photo1",
+     "property": "data",
+     "source": "data.photo1",
+     "required": true
+    },
+    {
+     "element": "photo2",
+     "property": "data",
+     "source": "data.photo2",
+     "required": true
+    },
+    {
+     "element": "body",
+     "property": "data",
+     "source": "data.body",
+     "required": true
+    },
+    {
+     "element": "back",
+     "property": "data",
+     "source": "data.back",
+     "required": true
+    },
+    {
+     "element": "next",
+     "property": "data",
+     "source": "data.next",
+     "required": true
+    }
+   ]
+  },
+  "scr-compare3": {
+   "id": "scr-compare3",
+   "version": "1.0",
+   "layout": {
+    "type": "stack",
+    "direction": "column",
+    "gap": "18px"
+   },
+   "elements": [
+    {
+     "id": "title",
+     "type": "heading",
+     "props": {
+      "level": 1
+     }
+    },
+    {
+     "id": "photo1",
+     "type": "image",
+     "props": {
+      "aspect": "portrait",
+      "rounded": true
+     }
+    },
+    {
+     "id": "photo2",
+     "type": "image",
+     "props": {
+      "aspect": "portrait",
+      "rounded": true
+     }
+    },
+    {
+     "id": "photo3",
+     "type": "image",
+     "props": {
+      "aspect": "portrait",
+      "rounded": true
+     }
+    },
+    {
+     "id": "body",
+     "type": "text"
+    },
+    {
+     "id": "back",
+     "type": "button",
+     "props": {
+      "variant": "ghost"
+     }
+    },
+    {
+     "id": "next",
+     "type": "button",
+     "props": {
+      "variant": "primary"
+     }
+    }
+   ],
+   "bindings": [
+    {
+     "element": "title",
+     "property": "data",
+     "source": "data.title",
+     "required": true
+    },
+    {
+     "element": "photo1",
+     "property": "data",
+     "source": "data.photo1",
+     "required": true
+    },
+    {
+     "element": "photo2",
+     "property": "data",
+     "source": "data.photo2",
+     "required": true
+    },
+    {
+     "element": "photo3",
+     "property": "data",
+     "source": "data.photo3",
+     "required": true
+    },
+    {
+     "element": "body",
+     "property": "data",
+     "source": "data.body",
+     "required": true
+    },
+    {
+     "element": "back",
+     "property": "data",
+     "source": "data.back",
+     "required": true
+    },
+    {
+     "element": "next",
+     "property": "data",
+     "source": "data.next",
+     "required": true
+    }
+   ]
+  },
+  "scr-compare4": {
+   "id": "scr-compare4",
+   "version": "1.0",
+   "layout": {
+    "type": "stack",
+    "direction": "column",
+    "gap": "18px"
+   },
+   "elements": [
+    {
+     "id": "title",
+     "type": "heading",
+     "props": {
+      "level": 1
+     }
+    },
+    {
+     "id": "photo1",
+     "type": "image",
+     "props": {
+      "aspect": "portrait",
+      "rounded": true
+     }
+    },
+    {
+     "id": "photo2",
+     "type": "image",
+     "props": {
+      "aspect": "portrait",
+      "rounded": true
+     }
+    },
+    {
+     "id": "photo3",
+     "type": "image",
+     "props": {
+      "aspect": "portrait",
+      "rounded": true
+     }
+    },
+    {
+     "id": "photo4",
+     "type": "image",
+     "props": {
+      "aspect": "portrait",
+      "rounded": true
+     }
+    },
+    {
+     "id": "body",
+     "type": "text"
+    },
+    {
+     "id": "back",
+     "type": "button",
+     "props": {
+      "variant": "ghost"
+     }
+    },
+    {
+     "id": "next",
+     "type": "button",
+     "props": {
+      "variant": "primary"
+     }
+    }
+   ],
+   "bindings": [
+    {
+     "element": "title",
+     "property": "data",
+     "source": "data.title",
+     "required": true
+    },
+    {
+     "element": "photo1",
+     "property": "data",
+     "source": "data.photo1",
+     "required": true
+    },
+    {
+     "element": "photo2",
+     "property": "data",
+     "source": "data.photo2",
+     "required": true
+    },
+    {
+     "element": "photo3",
+     "property": "data",
+     "source": "data.photo3",
+     "required": true
+    },
+    {
+     "element": "photo4",
+     "property": "data",
+     "source": "data.photo4",
+     "required": true
+    },
+    {
+     "element": "body",
+     "property": "data",
+     "source": "data.body",
+     "required": true
+    },
+    {
+     "element": "back",
+     "property": "data",
+     "source": "data.back",
+     "required": true
+    },
+    {
+     "element": "next",
+     "property": "data",
+     "source": "data.next",
+     "required": true
+    }
+   ]
+  }
+ },
+ "contents": {
+  "c-u001": {
+   "id": "c-u001",
+   "version": "1.0",
+   "data": {
+    "title": "Материалы женской одежды: полный курс",
+    "body": "Курс учит определять материал вещи по поведению ткани: как она драпируется, блестит, растягивается и просвечивает. Этот навык нужен везде: в торговом зале, в своем шкафу, на фото товара или на клиентке.\n\nГлавная идея курса: **сначала смотрим, как ведет себя ткань, и только потом называем материал**. Цвет материал не определяет, а состав подтверждается этикеткой.\n\nКак устроено обучение: 8 коротких модулей, в каждом — небольшая порция теории и сразу практика. Теория никогда не идет дольше трех экранов подряд. В конце — экзамен на смешанных заданиях и разбор типичных ситуаций с клиентом.",
+    "next": "Начать"
+   }
+  },
+  "c-u002": {
+   "id": "c-u002",
+   "version": "1.0",
+   "data": {
+    "title": "Чему вы научитесь",
+    "body": "К концу курса вы сможете:\n\n1. **Различать группы волокон** — натуральные, искусственные, синтетические — и понимать, что каждая из них дает ткани.\n\n2. **Отличать трикотаж от ткани** и понимать, почему это влияет на посадку и уход.\n\n3. **Описывать поверхность и прозрачность** точными словами вместо «красивая» и «необычная».\n\n4. **Узнавать ткани-звезды ассортимента**: шифон, атлас, бархат, деним, лен, кружево.\n\n5. **Переводить свойства материала в пользу для клиента** — простыми словами, без терминологии.\n\nОшибаться не страшно: после каждого неверного ответа будет короткий разбор. Возвращайтесь к нему внимательно — на экзамене эти темы встретятся снова.",
+    "back": "Назад",
+    "next": "К теории"
+   }
+  },
+  "c-u003": {
+   "id": "c-u003",
+   "version": "1.0",
+   "data": {
+    "title": "Волокна: три группы",
+    "body": "Любая ткань сделана из **волокон**. По происхождению они делятся на три группы.\n\n**Натуральные** — то, что растет или добывается: растительные (хлопок, лен) и животные (шерсть, шелк).\n\n**Искусственные** — их получают из природной целлюлозы химической переработкой: вискоза, модал, лиоцелл. Сырье натуральное, но самого волокна в природе нет.\n\n**Синтетические** — результат химического синтеза из нефтехимического сырья: полиэстер, полиамид, эластан, акрил.\n\nВажно разделять два уровня: **волокно** — это сырье, а **ткань или трикотаж** — то, во что оно превращено. Дальше в модуле познакомимся с каждым волокном в лицо.",
+    "back": "Назад",
+    "next": "К практике"
+   }
+  },
+  "c-u004": {
+   "id": "c-u004",
+   "version": "1.0",
+   "data": {
+    "title": "Определяем группу волокна",
+    "prompt": "К какой группе относится вискоза?",
+    "hint": "Подумайте об источнике сырья: оно природное, но волокно делают на заводе.",
+    "next": "Дальше",
+    "options": [
+     {
+      "id": "a",
+      "label": "Натуральные волокна"
+     },
+     {
+      "id": "b",
+      "label": "Искусственные: получены из природной целлюлозы"
+     },
+     {
+      "id": "c",
+      "label": "Синтетические: созданы химическим синтезом"
+     }
+    ]
+   }
+  },
+  "c-r001": {
+   "id": "c-r001",
+   "version": "1.0",
+   "data": {
+    "title": "Разбор: Определяем группу волокна",
+    "body": "**Вискоза** — искусственное волокно: сырьем служит природная целлюлоза (древесина, бамбук), но готового волокна в природе нет. Синтетика же создается полностью химическим синтезом из нефтехимического сырья. Быстрая подсказка по этикетке: «вискоза» — искусственная, «полиэстер» — синтетическая, «хлопок» — натуральная.",
+    "back": "Назад",
+    "next": "Дальше"
+   }
+  },
+  "c-u005": {
+   "id": "c-u005",
+   "version": "1.0",
+   "data": {
+    "title": "Проверяем факты о льне",
+    "prompt": "Лен — синтетическое волокно.",
+    "hint": "Вспомните, откуда берется лен.",
+    "next": "Дальше",
+    "trueLabel": "Верно",
+    "falseLabel": "Неверно"
+   }
+  },
+  "c-r002": {
+   "id": "c-r002",
+   "version": "1.0",
+   "data": {
+    "title": "Разбор: Проверяем факты о льне",
+    "body": "Лен — **натуральное растительное** волокно: его получают из стеблей льна. Синтетикой называют волокна, созданные химическим синтезом, например полиэстер. Простой вопрос-фильтр: волокно растет в природе или производится на заводе?",
+    "back": "Назад",
+    "next": "Дальше"
+   }
+  },
+  "c-u006": {
+   "id": "c-u006",
+   "version": "1.0",
+   "data": {
+    "title": "Хлопок",
+    "body": "**Хлопок** — натуральное растительное волокно. Ткани из него обычно мягкие, дышат и хорошо впитывают влагу, но часто заметно мнутся. Внешний вид сильно зависит от плетения и отделки: хлопок бывает матовым и плотным (джинса, поплин), тонким и воздушным (батист) и даже блестящим (сатин).\n\nПоэтому по одному снимку хлопок определить трудно: ориентируйтесь на мягкую матовую поверхность и характер складок, а точный состав подтверждайте этикеткой.",
+    "photo": "@p-u006",
+    "back": "Назад",
+    "next": "Дальше"
+   }
+  },
+  "c-u007": {
+   "id": "c-u007",
+   "version": "1.0",
+   "data": {
+    "title": "Лен",
+    "body": "**Лен** — натуральное растительное волокно из стеблей льна. Ткань прохладная и прочная, с неровной фактурой: нити разной толщины видны на поверхности. Лен сильно мнется, и легкая помятость считается его естественной чертой, а не дефектом.\n\nТонкий лен бывает воздушным и полупрозрачным, плотный похож на хлопок. Если фактура на снимке не видна, не утверждайте «лен» уверенно: опишите признаки и честно отметьте неопределенность.",
+    "photo": "@p-u007",
+    "back": "Назад",
+    "next": "Дальше"
+   }
+  },
+  "c-u008": {
+   "id": "c-u008",
+   "version": "1.0",
+   "data": {
+    "title": "Шерсть",
+    "body": "**Шерсть** — натуральное животное волокно. Ткани и трикотаж из нее теплые, упругие и хорошо держат форму; поверхность чаще матовая, иногда ворсистая. Бывает и тонкая шерсть для костюмов и платьев.\n\nШерстяной трикотаж легко спутать с акриловым, и по изображению это часто невозможно проверить. Описывайте видимое — плотность, ворс, форму, — а состав называйте только по этикетке.",
+    "photo": "@p-u008",
+    "back": "Назад",
+    "next": "Дальше"
+   }
+  },
+  "c-u009": {
+   "id": "c-u009",
+   "version": "1.0",
+   "data": {
+    "title": "Шелк",
+    "body": "**Шелк** — натуральное животное волокно. Ткани из него легкие и гладкие, с мягким переливающимся блеском, хорошо стекают по фигуре. Шелк бывает и блестящим (атлас), и матовым (креп).\n\nНе путайте материал и переплетение: **атлас** — это тип переплетения, его делают и из шелка, и из полиэстера. Блеск на изображении зависит от света, поэтому вывод «шелк» формулируйте осторожно.",
+    "photo": "@p-u009",
+    "back": "Назад",
+    "next": "Дальше"
+   }
+  },
+  "c-u010": {
+   "id": "c-u010",
+   "version": "1.0",
+   "data": {
+    "title": "Четыре натуральных волокна",
+    "body": "**На изображениях по порядку:** хлопок, лен, шерсть, шелк.\n\nНатуральные волокна различаются прежде всего поведением ткани, а не цветом: **хлопок** мягкий и обычно матовый, **лен** — с неровной фактурой и легкой помятостью, **шерсть** упругая и теплая, **шелк** легкий, с мягким блеском.\n\nСвойства подсказывают применение: лен и хлопок — для жары, шерсть — для холода, шелк — для нарядных и легких вещей. Но одно волокно встречается в разных тканях, поэтому название волокна подтверждается этикеткой, а не угадывается по снимку.",
+    "back": "Назад",
+    "next": "К практике",
+    "photo1": "@p-u006",
+    "photo2": "@p-u007",
+    "photo3": "@p-u008",
+    "photo4": "@p-u009"
+   }
+  },
+  "c-u011": {
+   "id": "c-u011",
+   "version": "1.0",
+   "data": {
+    "title": "Волокно и его главное свойство",
+    "prompt": "Соедините волокно с его типичным поведением.",
+    "hint": "Подумайте, для какой погоды подходит каждое волокно.",
+    "next": "Дальше",
+    "left": [
+     {
+      "id": "l1",
+      "label": "Хлопок"
+     },
+     {
+      "id": "l2",
+      "label": "Лен"
+     },
+     {
+      "id": "l3",
+      "label": "Шерсть"
+     },
+     {
+      "id": "l4",
+      "label": "Шелк"
+     }
+    ],
+    "right": [
+     {
+      "id": "r1",
+      "label": "Прохладный, неровная фактура, сильно мнется"
+     },
+     {
+      "id": "r2",
+      "label": "Теплая, упругая, держит форму"
+     },
+     {
+      "id": "r3",
+      "label": "Легкий, гладкий, с мягким блеском, стекает"
+     },
+     {
+      "id": "r4",
+      "label": "Мягкий, дышит, мнется"
+     }
+    ],
+    "correctMatches": {
+     "l1": "r4",
+     "l2": "r1",
+     "l3": "r2",
+     "l4": "r3"
+    }
+   }
+  },
+  "c-r003": {
+   "id": "c-r003",
+   "version": "1.0",
+   "data": {
+    "title": "Разбор: Волокно и его главное свойство",
+    "body": "Запоминайте поведение: **хлопок** мягкий и дышит, **лен** прохладный и мнется, **шерсть** теплая и упругая, **шелк** легкий и струится. Свойства типичны, но не абсолютны: плотный и тонкий хлопок ведут себя по-разному, потому что волокно проявляется вместе с плетением и отделкой.",
+    "back": "Назад",
+    "next": "Дальше"
+   }
+  },
+  "c-u012": {
+   "id": "c-u012",
+   "version": "1.0",
+   "data": {
+    "title": "Вискоза и ее семейство",
+    "body": "**Вискоза** — искусственное волокно из природной целлюлозы. Ткани из нее мягкие и приятные к телу, хорошо драпируются и могут напоминать шелк или хлопок. Слабые места: вискоза нередко мнется и может терять форму после стирки.\n\n**Модал** и **лиоцелл** — родственные волокна с большей прочностью и меньшей сминаемостью; лиоцелл вы можете встретить под брендом Tencel. На снимке вискозу легко спутать с шелком или легким полиэстером, поэтому состав подтверждайте этикеткой.",
+    "photo": "@p-u012",
+    "back": "Назад",
+    "next": "Дальше"
+   }
+  },
+  "c-u013": {
+   "id": "c-u013",
+   "version": "1.0",
+   "data": {
+    "title": "Синтетика: полиэстер, полиамид, эластан, акрил",
+    "body": "**Полиэстер** — рабочая лошадка современной одежды: прочный, почти не мнется, быстро сохнет, хуже пропускает воздух. **Полиамид** (нейлон) — очень прочный и легкий, его много в спортивной одежде. **Эластан** (лайкра, спandex) — добавка 2–5%, которая дает растяжение и возвращает форму. **Акрил** имитирует шерсть в трикотаже.\n\nВнешне синтетика очень разная: от матовой до глянцевой, от жесткой до текучей. Поэтому синтетику нельзя надежно определить только по виду: используйте этикетку, а по изображению описывайте поверхность и поведение ткани.",
+    "photo": "@p-u013",
+    "back": "Назад",
+    "next": "Дальше"
+   }
+  },
+  "c-u014": {
+   "id": "c-u014",
+   "version": "1.0",
+   "data": {
+    "title": "Происхождение полиэстера",
+    "prompt": "Из чего получают полиэстер?",
+    "hint": "Синтетика — значит созданная химическим синтезом.",
+    "next": "Дальше",
+    "options": [
+     {
+      "id": "a",
+      "label": "Из шерсти животных"
+     },
+     {
+      "id": "b",
+      "label": "Из целлюлозы дерева"
+     },
+     {
+      "id": "c",
+      "label": "Из нефтехимического сырья химическим синтезом"
+     }
+    ]
+   }
+  },
+  "c-r004": {
+   "id": "c-r004",
+   "version": "1.0",
+   "data": {
+    "title": "Разбор: Происхождение полиэстера",
+    "body": "**Синтетические** волокна (полиэстер, полиамид, акрил, эластан) создаются химическим синтезом из нефтехимического сырья. Натуральные растут или добываются, искусственные делают из природной целлюлозы. Синтетика часто прочнее и меньше мнется, но каждое волокно ведет себя по-своему.",
+    "back": "Назад",
+    "next": "Дальше"
+   }
+  },
+  "c-u015": {
+   "id": "c-u015",
+   "version": "1.0",
+   "data": {
+    "title": "Находим натуральные волокна",
+    "prompt": "Отметьте два натуральных волокна.",
+    "hint": "Натуральные — то, что растет или добывается без химической переработки.",
+    "next": "Дальше",
+    "expectedCount": 2,
+    "options": [
+     {
+      "id": "a",
+      "label": "Хлопок"
+     },
+     {
+      "id": "b",
+      "label": "Вискоза"
+     },
+     {
+      "id": "c",
+      "label": "Шелк"
+     },
+     {
+      "id": "d",
+      "label": "Полиэстер"
+     }
+    ]
+   }
+  },
+  "c-r005": {
+   "id": "c-r005",
+   "version": "1.0",
+   "data": {
+    "title": "Разбор: Находим натуральные волокна",
+    "body": "**Хлопок и шелк** — натуральные: растение и кокон шелкопряда. **Вискоза** — искусственная (целлюлоза + химическая переработка), **полиэстер** — синтетический. Признак натурального: исходное волокно существует в природе без завода.",
+    "back": "Назад",
+    "next": "Дальше"
+   }
+  },
+  "c-u016": {
+   "id": "c-u016",
+   "version": "1.0",
+   "data": {
+    "title": "Модал и его группа",
+    "prompt": "Модал — искусственное волокно, родственник вискозы.",
+    "hint": "Из чего делают модал?",
+    "next": "Следующий модуль",
+    "trueLabel": "Верно",
+    "falseLabel": "Неверно"
+   }
+  },
+  "c-r006": {
+   "id": "c-r006",
+   "version": "1.0",
+   "data": {
+    "title": "Разбор: Модал и его группа",
+    "body": "Верно. **Модал**, как и вискоза с лиоцеллом, делают из природной целлюлозы химической переработкой, поэтому это **искусственные** волокна. От синтетики они отличаются природным сырьем, от натуральных — тем, что волокно создано на производстве.",
+    "back": "Назад",
+    "next": "Дальше"
+   }
+  },
+  "c-u017": {
+   "id": "c-u017",
+   "version": "1.0",
+   "data": {
+    "title": "Трикотаж: полотно из петель",
+    "body": "**Трикотаж** состоит из петель: нить продевается сквозь соседние петли. Поэтому полотно обычно растягивается, мягко облегает и не осыпается на срезе. У вязаных вещей заметны ряды петель или узор, у футболочных — мелкий рубчик.\n\nЕсли петли на изображении не видны, ориентируйтесь на растяжение и посадку: облегает и тянется — скорее всего, трикотаж. Вывод формулируйте осторожно.",
+    "photo": "@p-u017",
+    "back": "Назад",
+    "next": "Дальше"
+   }
+  },
+  "c-u018": {
+   "id": "c-u018",
+   "version": "1.0",
+   "data": {
+    "title": "Джерси: трикотаж-хамелеон",
+    "body": "**Джерси** — тонкий мягкий трикотаж с гладкой лицевой стороной и мелкими петлями. Он тянется, хорошо драпируется и мало мнется, поэтому из него шьют футболки, платья и лонгсливы.\n\nДжерси делают из хлопка, вискозы, полиэстера и их смесей. Название описывает **способ изготовления**, а не волокно — это частый источник путаницы.",
+    "photo": "@p-u018",
+    "back": "Назад",
+    "next": "Дальше"
+   }
+  },
+  "c-u019": {
+   "id": "c-u019",
+   "version": "1.0",
+   "data": {
+    "title": "Ткань: полотно из переплетенных нитей",
+    "body": "**Ткань (тканое полотно)** получают переплетением нитей под прямым углом. Она обычно меньше растягивается и лучше держит форму, чем трикотаж; срез может осыпаться. Тканые материалы бывают легкими (шифон), плотными (твид) и средними (рубашечный поплин).\n\nНа обычном снимке структуру не всегда видно, поэтому оценивайте поведение вещи: облегает и тянется — трикотаж, держит форму — ткань.",
+    "photo": "@p-u019",
+    "back": "Назад",
+    "next": "Дальше"
+   }
+  },
+  "c-u020": {
+   "id": "c-u020",
+   "version": "1.0",
+   "data": {
+    "title": "Где трикотаж?",
+    "prompt": "Выберите трикотажную вещь: она состоит из петель и мягко тянется.",
+    "hint": "Трикотаж — это петли, а не переплетение нитей.",
+    "next": "Дальше",
+    "options": [
+     {
+      "id": "a",
+      "label": "Вещь 1",
+      "src": "@p-u020-a"
+     },
+     {
+      "id": "b",
+      "label": "Вещь 2",
+      "src": "@p-u020-b"
+     },
+     {
+      "id": "c",
+      "label": "Вещь 3",
+      "src": "@p-u020-c"
+     }
+    ]
+   }
+  },
+  "c-r007": {
+   "id": "c-r007",
+   "version": "1.0",
+   "data": {
+    "title": "Разбор: Где трикотаж?",
+    "body": "Верно: **вещь 2** — трикотаж. Петельная структура дает растяжение и мягкую посадку. Плотная ткань и деним держат форму, потому что нити переплетены под прямым углом. Если петли не видны, смотрите на растяжение и посадку.",
+    "back": "Назад",
+    "next": "Дальше"
+   }
+  },
+  "c-u021": {
+   "id": "c-u021",
+   "version": "1.0",
+   "data": {
+    "title": "Одно волокно, разные вещи",
+    "prompt": "Хлопковая футболка и хлопковая рубашка. Чем они различаются, если волокно одно?",
+    "hint": "Как сделано полотно каждого изделия?",
+    "next": "Дальше",
+    "options": [
+     {
+      "id": "a",
+      "label": "Волокном"
+     },
+     {
+      "id": "b",
+      "label": "Ничем, это одна и та же ткань"
+     },
+     {
+      "id": "c",
+      "label": "Типом полотна: футболка трикотажная, рубашка тканая"
+     }
+    ]
+   }
+  },
+  "c-r008": {
+   "id": "c-r008",
+   "version": "1.0",
+   "data": {
+    "title": "Разбор: Одно волокно, разные вещи",
+    "body": "Волокно одно — хлопок, а полотно разное: **футболка связана из петель (трикотаж), рубашка соткана из переплетенных нитей (ткань)**. Тип полотна определяет посадку, растяжение и уход сильнее, чем название волокна.",
+    "back": "Назад",
+    "next": "Дальше"
+   }
+  },
+  "c-u022": {
+   "id": "c-u022",
+   "version": "1.0",
+   "data": {
+    "title": "Свойство и его смысл",
+    "prompt": "Соедините свойство полотна с его описанием.",
+    "hint": "Различайте плотность и толщину: это не одно и то же.",
+    "next": "Дальше",
+    "left": [
+     {
+      "id": "l1",
+      "label": "Плотность"
+     },
+     {
+      "id": "l2",
+      "label": "Толщина"
+     },
+     {
+      "id": "l3",
+      "label": "Эластичность"
+     },
+     {
+      "id": "l4",
+      "label": "Способность держать форму"
+     }
+    ],
+    "right": [
+     {
+      "id": "r1",
+      "label": "Насколько полотно толстое"
+     },
+     {
+      "id": "r2",
+      "label": "Растягивается и возвращается в форму"
+     },
+     {
+      "id": "r3",
+      "label": "Вещь сохраняет силуэт"
+     },
+     {
+      "id": "r4",
+      "label": "Сколько нитей в полотне и насколько оно непрозрачно"
+     }
+    ],
+    "correctMatches": {
+     "l1": "r4",
+     "l2": "r1",
+     "l3": "r2",
+     "l4": "r3"
+    }
+   }
+  },
+  "c-r009": {
+   "id": "c-r009",
+   "version": "1.0",
+   "data": {
+    "title": "Разбор: Свойство и его смысл",
+    "body": "**Плотность** — количество нитей и непрозрачность; **толщина** — высота полотна; **эластичность** — растяжение и возврат в форму; **форма** — сохранение силуэта. Это связанные, но разные свойства: ткань может быть тонкой и плотной одновременно.",
+    "back": "Назад",
+    "next": "Дальше"
+   }
+  },
+  "c-u023": {
+   "id": "c-u023",
+   "version": "1.0",
+   "data": {
+    "title": "От плотной к легкой",
+    "prompt": "Расставьте ткани от самой плотной и тяжелой к самой легкой.",
+    "hint": "Ориентируйтесь на вес и плотность полотна.",
+    "next": "Дальше",
+    "items": [
+     {
+      "id": "t1",
+      "label": "Шифоновый платок, почти невесомый"
+     },
+     {
+      "id": "t2",
+      "label": "Плотный деним куртки"
+     },
+     {
+      "id": "t3",
+      "label": "Вискозная блуза средней плотности"
+     },
+     {
+      "id": "t4",
+      "label": "Рубашечный поплин"
+     }
+    ],
+    "options": [
+     {
+      "id": "t1",
+      "label": "Шифоновый платок, почти невесомый"
+     },
+     {
+      "id": "t2",
+      "label": "Плотный деним куртки"
+     },
+     {
+      "id": "t3",
+      "label": "Вискозная блуза средней плотности"
+     },
+     {
+      "id": "t4",
+      "label": "Рубашечный поплин"
+     }
+    ]
+   }
+  },
+  "c-r010": {
+   "id": "c-r010",
+   "version": "1.0",
+   "data": {
+    "title": "Разбор: От плотной к легкой",
+    "body": "Правильный порядок: **деним — поплин — вискоза — шифон**. Плотность и вес влияют на то, как вещь сидит: плотные полотна держат силуэт, легкие стекают и собираются в мягкие складки.",
+    "back": "Назад",
+    "next": "Дальше"
+   }
+  },
+  "c-u024": {
+   "id": "c-u024",
+   "version": "1.0",
+   "data": {
+    "title": "Читаем состав на этикетке",
+    "body": "На этикетке указан состав, например **95% хлопок, 5% эластан**.\n\nЧем больше процент, тем сильнее волокно влияет на свойства вещи. Первым обычно указывают волокно, которого больше всего — оно и определяет характер ткани.\n\nНебольшая добавка эластана (2–5%) дает растяжение, не меняя остальные свойства. Полиэстер в составе добавляет прочность и снижает сминаемость. Поэтому «97% хлопка» — это вещь с хлопковым характером, даже если в составе есть добавки.",
+    "back": "Назад",
+    "next": "К практике"
+   }
+  },
+  "c-u025": {
+   "id": "c-u025",
+   "version": "1.0",
+   "data": {
+    "title": "Что означает состав",
+    "prompt": "На этикетке: 97% хлопок, 3% эластан. Что это значит?",
+    "hint": "Какое волокно преобладает и что дает добавка?",
+    "next": "Дальше",
+    "options": [
+     {
+      "id": "a",
+      "label": "Вещь почти целиком хлопковая и немного тянется"
+     },
+     {
+      "id": "b",
+      "label": "Вещь синтетическая"
+     },
+     {
+      "id": "c",
+      "label": "Вещь совсем не мнется"
+     }
+    ]
+   }
+  },
+  "c-r011": {
+   "id": "c-r011",
+   "version": "1.0",
+   "data": {
+    "title": "Разбор: Что означает состав",
+    "body": "**97% хлопка** означает, что свойства вещи в основном хлопковые: мягкая, дышит. **3% эластана** добавляют легкое растяжение и возвращение в форму. Доля волокна = доля его влияния: маленькая добавка меняет только отдельные свойства, а не характер вещи.",
+    "back": "Назад",
+    "next": "Дальше"
+   }
+  },
+  "c-u026": {
+   "id": "c-u026",
+   "version": "1.0",
+   "data": {
+    "title": "Что потянется сильнее",
+    "prompt": "Какая вещь будет сильнее растягиваться?",
+    "hint": "Какая добавка отвечает за растяжение?",
+    "next": "Дальше",
+    "options": [
+     {
+      "id": "a",
+      "label": "100% хлопок"
+     },
+     {
+      "id": "b",
+      "label": "100% лен"
+     },
+     {
+      "id": "c",
+      "label": "95% хлопок и 5% эластан"
+     }
+    ]
+   }
+  },
+  "c-r012": {
+   "id": "c-r012",
+   "version": "1.0",
+   "data": {
+    "title": "Разбор: Что потянется сильнее",
+    "body": "Сильнее потянется вещь с **эластаном**: даже 3–5% этой добавки дают заметное растяжение и возврат в форму. Чистые хлопок и лен тянутся слабо — только за счет структуры полотна, если это трикотаж.",
+    "back": "Назад",
+    "next": "Дальше"
+   }
+  },
+  "c-u027": {
+   "id": "c-u027",
+   "version": "1.0",
+   "data": {
+    "title": "Плотность и толщина",
+    "prompt": "Плотность и толщина — это одно и то же свойство.",
+    "hint": "Может ли тонкая ткань быть плотной?",
+    "next": "Следующий модуль",
+    "trueLabel": "Верно",
+    "falseLabel": "Неверно"
+   }
+  },
+  "c-r013": {
+   "id": "c-r013",
+   "version": "1.0",
+   "data": {
+    "title": "Разбор: Плотность и толщина",
+    "body": "Это разные свойства. **Плотность** — сколько нитей в полотне и насколько оно непрозрачное; **толщина** — высота полотна. Тонкая ткань бывает плотной (шелковый креп), а толстая — рыхлой и просвечивающей.",
+    "back": "Назад",
+    "next": "Дальше"
+   }
+  },
+  "c-u028": {
+   "id": "c-u028",
+   "version": "1.0",
+   "data": {
+    "title": "Матовая и блестящая поверхность",
+    "body": "**Матовая поверхность** рассеивает свет: бликов нет или они слабые, цвет выглядит ровным и спокойным. **Блестящая (глянцевая)** отражает свет яркими бликами — так работают атлас, кожа, пайетки, металлические нити.\n\nМатовость и блеск — свойство отражения света, а не материала: матовыми бывают хлопок, шерсть, замша и многие трикотажи. В сильном свете матовая ткань тоже может бликовать, поэтому оценивайте несколько участков вещи.",
+    "photo": "@p-u028",
+    "back": "Назад",
+    "next": "Дальше"
+   }
+  },
+  "c-u029": {
+   "id": "c-u029",
+   "version": "1.0",
+   "data": {
+    "title": "Гладкая и рельефная поверхность",
+    "body": "**Гладкая поверхность** ровная, без выпуклостей: атлас, шелк, плотный хлопок. **Рельефная (фактурная)** имеет заметные выпуклости и впадины — вязаный узор, вельвет, букле, плиссе, стежку; свет и тень на ней создают объем.\n\nЭто две независимые оси: **отражение света** (матовая/блестящая) и **рельеф** (гладкая/рельефная). Возможны любые сочетания: блестящая рельефная ткань (пайетки) и матовая рельефная (букле) существуют одновременно.",
+    "photo": "@p-u029",
+    "back": "Назад",
+    "next": "Дальше"
+   }
+  },
+  "c-u030": {
+   "id": "c-u030",
+   "version": "1.0",
+   "data": {
+    "title": "Где рельефная поверхность?",
+    "prompt": "Выберите вещь с рельефной, фактурной поверхностью.",
+    "hint": "Фактура видна как узор, выпуклости или рубчики.",
+    "next": "Дальше",
+    "options": [
+     {
+      "id": "a",
+      "label": "Вещь 1",
+      "src": "@p-u030-a"
+     },
+     {
+      "id": "b",
+      "label": "Вещь 2",
+      "src": "@p-u030-b"
+     },
+     {
+      "id": "c",
+      "label": "Вещь 3",
+      "src": "@p-u030-c"
+     }
+    ]
+   }
+  },
+  "c-r014": {
+   "id": "c-r014",
+   "version": "1.0",
+   "data": {
+    "title": "Разбор: Где рельефная поверхность?",
+    "body": "Правильный ответ — **вещь 3**: на ней видны выпуклости и тень от фактуры. Гладкие поверхности выглядят ровно, а атлас блестит именно за счет ровной зеркальной поверхности. Рельеф и блеск — независимые признаки.",
+    "back": "Назад",
+    "next": "Дальше"
+   }
+  },
+  "c-u031": {
+   "id": "c-u031",
+   "version": "1.0",
+   "data": {
+    "title": "Блеск и гладкость",
+    "prompt": "Если поверхность блестит, значит она обязательно гладкая.",
+    "hint": "Бывают ли блестящие рельефные ткани?",
+    "next": "Дальше",
+    "trueLabel": "Верно",
+    "falseLabel": "Неверно"
+   }
+  },
+  "c-r015": {
+   "id": "c-r015",
+   "version": "1.0",
+   "data": {
+    "title": "Разбор: Блеск и гладкость",
+    "body": "Блеск и гладкость — разные оси. **Пайетки блестят, но рельефны**, а матовая замша гладкая, но не блестит. Оценивайте отражение света и рельеф раздельно, тогда описания будут точными.",
+    "back": "Назад",
+    "next": "Дальше"
+   }
+  },
+  "c-u032": {
+   "id": "c-u032",
+   "version": "1.0",
+   "data": {
+    "title": "Прозрачность: три степени",
+    "body": "Прозрачность описывают степенью: **непрозрачная** ткань полностью скрывает то, что под ней; **полупрозрачная** показывает очертания и цвет, но не детали; **прозрачная** почти не скрывает ничего.\n\nСтепень зависит от плотности, цвета, света и числа слоев. Светлые тонкие ткани чаще просвечивают, темные плотные — почти никогда. Тонкая ткань не обязательно прозрачная: тонкий плотный шелк может не просвечивать вовсе.",
+    "photo": "@p-u032",
+    "back": "Назад",
+    "next": "Дальше"
+   }
+  },
+  "c-u033": {
+   "id": "c-u033",
+   "version": "1.0",
+   "data": {
+    "title": "Многослойность и подкладка",
+    "body": "Прозрачные и полупрозрачные материалы носят **многослойно**: под блузку или платье добавляют топ, подкладку или нижний слой. Так вещь не просвечивает, а эффект легкости сохраняется.\n\nВ магазине это частый вопрос клиента: «А не просвечивает ли?». Правильный ответ строится на слоях: шифоновая блуза с топом под ней — рабочая и вечерняя классика одновременно.",
+    "photo": "@p-u033",
+    "back": "Назад",
+    "next": "Дальше"
+   }
+  },
+  "c-u034": {
+   "id": "c-u034",
+   "version": "1.0",
+   "data": {
+    "title": "От непрозрачной к прозрачной",
+    "prompt": "Расставьте ткани от самой непрозрачной к самой прозрачной.",
+    "hint": "Сколько света и деталей пропускает каждая ткань?",
+    "next": "Дальше",
+    "items": [
+     {
+      "id": "t1",
+      "label": "Органза блузки, сквозь которую видно свет"
+     },
+     {
+      "id": "t2",
+      "label": "Плотный деним юбки"
+     },
+     {
+      "id": "t3",
+      "label": "Сетчатый топ с крупными ячейками"
+     },
+     {
+      "id": "t4",
+      "label": "Вискозная блуза, слегка просвечивающая"
+     }
+    ],
+    "options": [
+     {
+      "id": "t1",
+      "label": "Органза блузки, сквозь которую видно свет"
+     },
+     {
+      "id": "t2",
+      "label": "Плотный деним юбки"
+     },
+     {
+      "id": "t3",
+      "label": "Сетчатый топ с крупными ячейками"
+     },
+     {
+      "id": "t4",
+      "label": "Вискозная блуза, слегка просвечивающая"
+     }
+    ]
+   }
+  },
+  "c-r016": {
+   "id": "c-r016",
+   "version": "1.0",
+   "data": {
+    "title": "Разбор: От непрозрачной к прозрачной",
+    "body": "Правильный порядок: **деним — вискоза — органза — сетка**. Деним не просвечивает, вискозная блуза показывает только силуэт, органза пропускает много света, а сетка сквозная полностью. Оценивайте не только тонкость, но и структуру: ячейки пропускают больше, чем сплошное полотно.",
+    "back": "Назад",
+    "next": "Дальше"
+   }
+  },
+  "c-u035": {
+   "id": "c-u035",
+   "version": "1.0",
+   "data": {
+    "title": "Прозрачная блуза",
+    "prompt": "Клиентке нравится блуза из прозрачного шифона, но она переживает, что та просвечивает. Что посоветуете?",
+    "hint": "Используйте многослойность.",
+    "next": "Дальше",
+    "options": [
+     {
+      "id": "a",
+      "label": "Ничего, так и должно быть"
+     },
+     {
+      "id": "b",
+      "label": "Добавить подкладку или носить с топом/нижним слоем"
+     },
+     {
+      "id": "c",
+      "label": "Заменить шифон на деним"
+     }
+    ]
+   }
+  },
+  "c-r017": {
+   "id": "c-r017",
+   "version": "1.0",
+   "data": {
+    "title": "Разбор: Прозрачная блуза",
+    "body": "Прозрачный материал носят **многослойно**: под него надевают топ, подкладку или нижнюю юбку. Так вещь не просвечивает, а легкость и красивое падение ткани сохраняются. Отказываться от материала не нужно — нужно решить вопрос слоями.",
+    "back": "Назад",
+    "next": "Дальше"
+   }
+  },
+  "c-u036": {
+   "id": "c-u036",
+   "version": "1.0",
+   "data": {
+    "title": "Где полупрозрачная ткань?",
+    "prompt": "Выберите вещь из полупрозрачной ткани: сквозь нее видны очертания, но не детали.",
+    "hint": "Не полностью прозрачная и не плотная.",
+    "next": "Дальше",
+    "options": [
+     {
+      "id": "a",
+      "label": "Вещь 1",
+      "src": "@p-u036-a"
+     },
+     {
+      "id": "b",
+      "label": "Вещь 2",
+      "src": "@p-u036-b"
+     },
+     {
+      "id": "c",
+      "label": "Вещь 3",
+      "src": "@p-u036-c"
+     }
+    ]
+   }
+  },
+  "c-r018": {
+   "id": "c-r018",
+   "version": "1.0",
+   "data": {
+    "title": "Разбор: Где полупрозрачная ткань?",
+    "body": "Полупрозрачная ткань — средняя степень: **видны очертания и цвет под ней, но не детали**. Полностью прозрачная сетка показывает все, плотная ткань не показывает ничего. Степень зависит также от цвета и света.",
+    "back": "Назад",
+    "next": "Дальше"
+   }
+  },
+  "c-u037": {
+   "id": "c-u037",
+   "version": "1.0",
+   "data": {
+    "title": "Блеск или блик?",
+    "prompt": "На фото блуза блестит. Как проверить, блеск это ткани или случайный блик света?",
+    "hint": "Блик от света движется вместе с углом съемки.",
+    "next": "Следующий модуль",
+    "options": [
+     {
+      "id": "a",
+      "label": "Посмотреть на один самый яркий участок"
+     },
+     {
+      "id": "b",
+      "label": "Оценить несколько участков под разными углами: настоящий блеск повторяется"
+     },
+     {
+      "id": "c",
+      "label": "Блеск всегда означает шелк"
+     }
+    ],
+    "photo": "@p-u037"
+   }
+  },
+  "c-r019": {
+   "id": "c-r019",
+   "version": "1.0",
+   "data": {
+    "title": "Разбор: Блеск или блик?",
+    "body": "Настоящий блеск **повторяется на разных участках** и меняется предсказуемо с углом; случайный блик живет только в одной точке кадра. Поэтому профессиональная привычка — смотреть на вещь с двух-трех ракурсов, прежде чем называть поверхность блестящей.",
+    "back": "Назад",
+    "next": "Дальше"
+   }
+  },
+  "c-u038": {
+   "id": "c-u038",
+   "version": "1.0",
+   "data": {
+    "title": "Шифон: ткань-дыхание",
+    "body": "**Шифон** легкий, мягкий, слегка прозрачный и стекающий. Поверхность гладкая, иногда с мелким «зерном». Он красиво драпируется, но почти не держит объем; делают его из шелка или полиэстера.\n\nНа изображении шифон легко спутать с вискозой или легким хлопком: опирайтесь на три признака сразу — легкость, полупрозрачность и стекание.",
+    "photo": "@p-u038",
+    "back": "Назад",
+    "next": "Дальше"
+   }
+  },
+  "c-u039": {
+   "id": "c-u039",
+   "version": "1.0",
+   "data": {
+    "title": "Органза: прозрачная, но держит объем",
+    "body": "**Органза** тонкая и прозрачная, но, в отличие от шифона, довольно жесткая: она держит объем и форму, слегка шуршит. Поверхность гладкая, иногда с мягким блеском. Из органзы шьют пышные юбки, рукава и декоративную отделку.\n\nКлючевое различие — поведение: **шифон стекает, органза «стоит»**. Это самый надежный способ их различить на снимке и вживую.",
+    "photo": "@p-u039",
+    "back": "Назад",
+    "next": "Дальше"
+   }
+  },
+  "c-u040": {
+   "id": "c-u040",
+   "version": "1.0",
+   "data": {
+    "title": "Тюль и сетка: ячеистые материалы",
+    "body": "**Тюль** — очень легкая сетчатая ткань с мелкой регулярной ячейкой; воздушная, в несколько слоев может держать объем. **Сетка (mesh)** состоит из заметных ячеек покрупнее — круглых, ромбовидных или квадратных; ее используют в спортивной одежде, вставках и топах.\n\nОт кружева оба материала отличаются тем, что у них одинаковые регулярные ячейки без рисунка.",
+    "photo": "@p-u040",
+    "back": "Назад",
+    "next": "Дальше"
+   }
+  },
+  "c-u041": {
+   "id": "c-u041",
+   "version": "1.0",
+   "data": {
+    "title": "Шифон, органза, сетка",
+    "body": "**На изображениях по порядку:** шифон, органза, сетка.\n\nЛегкие прозрачные материалы различаются поведением и структурой: **шифон** мягко стекает, **органза** держит объем, **сетка** построена из заметных ячеек.\n\nОпределяя материал, спрашивайте себя: она стекает или стоит? Видны ли ячейки? Прозрачность есть у всех трех — поэтому она вторичный признак.",
+    "back": "Назад",
+    "next": "К практике",
+    "photo1": "@p-u038",
+    "photo2": "@p-u039",
+    "photo3": "@p-u040"
+   }
+  },
+  "c-u042": {
+   "id": "c-u042",
+   "version": "1.0",
+   "data": {
+    "title": "Где шифон?",
+    "prompt": "Выберите вещь из шифона: легкую, мягкую, стекающую.",
+    "hint": "У шифона нет ячеек и нет ажурного рисунка.",
+    "next": "Дальше",
+    "options": [
+     {
+      "id": "a",
+      "label": "Вещь 1",
+      "src": "@p-u042-a"
+     },
+     {
+      "id": "b",
+      "label": "Вещь 2",
+      "src": "@p-u042-b"
+     },
+     {
+      "id": "c",
+      "label": "Вещь 3",
+      "src": "@p-u042-c"
+     }
+    ]
+   }
+  },
+  "c-r020": {
+   "id": "c-r020",
+   "version": "1.0",
+   "data": {
+    "title": "Разбор: Где шифон?",
+    "body": "**Вещь 2** — шифон: гладкий, мягкий, слегка прозрачный, без ячеек и без узора. У сетки видны одинаковые ячейки, у кружева — повторяющийся рисунок. Три признака шифона: легкость, полупрозрачность, стекание.",
+    "back": "Назад",
+    "next": "Дальше"
+   }
+  },
+  "c-u043": {
+   "id": "c-u043",
+   "version": "1.0",
+   "data": {
+    "title": "Легкие материалы и их признаки",
+    "prompt": "Соедините материал с его главным признаком.",
+    "hint": "Спрашивайте себя: мягкий или жесткий? Есть ли ячейки?",
+    "next": "Дальше",
+    "left": [
+     {
+      "id": "l1",
+      "label": "Шифон"
+     },
+     {
+      "id": "l2",
+      "label": "Органза"
+     },
+     {
+      "id": "l3",
+      "label": "Сетка"
+     },
+     {
+      "id": "l4",
+      "label": "Тюль"
+     }
+    ],
+    "right": [
+     {
+      "id": "r1",
+      "label": "Тонкая, но жесткая, держит объем"
+     },
+     {
+      "id": "r2",
+      "label": "Заметные ячейки, сквозная структура"
+     },
+     {
+      "id": "r3",
+      "label": "Мелкая регулярная ячейка, воздушный"
+     },
+     {
+      "id": "r4",
+      "label": "Легкий, мягкий, стекает"
+     }
+    ],
+    "correctMatches": {
+     "l1": "r4",
+     "l2": "r1",
+     "l3": "r2",
+     "l4": "r3"
+    }
+   }
+  },
+  "c-r021": {
+   "id": "c-r021",
+   "version": "1.0",
+   "data": {
+    "title": "Разбор: Легкие материалы и их признаки",
+    "body": "**Шифон** мягкий и стекает, **органза** тонкая, но жесткая и держит объем, **сетка** — заметные крупные ячейки, **тюль** — мелкая ячейка и воздушность. Прозрачность у всех есть, поэтому она вторичный признак: сначала поведение и структура.",
+    "back": "Назад",
+    "next": "Дальше"
+   }
+  },
+  "c-u044": {
+   "id": "c-u044",
+   "version": "1.0",
+   "data": {
+    "title": "Атлас: блеск переплетения",
+    "body": "**Атлас** — переплетение, при котором лицевая сторона очень гладкая и блестящая, а изнанка матовая. Ворса нет, поверхность скользкая; делают атлас из шелка, полиэстера, вискозы. Классика для нарядных платьев, блузок и подкладок.\n\nПомните: атлас — это **способ переплетения**, а не материал. Блеск атласа зависит от угла света, поэтому смотрите на вещь с разных сторон.",
+    "photo": "@p-u044",
+    "back": "Назад",
+    "next": "Дальше"
+   }
+  },
+  "c-u045": {
+   "id": "c-u045",
+   "version": "1.0",
+   "data": {
+    "title": "Назовите материал",
+    "prompt": "Как называется легкая, мягкая, слегка прозрачная ткань, которая мягко стекает? Ответьте одним словом.",
+    "hint": "Слово начинается на «ш».",
+    "next": "Дальше",
+    "placeholder": "Ваш ответ",
+    "acceptedAnswers": [
+     "шифон"
+    ]
+   }
+  },
+  "c-r022": {
+   "id": "c-r022",
+   "version": "1.0",
+   "data": {
+    "title": "Разбор: Назовите материал",
+    "body": "Это **шифон**. Его три опорных признака: легкость, полупрозрачность и стекание. Если ткань такая же легкая, но держит объем — это органза, если есть ячейки — тюль или сетка.",
+    "back": "Назад",
+    "next": "Дальше"
+   }
+  },
+  "c-u046": {
+   "id": "c-u046",
+   "version": "1.0",
+   "data": {
+    "title": "Нарядное платье без ворса",
+    "prompt": "Вечернее платье: поверхность гладкая, блестит, ворса нет. Из чего оно скорее всего?",
+    "hint": "Есть ли на поверхности ворс?",
+    "next": "Дальше",
+    "options": [
+     {
+      "id": "a",
+      "label": "Атлас"
+     },
+     {
+      "id": "b",
+      "label": "Бархат"
+     },
+     {
+      "id": "c",
+      "label": "Велюр"
+     }
+    ],
+    "photo": "@p-u046"
+   }
+  },
+  "c-r023": {
+   "id": "c-r023",
+   "version": "1.0",
+   "data": {
+    "title": "Разбор: Нарядное платье без ворса",
+    "body": "**Атлас** гладкий и блестит именно потому, что у него нет ворса. Бархат и велюр покрыты ворсом: бархат дает глубокий мягкий блеск, велюр выглядит приглушенно. Блеск + гладкость + отсутствие ворса = атлас.",
+    "back": "Назад",
+    "next": "Дальше"
+   }
+  },
+  "c-u047": {
+   "id": "c-u047",
+   "version": "1.0",
+   "data": {
+    "title": "Считываем описание",
+    "prompt": "Ткань гладкая, с блеском, мягко стекает, ворса нет. Отметьте два подходящих материала.",
+    "hint": "Нет ворса, поверхность гладкая, вещь струится.",
+    "next": "Дальше",
+    "expectedCount": 2,
+    "options": [
+     {
+      "id": "a",
+      "label": "Атлас"
+     },
+     {
+      "id": "b",
+      "label": "Бархат"
+     },
+     {
+      "id": "c",
+      "label": "Шелк"
+     },
+     {
+      "id": "d",
+      "label": "Деним"
+     }
+    ]
+   }
+  },
+  "c-r024": {
+   "id": "c-r024",
+   "version": "1.0",
+   "data": {
+    "title": "Разбор: Считываем описание",
+    "body": "Под описание подходят **атлас** (переплетение с зеркальной лицевой стороной) и **шелк** (натуральное волокно с мягким блеском). Бархат исключен из-за ворса, деним — из-за плотности и матовой фактуры.",
+    "back": "Назад",
+    "next": "Дальше"
+   }
+  },
+  "c-u048": {
+   "id": "c-u048",
+   "version": "1.0",
+   "data": {
+    "title": "Кожа и экокожа",
+    "body": "**Натуральная кожа** — материал из шкур животных: плотная, теплая на ощупь, с характерным рисунком пор; со временем образует заломы-патину. **Экокожа** (PU/PVC) — полимерная пленка на тканевой основе: поверхность ровнее и холоднее, изнанка всегда тканевая.\n\nОтличать проще всего по изнанке и торцу: у натуральной кожи ворсистый срез, у экокожи — ткань. По снимку вывод формулируйте осторожно: «похоже на кожу, проверим по этикетке и изнанке».",
+    "photo": "@p-u048",
+    "back": "Назад",
+    "next": "Дальше"
+   }
+  },
+  "c-u049": {
+   "id": "c-u049",
+   "version": "1.0",
+   "data": {
+    "title": "Кожа или экокожа",
+    "prompt": "Клиентка выбирает между курткой из натуральной кожи и экокожи. Какой совет верен?",
+    "hint": "Вспомните свойства обоих материалов.",
+    "next": "Следующий модуль",
+    "options": [
+     {
+      "id": "a",
+      "label": "Экокожа дышит лучше натуральной кожи"
+     },
+     {
+      "id": "b",
+      "label": "Натуральная кожа «дышит» и со временем становится только интереснее; экокожа дешевле и проще в уходе"
+     },
+     {
+      "id": "c",
+      "label": "Их невозможно различить даже по изнанке"
+     }
+    ]
+   }
+  },
+  "c-r025": {
+   "id": "c-r025",
+   "version": "1.0",
+   "data": {
+    "title": "Разбор: Кожа или экокожа",
+    "body": "**Натуральная кожа** пропускает воздух и с годами приобретает патину — это ее главный плюс. **Экокожа** дешевле, легче в уходе и полностью однородна, но дышит хуже. Различить можно по изнанке: у кожи ворсистый срез, у экокожи тканевая основа.",
+    "back": "Назад",
+    "next": "Дальше"
+   }
+  },
+  "c-u050": {
+   "id": "c-u050",
+   "version": "1.0",
+   "data": {
+    "title": "Бархат: глубокий блеск ворса",
+    "body": "**Бархат** покрыт густым коротким ворсом, который дает мягкий глубокий блеск и насыщенный цвет. При движении ворс меняет направление, и оттенок слегка «переливается». Бархат делают из шелка, хлопка, вискозы и полиэстера.\n\nНе путайте бархат с вельветом: у вельвета ворс собран в ровные рубчики. А у атласа ворса нет вовсе — только гладкое зеркало.",
+    "photo": "@p-u050",
+    "back": "Назад",
+    "next": "Дальше"
+   }
+  },
+  "c-u051": {
+   "id": "c-u051",
+   "version": "1.0",
+   "data": {
+    "title": "Велюр и вельвет: родственники ворса",
+    "body": "**Велюр** — ткань или трикотаж с очень коротким мягким ворсом; поверхность приглушенная, бархатистая, блеск слабее, чем у бархата. Встречается в спортивных костюмах и домашней одежде.\n\n**Вельвет** — ткань с ворсом, собранным в рубчики разной ширины; издалека похож на бархат, но рубчики выдают его сразу. Граница велюра и бархата нечеткая: ориентируйтесь на густоту и длину ворса.",
+    "photo": "@p-u051",
+    "back": "Назад",
+    "next": "Дальше"
+   }
+  },
+  "c-u052": {
+   "id": "c-u052",
+   "version": "1.0",
+   "data": {
+    "title": "Бархат и велюр",
+    "body": "**На изображениях по порядку:** бархат, велюр.\n\nУ обоих на поверхности ворс, но у **бархата** он гуще и дает глубокий мягкий блеск, а **велюр** выглядит приглушенно и бархатисто. Граница между ними нечеткая и зависит от производителя.\n\nЕсли ворс на снимке не виден, не утверждайте уверенно: опишите блеск, мягкость и глубину цвета, а состав проверьте по этикетке.",
+    "back": "Назад",
+    "next": "К практике",
+    "photo1": "@p-u050",
+    "photo2": "@p-u051"
+   }
+  },
+  "c-u053": {
+   "id": "c-u053",
+   "version": "1.0",
+   "data": {
+    "title": "Где бархат?",
+    "prompt": "Выберите вещь из бархата: с густым коротким ворсом и глубоким блеском.",
+    "hint": "Ищите ровный густой ворс, а не рубчики и не зеркало.",
+    "next": "Дальше",
+    "options": [
+     {
+      "id": "a",
+      "label": "Вещь 1",
+      "src": "@p-u053-a"
+     },
+     {
+      "id": "b",
+      "label": "Вещь 2",
+      "src": "@p-u053-b"
+     },
+     {
+      "id": "c",
+      "label": "Вещь 3",
+      "src": "@p-u053-c"
+     }
+    ]
+   }
+  },
+  "c-r026": {
+   "id": "c-r026",
+   "version": "1.0",
+   "data": {
+    "title": "Разбор: Где бархат?",
+    "body": "**Вещь 1** — бархат: ворс распределен ровно по всей поверхности. У вельвета ворс собран в рубчики, у атласа ворса нет вообще — он блестит гладкой поверхностью. Эти три материала чаще всего путают между собой.",
+    "back": "Назад",
+    "next": "Дальше"
+   }
+  },
+  "c-u054": {
+   "id": "c-u054",
+   "version": "1.0",
+   "data": {
+    "title": "Три поверхности с ворсом",
+    "prompt": "Вещь покрыта очень короткими мягкими ворсинками, вид приглушенный, блеска мало. Что это?",
+    "hint": "Ворс есть, а блеска почти нет.",
+    "next": "Дальше",
+    "options": [
+     {
+      "id": "a",
+      "label": "Атлас: гладкий, без ворса"
+     },
+     {
+      "id": "b",
+      "label": "Велюр: короткий ворс, приглушенный вид"
+     },
+     {
+      "id": "c",
+      "label": "Шифон: легкий и прозрачный"
+     }
+    ],
+    "photo": "@p-u054"
+   }
+  },
+  "c-r027": {
+   "id": "c-r027",
+   "version": "1.0",
+   "data": {
+    "title": "Разбор: Три поверхности с ворсом",
+    "body": "**Велюр** — это короткий мягкий ворс и приглушенная поверхность. У атласа ворса нет и он блестит, шифон — прозрачный и стекающий. Правило простое: ворс есть — смотрим на его длину и блеск; ворса нет — это атлас или другая гладкая ткань.",
+    "back": "Назад",
+    "next": "Дальше"
+   }
+  },
+  "c-u055": {
+   "id": "c-u055",
+   "version": "1.0",
+   "data": {
+    "title": "Деним и твид: плотные и характерные",
+    "body": "**Деним** — плотная хлопковая ткань саржевого переплетения: на поверхности виден диагональный рубчик, лицевая и изнаночная стороны различаются цветом. **Твид** — шерстяная ткань с «крапчатой» фактурой из разноцветных нитей; жестковатый, теплый, отлично держит силуэт жакета.\n\nОба материала плотные, но ведут себя по-разному: деним жесткий и структурный, твид — объемный и ворсистый на ощупь.",
+    "photo": "@p-u055",
+    "back": "Назад",
+    "next": "Дальше"
+   }
+  },
+  "c-u056": {
+   "id": "c-u056",
+   "version": "1.0",
+   "data": {
+    "title": "Теплые фактуры: букле, флис, кашемир",
+    "body": "**Букле** — ткань или трикотаж из узелковой нити: поверхность в мелких «узелках», объемная и фактурная. **Флис** — мягкий синтетический ворс-полотно, теплый и легкий, часто в спортивных моделях. **Кашемир** — тончайшая шерсть подшерстка козы: шелковистый, очень теплый при малом весе, дороже обычной шерсти.\n\nВсе три — «теплая» группа, но различаются тактильно: букле шершавое и узловатое, флис пушистый и гладкий на изнанке, кашемир шелковистый и почти невесомый.",
+    "photo": "@p-u056",
+    "back": "Назад",
+    "next": "Дальше"
+   }
+  },
+  "c-u057": {
+   "id": "c-u057",
+   "version": "1.0",
+   "data": {
+    "title": "Что сохранит силуэт жакета",
+    "prompt": "Какая ткань лучше сохранит четкий силуэт структурированного жакета?",
+    "hint": "Что держит форму: плотность или легкость?",
+    "next": "Дальше",
+    "options": [
+     {
+      "id": "a",
+      "label": "Тонкий шифон"
+     },
+     {
+      "id": "b",
+      "label": "Мягкое джерси"
+     },
+     {
+      "id": "c",
+      "label": "Плотный твид"
+     }
+    ]
+   }
+  },
+  "c-r028": {
+   "id": "c-r028",
+   "version": "1.0",
+   "data": {
+    "title": "Разбор: Что сохранит силуэт жакета",
+    "body": "Силуэт держится на **плотности и жесткости**: плотный твид «стоит» и сохраняет линию плеча. Шифон мягко стекает, джерси облегает и тянется — они дают мягкие формы, а не четкий силуэт.",
+    "back": "Назад",
+    "next": "Дальше"
+   }
+  },
+  "c-u058": {
+   "id": "c-u058",
+   "version": "1.0",
+   "data": {
+    "title": "Вельвет и бархат",
+    "prompt": "Вельвет можно описать как бархат, у которого ворс собран в рубчики.",
+    "hint": "Вспомните, как выглядит поверхность вельвета.",
+    "next": "Дальше",
+    "trueLabel": "Верно",
+    "falseLabel": "Неверно"
+   }
+  },
+  "c-r029": {
+   "id": "c-r029",
+   "version": "1.0",
+   "data": {
+    "title": "Разбор: Вельвет и бархат",
+    "body": "Верно. У обоих есть ворс, но у **бархата** он распределен ровно, а у **вельвета** собран в ровные рубчики. По этим рубчикам вельвет узнается даже на небольшом снимке.",
+    "back": "Назад",
+    "next": "Дальше"
+   }
+  },
+  "c-u059": {
+   "id": "c-u059",
+   "version": "1.0",
+   "data": {
+    "title": "Назовите ткань",
+    "prompt": "Как называется плотная хлопковая ткань с диагональным рубчиком, из которой шьют джинсы? Ответьте одним словом.",
+    "hint": "Подсказка: название совпадает с названием штанов.",
+    "next": "Следующий модуль",
+    "placeholder": "Ваш ответ",
+    "acceptedAnswers": [
+     "деним"
+    ]
+   }
+  },
+  "c-r030": {
+   "id": "c-r030",
+   "version": "1.0",
+   "data": {
+    "title": "Разбор: Назовите ткань",
+    "body": "Это **деним** — саржевое (диагональное) переплетение и плотный хлопок. Диагональный рубчик — его фирменный признак, который виден и на снимках.",
+    "back": "Назад",
+    "next": "Дальше"
+   }
+  },
+  "c-u060": {
+   "id": "c-u060",
+   "version": "1.0",
+   "data": {
+    "title": "Кружево и вязание крючком",
+    "body": "**Кружево** — ажурное полотно с повторяющимся рисунком из нитей и пустот, часто цветочным. Его используют и как отделку края, и как материал для всей вещи: блузок, платьев, юбок.\n\n**Вязание крючком** создает более рыхлое и объемное полотно из крупных петель и узлов; узор строится из отдельных мотивов. От сетки кружево отличается рисунком: у сетки одинаковые ячейки без узора.",
+    "photo": "@p-u060",
+    "back": "Назад",
+    "next": "Дальше"
+   }
+  },
+  "c-u061": {
+   "id": "c-u061",
+   "version": "1.0",
+   "data": {
+    "title": "Декор: вышивка, пайетки, бисер, аппликация",
+    "body": "**Вышивка** — рисунок нитями по ткани: видны стежки и легкий рельеф. **Пайетки** — блестящие плоские пластинки, нашитые по поверхности. **Бисер** — мелкие бусины; добавляет блеск и вес, украшает горловины и подолы. **Аппликация** — фигуры из ткани, нашитые на основу.\n\nДекор различается способом создания, и это подсказывает уход: вещи с пайетками и бисером обычно не гладят и стирают очень бережно.",
+    "photo": "@p-u061",
+    "back": "Назад",
+    "next": "Дальше"
+   }
+  },
+  "c-u062": {
+   "id": "c-u062",
+   "version": "1.0",
+   "data": {
+    "title": "Где кружево?",
+    "prompt": "Выберите вещь из кружева: с ажурным рисунком из нитей и пустот.",
+    "hint": "Нужен узор, а не одинаковые ячейки и не крупные петли.",
+    "next": "Дальше",
+    "options": [
+     {
+      "id": "a",
+      "label": "Вещь 1",
+      "src": "@p-u062-a"
+     },
+     {
+      "id": "b",
+      "label": "Вещь 2",
+      "src": "@p-u062-b"
+     },
+     {
+      "id": "c",
+      "label": "Вещь 3",
+      "src": "@p-u062-c"
+     }
+    ]
+   }
+  },
+  "c-r031": {
+   "id": "c-r031",
+   "version": "1.0",
+   "data": {
+    "title": "Разбор: Где кружево?",
+    "body": "**Вещь 3** — кружево: тонкое полотно со сложным повторяющимся узором. У сетки одинаковые регулярные ячейки, у вязания крючком — крупные рыхлые петли. Если рисунок плохо виден на фото, честно скажите «ажурный материал», не уточняя вид.",
+    "back": "Назад",
+    "next": "Дальше"
+   }
+  },
+  "c-u063": {
+   "id": "c-u063",
+   "version": "1.0",
+   "data": {
+    "title": "Декор и способ создания",
+    "prompt": "Соедините вид декора с его признаком.",
+    "hint": "Из чего сделан декор и как он крепится?",
+    "next": "Дальше",
+    "left": [
+     {
+      "id": "l1",
+      "label": "Вышивка"
+     },
+     {
+      "id": "l2",
+      "label": "Пайетки"
+     },
+     {
+      "id": "l3",
+      "label": "Бисер"
+     },
+     {
+      "id": "l4",
+      "label": "Аппликация"
+     }
+    ],
+    "right": [
+     {
+      "id": "r1",
+      "label": "Блестящие плоские пластинки"
+     },
+     {
+      "id": "r2",
+      "label": "Мелкие бусины, добавляют вес"
+     },
+     {
+      "id": "r3",
+      "label": "Нашитые фигуры из ткани"
+     },
+     {
+      "id": "r4",
+      "label": "Рисунок нитками по ткани, видны стежки"
+     }
+    ],
+    "correctMatches": {
+     "l1": "r4",
+     "l2": "r1",
+     "l3": "r2",
+     "l4": "r3"
+    }
+   }
+  },
+  "c-r032": {
+   "id": "c-r032",
+   "version": "1.0",
+   "data": {
+    "title": "Разбор: Декор и способ создания",
+    "body": "**Вышивка** делается нитями, **пайетки** — плоские блестящие пластинки, **бисер** — бусины, **аппликация** — фигуры из ткани. Если деталь плохо видна, называйте ее просто «декор» и описывайте, что видите: блеск, рельеф, цвет.",
+    "back": "Назад",
+    "next": "Дальше"
+   }
+  },
+  "c-u064": {
+   "id": "c-u064",
+   "version": "1.0",
+   "data": {
+    "title": "Как декор меняет вещь",
+    "prompt": "Простое черное платье украсили пайетками. Как изменился его характер?",
+    "hint": "Что делают блестящие элементы с образом?",
+    "next": "Дальше",
+    "options": [
+     {
+      "id": "a",
+      "label": "Стало нарядным и вечерним"
+     },
+     {
+      "id": "b",
+      "label": "Стало спортивным"
+     },
+     {
+      "id": "c",
+      "label": "Не изменилось"
+     }
+    ]
+   }
+  },
+  "c-r033": {
+   "id": "c-r033",
+   "version": "1.0",
+   "data": {
+    "title": "Разбор: Как декор меняет вещь",
+    "body": "Пайетки и бисер переводят вещь в **нарядный, вечерний** регистр; вышивка делает образ выразительным, аппликация — декоративным. Тот же прием в уменьшенном виде встречается и на повседневных вещах — важно количество и размер декора.",
+    "back": "Назад",
+    "next": "Дальше"
+   }
+  },
+  "c-u065": {
+   "id": "c-u065",
+   "version": "1.0",
+   "data": {
+    "title": "Применение кружева",
+    "prompt": "Кружево можно использовать только как отделку края.",
+    "hint": "Бывают ли платья, целиком сделанные из кружева?",
+    "next": "Дальше",
+    "trueLabel": "Верно",
+    "falseLabel": "Неверно"
+   }
+  },
+  "c-r034": {
+   "id": "c-r034",
+   "version": "1.0",
+   "data": {
+    "title": "Разбор: Применение кружева",
+    "body": "Кружево используют и как отделку, и как **самостоятельный материал**: кружевные блузки, платья, юбки и даже брюки — норма ассортимента. Не ограничивайте материал только каймой.",
+    "back": "Назад",
+    "next": "Дальше"
+   }
+  },
+  "c-u066": {
+   "id": "c-u066",
+   "version": "1.0",
+   "data": {
+    "title": "Складки: плиссе, гофре, жатка",
+    "body": "**Плиссе** — регулярные острые складки, идущие параллельно и закрепленные термообработкой. **Гофре** — мелкие равномерные волны, как у гофрированной бумаги. **Жатая поверхность** — хаотичные мелкие складки; такая ткань почти не требует глажки.\n\nГлавный признак — **упорядоченность**: у плиссе порядок, у гофре равномерные волны, у жатки хаос. Не путайте плиссе с жатой: у плиссе складки повторяются по всей вещи.",
+    "photo": "@p-u066",
+    "back": "Назад",
+    "next": "Дальше"
+   }
+  },
+  "c-u067": {
+   "id": "c-u067",
+   "version": "1.0",
+   "data": {
+    "title": "Где плиссе?",
+    "prompt": "Выберите вещь с плиссе: регулярными острыми складками.",
+    "hint": "Складки ровные, параллельные и повторяются по всей вещи.",
+    "next": "Следующий модуль",
+    "options": [
+     {
+      "id": "a",
+      "label": "Вещь 1",
+      "src": "@p-u067-a"
+     },
+     {
+      "id": "b",
+      "label": "Вещь 2",
+      "src": "@p-u067-b"
+     },
+     {
+      "id": "c",
+      "label": "Вещь 3",
+      "src": "@p-u067-c"
+     }
+    ]
+   }
+  },
+  "c-r035": {
+   "id": "c-r035",
+   "version": "1.0",
+   "data": {
+    "title": "Разбор: Где плиссе?",
+    "body": "**Вещь 1** — плиссе: складки острые, ровные и упорядоченные. Гофре — мелкие округлые волны, жатая поверхность — хаотичные складки без порядка. Оценивайте именно повторяемость складки.",
+    "back": "Назад",
+    "next": "Дальше"
+   }
+  },
+  "c-u068": {
+   "id": "c-u068",
+   "version": "1.0",
+   "data": {
+    "title": "Сминаемость: что мнется и почему",
+    "body": "Сминаемость зависит от волокна и плотности. **Мнутся**: лен (сильно), хлопок, вискоза, натуральный шелк. **Почти не мнутся**: полиэстер, полиамид, джерси, ткани с добавкой эластана.\n\nВ зале это превращается в вопрос клиента: «Я не глажу, что взять?». Правильный совет — смотреть состав и полотно, а не дизайн: одинаковые на вид платья из льна и джерси ведут себя противоположно.\n\nПолезная фраза: «Если гладить не хочется, лучше джерси или полиэстер; лен красивый, но помятость — часть его характера».",
+    "back": "Назад",
+    "next": "К практике"
+   }
+  },
+  "c-u069": {
+   "id": "c-u069",
+   "version": "1.0",
+   "data": {
+    "title": "Совет для тех, кто не гладит",
+    "prompt": "Клиентка признается: гладить не любит и не будет. Какую блузу взять в поездку?",
+    "hint": "Какие волокна почти не мнутся?",
+    "next": "Дальше",
+    "options": [
+     {
+      "id": "a",
+      "label": "Льняную"
+     },
+     {
+      "id": "b",
+      "label": "Из вискозы"
+     },
+     {
+      "id": "c",
+      "label": "Из джерси или полиэстера"
+     }
+    ]
+   }
+  },
+  "c-r036": {
+   "id": "c-r036",
+   "version": "1.0",
+   "data": {
+    "title": "Разбор: Совет для тех, кто не гладит",
+    "body": "Для поездки лучше **джерси или полиэстер**: они почти не мнутся и быстро сохнут. Лен и вискоза мнутся заметно — это не запрет, а честное предупреждение об их характере. Совет, основанный на составе, экономит клиенту часы над утюгом.",
+    "back": "Назад",
+    "next": "Дальше"
+   }
+  },
+  "c-u070": {
+   "id": "c-u070",
+   "version": "1.0",
+   "data": {
+    "title": "Стирка и усадка",
+    "body": "**Усадка** — уменьшение вещи после стирки. Сильнее всего садятся шерсть, хлопок и особенно **вискоза**, которая при намокании теряет часть прочности. Шелк требует деликатной стирки или химчистки, полиэстер и полиамид переносят машину спокойно.\n\nПрактическое правило для клиента: чем натуральнее и рыхлее волокно, тем бережнее нужен режим. Трикотаж после стирки сушат **в разложенном виде**, чтобы не растянулся под собственным весом.",
+    "back": "Назад",
+    "next": "К практике"
+   }
+  },
+  "c-u071": {
+   "id": "c-u071",
+   "version": "1.0",
+   "data": {
+    "title": "Деликатный уход",
+    "prompt": "Отметьте два материала, которым нужна деликатная стирка.",
+    "hint": "Вспомните, что происходит с шерстью и шелком в горячей воде.",
+    "next": "Дальше",
+    "expectedCount": 2,
+    "options": [
+     {
+      "id": "a",
+      "label": "Шелк"
+     },
+     {
+      "id": "b",
+      "label": "Полиэстер"
+     },
+     {
+      "id": "c",
+      "label": "Шерсть"
+     },
+     {
+      "id": "d",
+      "label": "Полиамид"
+     }
+    ]
+   }
+  },
+  "c-r037": {
+   "id": "c-r037",
+   "version": "1.0",
+   "data": {
+    "title": "Разбор: Деликатный уход",
+    "body": "**Шелк и шерсть** — белковые волокна: в горячей воде и при отжиме они деформируются и сваливаются, им нужен деликатный режим. Полиэстер и полиамид спокойно переносят обычную машинную стирку.",
+    "back": "Назад",
+    "next": "Дальше"
+   }
+  },
+  "c-u072": {
+   "id": "c-u072",
+   "version": "1.0",
+   "data": {
+    "title": "Усадка вискозы",
+    "prompt": "Вискоза может сесть после стирки.",
+    "hint": "Как вискоза ведет себя при намокании?",
+    "next": "Дальше",
+    "trueLabel": "Верно",
+    "falseLabel": "Неверно"
+   }
+  },
+  "c-r038": {
+   "id": "c-r038",
+   "version": "1.0",
+   "data": {
+    "title": "Разбор: Усадка вискозы",
+    "body": "Верно: **вискоза в мокром виде теряет прочность и может сесть**, поэтому ей подходит деликатная стирка и сушка в расправленном виде. Это одна из причин, почему модал и лиоцелл (более прочные родственники вискозы) считаются улучшенной заменой.",
+    "back": "Назад",
+    "next": "Дальше"
+   }
+  },
+  "c-u073": {
+   "id": "c-u073",
+   "version": "1.0",
+   "data": {
+    "title": "Катышки, растяжение, хранение",
+    "body": "**Катышки** — мелкие узелки на поверхности, появляются там, где слабые волокна скручиваются от трения: чаще на смесовом трикотаже и акриле. **Растяжение** — болезнь трикотажа: мокрый свитер нельзя вешать, петли вытягиваются.\n\nПравила хранения: **трикотаж и шерсть хранят сложенными на полке**, плечики годятся только для тканых вещей и плотных жакетов. Шелк и атлас вешают на мягкие плечики, защищая от солнца — блестящие ткани выгорают.",
+    "back": "Назад",
+    "next": "К практике"
+   }
+  },
+  "c-u074": {
+   "id": "c-u074",
+   "version": "1.0",
+   "data": {
+    "title": "Узнаем волокно по характеру",
+    "prompt": "Ткань прохладная, сильно мнется, с неровной фактурой нитей. Какое это волокно? Ответьте одним словом.",
+    "hint": "Растительное волокно, помятость — его фирменный знак.",
+    "next": "Дальше",
+    "placeholder": "Ваш ответ",
+    "acceptedAnswers": [
+     "лен"
+    ]
+   }
+  },
+  "c-r039": {
+   "id": "c-r039",
+   "version": "1.0",
+   "data": {
+    "title": "Разбор: Узнаем волокно по характеру",
+    "body": "Это **лен**: прохладный, с неровной фактурой и характерной помятостью. Если клиентка не готова к складкам — честно предложить смесовый лен с добавкой вискозы или полиэстера, он мнется меньше.",
+    "back": "Назад",
+    "next": "Дальше"
+   }
+  },
+  "c-u075": {
+   "id": "c-u075",
+   "version": "1.0",
+   "data": {
+    "title": "Как хранить шерстяной свитер",
+    "prompt": "Как правильно хранить шерстяной свитер между сезонами?",
+    "hint": "Что происходит со свитером на плечиках за месяц?",
+    "next": "Следующий модуль",
+    "options": [
+     {
+      "id": "a",
+      "label": "Повесить на плечики"
+     },
+     {
+      "id": "b",
+      "label": "Сложить на полке"
+     },
+     {
+      "id": "c",
+      "label": "Скрутить тугим рулоном и положить в пакет без доступа воздуха"
+     }
+    ]
+   }
+  },
+  "c-r040": {
+   "id": "c-r040",
+   "version": "1.0",
+   "data": {
+    "title": "Разбор: Как хранить шерстяной свитер",
+    "body": "Шерстяной и любой вязаный свитер **хранят сложенным**: на плечиках он вытягивается под собственным весом. Тугой рулон без воздуха тоже плох — натуральным волокнам нужно «дышать». Это частый вопрос клиента, и он хороший повод показать экспертность.",
+    "back": "Назад",
+    "next": "Дальше"
+   }
+  },
+  "c-u076": {
+   "id": "c-u076",
+   "version": "1.0",
+   "data": {
+    "title": "Переводим свойства в пользу",
+    "body": "Клиенту не нужны термины — ему нужен результат. Переводите свойства в конкретную выгоду:\n\n- **Вискоза**: «мягко падает и красиво струится, приятна к телу».\n- **Полиэстер**: «почти не мнется и быстро сохнет — удобно для поездок».\n- **Эластан в составе**: «тянется и возвращает форму — ничего не задирается».\n- **Шерсть**: «греет даже в сырости и держит форму».\n- **Лен**: «прохладит в жару, а легкая помятость — часть стиля».\n\nОдно и то же свойство бывает плюсом и минусом: сминаемость льна — минус для тех, кто гладит, и «расслабленный шик» для тех, кто не гладит. Спрашивайте про образ жизни, а не про предпочтение волокон.",
+    "back": "Назад",
+    "next": "К практике"
+   }
+  },
+  "c-u077": {
+   "id": "c-u077",
+   "version": "1.0",
+   "data": {
+    "title": "Возражение: «синтетика не дышит»",
+    "prompt": "Клиентка: «Я не ношу синтетику, она не дышит». Как ответить правильно?",
+    "hint": "Не спорьте — покажите разницу внутри группы.",
+    "next": "Дальше",
+    "options": [
+     {
+      "id": "a",
+      "label": "Согласиться и показать только хлопок"
+     },
+     {
+      "id": "b",
+      "label": "Объяснить, что современный полиэстер бывает очень разным: легким, быстросохнущим, почти немнущимся, — и предложить сравнить на примерке"
+     },
+     {
+      "id": "c",
+      "label": "Сказать, что она ошибается"
+     }
+    ]
+   }
+  },
+  "c-r041": {
+   "id": "c-r041",
+   "version": "1.0",
+   "data": {
+    "title": "Разбор: Возражение: «синтетика не дышит»",
+    "body": "«Синтетика» — огромная группа, и свойства у полотен разные. Рабочий ответ: **не спорить, а показать**: легкое платье из полиэстера весит меньше хлопкового и не мнется в чемодане. Возражение снимает не лекция, а примерка и конкретная выгода.",
+    "back": "Назад",
+    "next": "Дальше"
+   }
+  },
+  "c-u078": {
+   "id": "c-u078",
+   "version": "1.0",
+   "data": {
+    "title": "Подбор под ситуацию",
+    "prompt": "Жаркое лето, клиентка едет в отпуск. Какой материал посоветуете для платья на каждый день?",
+    "hint": "Что важнее всего в жару?",
+    "next": "Дальше",
+    "options": [
+     {
+      "id": "a",
+      "label": "Лен или хлопок: дышат и отводят тепло"
+     },
+     {
+      "id": "b",
+      "label": "Плотный полиэстер: прочный"
+     },
+     {
+      "id": "c",
+      "label": "Шерстяной трикотаж: греет"
+     }
+    ]
+   }
+  },
+  "c-r042": {
+   "id": "c-r042",
+   "version": "1.0",
+   "data": {
+    "title": "Разбор: Подбор под ситуацию",
+    "body": "Для жары нужны ткани, которые **дышат и отводят влагу**: лен, хлопок, легкая вискоза. Плотный полиэстер задерживает воздух и тепло, шерсть согревает. Но помните про плотность: очень плотный хлопок тоже может быть жарким.",
+    "back": "Назад",
+    "next": "Дальше"
+   }
+  },
+  "c-u079": {
+   "id": "c-u079",
+   "version": "1.0",
+   "data": {
+    "title": "Вечер без утюга",
+    "prompt": "Вечерний выход, гладить некогда. Что предложите из немнущегося?",
+    "hint": "Ищите волокна, которые почти не мнутся.",
+    "next": "Дальше",
+    "options": [
+     {
+      "id": "a",
+      "label": "Льняное платье"
+     },
+     {
+      "id": "b",
+      "label": "Хлопковый поплин"
+     },
+     {
+      "id": "c",
+      "label": "Атлас из полиэстера или платье из джерси"
+     }
+    ]
+   }
+  },
+  "c-r043": {
+   "id": "c-r043",
+   "version": "1.0",
+   "data": {
+    "title": "Разбор: Вечер без утюга",
+    "body": "**Атлас из полиэстера** и **джерси** почти не мнутся и выглядят нарядно. Лен и поплин дадут складки уже после дороги. Здесь состав работает на ситуацию клиента, а не наоборот.",
+    "back": "Назад",
+    "next": "Дальше"
+   }
+  },
+  "c-u080": {
+   "id": "c-u080",
+   "version": "1.0",
+   "data": {
+    "title": "Капсула «без глажки»",
+    "prompt": "Клиентка просит собрать базу, за которой не нужен уход с утюгом. Отметьте два подходящих материала.",
+    "hint": "Джерси мнется? А полиэстер?",
+    "next": "Дальше",
+    "expectedCount": 2,
+    "options": [
+     {
+      "id": "a",
+      "label": "Хлопковое джерси"
+     },
+     {
+      "id": "b",
+      "label": "Лен"
+     },
+     {
+      "id": "c",
+      "label": "Полиэстеровая блуза"
+     },
+     {
+      "id": "d",
+      "label": "Структурированный твид"
+     }
+    ]
+   }
+  },
+  "c-r044": {
+   "id": "c-r044",
+   "version": "1.0",
+   "data": {
+    "title": "Разбор: Капсула «без глажки»",
+    "body": "**Джерси** (петельная структура) и **полиэстер** (синтетическое волокно) почти не образуют складок. Лен мнется принципиально, твид скорее держит складку, чем избавляется от нее. «Без глажки» — это про трикотаж и современную синтетику.",
+    "back": "Назад",
+    "next": "Дальше"
+   }
+  },
+  "c-u081": {
+   "id": "c-u081",
+   "version": "1.0",
+   "data": {
+    "title": "Честность: не угадываем состав",
+    "body": "Состав на глаз не определяется — даже эксперты ошибаются. Правило курса: **сначала описываем, как ведет себя ткань, потом называем материал — и только если уверены**.\n\nЕсли этикетки нет, рабочая формула: «Похоже на вискозу — мягко падает и приятна к телу; давайте проверим состав по ярлыку». Это честно, профессионально и не создает обещаний, которые магазин не выполнит.\n\nНикогда не называйте состав уверенно, опираясь только на картинку: блеск зависит от света, фактура — от ракурса, а производители комбинируют волокна постоянно.",
+    "back": "Назад",
+    "next": "К практике"
+   }
+  },
+  "c-u082": {
+   "id": "c-u082",
+   "version": "1.0",
+   "data": {
+    "title": "Этикетки нет",
+    "prompt": "Клиентка спрашивает состав платья, ярлык оторван. Как поступить?",
+    "hint": "Опишите, что видите, и найдите способ проверить.",
+    "next": "Дальше",
+    "options": [
+     {
+      "id": "a",
+      "label": "Назвать «100% шелк» — платье выглядит дорого"
+     },
+     {
+      "id": "b",
+      "label": "Описать поведение ткани, предложить проверить состав по артикулу или бирке на подкладке"
+     },
+     {
+      "id": "c",
+      "label": "Сказать, что состав неизвестен, и уйти от разговора"
+     }
+    ]
+   }
+  },
+  "c-r045": {
+   "id": "c-r045",
+   "version": "1.0",
+   "data": {
+    "title": "Разбор: Этикетки нет",
+    "body": "Верный ход: **описать видимое** («мягко струится, матовая, приятна к телу — похоже на вискозу») и **проверить состав** по артикулу, бирке на подкладке или каталогу. Выдуманный состав = возврат и потерянное доверие; честное описание = экспертность.",
+    "back": "Назад",
+    "next": "Дальше"
+   }
+  },
+  "c-u083": {
+   "id": "c-u083",
+   "version": "1.0",
+   "data": {
+    "title": "Главный миф",
+    "prompt": "Цвет ткани определяет ее материал.",
+    "hint": "Бывают ли синие шелк и синий деним?",
+    "next": "К экзамену",
+    "trueLabel": "Верно",
+    "falseLabel": "Неверно"
+   }
+  },
+  "c-r046": {
+   "id": "c-r046",
+   "version": "1.0",
+   "data": {
+    "title": "Разбор: Главный миф",
+    "body": "Цвет материал не определяет: **в любом цвете есть и шелк, и деним, и полиэстер**. Материал узнается по поведению ткани — драпировке, блеску, растяжению, прозрачности — и подтверждается этикеткой.",
+    "back": "Назад",
+    "next": "Дальше"
+   }
+  },
+  "c-u084": {
+   "id": "c-u084",
+   "version": "1.0",
+   "data": {
+    "title": "Экзамен: весь курс сразу",
+    "body": "Финальная проверка: 11 заданий из всех модулей в перемешку — волокна, полотно, поверхность, ткани, декор, уход и работа с клиентом. Это тот случай, когда знания проверяются не по свежим следам.\n\nОтвечайте так же, как в зале: сначала признаки, потом вывод. После каждого ответа будет короткий разбор — даже если ответ верный, он закрепляет правило.",
+    "back": "Назад",
+    "next": "Начать экзамен"
+   }
+  },
+  "c-u085": {
+   "id": "c-u085",
+   "version": "1.0",
+   "data": {
+    "title": "Экзамен. Волокно по описанию",
+    "prompt": "Вещь плотная, упругая, держит тепло и форму. Какое волокно?",
+    "hint": "Вспомните, какое волокно дает тепло и упругость.",
+    "next": "Дальше",
+    "options": [
+     {
+      "id": "a",
+      "label": "Лен"
+     },
+     {
+      "id": "b",
+      "label": "Шелк"
+     },
+     {
+      "id": "c",
+      "label": "Шерсть"
+     }
+    ]
+   }
+  },
+  "c-r047": {
+   "id": "c-r047",
+   "version": "1.0",
+   "data": {
+    "title": "Разбор: Экзамен. Волокно по описанию",
+    "body": "**Шерсть** — упругая и теплая, она держит форму лучше хлопка и шелка. Лен прохладный и мнется, шелк легкий и струится. Упругость + тепло — это всегда животное волокно.",
+    "back": "Назад",
+    "next": "Дальше"
+   }
+  },
+  "c-u086": {
+   "id": "c-u086",
+   "version": "1.0",
+   "data": {
+    "title": "Экзамен. Атлас и волокно",
+    "prompt": "Атлас — это тип переплетения, а не волокно.",
+    "hint": "Из каких волокон делают атлас?",
+    "next": "Дальше",
+    "trueLabel": "Верно",
+    "falseLabel": "Неверно"
+   }
+  },
+  "c-r048": {
+   "id": "c-r048",
+   "version": "1.0",
+   "data": {
+    "title": "Разбор: Экзамен. Атлас и волокно",
+    "body": "Верно: **атлас — способ переплетения**, лицевая сторона которого гладкая и блестящая. Делают его из шелка, полиэстера и вискозы, поэтому «атлас» не отвечает на вопрос «из чего» — только «как сделано».",
+    "back": "Назад",
+    "next": "Дальше"
+   }
+  },
+  "c-u087": {
+   "id": "c-u087",
+   "version": "1.0",
+   "data": {
+    "title": "Экзамен. Пять главных признаков",
+    "prompt": "Соедините материал с его главным признаком.",
+    "hint": "Вспомните главный признак каждого материала.",
+    "next": "Дальше",
+    "left": [
+     {
+      "id": "l1",
+      "label": "Шифон"
+     },
+     {
+      "id": "l2",
+      "label": "Бархат"
+     },
+     {
+      "id": "l3",
+      "label": "Лен"
+     },
+     {
+      "id": "l4",
+      "label": "Деним"
+     },
+     {
+      "id": "l5",
+      "label": "Кружево"
+     }
+    ],
+    "right": [
+     {
+      "id": "r1",
+      "label": "Густой ворс, глубокий блеск"
+     },
+     {
+      "id": "r2",
+      "label": "Прохладный, мнется, неровная фактура"
+     },
+     {
+      "id": "r3",
+      "label": "Плотный, держит форму, диагональный рубчик"
+     },
+     {
+      "id": "r4",
+      "label": "Ажурный рисунок из нитей и пустот"
+     },
+     {
+      "id": "r5",
+      "label": "Легкий, мягкий, слегка прозрачный, стекает"
+     }
+    ],
+    "correctMatches": {
+     "l1": "r5",
+     "l2": "r1",
+     "l3": "r2",
+     "l4": "r3",
+     "l5": "r4"
+    }
+   }
+  },
+  "c-r049": {
+   "id": "c-r049",
+   "version": "1.0",
+   "data": {
+    "title": "Разбор: Экзамен. Пять главных признаков",
+    "body": "Ищите один доминирующий признак: шифон стекает, бархат ворсист, лен мнется, деним плотный с диагональю, кружево ажурное. Этот же алгоритм работает в зале: первый заметный признак сужает круг материалов до двух-трех кандидатов.",
+    "back": "Назад",
+    "next": "Дальше"
+   }
+  },
+  "c-u088": {
+   "id": "c-u088",
+   "version": "1.0",
+   "data": {
+    "title": "Экзамен. Где органза?",
+    "prompt": "Выберите вещь из органзы: прозрачной, но держащей объем.",
+    "hint": "Органза прозрачна, но не струится — она держит форму.",
+    "next": "Дальше",
+    "options": [
+     {
+      "id": "a",
+      "label": "Вещь 1",
+      "src": "@p-u088-a"
+     },
+     {
+      "id": "b",
+      "label": "Вещь 2",
+      "src": "@p-u088-b"
+     },
+     {
+      "id": "c",
+      "label": "Вещь 3",
+      "src": "@p-u088-c"
+     }
+    ]
+   }
+  },
+  "c-r050": {
+   "id": "c-r050",
+   "version": "1.0",
+   "data": {
+    "title": "Разбор: Экзамен. Где органза?",
+    "body": "**Вещь 2** — органза: тонкая и прозрачная, но жесткая, держит объем и слегка шуршит. Сетка имеет заметные ячейки, атлас — плотный и зеркальный. Помните главный вопрос: стекает или стоит?",
+    "back": "Назад",
+    "next": "Дальше"
+   }
+  },
+  "c-u089": {
+   "id": "c-u089",
+   "version": "1.0",
+   "data": {
+    "title": "Экзамен. Лестница прозрачности",
+    "prompt": "Расставьте вещи от самой непрозрачной к самой прозрачной.",
+    "hint": "Оцените, сколько света пропускает каждая вещь.",
+    "next": "Дальше",
+    "items": [
+     {
+      "id": "t1",
+      "label": "Органзовый рукав"
+     },
+     {
+      "id": "t2",
+      "label": "Плотный деним"
+     },
+     {
+      "id": "t3",
+      "label": "Шифоновая блуза"
+     },
+     {
+      "id": "t4",
+      "label": "Плотный поплин рубашки"
+     }
+    ],
+    "options": [
+     {
+      "id": "t1",
+      "label": "Органзовый рукав"
+     },
+     {
+      "id": "t2",
+      "label": "Плотный деним"
+     },
+     {
+      "id": "t3",
+      "label": "Шифоновая блуза"
+     },
+     {
+      "id": "t4",
+      "label": "Плотный поплин рубашки"
+     }
+    ]
+   }
+  },
+  "c-r051": {
+   "id": "c-r051",
+   "version": "1.0",
+   "data": {
+    "title": "Разбор: Экзамен. Лестница прозрачности",
+    "body": "Правильный порядок: **деним — поплин — шифон — органза**. Деним не просвечивает, поплин плотный, шифон полупрозрачный, органза пропускает много света, сохраняя форму. Прозрачность — не приговор, а характеристика: для нее всегда придуман нижний слой.",
+    "back": "Назад",
+    "next": "Дальше"
+   }
+  },
+  "c-u090": {
+   "id": "c-u090",
+   "version": "1.0",
+   "data": {
+    "title": "Экзамен. Правда о составе",
+    "prompt": "Отметьте два верных утверждения о составе ткани.",
+    "hint": "Что на самом деле означает запись «95% хлопок, 5% эластан»?",
+    "next": "Дальше",
+    "expectedCount": 2,
+    "options": [
+     {
+      "id": "a",
+      "label": "Процент показывает долю волокна в ткани"
+     },
+     {
+      "id": "b",
+      "label": "Первым в составе указывают волокно, которого больше всего"
+     },
+     {
+      "id": "c",
+      "label": "Состав показывает цвет ткани"
+     },
+     {
+      "id": "d",
+      "label": "Эластан обычно составляет основу ткани"
+     }
+    ]
+   }
+  },
+  "c-r052": {
+   "id": "c-r052",
+   "version": "1.0",
+   "data": {
+    "title": "Разбор: Экзамен. Правда о составе",
+    "body": "Верны первые два утверждения: процент — это **доля волокна**, и первым указывают преобладающее, оно и задает характер вещи. Цвет состава не касается, а эластан — почти всегда малая добавка 2–5% для растяжения.",
+    "back": "Назад",
+    "next": "Дальше"
+   }
+  },
+  "c-u091": {
+   "id": "c-u091",
+   "version": "1.0",
+   "data": {
+    "title": "Экзамен. Назовите материал",
+    "prompt": "Густой короткий ворс и глубокий мягкий блеск. Какой это материал? Ответьте одним словом.",
+    "hint": "Из него шьют вечерние платья.",
+    "next": "Дальше",
+    "placeholder": "Ваш ответ",
+    "acceptedAnswers": [
+     "бархат"
+    ]
+   }
+  },
+  "c-r053": {
+   "id": "c-r053",
+   "version": "1.0",
+   "data": {
+    "title": "Разбор: Экзамен. Назовите материал",
+    "body": "Это **бархат**: ворс дает глубокий блеск и насыщенный цвет. Велюр похож, но блеск у него сдержаннее, а вельвет выдает себя рубчиками.",
+    "back": "Назад",
+    "next": "Дальше"
+   }
+  },
+  "c-u092": {
+   "id": "c-u092",
+   "version": "1.0",
+   "data": {
+    "title": "Экзамен. Козы шерсти",
+    "prompt": "Клиентке колется обычная шерсть. Что предложить?",
+    "hint": "У колючести есть более тонкие и мягкие альтернативы.",
+    "next": "Дальше",
+    "options": [
+     {
+      "id": "a",
+      "label": "Более грубый лен"
+     },
+     {
+      "id": "b",
+      "label": "Мериносовую шерсть, модал или мягкий хлопок"
+     },
+     {
+      "id": "c",
+      "label": "Акриловый свитер, ничего не объясняя"
+     }
+    ]
+   }
+  },
+  "c-r054": {
+   "id": "c-r054",
+   "version": "1.0",
+   "data": {
+    "title": "Разбор: Экзамен. Козы шерсти",
+    "body": "Колючесть зависит от толщины волокна: **меринос** тоньше и мягче обычной шерсти, модал и мягкий хлопок — совсем без колючести. Отказ от материала не нужен — нужен правильный сорт и честное объяснение.",
+    "back": "Назад",
+    "next": "Дальше"
+   }
+  },
+  "c-u093": {
+   "id": "c-u093",
+   "version": "1.0",
+   "data": {
+    "title": "Экзамен. Роль эластана",
+    "prompt": "Эластан добавляют в состав ради растяжения и возврата в форму.",
+    "hint": "Вспомните, что делают 3–5% эластана.",
+    "next": "Дальше",
+    "trueLabel": "Верно",
+    "falseLabel": "Неверно"
+   }
+  },
+  "c-r055": {
+   "id": "c-r055",
+   "version": "1.0",
+   "data": {
+    "title": "Разбор: Экзамен. Роль эластана",
+    "body": "Верно: **эластан — добавка-растяжка**. Даже 3% заметно меняют посадку: вещь тянется и возвращается в форму. Основные свойства при этом остаются от преобладающего волокна.",
+    "back": "Назад",
+    "next": "Дальше"
+   }
+  },
+  "c-u094": {
+   "id": "c-u094",
+   "version": "1.0",
+   "data": {
+    "title": "Экзамен. Свадьба в июле",
+    "prompt": "Клиентка выбирает платье на свадьбу под открытым небом в июле. Что посоветуете?",
+    "hint": "Жара на улице + долгая программа.",
+    "next": "Дальше",
+    "options": [
+     {
+      "id": "a",
+      "label": "Плотный атлас с подкладкой"
+     },
+     {
+      "id": "b",
+      "label": "Легкий шифон или лен: дышат и не перегревают"
+     },
+     {
+      "id": "c",
+      "label": "Шерстяное платье: выглядит статусно"
+     }
+    ]
+   }
+  },
+  "c-r056": {
+   "id": "c-r056",
+   "version": "1.0",
+   "data": {
+    "title": "Разбор: Экзамен. Свадьба в июле",
+    "body": "Для жары решают **дыхание и вес ткани**: шифон и лен не перегревают, а нарядность дается кроем и оттенком, а не плотностью. Плотный атлас с подкладкой в июле превратит праздник в испытание.",
+    "back": "Назад",
+    "next": "Дальше"
+   }
+  },
+  "c-u095": {
+   "id": "c-u095",
+   "version": "1.0",
+   "data": {
+    "title": "Экзамен. Главное правило",
+    "prompt": "Как звучит главное правило курса?",
+    "hint": "Что надежнее: цвет, бренд или поведение ткани?",
+    "next": "Завершить курс",
+    "options": [
+     {
+      "id": "a",
+      "label": "Сначала смотрим, как ведет себя ткань, потом называем материал"
+     },
+     {
+      "id": "b",
+      "label": "Сначала смотрим на цвет, потом называем материал"
+     },
+     {
+      "id": "c",
+      "label": "Сначала ищем бренд, потом называем материал"
+     }
+    ]
+   }
+  },
+  "c-r057": {
+   "id": "c-r057",
+   "version": "1.0",
+   "data": {
+    "title": "Разбор: Экзамен. Главное правило",
+    "body": "**Сначала поведение — потом название.** Цвет материал не определяет, бренд тем более. Драпировка, блеск, растяжение, прозрачность и ворс дают рабочий вывод, а состав финально подтверждает этикетка.",
+    "back": "Назад",
+    "next": "Дальше"
+   }
+  },
+  "c-u096": {
+   "id": "c-u096",
+   "version": "1.0",
+   "data": {
+    "title": "Курс пройден",
+    "body": "Вы прошли полный курс материалов: знаете три группы волокон, различаете трикотаж и ткань, читаете состав, описываете поверхность, прозрачность и декор, понимаете уход и умеете переводить свойства материала в пользу для клиента.\n\nГлавное правило осталось с вами: **сначала смотрим, как ведет себя ткань, а потом называем материал**. Состав подтверждаем этикеткой, сомнение — проговариваем вслух.\n\nДальше в программе: детали одежды (воротники, рукава, карманы), силуэты и стили — на том же принципе «сначала наблюдение, потом название».",
+    "done": "Завершить"
+   }
+  }
+ },
+ "exercises": {
+  "ex-u004": {
+   "id": "ex-u004",
+   "version": "1.0",
+   "type": "single_choice",
+   "operation": "identification",
+   "correctAnswer": "b"
+  },
+  "ex-u005": {
+   "id": "ex-u005",
+   "version": "1.0",
+   "type": "true_false",
+   "operation": "evaluation",
+   "correctAnswer": "false"
+  },
+  "ex-u011": {
+   "id": "ex-u011",
+   "version": "1.0",
+   "type": "matching",
+   "operation": "recognition",
+   "correctMatches": {
+    "l1": "r4",
+    "l2": "r1",
+    "l3": "r2",
+    "l4": "r3"
+   }
+  },
+  "ex-u014": {
+   "id": "ex-u014",
+   "version": "1.0",
+   "type": "single_choice",
+   "operation": "identification",
+   "correctAnswer": "c"
+  },
+  "ex-u015": {
+   "id": "ex-u015",
+   "version": "1.0",
+   "type": "multi_choice",
+   "operation": "evaluation",
+   "correctAnswers": [
+    "a",
+    "c"
+   ]
+  },
+  "ex-u016": {
+   "id": "ex-u016",
+   "version": "1.0",
+   "type": "true_false",
+   "operation": "evaluation",
+   "correctAnswer": "true"
+  },
+  "ex-u020": {
+   "id": "ex-u020",
+   "version": "1.0",
+   "type": "image_choice",
+   "operation": "discrimination",
+   "correctAnswer": "b"
+  },
+  "ex-u021": {
+   "id": "ex-u021",
+   "version": "1.0",
+   "type": "single_choice",
+   "operation": "identification",
+   "correctAnswer": "c"
+  },
+  "ex-u022": {
+   "id": "ex-u022",
+   "version": "1.0",
+   "type": "matching",
+   "operation": "recognition",
+   "correctMatches": {
+    "l1": "r4",
+    "l2": "r1",
+    "l3": "r2",
+    "l4": "r3"
+   }
+  },
+  "ex-u023": {
+   "id": "ex-u023",
+   "version": "1.0",
+   "type": "ordering",
+   "operation": "comparison",
+   "correctAnswers": [
+    "t2",
+    "t4",
+    "t3",
+    "t1"
+   ]
+  },
+  "ex-u025": {
+   "id": "ex-u025",
+   "version": "1.0",
+   "type": "single_choice",
+   "operation": "application",
+   "correctAnswer": "a"
+  },
+  "ex-u026": {
+   "id": "ex-u026",
+   "version": "1.0",
+   "type": "single_choice",
+   "operation": "comparison",
+   "correctAnswer": "c"
+  },
+  "ex-u027": {
+   "id": "ex-u027",
+   "version": "1.0",
+   "type": "true_false",
+   "operation": "evaluation",
+   "correctAnswer": "false"
+  },
+  "ex-u030": {
+   "id": "ex-u030",
+   "version": "1.0",
+   "type": "image_choice",
+   "operation": "discrimination",
+   "correctAnswer": "c"
+  },
+  "ex-u031": {
+   "id": "ex-u031",
+   "version": "1.0",
+   "type": "true_false",
+   "operation": "evaluation",
+   "correctAnswer": "false"
+  },
+  "ex-u034": {
+   "id": "ex-u034",
+   "version": "1.0",
+   "type": "ordering",
+   "operation": "comparison",
+   "correctAnswers": [
+    "t2",
+    "t4",
+    "t1",
+    "t3"
+   ]
+  },
+  "ex-u035": {
+   "id": "ex-u035",
+   "version": "1.0",
+   "type": "single_choice",
+   "operation": "application",
+   "correctAnswer": "b"
+  },
+  "ex-u036": {
+   "id": "ex-u036",
+   "version": "1.0",
+   "type": "image_choice",
+   "operation": "discrimination",
+   "correctAnswer": "b"
+  },
+  "ex-u037": {
+   "id": "ex-u037",
+   "version": "1.0",
+   "type": "single_choice",
+   "operation": "feature-identification",
+   "correctAnswer": "b"
+  },
+  "ex-u042": {
+   "id": "ex-u042",
+   "version": "1.0",
+   "type": "image_choice",
+   "operation": "discrimination",
+   "correctAnswer": "b"
+  },
+  "ex-u043": {
+   "id": "ex-u043",
+   "version": "1.0",
+   "type": "matching",
+   "operation": "recognition",
+   "correctMatches": {
+    "l1": "r4",
+    "l2": "r1",
+    "l3": "r2",
+    "l4": "r3"
+   }
+  },
+  "ex-u045": {
+   "id": "ex-u045",
+   "version": "1.0",
+   "type": "text_input",
+   "operation": "recall",
+   "acceptedAnswers": [
+    "шифон"
+   ],
+   "caseSensitive": false
+  },
+  "ex-u046": {
+   "id": "ex-u046",
+   "version": "1.0",
+   "type": "single_choice",
+   "operation": "identification",
+   "correctAnswer": "a"
+  },
+  "ex-u047": {
+   "id": "ex-u047",
+   "version": "1.0",
+   "type": "multi_choice",
+   "operation": "evaluation",
+   "correctAnswers": [
+    "a",
+    "c"
+   ]
+  },
+  "ex-u049": {
+   "id": "ex-u049",
+   "version": "1.0",
+   "type": "single_choice",
+   "operation": "application",
+   "correctAnswer": "b"
+  },
+  "ex-u053": {
+   "id": "ex-u053",
+   "version": "1.0",
+   "type": "image_choice",
+   "operation": "discrimination",
+   "correctAnswer": "a"
+  },
+  "ex-u054": {
+   "id": "ex-u054",
+   "version": "1.0",
+   "type": "single_choice",
+   "operation": "discrimination",
+   "correctAnswer": "b"
+  },
+  "ex-u057": {
+   "id": "ex-u057",
+   "version": "1.0",
+   "type": "single_choice",
+   "operation": "comparison",
+   "correctAnswer": "c"
+  },
+  "ex-u058": {
+   "id": "ex-u058",
+   "version": "1.0",
+   "type": "true_false",
+   "operation": "evaluation",
+   "correctAnswer": "true"
+  },
+  "ex-u059": {
+   "id": "ex-u059",
+   "version": "1.0",
+   "type": "text_input",
+   "operation": "recall",
+   "acceptedAnswers": [
+    "деним"
+   ],
+   "caseSensitive": false
+  },
+  "ex-u062": {
+   "id": "ex-u062",
+   "version": "1.0",
+   "type": "image_choice",
+   "operation": "discrimination",
+   "correctAnswer": "c"
+  },
+  "ex-u063": {
+   "id": "ex-u063",
+   "version": "1.0",
+   "type": "matching",
+   "operation": "recognition",
+   "correctMatches": {
+    "l1": "r4",
+    "l2": "r1",
+    "l3": "r2",
+    "l4": "r3"
+   }
+  },
+  "ex-u064": {
+   "id": "ex-u064",
+   "version": "1.0",
+   "type": "single_choice",
+   "operation": "explanation",
+   "correctAnswer": "a"
+  },
+  "ex-u065": {
+   "id": "ex-u065",
+   "version": "1.0",
+   "type": "true_false",
+   "operation": "evaluation",
+   "correctAnswer": "false"
+  },
+  "ex-u067": {
+   "id": "ex-u067",
+   "version": "1.0",
+   "type": "image_choice",
+   "operation": "discrimination",
+   "correctAnswer": "a"
+  },
+  "ex-u069": {
+   "id": "ex-u069",
+   "version": "1.0",
+   "type": "single_choice",
+   "operation": "application",
+   "correctAnswer": "c"
+  },
+  "ex-u071": {
+   "id": "ex-u071",
+   "version": "1.0",
+   "type": "multi_choice",
+   "operation": "evaluation",
+   "correctAnswers": [
+    "a",
+    "c"
+   ]
+  },
+  "ex-u072": {
+   "id": "ex-u072",
+   "version": "1.0",
+   "type": "true_false",
+   "operation": "evaluation",
+   "correctAnswer": "true"
+  },
+  "ex-u074": {
+   "id": "ex-u074",
+   "version": "1.0",
+   "type": "text_input",
+   "operation": "recall",
+   "acceptedAnswers": [
+    "лен"
+   ],
+   "caseSensitive": false
+  },
+  "ex-u075": {
+   "id": "ex-u075",
+   "version": "1.0",
+   "type": "single_choice",
+   "operation": "application",
+   "correctAnswer": "b"
+  },
+  "ex-u077": {
+   "id": "ex-u077",
+   "version": "1.0",
+   "type": "single_choice",
+   "operation": "transfer",
+   "correctAnswer": "b"
+  },
+  "ex-u078": {
+   "id": "ex-u078",
+   "version": "1.0",
+   "type": "single_choice",
+   "operation": "application",
+   "correctAnswer": "a"
+  },
+  "ex-u079": {
+   "id": "ex-u079",
+   "version": "1.0",
+   "type": "single_choice",
+   "operation": "application",
+   "correctAnswer": "c"
+  },
+  "ex-u080": {
+   "id": "ex-u080",
+   "version": "1.0",
+   "type": "multi_choice",
+   "operation": "evaluation",
+   "correctAnswers": [
+    "a",
+    "c"
+   ]
+  },
+  "ex-u082": {
+   "id": "ex-u082",
+   "version": "1.0",
+   "type": "single_choice",
+   "operation": "transfer",
+   "correctAnswer": "b"
+  },
+  "ex-u083": {
+   "id": "ex-u083",
+   "version": "1.0",
+   "type": "true_false",
+   "operation": "evaluation",
+   "correctAnswer": "false"
+  },
+  "ex-u085": {
+   "id": "ex-u085",
+   "version": "1.0",
+   "type": "single_choice",
+   "operation": "identification",
+   "correctAnswer": "c"
+  },
+  "ex-u086": {
+   "id": "ex-u086",
+   "version": "1.0",
+   "type": "true_false",
+   "operation": "evaluation",
+   "correctAnswer": "true"
+  },
+  "ex-u087": {
+   "id": "ex-u087",
+   "version": "1.0",
+   "type": "matching",
+   "operation": "classification",
+   "correctMatches": {
+    "l1": "r5",
+    "l2": "r1",
+    "l3": "r2",
+    "l4": "r3",
+    "l5": "r4"
+   }
+  },
+  "ex-u088": {
+   "id": "ex-u088",
+   "version": "1.0",
+   "type": "image_choice",
+   "operation": "discrimination",
+   "correctAnswer": "b"
+  },
+  "ex-u089": {
+   "id": "ex-u089",
+   "version": "1.0",
+   "type": "ordering",
+   "operation": "comparison",
+   "correctAnswers": [
+    "t2",
+    "t4",
+    "t3",
+    "t1"
+   ]
+  },
+  "ex-u090": {
+   "id": "ex-u090",
+   "version": "1.0",
+   "type": "multi_choice",
+   "operation": "evaluation",
+   "correctAnswers": [
+    "a",
+    "b"
+   ]
+  },
+  "ex-u091": {
+   "id": "ex-u091",
+   "version": "1.0",
+   "type": "text_input",
+   "operation": "recall",
+   "acceptedAnswers": [
+    "бархат"
+   ],
+   "caseSensitive": false
+  },
+  "ex-u092": {
+   "id": "ex-u092",
+   "version": "1.0",
+   "type": "single_choice",
+   "operation": "transfer",
+   "correctAnswer": "b"
+  },
+  "ex-u093": {
+   "id": "ex-u093",
+   "version": "1.0",
+   "type": "true_false",
+   "operation": "evaluation",
+   "correctAnswer": "true"
+  },
+  "ex-u094": {
+   "id": "ex-u094",
+   "version": "1.0",
+   "type": "single_choice",
+   "operation": "transfer",
+   "correctAnswer": "b"
+  },
+  "ex-u095": {
+   "id": "ex-u095",
+   "version": "1.0",
+   "type": "single_choice",
+   "operation": "identification",
+   "correctAnswer": "a"
+  }
+ },
+ "photo_slots": {
+  "p-u006": {
+   "role": "lesson",
+   "score_by": "garment",
+   "strict": true,
+   "tags_all": [
+    "cat:top",
+    "material:cotton"
+   ]
+  },
+  "p-u007": {
+   "role": "lesson",
+   "score_by": "garment",
+   "strict": true,
+   "tags_all": [
+    "cat:top",
+    "material:linen"
+   ]
+  },
+  "p-u008": {
+   "role": "lesson",
+   "score_by": "garment",
+   "strict": true,
+   "tags_all": [
+    "cat:outerwear",
+    "material:wool"
+   ]
+  },
+  "p-u009": {
+   "role": "lesson",
+   "score_by": "garment",
+   "strict": true,
+   "tags_all": [
+    "cat:dress",
+    "material:silk"
+   ]
+  },
+  "p-u012": {
+   "role": "lesson",
+   "score_by": "garment",
+   "strict": true,
+   "tags_all": [
+    "cat:dress",
+    "material:viscose"
+   ]
+  },
+  "p-u013": {
+   "role": "lesson",
+   "score_by": "garment",
+   "strict": true,
+   "tags_all": [
+    "cat:dress",
+    "material:synthetic"
+   ]
+  },
+  "p-u017": {
+   "role": "lesson",
+   "score_by": "garment",
+   "strict": true,
+   "tags_all": [
+    "cat:top",
+    "material:knit"
+   ]
+  },
+  "p-u018": {
+   "role": "lesson",
+   "score_by": "garment",
+   "strict": true,
+   "tags_all": [
+    "cat:top",
+    "material:jersey"
+   ]
+  },
+  "p-u019": {
+   "role": "lesson",
+   "score_by": "garment",
+   "strict": true,
+   "tags_all": [
+    "cat:top",
+    "material:woven"
+   ]
+  },
+  "p-u020-a": {
+   "role": "exercise",
+   "score_by": "garment",
+   "strict": true,
+   "tags_all": [
+    "cat:bottom",
+    "material:woven"
+   ]
+  },
+  "p-u020-b": {
+   "role": "exercise",
+   "score_by": "garment",
+   "strict": true,
+   "tags_all": [
+    "cat:dress",
+    "material:knit"
+   ]
+  },
+  "p-u020-c": {
+   "role": "exercise",
+   "score_by": "garment",
+   "strict": true,
+   "tags_all": [
+    "cat:bottom",
+    "material:denim"
+   ]
+  },
+  "p-u028": {
+   "role": "lesson",
+   "score_by": "garment",
+   "strict": true,
+   "tags_all": [
+    "cat:top",
+    "finish:matte"
+   ]
+  },
+  "p-u029": {
+   "role": "lesson",
+   "score_by": "garment",
+   "strict": true,
+   "tags_all": [
+    "cat:outerwear",
+    "smoothness:textured"
+   ]
+  },
+  "p-u030-a": {
+   "role": "exercise",
+   "score_by": "garment",
+   "strict": true,
+   "tags_all": [
+    "cat:bottom",
+    "smoothness:smooth"
+   ]
+  },
+  "p-u030-b": {
+   "role": "exercise",
+   "score_by": "garment",
+   "strict": true,
+   "tags_all": [
+    "cat:dress",
+    "finish:satin"
+   ]
+  },
+  "p-u030-c": {
+   "role": "exercise",
+   "score_by": "garment",
+   "strict": true,
+   "tags_all": [
+    "cat:outerwear",
+    "smoothness:textured"
+   ]
+  },
+  "p-u032": {
+   "role": "lesson",
+   "score_by": "garment",
+   "strict": true,
+   "tags_all": [
+    "cat:top",
+    "transparency:semi_sheer"
+   ]
+  },
+  "p-u033": {
+   "role": "lesson",
+   "score_by": "garment",
+   "strict": true,
+   "tags_all": [
+    "cat:dress",
+    "transparency:sheer"
+   ]
+  },
+  "p-u036-a": {
+   "role": "exercise",
+   "score_by": "garment",
+   "strict": true,
+   "tags_all": [
+    "cat:dress",
+    "transparency:sheer"
+   ]
+  },
+  "p-u036-b": {
+   "role": "exercise",
+   "score_by": "garment",
+   "strict": true,
+   "tags_all": [
+    "cat:top",
+    "transparency:semi_sheer"
+   ]
+  },
+  "p-u036-c": {
+   "role": "exercise",
+   "score_by": "garment",
+   "strict": true,
+   "tags_all": [
+    "cat:bottom",
+    "transparency:opaque"
+   ]
+  },
+  "p-u037": {
+   "role": "exercise",
+   "score_by": "garment",
+   "strict": true,
+   "tags_all": [
+    "cat:top",
+    "finish:glossy"
+   ]
+  },
+  "p-u038": {
+   "role": "lesson",
+   "score_by": "garment",
+   "strict": true,
+   "tags_all": [
+    "cat:top",
+    "material:chiffon"
+   ]
+  },
+  "p-u039": {
+   "role": "lesson",
+   "score_by": "garment",
+   "strict": true,
+   "tags_all": [
+    "cat:dress",
+    "material:organza"
+   ]
+  },
+  "p-u040": {
+   "role": "lesson",
+   "score_by": "garment",
+   "strict": true,
+   "tags_all": [
+    "cat:top",
+    "material:mesh"
+   ]
+  },
+  "p-u042-a": {
+   "role": "exercise",
+   "score_by": "garment",
+   "strict": true,
+   "tags_all": [
+    "cat:top",
+    "material:mesh"
+   ]
+  },
+  "p-u042-b": {
+   "role": "exercise",
+   "score_by": "garment",
+   "strict": true,
+   "tags_all": [
+    "cat:dress",
+    "material:chiffon"
+   ]
+  },
+  "p-u042-c": {
+   "role": "exercise",
+   "score_by": "garment",
+   "strict": true,
+   "tags_all": [
+    "cat:top",
+    "material:lace"
+   ]
+  },
+  "p-u044": {
+   "role": "lesson",
+   "score_by": "garment",
+   "strict": true,
+   "tags_all": [
+    "cat:dress",
+    "material:satin"
+   ]
+  },
+  "p-u046": {
+   "role": "exercise",
+   "score_by": "garment",
+   "strict": true,
+   "tags_all": [
+    "cat:dress",
+    "material:satin"
+   ]
+  },
+  "p-u048": {
+   "role": "lesson",
+   "score_by": "garment",
+   "strict": true,
+   "tags_all": [
+    "cat:outerwear",
+    "material:leather"
+   ]
+  },
+  "p-u050": {
+   "role": "lesson",
+   "score_by": "garment",
+   "strict": true,
+   "tags_all": [
+    "cat:dress",
+    "material:velvet"
+   ]
+  },
+  "p-u051": {
+   "role": "lesson",
+   "score_by": "garment",
+   "strict": true,
+   "tags_all": [
+    "cat:top",
+    "material:velour"
+   ]
+  },
+  "p-u053-a": {
+   "role": "exercise",
+   "score_by": "garment",
+   "strict": true,
+   "tags_all": [
+    "cat:dress",
+    "material:velvet"
+   ]
+  },
+  "p-u053-b": {
+   "role": "exercise",
+   "score_by": "garment",
+   "strict": true,
+   "tags_all": [
+    "cat:bottom",
+    "material:corduroy"
+   ]
+  },
+  "p-u053-c": {
+   "role": "exercise",
+   "score_by": "garment",
+   "strict": true,
+   "tags_all": [
+    "cat:top",
+    "material:satin"
+   ]
+  },
+  "p-u054": {
+   "role": "exercise",
+   "score_by": "garment",
+   "strict": true,
+   "tags_all": [
+    "cat:bottom",
+    "material:velour"
+   ]
+  },
+  "p-u055": {
+   "role": "lesson",
+   "score_by": "garment",
+   "strict": true,
+   "tags_all": [
+    "cat:bottom",
+    "material:denim"
+   ]
+  },
+  "p-u056": {
+   "role": "lesson",
+   "score_by": "garment",
+   "strict": true,
+   "tags_all": [
+    "cat:outerwear",
+    "material:fleece"
+   ]
+  },
+  "p-u060": {
+   "role": "lesson",
+   "score_by": "garment",
+   "strict": true,
+   "tags_all": [
+    "cat:dress",
+    "material:lace"
+   ]
+  },
+  "p-u061": {
+   "role": "lesson",
+   "score_by": "garment",
+   "strict": true,
+   "tags_all": [
+    "cat:dress"
+   ],
+   "tags_like_any": [
+    "subtype:%embroidered%"
+   ]
+  },
+  "p-u062-a": {
+   "role": "exercise",
+   "score_by": "garment",
+   "strict": true,
+   "tags_all": [
+    "cat:top",
+    "material:mesh"
+   ]
+  },
+  "p-u062-b": {
+   "role": "exercise",
+   "score_by": "garment",
+   "strict": true,
+   "tags_all": [
+    "cat:top",
+    "material:crochet"
+   ]
+  },
+  "p-u062-c": {
+   "role": "exercise",
+   "score_by": "garment",
+   "strict": true,
+   "tags_all": [
+    "cat:top",
+    "material:lace"
+   ]
+  },
+  "p-u066": {
+   "role": "lesson",
+   "score_by": "garment",
+   "strict": true,
+   "tags_all": [
+    "cat:bottom",
+    "hem:pleated"
+   ]
+  },
+  "p-u067-a": {
+   "role": "exercise",
+   "score_by": "garment",
+   "strict": true,
+   "tags_all": [
+    "cat:bottom",
+    "hem:pleated"
+   ]
+  },
+  "p-u067-b": {
+   "role": "exercise",
+   "score_by": "garment",
+   "strict": true,
+   "tags_all": [
+    "cat:dress",
+    "finish:gofre"
+   ]
+  },
+  "p-u067-c": {
+   "role": "exercise",
+   "score_by": "garment",
+   "strict": true,
+   "tags_all": [
+    "cat:top"
+   ],
+   "tags_like_any": [
+    "subtype:%crinkle%"
+   ]
+  },
+  "p-u088-a": {
+   "role": "exercise",
+   "score_by": "garment",
+   "strict": true,
+   "tags_all": [
+    "cat:top",
+    "material:mesh"
+   ]
+  },
+  "p-u088-b": {
+   "role": "exercise",
+   "score_by": "garment",
+   "strict": true,
+   "tags_all": [
+    "cat:dress",
+    "material:organza"
+   ]
+  },
+  "p-u088-c": {
+   "role": "exercise",
+   "score_by": "garment",
+   "strict": true,
+   "tags_all": [
+    "cat:bottom",
+    "material:satin"
+   ]
+  }
+ }
+}

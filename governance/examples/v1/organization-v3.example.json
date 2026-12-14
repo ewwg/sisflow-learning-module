@@ -1,0 +1,280 @@
+{
+  "contract_version": 1,
+  "graph_id": "sisflow-organization",
+  "version": 3,
+  "participants": [
+    {
+      "id": "owner",
+      "kind": "agent",
+      "display_name": "Owner",
+      "status": "active"
+    },
+    {
+      "id": "curator",
+      "kind": "agent",
+      "display_name": "Curator",
+      "status": "active"
+    },
+    {
+      "id": "trainer",
+      "kind": "agent",
+      "display_name": "Trainer",
+      "status": "active"
+    },
+    {
+      "id": "psychologist",
+      "kind": "agent",
+      "display_name": "Psychologist",
+      "status": "active"
+    },
+    {
+      "id": "content-provider",
+      "kind": "agent",
+      "display_name": "Content Provider",
+      "status": "active"
+    },
+    {
+      "id": "sissy",
+      "kind": "human",
+      "display_name": "Сисси",
+      "status": "active"
+    }
+  ],
+  "roles": [
+    {
+      "id": "owner",
+      "name": "Owner",
+      "authority_level": 100,
+      "system": true
+    },
+    {
+      "id": "curator",
+      "name": "Curator",
+      "authority_level": 60,
+      "system": true
+    },
+    {
+      "id": "trainer",
+      "name": "Trainer",
+      "authority_level": 60,
+      "system": true
+    },
+    {
+      "id": "psychologist",
+      "name": "Psychologist",
+      "authority_level": 60,
+      "system": true
+    },
+    {
+      "id": "content_provider",
+      "name": "Content Provider",
+      "authority_level": 60,
+      "system": true
+    },
+    {
+      "id": "learner",
+      "name": "Learner",
+      "authority_level": 10,
+      "system": false
+    }
+  ],
+  "relationships": [
+    {
+      "id": "owner-delegates-curator",
+      "from_participant": "owner",
+      "to_participant": "curator",
+      "kind": "delegates_to",
+      "role_id": "curator"
+    },
+    {
+      "id": "curator-reports-owner",
+      "from_participant": "curator",
+      "to_participant": "owner",
+      "kind": "reports_to"
+    },
+    {
+      "id": "owner-delegates-trainer",
+      "from_participant": "owner",
+      "to_participant": "trainer",
+      "kind": "delegates_to",
+      "role_id": "trainer"
+    },
+    {
+      "id": "trainer-reports-owner",
+      "from_participant": "trainer",
+      "to_participant": "owner",
+      "kind": "reports_to"
+    },
+    {
+      "id": "owner-delegates-psychologist",
+      "from_participant": "owner",
+      "to_participant": "psychologist",
+      "kind": "delegates_to",
+      "role_id": "psychologist"
+    },
+    {
+      "id": "psychologist-reports-owner",
+      "from_participant": "psychologist",
+      "to_participant": "owner",
+      "kind": "reports_to"
+    },
+    {
+      "id": "owner-delegates-content-provider",
+      "from_participant": "owner",
+      "to_participant": "content-provider",
+      "kind": "delegates_to",
+      "role_id": "content_provider"
+    },
+    {
+      "id": "content-provider-reports-owner",
+      "from_participant": "content-provider",
+      "to_participant": "owner",
+      "kind": "reports_to"
+    },
+    {
+      "id": "curator-coordinates-trainer",
+      "from_participant": "curator",
+      "to_participant": "trainer",
+      "kind": "coordinates_with"
+    },
+    {
+      "id": "curator-coordinates-psychologist",
+      "from_participant": "curator",
+      "to_participant": "psychologist",
+      "kind": "coordinates_with"
+    },
+    {
+      "id": "curator-coordinates-content-provider",
+      "from_participant": "curator",
+      "to_participant": "content-provider",
+      "kind": "coordinates_with"
+    },
+    {
+      "id": "trainer-coordinates-psychologist",
+      "from_participant": "trainer",
+      "to_participant": "psychologist",
+      "kind": "coordinates_with"
+    },
+    {
+      "id": "trainer-coordinates-content-provider",
+      "from_participant": "trainer",
+      "to_participant": "content-provider",
+      "kind": "coordinates_with"
+    },
+    {
+      "id": "psychologist-coordinates-content-provider",
+      "from_participant": "psychologist",
+      "to_participant": "content-provider",
+      "kind": "coordinates_with"
+    },
+    {
+      "id": "sissy-assigned-to-owner",
+      "from_participant": "sissy",
+      "to_participant": "owner",
+      "kind": "assigned_to",
+      "role_id": "learner"
+    },
+    {
+      "id": "sissy-assigned-to-curator",
+      "from_participant": "sissy",
+      "to_participant": "curator",
+      "kind": "assigned_to",
+      "role_id": "learner"
+    },
+    {
+      "id": "sissy-assigned-to-trainer",
+      "from_participant": "sissy",
+      "to_participant": "trainer",
+      "kind": "assigned_to",
+      "role_id": "learner"
+    },
+    {
+      "id": "sissy-assigned-to-psychologist",
+      "from_participant": "sissy",
+      "to_participant": "psychologist",
+      "kind": "assigned_to",
+      "role_id": "learner"
+    },
+    {
+      "id": "sissy-assigned-to-content-provider",
+      "from_participant": "sissy",
+      "to_participant": "content-provider",
+      "kind": "assigned_to",
+      "role_id": "learner"
+    },
+    {
+      "id": "trainer-coordinates-curator",
+      "from_participant": "trainer",
+      "to_participant": "curator",
+      "kind": "coordinates_with"
+    },
+    {
+      "id": "psychologist-coordinates-curator",
+      "from_participant": "psychologist",
+      "to_participant": "curator",
+      "kind": "coordinates_with"
+    },
+    {
+      "id": "content-provider-coordinates-curator",
+      "from_participant": "content-provider",
+      "to_participant": "curator",
+      "kind": "coordinates_with"
+    },
+    {
+      "id": "psychologist-coordinates-trainer",
+      "from_participant": "psychologist",
+      "to_participant": "trainer",
+      "kind": "coordinates_with"
+    },
+    {
+      "id": "content-provider-coordinates-trainer",
+      "from_participant": "content-provider",
+      "to_participant": "trainer",
+      "kind": "coordinates_with"
+    },
+    {
+      "id": "content-provider-coordinates-psychologist",
+      "from_participant": "content-provider",
+      "to_participant": "psychologist",
+      "kind": "coordinates_with"
+    }
+  ],
+  "role_assignments": [
+    {
+      "id": "owner-assignment",
+      "participant_id": "owner",
+      "role_id": "owner",
+      "status": "active"
+    },
+    {
+      "id": "curator-assignment",
+      "participant_id": "curator",
+      "role_id": "curator",
+      "status": "active"
+    },
+    {
+      "id": "trainer-assignment",
+      "participant_id": "trainer",
+      "role_id": "trainer",
+      "status": "active"
+    },
+    {
+      "id": "psychologist-assignment",
+      "participant_id": "psychologist",
+      "role_id": "psychologist",
+      "status": "active"
+    },
+    {
+      "id": "content_provider-assignment",
+      "participant_id": "content-provider",
+      "role_id": "content_provider",
+      "status": "active"
+    },
+    {
+      "id": "learner-assignment",
+      "participant_id": "sissy",
+      "role_id": "learner",
+      "status": "active"
+    }
+  ]
+}

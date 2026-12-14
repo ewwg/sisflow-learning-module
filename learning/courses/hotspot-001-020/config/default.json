@@ -1,0 +1,2964 @@
+{
+  "contents": {
+    "c-j_001": {
+      "data": {
+        "next": {
+          "data": {
+            "action": "next",
+            "label": "Дальше"
+          }
+        },
+        "task": {
+          "data": {
+            "highlights": [
+              {
+                "h": 0.1214017521902378,
+                "w": 0.045,
+                "x": 0.5216666666666666,
+                "y": 0.07509386733416772
+              }
+            ],
+            "prompt": "Отметьте ширинку на этих капри.",
+            "reasoning": [
+              "Вспомнить: ширинка идёт по средней передней линии.",
+              "Найти вертикальную полосу под пуговицей.",
+              "Исключить пояс, шлёвки и карманы."
+            ],
+            "src": "@photo-012"
+          }
+        },
+        "title": {
+          "data": {
+            "text": "Локация"
+          }
+        }
+      },
+      "id": "c-j_001",
+      "version": "1.0"
+    },
+    "c-j_002": {
+      "data": {
+        "next": {
+          "data": {}
+        },
+        "task": {
+          "data": {}
+        },
+        "title": {
+          "data": {
+            "data": "Локация"
+          }
+        }
+      },
+      "id": "c-j_002",
+      "version": "1.0"
+    },
+    "c-j_003": {
+      "data": {
+        "next": {
+          "data": {}
+        },
+        "task": {
+          "data": {}
+        },
+        "title": {
+          "data": {
+            "data": "Локация"
+          }
+        }
+      },
+      "id": "c-j_003",
+      "version": "1.0"
+    },
+    "c-j_004": {
+      "data": {
+        "next": {
+          "data": {
+            "action": "next",
+            "label": "Дальше"
+          }
+        },
+        "task": {
+          "data": {
+            "highlights": [
+              {
+                "h": 0.04380475594493116,
+                "w": 0.07,
+                "x": 0.30833333333333335,
+                "y": 0.1414267834793492
+              },
+              {
+                "h": 0.0625782227784731,
+                "w": 0.09,
+                "x": 0.505,
+                "y": 0.1414267834793492
+              }
+            ],
+            "prompt": "Отметьте врезные карманы на этих джинсах.",
+            "reasoning": [
+              "Вспомнить: вход врезного кармана прорезан в самом полотне.",
+              "Найти входы по бокам переда.",
+              "Исключить детали пояса и застёжки."
+            ],
+            "src": "@photo-009"
+          }
+        },
+        "title": {
+          "data": {
+            "text": "Локация"
+          }
+        }
+      },
+      "id": "c-j_004",
+      "version": "1.0"
+    },
+    "c-j_005": {
+      "data": {
+        "next": {
+          "data": {}
+        },
+        "task": {
+          "data": {}
+        },
+        "title": {
+          "data": {
+            "data": "Локация"
+          }
+        }
+      },
+      "id": "c-j_005",
+      "version": "1.0"
+    },
+    "c-j_006": {
+      "data": {
+        "next": {
+          "data": {}
+        },
+        "task": {
+          "data": {}
+        },
+        "title": {
+          "data": {
+            "data": "Локация"
+          }
+        }
+      },
+      "id": "c-j_006",
+      "version": "1.0"
+    },
+    "c-j_007": {
+      "data": {
+        "next": {
+          "data": {}
+        },
+        "task": {
+          "data": {}
+        },
+        "title": {
+          "data": {
+            "data": "Локация"
+          }
+        }
+      },
+      "id": "c-j_007",
+      "version": "1.0"
+    },
+    "c-j_008": {
+      "data": {
+        "next": {
+          "data": {}
+        },
+        "task": {
+          "data": {}
+        },
+        "title": {
+          "data": {
+            "data": "Локация"
+          }
+        }
+      },
+      "id": "c-j_008",
+      "version": "1.0"
+    },
+    "c-j_009": {
+      "data": {
+        "next": {
+          "data": {}
+        },
+        "task": {
+          "data": {}
+        },
+        "title": {
+          "data": {
+            "data": "Локация"
+          }
+        }
+      },
+      "id": "c-j_009",
+      "version": "1.0"
+    },
+    "c-j_010": {
+      "data": {
+        "next": {
+          "data": {}
+        },
+        "task": {
+          "data": {}
+        },
+        "title": {
+          "data": {
+            "data": "Локация"
+          }
+        }
+      },
+      "id": "c-j_010",
+      "version": "1.0"
+    },
+    "c-j_011": {
+      "data": {
+        "next": {
+          "data": {}
+        },
+        "task": {
+          "data": {}
+        },
+        "title": {
+          "data": {
+            "data": "Локация"
+          }
+        }
+      },
+      "id": "c-j_011",
+      "version": "1.0"
+    },
+    "c-j_012": {
+      "data": {
+        "next": {
+          "data": {}
+        },
+        "task": {
+          "data": {}
+        },
+        "title": {
+          "data": {
+            "data": "Локация"
+          }
+        }
+      },
+      "id": "c-j_012",
+      "version": "1.0"
+    },
+    "c-q_001": {
+      "data": {
+        "next": {
+          "data": {}
+        },
+        "task": {
+          "data": {}
+        },
+        "title": {
+          "data": {
+            "data": "Локация"
+          }
+        }
+      },
+      "id": "c-q_001",
+      "version": "1.0"
+    },
+    "c-q_002": {
+      "data": {
+        "next": {
+          "data": {}
+        },
+        "task": {
+          "data": {}
+        },
+        "title": {
+          "data": {
+            "data": "Локация"
+          }
+        }
+      },
+      "id": "c-q_002",
+      "version": "1.0"
+    },
+    "c-q_003": {
+      "data": {
+        "next": {
+          "data": {}
+        },
+        "task": {
+          "data": {}
+        },
+        "title": {
+          "data": {
+            "data": "Локация"
+          }
+        }
+      },
+      "id": "c-q_003",
+      "version": "1.0"
+    },
+    "c-q_004": {
+      "data": {
+        "next": {
+          "data": {}
+        },
+        "task": {
+          "data": {}
+        },
+        "title": {
+          "data": {
+            "data": "Локация"
+          }
+        }
+      },
+      "id": "c-q_004",
+      "version": "1.0"
+    },
+    "c-q_005": {
+      "data": {
+        "next": {
+          "data": {}
+        },
+        "task": {
+          "data": {}
+        },
+        "title": {
+          "data": {
+            "data": "Локация"
+          }
+        }
+      },
+      "id": "c-q_005",
+      "version": "1.0"
+    },
+    "c-q_006": {
+      "data": {
+        "next": {
+          "data": {}
+        },
+        "task": {
+          "data": {}
+        },
+        "title": {
+          "data": {
+            "data": "Локация"
+          }
+        }
+      },
+      "id": "c-q_006",
+      "version": "1.0"
+    },
+    "c-q_007": {
+      "data": {
+        "next": {
+          "data": {}
+        },
+        "task": {
+          "data": {}
+        },
+        "title": {
+          "data": {
+            "data": "Локация"
+          }
+        }
+      },
+      "id": "c-q_007",
+      "version": "1.0"
+    },
+    "c-q_008": {
+      "data": {
+        "next": {
+          "data": {}
+        },
+        "task": {
+          "data": {}
+        },
+        "title": {
+          "data": {
+            "data": "Локация"
+          }
+        }
+      },
+      "id": "c-q_008",
+      "version": "1.0"
+    },
+    "c-q_009": {
+      "data": {
+        "next": {
+          "data": {}
+        },
+        "task": {
+          "data": {}
+        },
+        "title": {
+          "data": {
+            "data": "Локация"
+          }
+        }
+      },
+      "id": "c-q_009",
+      "version": "1.0"
+    },
+    "c-q_010": {
+      "data": {
+        "next": {
+          "data": {}
+        },
+        "task": {
+          "data": {}
+        },
+        "title": {
+          "data": {
+            "data": "Локация"
+          }
+        }
+      },
+      "id": "c-q_010",
+      "version": "1.0"
+    },
+    "c-q_011": {
+      "data": {
+        "next": {
+          "data": {}
+        },
+        "task": {
+          "data": {}
+        },
+        "title": {
+          "data": {
+            "data": "Локация"
+          }
+        }
+      },
+      "id": "c-q_011",
+      "version": "1.0"
+    },
+    "c-q_012": {
+      "data": {
+        "next": {
+          "data": {}
+        },
+        "task": {
+          "data": {}
+        },
+        "title": {
+          "data": {
+            "data": "Локация"
+          }
+        }
+      },
+      "id": "c-q_012",
+      "version": "1.0"
+    },
+    "c-q_013": {
+      "data": {
+        "next": {
+          "data": {}
+        },
+        "task": {
+          "data": {}
+        },
+        "title": {
+          "data": {
+            "data": "Локация"
+          }
+        }
+      },
+      "id": "c-q_013",
+      "version": "1.0"
+    },
+    "c-q_014": {
+      "data": {
+        "next": {
+          "data": {}
+        },
+        "task": {
+          "data": {}
+        },
+        "title": {
+          "data": {
+            "data": "Локация"
+          }
+        }
+      },
+      "id": "c-q_014",
+      "version": "1.0"
+    },
+    "c-q_015": {
+      "data": {
+        "next": {
+          "data": {}
+        },
+        "task": {
+          "data": {}
+        },
+        "title": {
+          "data": {
+            "data": "Локация"
+          }
+        }
+      },
+      "id": "c-q_015",
+      "version": "1.0"
+    },
+    "c-q_016": {
+      "data": {
+        "next": {
+          "data": {}
+        },
+        "task": {
+          "data": {}
+        },
+        "title": {
+          "data": {
+            "data": "Локация"
+          }
+        }
+      },
+      "id": "c-q_016",
+      "version": "1.0"
+    },
+    "c-q_017": {
+      "data": {
+        "next": {
+          "data": {}
+        },
+        "task": {
+          "data": {}
+        },
+        "title": {
+          "data": {
+            "data": "Локация"
+          }
+        }
+      },
+      "id": "c-q_017",
+      "version": "1.0"
+    },
+    "c-q_018": {
+      "data": {
+        "next": {
+          "data": {}
+        },
+        "task": {
+          "data": {}
+        },
+        "title": {
+          "data": {
+            "data": "Локация"
+          }
+        }
+      },
+      "id": "c-q_018",
+      "version": "1.0"
+    },
+    "c-q_019": {
+      "data": {
+        "next": {
+          "data": {}
+        },
+        "task": {
+          "data": {}
+        },
+        "title": {
+          "data": {
+            "data": "Локация"
+          }
+        }
+      },
+      "id": "c-q_019",
+      "version": "1.0"
+    },
+    "c-s_001": {
+      "data": {
+        "next": {
+          "data": {}
+        },
+        "task": {
+          "data": {}
+        },
+        "title": {
+          "data": {
+            "data": "Локация"
+          }
+        }
+      },
+      "id": "c-s_001",
+      "version": "1.0"
+    },
+    "c-s_002": {
+      "data": {
+        "next": {
+          "data": {}
+        },
+        "task": {
+          "data": {}
+        },
+        "title": {
+          "data": {
+            "data": "Локация"
+          }
+        }
+      },
+      "id": "c-s_002",
+      "version": "1.0"
+    },
+    "c-s_003": {
+      "data": {
+        "next": {
+          "data": {}
+        },
+        "task": {
+          "data": {}
+        },
+        "title": {
+          "data": {
+            "data": "Локация"
+          }
+        }
+      },
+      "id": "c-s_003",
+      "version": "1.0"
+    },
+    "c-s_004": {
+      "data": {
+        "next": {
+          "data": {}
+        },
+        "task": {
+          "data": {}
+        },
+        "title": {
+          "data": {
+            "data": "Локация"
+          }
+        }
+      },
+      "id": "c-s_004",
+      "version": "1.0"
+    },
+    "c-s_005": {
+      "data": {
+        "next": {
+          "data": {}
+        },
+        "task": {
+          "data": {}
+        },
+        "title": {
+          "data": {
+            "data": "Локация"
+          }
+        }
+      },
+      "id": "c-s_005",
+      "version": "1.0"
+    },
+    "c-s_006": {
+      "data": {
+        "next": {
+          "data": {}
+        },
+        "task": {
+          "data": {}
+        },
+        "title": {
+          "data": {
+            "data": "Локация"
+          }
+        }
+      },
+      "id": "c-s_006",
+      "version": "1.0"
+    }
+  },
+  "course": {
+    "behavior": {
+      "allowHint": true,
+      "allowSkip": true,
+      "mode": "practice",
+      "showBasis": true,
+      "showWhyWrong": true,
+      "successMessage": "Молодец. Верно!"
+    },
+    "description": "37 вопросов на локацию и идентификацию деталей",
+    "entry": "u-j_001",
+    "id": "hotspot-001-020",
+    "title": "Hotspot-тренажёр",
+    "units": [
+      {
+        "content": "c-j_001",
+        "exercise": "ex-j_001",
+        "id": "u-j_001",
+        "next": "u-j_002",
+        "onCorrect": "u-j_002",
+        "screen": "scr-locate",
+        "type": "exercise"
+      },
+      {
+        "content": "c-j_002",
+        "exercise": "ex-j_002",
+        "id": "u-j_002",
+        "next": "u-j_003",
+        "onCorrect": "u-j_003",
+        "screen": "scr-locate",
+        "type": "exercise"
+      },
+      {
+        "content": "c-j_003",
+        "exercise": "ex-j_003",
+        "id": "u-j_003",
+        "next": "u-j_004",
+        "onCorrect": "u-j_004",
+        "screen": "scr-locate",
+        "type": "exercise"
+      },
+      {
+        "content": "c-j_004",
+        "exercise": "ex-j_004",
+        "id": "u-j_004",
+        "next": "u-j_005",
+        "onCorrect": "u-j_005",
+        "screen": "scr-locate-multi",
+        "type": "exercise"
+      },
+      {
+        "content": "c-j_005",
+        "exercise": "ex-j_005",
+        "id": "u-j_005",
+        "next": "u-j_006",
+        "onCorrect": "u-j_006",
+        "screen": "scr-locate-multi",
+        "type": "exercise"
+      },
+      {
+        "content": "c-j_006",
+        "exercise": "ex-j_006",
+        "id": "u-j_006",
+        "next": "u-j_007",
+        "onCorrect": "u-j_007",
+        "screen": "scr-locate-multi",
+        "type": "exercise"
+      },
+      {
+        "content": "c-j_007",
+        "exercise": "ex-j_007",
+        "id": "u-j_007",
+        "next": "u-j_008",
+        "onCorrect": "u-j_008",
+        "screen": "scr-locate",
+        "type": "exercise"
+      },
+      {
+        "content": "c-j_008",
+        "exercise": "ex-j_008",
+        "id": "u-j_008",
+        "next": "u-j_009",
+        "onCorrect": "u-j_009",
+        "screen": "scr-locate-multi",
+        "type": "exercise"
+      },
+      {
+        "content": "c-j_009",
+        "exercise": "ex-j_009",
+        "id": "u-j_009",
+        "next": "u-j_010",
+        "onCorrect": "u-j_010",
+        "screen": "scr-locate-multi",
+        "type": "exercise"
+      },
+      {
+        "content": "c-j_010",
+        "exercise": "ex-j_010",
+        "id": "u-j_010",
+        "next": "u-j_011",
+        "onCorrect": "u-j_011",
+        "screen": "scr-locate",
+        "type": "exercise"
+      },
+      {
+        "content": "c-j_011",
+        "exercise": "ex-j_011",
+        "id": "u-j_011",
+        "next": "u-j_012",
+        "onCorrect": "u-j_012",
+        "screen": "scr-locate",
+        "type": "exercise"
+      },
+      {
+        "content": "c-j_012",
+        "exercise": "ex-j_012",
+        "id": "u-j_012",
+        "next": "u-q_001",
+        "onCorrect": "u-q_001",
+        "screen": "scr-locate",
+        "type": "exercise"
+      },
+      {
+        "content": "c-q_001",
+        "exercise": "ex-q_001",
+        "id": "u-q_001",
+        "next": "u-q_002",
+        "onCorrect": "u-q_002",
+        "screen": "scr-locate",
+        "type": "exercise"
+      },
+      {
+        "content": "c-q_002",
+        "exercise": "ex-q_002",
+        "id": "u-q_002",
+        "next": "u-q_003",
+        "onCorrect": "u-q_003",
+        "screen": "scr-locate",
+        "type": "exercise"
+      },
+      {
+        "content": "c-q_003",
+        "exercise": "ex-q_003",
+        "id": "u-q_003",
+        "next": "u-q_004",
+        "onCorrect": "u-q_004",
+        "screen": "scr-locate-multi",
+        "type": "exercise"
+      },
+      {
+        "content": "c-q_004",
+        "exercise": "ex-q_004",
+        "id": "u-q_004",
+        "next": "u-q_005",
+        "onCorrect": "u-q_005",
+        "screen": "scr-locate",
+        "type": "exercise"
+      },
+      {
+        "content": "c-q_005",
+        "exercise": "ex-q_005",
+        "id": "u-q_005",
+        "next": "u-q_006",
+        "onCorrect": "u-q_006",
+        "screen": "scr-locate-multi",
+        "type": "exercise"
+      },
+      {
+        "content": "c-q_006",
+        "exercise": "ex-q_006",
+        "id": "u-q_006",
+        "next": "u-q_007",
+        "onCorrect": "u-q_007",
+        "screen": "scr-locate-multi",
+        "type": "exercise"
+      },
+      {
+        "content": "c-q_007",
+        "exercise": "ex-q_007",
+        "id": "u-q_007",
+        "next": "u-q_008",
+        "onCorrect": "u-q_008",
+        "screen": "scr-locate",
+        "type": "exercise"
+      },
+      {
+        "content": "c-q_008",
+        "exercise": "ex-q_008",
+        "id": "u-q_008",
+        "next": "u-q_009",
+        "onCorrect": "u-q_009",
+        "screen": "scr-locate",
+        "type": "exercise"
+      },
+      {
+        "content": "c-q_009",
+        "exercise": "ex-q_009",
+        "id": "u-q_009",
+        "next": "u-q_010",
+        "onCorrect": "u-q_010",
+        "screen": "scr-locate",
+        "type": "exercise"
+      },
+      {
+        "content": "c-q_010",
+        "exercise": "ex-q_010",
+        "id": "u-q_010",
+        "next": "u-q_011",
+        "onCorrect": "u-q_011",
+        "screen": "scr-locate",
+        "type": "exercise"
+      },
+      {
+        "content": "c-q_011",
+        "exercise": "ex-q_011",
+        "id": "u-q_011",
+        "next": "u-q_012",
+        "onCorrect": "u-q_012",
+        "screen": "scr-locate-multi",
+        "type": "exercise"
+      },
+      {
+        "content": "c-q_012",
+        "exercise": "ex-q_012",
+        "id": "u-q_012",
+        "next": "u-q_013",
+        "onCorrect": "u-q_013",
+        "screen": "scr-locate-multi",
+        "type": "exercise"
+      },
+      {
+        "content": "c-q_013",
+        "exercise": "ex-q_013",
+        "id": "u-q_013",
+        "next": "u-q_014",
+        "onCorrect": "u-q_014",
+        "screen": "scr-locate",
+        "type": "exercise"
+      },
+      {
+        "content": "c-q_014",
+        "exercise": "ex-q_014",
+        "id": "u-q_014",
+        "next": "u-q_015",
+        "onCorrect": "u-q_015",
+        "screen": "scr-locate-multi",
+        "type": "exercise"
+      },
+      {
+        "content": "c-q_015",
+        "exercise": "ex-q_015",
+        "id": "u-q_015",
+        "next": "u-q_016",
+        "onCorrect": "u-q_016",
+        "screen": "scr-locate",
+        "type": "exercise"
+      },
+      {
+        "content": "c-q_016",
+        "exercise": "ex-q_016",
+        "id": "u-q_016",
+        "next": "u-q_017",
+        "onCorrect": "u-q_017",
+        "screen": "scr-locate",
+        "type": "exercise"
+      },
+      {
+        "content": "c-q_017",
+        "exercise": "ex-q_017",
+        "id": "u-q_017",
+        "next": "u-q_018",
+        "onCorrect": "u-q_018",
+        "screen": "scr-locate",
+        "type": "exercise"
+      },
+      {
+        "content": "c-q_018",
+        "exercise": "ex-q_018",
+        "id": "u-q_018",
+        "next": "u-q_019",
+        "onCorrect": "u-q_019",
+        "screen": "scr-locate-multi",
+        "type": "exercise"
+      },
+      {
+        "content": "c-q_019",
+        "exercise": "ex-q_019",
+        "id": "u-q_019",
+        "next": "u-s_001",
+        "onCorrect": "u-s_001",
+        "screen": "scr-locate",
+        "type": "exercise"
+      },
+      {
+        "content": "c-s_001",
+        "exercise": "ex-s_001",
+        "id": "u-s_001",
+        "next": "u-s_002",
+        "onCorrect": "u-s_002",
+        "screen": "scr-locate-multi",
+        "type": "exercise"
+      },
+      {
+        "content": "c-s_002",
+        "exercise": "ex-s_002",
+        "id": "u-s_002",
+        "next": "u-s_003",
+        "onCorrect": "u-s_003",
+        "screen": "scr-locate",
+        "type": "exercise"
+      },
+      {
+        "content": "c-s_003",
+        "exercise": "ex-s_003",
+        "id": "u-s_003",
+        "next": "u-s_004",
+        "onCorrect": "u-s_004",
+        "screen": "scr-locate",
+        "type": "exercise"
+      },
+      {
+        "content": "c-s_004",
+        "exercise": "ex-s_004",
+        "id": "u-s_004",
+        "next": "u-s_005",
+        "onCorrect": "u-s_005",
+        "screen": "scr-locate-multi",
+        "type": "exercise"
+      },
+      {
+        "content": "c-s_005",
+        "exercise": "ex-s_005",
+        "id": "u-s_005",
+        "next": "u-s_006",
+        "onCorrect": "u-s_006",
+        "screen": "scr-locate",
+        "type": "exercise"
+      },
+      {
+        "content": "c-s_006",
+        "exercise": "ex-s_006",
+        "id": "u-s_006",
+        "next": null,
+        "onCorrect": null,
+        "screen": "scr-locate-multi",
+        "type": "exercise"
+      }
+    ],
+    "version": "1.0"
+  },
+  "exercises": {
+    "ex-j_001": {
+      "basis": "Ширинка — вертикальная деталь по центру переда ниже пуговицы; пуговица, шлёвки и карманы выполняют другие функции.",
+      "hotspots": [
+        {
+          "correct": true,
+          "h": 0.1214017521902378,
+          "id": "hs_006",
+          "shape": "rect",
+          "w": 0.045,
+          "x": 0.5216666666666666,
+          "y": 0.07509386733416772
+        },
+        {
+          "correct": false,
+          "h": 0.04,
+          "id": "hs_001",
+          "shape": "rect",
+          "w": 0.04,
+          "whyWrong": "Застёжка верхнего края, но не центральная застёжка по всей передней линии.",
+          "x": 0.5133333333333333,
+          "y": 0.04257822277847309
+        },
+        {
+          "correct": false,
+          "h": 0.056320400500625784,
+          "id": "hs_002",
+          "shape": "rect",
+          "w": 0.02666666666666667,
+          "whyWrong": "Петля для ремня, к застёжке не относится.",
+          "x": 0.42833333333333334,
+          "y": 0.04380475594493116
+        },
+        {
+          "correct": false,
+          "h": 0.07133917396745933,
+          "id": "hs_004",
+          "shape": "rect",
+          "w": 0.1,
+          "whyWrong": "Декоративная строчка кармана.",
+          "x": 0.3383333333333333,
+          "y": 0.06633291614518148
+        }
+      ],
+      "id": "ex-j_001",
+      "mode": "locate",
+      "operation": "J_term",
+      "successMessage": "Молодец. Верно!",
+      "type": "image_hotspot",
+      "version": "1.0"
+    },
+    "ex-j_002": {
+      "basis": "Открытый ряд пуговиц идёт по центру переда сверху вниз и виден снаружи.",
+      "hotspots": [
+        {
+          "correct": true,
+          "h": 0.11013767209011265,
+          "id": "hs_001",
+          "shape": "rect",
+          "w": 0.056666666666666664,
+          "x": 0.40166666666666667,
+          "y": 0.15644555694618273
+        },
+        {
+          "correct": false,
+          "h": 0.023779724655819776,
+          "id": "hs_002",
+          "shape": "rect",
+          "w": 0.15,
+          "whyWrong": "Верхний край, лежащий рядом, но пуговицы на нём не образуют ряд.",
+          "x": 0.345,
+          "y": 0.16020025031289112
+        },
+        {
+          "correct": false,
+          "h": 0.04505632040050062,
+          "id": "hs_003",
+          "shape": "rect",
+          "w": 0.11166666666666666,
+          "whyWrong": "Вход кармана, застёжки не содержит.",
+          "x": 0.48833333333333334,
+          "y": 0.17146433041301626
+        }
+      ],
+      "id": "ex-j_002",
+      "mode": "locate",
+      "operation": "J_term",
+      "successMessage": "Молодец. Верно!",
+      "type": "image_hotspot",
+      "version": "1.0"
+    },
+    "ex-j_003": {
+      "basis": "Одиночная металлическая пуговица в центре пояса соединяет его концы.",
+      "hotspots": [
+        {
+          "correct": true,
+          "h": 0.04,
+          "id": "hs_002",
+          "shape": "rect",
+          "w": 0.04,
+          "x": 0.425,
+          "y": 0.1276846057571965
+        },
+        {
+          "correct": false,
+          "h": 0.028785982478097622,
+          "id": "hs_004",
+          "shape": "rect",
+          "w": 0.021666666666666667,
+          "whyWrong": "Петля для ремня, а не застёжка.",
+          "x": 0.37833333333333335,
+          "y": 0.13391739674593242
+        },
+        {
+          "correct": false,
+          "h": 0.1251564455569462,
+          "id": "hs_001",
+          "shape": "rect",
+          "w": 0.016666666666666666,
+          "whyWrong": "Центральная застёжка, а не застёжка верхнего края.",
+          "x": 0.43833333333333335,
+          "y": 0.15894868585732166
+        }
+      ],
+      "id": "ex-j_003",
+      "mode": "locate",
+      "operation": "J_term",
+      "successMessage": "Молодец. Верно!",
+      "type": "image_hotspot",
+      "version": "1.0"
+    },
+    "ex-j_004": {
+      "basis": "Входы карманов прорезаны в полотне переда, накладных деталей поверх изделия нет.",
+      "hotspots": [
+        {
+          "correct": true,
+          "h": 0.04380475594493116,
+          "id": "hs_006",
+          "shape": "rect",
+          "w": 0.07,
+          "x": 0.30833333333333335,
+          "y": 0.1414267834793492
+        },
+        {
+          "correct": true,
+          "h": 0.0625782227784731,
+          "id": "hs_007",
+          "shape": "rect",
+          "w": 0.09,
+          "x": 0.505,
+          "y": 0.1414267834793492
+        },
+        {
+          "correct": false,
+          "h": 0.1251564455569462,
+          "id": "hs_001",
+          "shape": "rect",
+          "w": 0.016666666666666666,
+          "whyWrong": "Центральная застёжка, а не карман.",
+          "x": 0.43833333333333335,
+          "y": 0.15894868585732166
+        },
+        {
+          "correct": false,
+          "h": 0.028785982478097622,
+          "id": "hs_004",
+          "shape": "rect",
+          "w": 0.021666666666666667,
+          "whyWrong": "Петля для ремня, а не карман.",
+          "x": 0.37833333333333335,
+          "y": 0.13391739674593242
+        },
+        {
+          "correct": false,
+          "h": 0.03128911138923655,
+          "id": "hs_003",
+          "shape": "rect",
+          "w": 0.25666666666666665,
+          "whyWrong": "Верхний край, а не карман.",
+          "x": 0.3383333333333333,
+          "y": 0.1251564455569462
+        }
+      ],
+      "id": "ex-j_004",
+      "mode": "locate_multi",
+      "operation": "J_term",
+      "successMessage": "Молодец. Верно!",
+      "type": "image_hotspot",
+      "version": "1.0"
+    },
+    "ex-j_005": {
+      "basis": "Карманы сзади пришиты поверх полотна и имеют видимые строчки по контуру.",
+      "hotspots": [
+        {
+          "correct": true,
+          "h": 0.15883668903803133,
+          "id": "hs_002",
+          "shape": "rect",
+          "w": 0.1875,
+          "x": 0.2976190476190476,
+          "y": 0.15883668903803133
+        },
+        {
+          "correct": true,
+          "h": 0.09843400447427293,
+          "id": "hs_003",
+          "shape": "rect",
+          "w": 0.0625,
+          "x": 0.5833333333333334,
+          "y": 0.116331096196868
+        },
+        {
+          "correct": false,
+          "h": 0.13646532438478748,
+          "id": "hs_001",
+          "shape": "rect",
+          "w": 0.3958333333333333,
+          "whyWrong": "Верхний край, а не карман.",
+          "x": 0.22321428571428573,
+          "y": 0.040268456375838924
+        },
+        {
+          "correct": false,
+          "h": 0.06487695749440715,
+          "id": "hs_004",
+          "shape": "rect",
+          "w": 0.07738095238095238,
+          "whyWrong": "Низ штанины, а не карман.",
+          "x": 0.7142857142857143,
+          "y": 0.5973154362416108
+        }
+      ],
+      "id": "ex-j_005",
+      "mode": "locate_multi",
+      "operation": "J_term",
+      "successMessage": "Молодец. Верно!",
+      "type": "image_hotspot",
+      "version": "1.0"
+    },
+    "ex-j_006": {
+      "basis": "Оба изделия имеют верх, стянутый резинкой, без пуговиц и молний.",
+      "hotspots": [
+        {
+          "correct": true,
+          "h": 0.10738255033557047,
+          "id": "hs_001",
+          "shape": "rect",
+          "w": 0.6190476190476191,
+          "x": 0.11904761904761904,
+          "y": 0.14988814317673377
+        },
+        {
+          "correct": true,
+          "h": 0.09619686800894854,
+          "id": "hs_002",
+          "shape": "rect",
+          "w": 0.5892857142857143,
+          "x": 0.27976190476190477,
+          "y": 0.3982102908277405
+        },
+        {
+          "correct": false,
+          "h": 0.14541387024608501,
+          "id": "hs_004",
+          "shape": "rect",
+          "w": 0.4017857142857143,
+          "whyWrong": "Отворот внизу, а не пояс.",
+          "x": 0.13095238095238096,
+          "y": 0.727069351230425
+        },
+        {
+          "correct": false,
+          "h": 0.09172259507829977,
+          "id": "hs_003",
+          "shape": "rect",
+          "w": 0.625,
+          "whyWrong": "Складки полотна под резинкой, а не сам пояс.",
+          "x": 0.2619047619047619,
+          "y": 0.4563758389261745
+        }
+      ],
+      "id": "ex-j_006",
+      "mode": "locate_multi",
+      "operation": "J_term",
+      "successMessage": "Молодец. Верно!",
+      "type": "image_hotspot",
+      "version": "1.0"
+    },
+    "ex-j_007": {
+      "basis": "Узкая горизонтальная деталь по верхнему краю — отдельный притачной пояс.",
+      "hotspots": [
+        {
+          "correct": true,
+          "h": 0.023779724655819776,
+          "id": "hs_003",
+          "shape": "rect",
+          "w": 0.22833333333333333,
+          "x": 0.35833333333333334,
+          "y": 0.11639549436795996
+        },
+        {
+          "correct": false,
+          "h": 0.10012515644555695,
+          "id": "hs_001",
+          "shape": "rect",
+          "w": 0.08333333333333333,
+          "whyWrong": "Складки уходят вниз от пояса, но сами не являются поясом.",
+          "x": 0.3333333333333333,
+          "y": 0.1251564455569462
+        },
+        {
+          "correct": false,
+          "h": 0.09136420525657071,
+          "id": "hs_002",
+          "shape": "rect",
+          "w": 0.08833333333333333,
+          "whyWrong": "Складки уходят вниз от пояса, но сами не являются поясом.",
+          "x": 0.495,
+          "y": 0.1251564455569462
+        },
+        {
+          "correct": false,
+          "h": 0.02127659574468085,
+          "id": "hs_004",
+          "shape": "rect",
+          "w": 0.13333333333333333,
+          "whyWrong": "Низ штанины.",
+          "x": 0.3333333333333333,
+          "y": 0.8135168961201502
+        }
+      ],
+      "id": "ex-j_007",
+      "mode": "locate",
+      "operation": "J_term",
+      "successMessage": "Молодец. Верно!",
+      "type": "image_hotspot",
+      "version": "1.0"
+    },
+    "ex-j_008": {
+      "basis": "Две широкие оборки пришиты по одной линии каждая, нижний край свободный.",
+      "hotspots": [
+        {
+          "correct": true,
+          "h": 0.2662192393736018,
+          "id": "hs_002",
+          "shape": "rect",
+          "w": 0.7440476190476191,
+          "x": 0.13690476190476192,
+          "y": 0.3579418344519016
+        },
+        {
+          "correct": true,
+          "h": 0.19686800894854586,
+          "id": "hs_004",
+          "shape": "rect",
+          "w": 0.8065476190476191,
+          "x": 0.125,
+          "y": 0.5816554809843401
+        },
+        {
+          "correct": false,
+          "h": 0.14541387024608501,
+          "id": "hs_001",
+          "shape": "rect",
+          "w": 0.44047619047619047,
+          "whyWrong": "Верх юбки, стянутый строчкой; не волан.",
+          "x": 0.30357142857142855,
+          "y": 0.24161073825503357
+        },
+        {
+          "correct": false,
+          "h": 0.09395973154362416,
+          "id": "hs_003",
+          "shape": "rect",
+          "w": 0.7559523809523809,
+          "whyWrong": "Только шов стыка, а не сама широкая оборка.",
+          "x": 0.13095238095238096,
+          "y": 0.5548098434004475
+        }
+      ],
+      "id": "ex-j_008",
+      "mode": "locate_multi",
+      "operation": "J_term",
+      "successMessage": "Молодец. Верно!",
+      "type": "image_hotspot",
+      "version": "1.0"
+    },
+    "ex-j_009": {
+      "basis": "Узкие присборенные полоски лежат на стыках ярусов; полотно яруса значительно шире.",
+      "hotspots": [
+        {
+          "correct": true,
+          "h": 0.07634543178973717,
+          "id": "hs_002",
+          "shape": "rect",
+          "w": 0.375,
+          "x": 0.25333333333333335,
+          "y": 0.23654568210262827
+        },
+        {
+          "correct": true,
+          "h": 0.0851063829787234,
+          "id": "hs_003",
+          "shape": "rect",
+          "w": 0.44333333333333336,
+          "x": 0.25833333333333336,
+          "y": 0.4067584480600751
+        },
+        {
+          "correct": true,
+          "h": 0.12015018773466833,
+          "id": "hs_004",
+          "shape": "rect",
+          "w": 0.5066666666666667,
+          "x": 0.27166666666666667,
+          "y": 0.574468085106383
+        },
+        {
+          "correct": false,
+          "h": 0.04130162703379224,
+          "id": "hs_001",
+          "shape": "rect",
+          "w": 0.21,
+          "whyWrong": "Верх юбки на резинке, а не узкая декоративная полоска.",
+          "x": 0.295,
+          "y": 0.11514392991239049
+        },
+        {
+          "correct": false,
+          "h": 0.2002503128911139,
+          "id": "hs_005",
+          "shape": "rect",
+          "w": 0.42333333333333334,
+          "whyWrong": "Широкое полотно яруса, а не узкая полоска.",
+          "x": 0.28833333333333333,
+          "y": 0.4668335419274093
+        }
+      ],
+      "id": "ex-j_009",
+      "mode": "locate_multi",
+      "operation": "J_term",
+      "successMessage": "Молодец. Верно!",
+      "type": "image_hotspot",
+      "version": "1.0"
+    },
+    "ex-j_010": {
+      "basis": "На полотне яруса виден повторяющийся узор из мелких сквозных отверстий.",
+      "hotspots": [
+        {
+          "correct": true,
+          "h": 0.2002503128911139,
+          "id": "hs_005",
+          "shape": "rect",
+          "w": 0.42333333333333334,
+          "x": 0.28833333333333333,
+          "y": 0.4668335419274093
+        },
+        {
+          "correct": false,
+          "h": 0.04130162703379224,
+          "id": "hs_001",
+          "shape": "rect",
+          "w": 0.21,
+          "whyWrong": "Гладкая резинка без сквозного узора.",
+          "x": 0.295,
+          "y": 0.11514392991239049
+        },
+        {
+          "correct": false,
+          "h": 0.0851063829787234,
+          "id": "hs_003",
+          "shape": "rect",
+          "w": 0.44333333333333336,
+          "whyWrong": "Узкая присборенная полоска без узора из отверстий.",
+          "x": 0.25833333333333336,
+          "y": 0.4067584480600751
+        }
+      ],
+      "id": "ex-j_010",
+      "mode": "locate",
+      "operation": "J_term",
+      "successMessage": "Молодец. Верно!",
+      "type": "image_hotspot",
+      "version": "1.0"
+    },
+    "ex-j_011": {
+      "basis": "Основное полотно топа вязано сквозным узором; полосы выреза и низа плотнее и имеют фигурный край.",
+      "hotspots": [
+        {
+          "correct": true,
+          "h": 0.3379224030037547,
+          "id": "hs_005",
+          "shape": "rect",
+          "w": 0.4583333333333333,
+          "x": 0.25,
+          "y": 0.46307884856070086
+        },
+        {
+          "correct": false,
+          "h": 0.05381727158948686,
+          "id": "hs_002",
+          "shape": "rect",
+          "w": 0.445,
+          "whyWrong": "Плотная полоса по низу, ажура нет.",
+          "x": 0.2833333333333333,
+          "y": 0.8097622027534418
+        },
+        {
+          "correct": false,
+          "h": 0.11264080100125157,
+          "id": "hs_001",
+          "shape": "rect",
+          "w": 0.295,
+          "whyWrong": "Плотная фигурная полоса выреза.",
+          "x": 0.32166666666666666,
+          "y": 0.3504380475594493
+        },
+        {
+          "correct": false,
+          "h": 0.0688360450563204,
+          "id": "hs_003",
+          "shape": "rect",
+          "w": 0.15,
+          "whyWrong": "Фигурный край рукава, а не ажурный узор.",
+          "x": 0.08833333333333333,
+          "y": 0.6157697121401752
+        }
+      ],
+      "id": "ex-j_011",
+      "mode": "locate",
+      "operation": "J_term",
+      "successMessage": "Молодец. Верно!",
+      "type": "image_hotspot",
+      "version": "1.0"
+    },
+    "ex-j_012": {
+      "basis": "На майке напечатано изображение вишен — графический принт.",
+      "hotspots": [
+        {
+          "correct": true,
+          "h": 0.08501118568232663,
+          "id": "hs_003",
+          "shape": "rect",
+          "w": 0.16666666666666666,
+          "x": 0.3601190476190476,
+          "y": 0.22818791946308725
+        },
+        {
+          "correct": false,
+          "h": 0.024608501118568233,
+          "id": "hs_001",
+          "shape": "rect",
+          "w": 0.10119047619047619,
+          "whyWrong": "Красная окантовка выреза, не рисунок.",
+          "x": 0.3601190476190476,
+          "y": 0.174496644295302
+        },
+        {
+          "correct": false,
+          "h": 0.042505592841163314,
+          "id": "hs_007",
+          "shape": "rect",
+          "w": 0.19047619047619047,
+          "whyWrong": "Деталь юбки, рисунка нет.",
+          "x": 0.36904761904761907,
+          "y": 0.3870246085011186
+        }
+      ],
+      "id": "ex-j_012",
+      "mode": "locate",
+      "operation": "J_term",
+      "successMessage": "Молодец. Верно!",
+      "type": "image_hotspot",
+      "version": "1.0"
+    },
+    "ex-q_001": {
+      "basis": "Центральная леопардовая вставка единственная не имеет пары; полосы расположены симметрично по обе стороны от неё.",
+      "hotspots": [
+        {
+          "correct": true,
+          "h": 0.5969962453066333,
+          "id": "hs_001",
+          "shape": "rect",
+          "w": 0.08166666666666667,
+          "x": 0.43833333333333335,
+          "y": 0.07884856070087609
+        },
+        {
+          "correct": false,
+          "h": 0.5944931163954944,
+          "id": "hs_002",
+          "shape": "rect",
+          "w": 0.045,
+          "whyWrong": "Входит в симметричную пару, сама оси не задаёт: справа есть зеркальная полоса.",
+          "x": 0.39166666666666666,
+          "y": 0.08135168961201501
+        },
+        {
+          "correct": false,
+          "h": 0.5944931163954944,
+          "id": "hs_003",
+          "shape": "rect",
+          "w": 0.07833333333333334,
+          "whyWrong": "Вторая половина пары; ось находится между парными полосами.",
+          "x": 0.525,
+          "y": 0.08135168961201501
+        },
+        {
+          "correct": false,
+          "h": 0.12891113892365458,
+          "id": "hs_006",
+          "shape": "rect",
+          "w": 0.135,
+          "whyWrong": "Принт рукава повторяет полосы, но к оси корпуса отношения не имеет.",
+          "x": 0.6283333333333333,
+          "y": 0.0625782227784731
+        }
+      ],
+      "id": "ex-q_001",
+      "mode": "locate",
+      "operation": "F_relation",
+      "successMessage": "Молодец. Верно!",
+      "type": "image_hotspot",
+      "version": "1.0"
+    },
+    "ex-q_002": {
+      "basis": "Штанина облегает ногу до колена и заметно расширяется ниже него.",
+      "hotspots": [
+        {
+          "correct": true,
+          "h": 0.07509386733416772,
+          "id": "hs_004",
+          "shape": "rect",
+          "w": 0.15333333333333332,
+          "x": 0.3383333333333333,
+          "y": 0.45056320400500627
+        },
+        {
+          "correct": false,
+          "h": 0.10012515644555695,
+          "id": "hs_005",
+          "shape": "rect",
+          "w": 0.18333333333333332,
+          "whyWrong": "Выше колена штанина облегает ногу, расширения нет.",
+          "x": 0.30833333333333335,
+          "y": 0.2503128911138924
+        },
+        {
+          "correct": false,
+          "h": 0.03504380475594493,
+          "id": "hs_006",
+          "shape": "rect",
+          "w": 0.14666666666666667,
+          "whyWrong": "Низ самый широкий, но показывает результат клёша, а не место его начала.",
+          "x": 0.36666666666666664,
+          "y": 0.9411764705882353
+        }
+      ],
+      "id": "ex-q_002",
+      "mode": "locate",
+      "operation": "A_criterion",
+      "successMessage": "Молодец. Верно!",
+      "type": "image_hotspot",
+      "version": "1.0"
+    },
+    "ex-q_003": {
+      "basis": "Шлёвки — узкие вертикальные петли на поясе; пуговица в центре работает как застёжка.",
+      "hotspots": [
+        {
+          "correct": true,
+          "h": 0.07133917396745933,
+          "id": "hs_005",
+          "shape": "rect",
+          "w": 0.028333333333333332,
+          "x": 0.32166666666666666,
+          "y": 0.6633291614518148
+        },
+        {
+          "correct": true,
+          "h": 0.06633291614518148,
+          "id": "hs_006",
+          "shape": "rect",
+          "w": 0.02666666666666667,
+          "x": 0.5783333333333334,
+          "y": 0.672090112640801
+        },
+        {
+          "correct": false,
+          "h": 0.04,
+          "id": "hs_004",
+          "shape": "rect",
+          "w": 0.04,
+          "whyWrong": "Застёжка пояса: ремень не удерживает.",
+          "x": 0.46499999999999997,
+          "y": 0.668360450563204
+        },
+        {
+          "correct": false,
+          "h": 0.0688360450563204,
+          "id": "hs_008",
+          "shape": "rect",
+          "w": 0.14166666666666666,
+          "whyWrong": "Карман: даёт доступ внутрь изделия, к поясу не относится.",
+          "x": 0.175,
+          "y": 0.7221526908635795
+        }
+      ],
+      "id": "ex-q_003",
+      "mode": "locate_multi",
+      "operation": "H_lookalike",
+      "successMessage": "Молодец. Верно!",
+      "type": "image_hotspot",
+      "version": "1.0"
+    },
+    "ex-q_004": {
+      "basis": "Верхняя полоса оформляет верхний срез и растягивается по талии; три другие лежат на стыках ярусов.",
+      "hotspots": [
+        {
+          "correct": true,
+          "h": 0.04130162703379224,
+          "id": "hs_001",
+          "shape": "rect",
+          "w": 0.21,
+          "x": 0.295,
+          "y": 0.11514392991239049
+        },
+        {
+          "correct": false,
+          "h": 0.07634543178973717,
+          "id": "hs_002",
+          "shape": "rect",
+          "w": 0.375,
+          "whyWrong": "Присборенный шов между ярусами.",
+          "x": 0.25333333333333335,
+          "y": 0.23654568210262827
+        },
+        {
+          "correct": false,
+          "h": 0.0851063829787234,
+          "id": "hs_003",
+          "shape": "rect",
+          "w": 0.44333333333333336,
+          "whyWrong": "Присборенный шов между ярусами.",
+          "x": 0.25833333333333336,
+          "y": 0.4067584480600751
+        },
+        {
+          "correct": false,
+          "h": 0.12015018773466833,
+          "id": "hs_004",
+          "shape": "rect",
+          "w": 0.5066666666666667,
+          "whyWrong": "Присборенный шов между ярусами.",
+          "x": 0.27166666666666667,
+          "y": 0.574468085106383
+        }
+      ],
+      "id": "ex-q_004",
+      "mode": "locate",
+      "operation": "C_odd_one_out",
+      "successMessage": "Молодец. Верно!",
+      "type": "image_hotspot",
+      "version": "1.0"
+    },
+    "ex-q_005": {
+      "basis": "Манжеты стягивают срезы рукавов; рибана по низу удерживает корпус; рибана горловины обхватывает шею.",
+      "hotspots": [
+        {
+          "correct": true,
+          "h": 0.06711409395973154,
+          "id": "hs_001",
+          "shape": "rect",
+          "w": 0.12202380952380952,
+          "x": 0.10416666666666667,
+          "y": 0.767337807606264
+        },
+        {
+          "correct": true,
+          "h": 0.06711409395973154,
+          "id": "hs_002",
+          "shape": "rect",
+          "w": 0.13690476190476192,
+          "x": 0.7678571428571429,
+          "y": 0.767337807606264
+        },
+        {
+          "correct": false,
+          "h": 0.049217002237136466,
+          "id": "hs_003",
+          "shape": "rect",
+          "w": 0.42857142857142855,
+          "whyWrong": "Та же рибана, но удерживает низ корпуса.",
+          "x": 0.2916666666666667,
+          "y": 0.70917225950783
+        },
+        {
+          "correct": false,
+          "h": 0.017897091722595078,
+          "id": "hs_004",
+          "shape": "rect",
+          "w": 0.19345238095238096,
+          "whyWrong": "Та же рибана, но обхватывает горловину.",
+          "x": 0.40773809523809523,
+          "y": 0.1610738255033557
+        }
+      ],
+      "id": "ex-q_005",
+      "mode": "locate_multi",
+      "operation": "E_function",
+      "successMessage": "Молодец. Верно!",
+      "type": "image_hotspot",
+      "version": "1.0"
+    },
+    "ex-q_006": {
+      "basis": "На нижних срезах видна бахрома из нитей; пояс и карман закрыты и закреплены.",
+      "hotspots": [
+        {
+          "correct": true,
+          "h": 0.06487695749440715,
+          "id": "hs_004",
+          "shape": "rect",
+          "w": 0.07738095238095238,
+          "x": 0.7142857142857143,
+          "y": 0.5973154362416108
+        },
+        {
+          "correct": true,
+          "h": 0.017897091722595078,
+          "id": "hs_005",
+          "shape": "rect",
+          "w": 0.09523809523809523,
+          "x": 0.6488095238095238,
+          "y": 0.8680089485458613
+        },
+        {
+          "correct": false,
+          "h": 0.13646532438478748,
+          "id": "hs_001",
+          "shape": "rect",
+          "w": 0.3958333333333333,
+          "whyWrong": "Край пояса закрыт резинкой.",
+          "x": 0.22321428571428573,
+          "y": 0.040268456375838924
+        },
+        {
+          "correct": false,
+          "h": 0.15883668903803133,
+          "id": "hs_002",
+          "shape": "rect",
+          "w": 0.1875,
+          "whyWrong": "Край кармана закреплён отделочной строчкой.",
+          "x": 0.2976190476190476,
+          "y": 0.15883668903803133
+        }
+      ],
+      "id": "ex-q_006",
+      "mode": "locate_multi",
+      "operation": "A_criterion",
+      "successMessage": "Молодец. Верно!",
+      "type": "image_hotspot",
+      "version": "1.0"
+    },
+    "ex-q_007": {
+      "basis": "Шов идёт наискось от горловины вниз, а не по линии плеча — признак реглана.",
+      "hotspots": [
+        {
+          "correct": true,
+          "h": 0.2190237797246558,
+          "id": "hs_001",
+          "shape": "rect",
+          "w": 0.05333333333333334,
+          "x": 0.8333333333333334,
+          "y": 0.1439299123904881
+        },
+        {
+          "correct": false,
+          "h": 0.05381727158948686,
+          "id": "hs_002",
+          "shape": "rect",
+          "w": 0.12166666666666667,
+          "whyWrong": "Здесь у втачного рукава проходил бы шов, но на этом изделии шва по плечу нет.",
+          "x": 0.7666666666666667,
+          "y": 0.11264080100125157
+        },
+        {
+          "correct": false,
+          "h": 0.03504380475594493,
+          "id": "hs_003",
+          "shape": "rect",
+          "w": 0.385,
+          "whyWrong": "Горловина показывает форму выреза, а не способ соединения рукава.",
+          "x": 0.42833333333333334,
+          "y": 0.09261576971214018
+        }
+      ],
+      "id": "ex-q_007",
+      "mode": "locate",
+      "operation": "H_lookalike",
+      "successMessage": "Молодец. Верно!",
+      "type": "image_hotspot",
+      "version": "1.0"
+    },
+    "ex-q_008": {
+      "basis": "Нижняя полоса идёт по всему обхвату корпуса; вырез сходится в центр, рукава охватывают только руки.",
+      "hotspots": [
+        {
+          "correct": true,
+          "h": 0.05381727158948686,
+          "id": "hs_002",
+          "shape": "rect",
+          "w": 0.445,
+          "x": 0.2833333333333333,
+          "y": 0.8097622027534418
+        },
+        {
+          "correct": false,
+          "h": 0.11264080100125157,
+          "id": "hs_001",
+          "shape": "rect",
+          "w": 0.295,
+          "whyWrong": "Фигурная линия, но сходится к центру груди.",
+          "x": 0.32166666666666666,
+          "y": 0.3504380475594493
+        },
+        {
+          "correct": false,
+          "h": 0.0688360450563204,
+          "id": "hs_003",
+          "shape": "rect",
+          "w": 0.15,
+          "whyWrong": "Охватывает только рукав.",
+          "x": 0.08833333333333333,
+          "y": 0.6157697121401752
+        },
+        {
+          "correct": false,
+          "h": 0.056320400500625784,
+          "id": "hs_004",
+          "shape": "rect",
+          "w": 0.13833333333333334,
+          "whyWrong": "Охватывает только рукав.",
+          "x": 0.7116666666666667,
+          "y": 0.5657071339173968
+        }
+      ],
+      "id": "ex-q_008",
+      "mode": "locate",
+      "operation": "H_lookalike",
+      "successMessage": "Молодец. Верно!",
+      "type": "image_hotspot",
+      "version": "1.0"
+    },
+    "ex-q_009": {
+      "basis": "Штанина заметно уже у щиколотки, чем на бедре.",
+      "hotspots": [
+        {
+          "correct": true,
+          "h": 0.0625782227784731,
+          "id": "hs_008",
+          "shape": "rect",
+          "w": 0.095,
+          "x": 0.3333333333333333,
+          "y": 0.7509386733416771
+        },
+        {
+          "correct": false,
+          "h": 0.1376720901126408,
+          "id": "hs_009",
+          "shape": "rect",
+          "w": 0.17666666666666667,
+          "whyWrong": "На бедре штанина самая широкая.",
+          "x": 0.2783333333333333,
+          "y": 0.2503128911138924
+        },
+        {
+          "correct": false,
+          "h": 0.03128911138923655,
+          "id": "hs_003",
+          "shape": "rect",
+          "w": 0.25666666666666665,
+          "whyWrong": "Пояс показывает посадку, а не форму штанины.",
+          "x": 0.3383333333333333,
+          "y": 0.1251564455569462
+        }
+      ],
+      "id": "ex-q_009",
+      "mode": "locate",
+      "operation": "A_criterion",
+      "successMessage": "Молодец. Верно!",
+      "type": "image_hotspot",
+      "version": "1.0"
+    },
+    "ex-q_010": {
+      "basis": "Ниже серого пояса видны частые мягкие складки полотна, стянутого резинкой.",
+      "hotspots": [
+        {
+          "correct": true,
+          "h": 0.09172259507829977,
+          "id": "hs_003",
+          "shape": "rect",
+          "w": 0.625,
+          "x": 0.2619047619047619,
+          "y": 0.4563758389261745
+        },
+        {
+          "correct": false,
+          "h": 0.09619686800894854,
+          "id": "hs_002",
+          "shape": "rect",
+          "w": 0.5892857142857143,
+          "whyWrong": "Сама резинка стягивает, но складки образует ткань ниже.",
+          "x": 0.27976190476190477,
+          "y": 0.3982102908277405
+        },
+        {
+          "correct": false,
+          "h": 0.14541387024608501,
+          "id": "hs_004",
+          "shape": "rect",
+          "w": 0.4017857142857143,
+          "whyWrong": "Отворот внизу, к стягиванию на талии не относится.",
+          "x": 0.13095238095238096,
+          "y": 0.727069351230425
+        }
+      ],
+      "id": "ex-q_010",
+      "mode": "locate",
+      "operation": "G_surface",
+      "successMessage": "Молодец. Верно!",
+      "type": "image_hotspot",
+      "version": "1.0"
+    },
+    "ex-q_011": {
+      "basis": "Красные узкие полосы идут вдоль выреза и проймы и закрывают срез.",
+      "hotspots": [
+        {
+          "correct": true,
+          "h": 0.024608501118568233,
+          "id": "hs_001",
+          "shape": "rect",
+          "w": 0.10119047619047619,
+          "x": 0.3601190476190476,
+          "y": 0.174496644295302
+        },
+        {
+          "correct": true,
+          "h": 0.049217002237136466,
+          "id": "hs_002",
+          "shape": "rect",
+          "w": 0.020833333333333332,
+          "x": 0.33035714285714285,
+          "y": 0.20134228187919462
+        },
+        {
+          "correct": false,
+          "h": 0.040268456375838924,
+          "id": "hs_006",
+          "shape": "rect",
+          "w": 0.34226190476190477,
+          "whyWrong": "Бахрома того же цвета, окантовки нет.",
+          "x": 0.30357142857142855,
+          "y": 0.5324384787472036
+        },
+        {
+          "correct": false,
+          "h": 0.08501118568232663,
+          "id": "hs_003",
+          "shape": "rect",
+          "w": 0.16666666666666666,
+          "whyWrong": "Напечатанный рисунок, а не обработка края.",
+          "x": 0.3601190476190476,
+          "y": 0.22818791946308725
+        }
+      ],
+      "id": "ex-q_011",
+      "mode": "locate_multi",
+      "operation": "B_evidence",
+      "successMessage": "Молодец. Верно!",
+      "type": "image_hotspot",
+      "version": "1.0"
+    },
+    "ex-q_012": {
+      "basis": "Низ каждой штанины отогнут наружу: виден внутренний слой и строчка по линии отгиба.",
+      "hotspots": [
+        {
+          "correct": true,
+          "h": 0.05006257822277847,
+          "id": "hs_008",
+          "shape": "rect",
+          "w": 0.13666666666666666,
+          "x": 0.275,
+          "y": 0.6795994993742178
+        },
+        {
+          "correct": true,
+          "h": 0.04130162703379224,
+          "id": "hs_009",
+          "shape": "rect",
+          "w": 0.13166666666666665,
+          "x": 0.5016666666666667,
+          "y": 0.7008760951188986
+        },
+        {
+          "correct": false,
+          "h": 0.4330413016270338,
+          "id": "hs_007",
+          "shape": "rect",
+          "w": 0.13,
+          "whyWrong": "Контрастная строчка на шве, к оформлению низа не относится.",
+          "x": 0.3883333333333333,
+          "y": 0.2590738423028786
+        },
+        {
+          "correct": false,
+          "h": 0.07133917396745933,
+          "id": "hs_004",
+          "shape": "rect",
+          "w": 0.1,
+          "whyWrong": "Декоративная строчка кармана.",
+          "x": 0.3383333333333333,
+          "y": 0.06633291614518148
+        }
+      ],
+      "id": "ex-q_012",
+      "mode": "locate_multi",
+      "operation": "H_lookalike",
+      "successMessage": "Молодец. Верно!",
+      "type": "image_hotspot",
+      "version": "1.0"
+    },
+    "ex-q_013": {
+      "basis": "Верх юбки сформирован мелкой регулярной сборкой по частым строчкам; оборки ниже собраны свободно.",
+      "hotspots": [
+        {
+          "correct": true,
+          "h": 0.14541387024608501,
+          "id": "hs_001",
+          "shape": "rect",
+          "w": 0.44047619047619047,
+          "x": 0.30357142857142855,
+          "y": 0.24161073825503357
+        },
+        {
+          "correct": false,
+          "h": 0.09395973154362416,
+          "id": "hs_003",
+          "shape": "rect",
+          "w": 0.7559523809523809,
+          "whyWrong": "Шов с присборкой, но резина в него не вшита.",
+          "x": 0.13095238095238096,
+          "y": 0.5548098434004475
+        },
+        {
+          "correct": false,
+          "h": 0.2662192393736018,
+          "id": "hs_002",
+          "shape": "rect",
+          "w": 0.7440476190476191,
+          "whyWrong": "Оборка, собранная в волны, резиновых нитей нет.",
+          "x": 0.13690476190476192,
+          "y": 0.3579418344519016
+        }
+      ],
+      "id": "ex-q_013",
+      "mode": "locate",
+      "operation": "H_lookalike",
+      "successMessage": "Молодец. Верно!",
+      "type": "image_hotspot",
+      "version": "1.0"
+    },
+    "ex-q_014": {
+      "basis": "Идущие от пояса складки распускаются книзу и дают запас ткани.",
+      "hotspots": [
+        {
+          "correct": true,
+          "h": 0.10012515644555695,
+          "id": "hs_001",
+          "shape": "rect",
+          "w": 0.08333333333333333,
+          "x": 0.3333333333333333,
+          "y": 0.1251564455569462
+        },
+        {
+          "correct": true,
+          "h": 0.09136420525657071,
+          "id": "hs_002",
+          "shape": "rect",
+          "w": 0.08833333333333333,
+          "x": 0.495,
+          "y": 0.1251564455569462
+        },
+        {
+          "correct": false,
+          "h": 0.023779724655819776,
+          "id": "hs_003",
+          "shape": "rect",
+          "w": 0.22833333333333333,
+          "whyWrong": "Пояс держит посадку, объём не добавляет.",
+          "x": 0.35833333333333334,
+          "y": 0.11639549436795996
+        },
+        {
+          "correct": false,
+          "h": 0.02127659574468085,
+          "id": "hs_004",
+          "shape": "rect",
+          "w": 0.13333333333333333,
+          "whyWrong": "Низ штанины к объёму в бёдрах отношения не имеет.",
+          "x": 0.3333333333333333,
+          "y": 0.8135168961201502
+        }
+      ],
+      "id": "ex-q_014",
+      "mode": "locate_multi",
+      "operation": "E_function",
+      "successMessage": "Молодец. Верно!",
+      "type": "image_hotspot",
+      "version": "1.0"
+    },
+    "ex-q_015": {
+      "basis": "Полоса по низу плотнее: сквозь неё не видно шорты и тело, как на спине.",
+      "hotspots": [
+        {
+          "correct": true,
+          "h": 0.14317673378076062,
+          "id": "hs_001",
+          "shape": "rect",
+          "w": 0.4017857142857143,
+          "x": 0.26785714285714285,
+          "y": 0.5324384787472036
+        },
+        {
+          "correct": false,
+          "h": 0.2550335570469799,
+          "id": "hs_002",
+          "shape": "rect",
+          "w": 0.3244047619047619,
+          "whyWrong": "Ажурное сквозное кружево, виден нижний слой.",
+          "x": 0.2857142857142857,
+          "y": 0.10738255033557047
+        },
+        {
+          "correct": false,
+          "h": 0.13646532438478748,
+          "id": "hs_003",
+          "shape": "rect",
+          "w": 0.33630952380952384,
+          "whyWrong": "Ажурное сквозное кружево.",
+          "x": 0.30952380952380953,
+          "y": 0.41387024608501116
+        },
+        {
+          "correct": false,
+          "h": 0.042505592841163314,
+          "id": "hs_005",
+          "shape": "rect",
+          "w": 0.15178571428571427,
+          "whyWrong": "Фигурный край кружева, но не плотная полоса.",
+          "x": 0.6458333333333334,
+          "y": 0.348993288590604
+        }
+      ],
+      "id": "ex-q_015",
+      "mode": "locate",
+      "operation": "G_surface",
+      "successMessage": "Молодец. Верно!",
+      "type": "image_hotspot",
+      "version": "1.0"
+    },
+    "ex-q_016": {
+      "basis": "К низу рисунок становится плотнее и крупнее — это бордюр.",
+      "hotspots": [
+        {
+          "correct": true,
+          "h": 0.15894868585732166,
+          "id": "hs_005",
+          "shape": "rect",
+          "w": 0.3283333333333333,
+          "x": 0.32166666666666666,
+          "y": 0.5757196495619524
+        },
+        {
+          "correct": false,
+          "h": 0.14267834793491865,
+          "id": "hs_007",
+          "shape": "rect",
+          "w": 0.21166666666666667,
+          "whyWrong": "Рисунок редкий, продолжает общий фон.",
+          "x": 0.4216666666666667,
+          "y": 0.39173967459324155
+        },
+        {
+          "correct": false,
+          "h": 0.10513141426783479,
+          "id": "hs_003",
+          "shape": "rect",
+          "w": 0.06166666666666667,
+          "whyWrong": "Единичные цветы по всему полотну.",
+          "x": 0.36666666666666664,
+          "y": 0.20400500625782228
+        },
+        {
+          "correct": false,
+          "h": 0.04130162703379224,
+          "id": "hs_001",
+          "shape": "rect",
+          "w": 0.155,
+          "whyWrong": "Талия: посадка, а не зона размещения рисунка.",
+          "x": 0.42833333333333334,
+          "y": 0.3379224030037547
+        }
+      ],
+      "id": "ex-q_016",
+      "mode": "locate",
+      "operation": "A_criterion",
+      "successMessage": "Молодец. Верно!",
+      "type": "image_hotspot",
+      "version": "1.0"
+    },
+    "ex-q_017": {
+      "basis": "Чёрный пояс занимает заметно больше высоты изделия, чем молочный (проверьте перспективу).",
+      "hotspots": [
+        {
+          "correct": true,
+          "h": 0.18523153942428036,
+          "id": "hs_001",
+          "shape": "rect",
+          "w": 0.35333333333333333,
+          "x": 0.17833333333333334,
+          "y": 0.06508135168961202
+        },
+        {
+          "correct": false,
+          "h": 0.09136420525657071,
+          "id": "hs_002",
+          "shape": "rect",
+          "w": 0.295,
+          "whyWrong": "Пояс заметно ниже.",
+          "x": 0.48833333333333334,
+          "y": 0.1964956195244055
+        },
+        {
+          "correct": false,
+          "h": 0.45056320400500627,
+          "id": "hs_007",
+          "shape": "rect",
+          "w": 0.18333333333333332,
+          "whyWrong": "Это штанина, а не пояс.",
+          "x": 0.4666666666666667,
+          "y": 0.2878598247809762
+        }
+      ],
+      "id": "ex-q_017",
+      "mode": "locate",
+      "operation": "D_compare",
+      "successMessage": "Молодец. Верно!",
+      "type": "image_hotspot",
+      "version": "1.0"
+    },
+    "ex-q_018": {
+      "basis": "У бёдер видны светлые горизонтальные заломы без нарушения целостности ткани.",
+      "hotspots": [
+        {
+          "correct": true,
+          "h": 0.056320400500625784,
+          "id": "hs_006",
+          "shape": "rect",
+          "w": 0.18,
+          "x": 0.2866666666666667,
+          "y": 0.18773466833541927
+        },
+        {
+          "correct": true,
+          "h": 0.056320400500625784,
+          "id": "hs_007",
+          "shape": "rect",
+          "w": 0.14666666666666667,
+          "x": 0.52,
+          "y": 0.18773466833541927
+        },
+        {
+          "correct": false,
+          "h": 0.11764705882352941,
+          "id": "hs_001",
+          "shape": "rect",
+          "w": 0.105,
+          "whyWrong": "Это разрыв: ткань повреждена.",
+          "x": 0.345,
+          "y": 0.4793491864831039
+        },
+        {
+          "correct": false,
+          "h": 0.04630788485607009,
+          "id": "hs_003",
+          "shape": "rect",
+          "w": 0.03833333333333333,
+          "whyWrong": "Повреждение с нитями, а не эффект обработки.",
+          "x": 0.3,
+          "y": 0.30037546933667086
+        }
+      ],
+      "id": "ex-q_018",
+      "mode": "locate_multi",
+      "operation": "G_surface",
+      "successMessage": "Молодец. Верно!",
+      "type": "image_hotspot",
+      "version": "1.0"
+    },
+    "ex-q_019": {
+      "basis": "На поднятой ноге виден тонкий шов, идущий вдоль всей штанины.",
+      "hotspots": [
+        {
+          "correct": true,
+          "h": 0.11264080100125157,
+          "id": "hs_005",
+          "shape": "rect",
+          "w": 0.3333333333333333,
+          "x": 0.175,
+          "y": 0.541927409261577
+        },
+        {
+          "correct": false,
+          "h": 0.20150187734668334,
+          "id": "hs_003",
+          "shape": "rect",
+          "w": 0.11666666666666667,
+          "whyWrong": "Нижний край штанины, а не шов.",
+          "x": 0.145,
+          "y": 0.5406758448060075
+        },
+        {
+          "correct": false,
+          "h": 0.07509386733416772,
+          "id": "hs_002",
+          "shape": "rect",
+          "w": 0.15833333333333333,
+          "whyWrong": "Сгиб колена: складки образует движение, а не шов.",
+          "x": 0.5333333333333333,
+          "y": 0.5006257822277848
+        }
+      ],
+      "id": "ex-q_019",
+      "mode": "locate",
+      "operation": "F_relation",
+      "successMessage": "Молодец. Верно!",
+      "type": "image_hotspot",
+      "version": "1.0"
+    },
+    "ex-s_001": {
+      "basis": "Соломенная шляпа, плетёная сумка и танкетки образуют набор признаков курортного бохо; вырез и сборка на талии к стилю не привязаны.",
+      "hotspots": [
+        {
+          "correct": true,
+          "h": 0.1414267834793492,
+          "id": "hs_008",
+          "shape": "rect",
+          "w": 0.18833333333333332,
+          "x": 0.46166666666666667,
+          "y": 0.04630788485607009
+        },
+        {
+          "correct": true,
+          "h": 0.1539424280350438,
+          "id": "hs_009",
+          "shape": "rect",
+          "w": 0.06833333333333333,
+          "x": 0.35333333333333333,
+          "y": 0.43429286608260326
+        },
+        {
+          "correct": true,
+          "h": 0.10513141426783479,
+          "id": "hs_010",
+          "shape": "rect",
+          "w": 0.08333333333333333,
+          "x": 0.25,
+          "y": 0.867334167709637
+        },
+        {
+          "correct": true,
+          "h": 0.11764705882352941,
+          "id": "hs_011",
+          "shape": "rect",
+          "w": 0.06666666666666667,
+          "x": 0.4666666666666667,
+          "y": 0.8423028785982478
+        },
+        {
+          "correct": false,
+          "h": 0.01877346683354193,
+          "id": "hs_002",
+          "shape": "rect",
+          "w": 0.12833333333333333,
+          "whyWrong": "Классический вырез, не относится к направлению.",
+          "x": 0.455,
+          "y": 0.2127659574468085
+        },
+        {
+          "correct": false,
+          "h": 0.04130162703379224,
+          "id": "hs_001",
+          "shape": "rect",
+          "w": 0.155,
+          "whyWrong": "Конструктивная деталь посадки, к стилю не привязана.",
+          "x": 0.42833333333333334,
+          "y": 0.3379224030037547
+        }
+      ],
+      "id": "ex-s_001",
+      "mode": "locate_multi",
+      "operation": "I_style",
+      "successMessage": "Молодец. Верно!",
+      "type": "image_hotspot",
+      "version": "1.0"
+    },
+    "ex-s_002": {
+      "basis": "Расширение штанины книзу — главный силуэтный признак 70-х.",
+      "hotspots": [
+        {
+          "correct": true,
+          "h": 0.16645807259073842,
+          "id": "hs_010",
+          "shape": "rect",
+          "w": 0.16666666666666666,
+          "x": 0.26166666666666666,
+          "y": 0.7509386733416771
+        },
+        {
+          "correct": false,
+          "h": 0.04,
+          "id": "hs_009",
+          "shape": "rect",
+          "w": 0.04,
+          "whyWrong": "Нейтральная застёжка, бывает в любом стиле.",
+          "x": 0.45166666666666666,
+          "y": 0.11391739674593242
+        },
+        {
+          "correct": false,
+          "h": 0.11764705882352941,
+          "id": "hs_001",
+          "shape": "rect",
+          "w": 0.105,
+          "whyWrong": "Рваные колени относятся к другому направлению (гранж/стрит).",
+          "x": 0.345,
+          "y": 0.4793491864831039
+        }
+      ],
+      "id": "ex-s_002",
+      "mode": "locate",
+      "operation": "I_style",
+      "successMessage": "Молодец. Верно!",
+      "type": "image_hotspot",
+      "version": "1.0"
+    },
+    "ex-s_003": {
+      "basis": "Бахрома на шортах контрастирует с нежным кружевом и добавляет небрежный, грубоватый характер.",
+      "hotspots": [
+        {
+          "correct": true,
+          "h": 0.06040268456375839,
+          "id": "hs_007",
+          "shape": "rect",
+          "w": 0.35119047619047616,
+          "x": 0.4107142857142857,
+          "y": 0.8478747203579419
+        },
+        {
+          "correct": false,
+          "h": 0.14317673378076062,
+          "id": "hs_001",
+          "shape": "rect",
+          "w": 0.4017857142857143,
+          "whyWrong": "Кружево усиливает романтичный характер.",
+          "x": 0.26785714285714285,
+          "y": 0.5324384787472036
+        },
+        {
+          "correct": false,
+          "h": 0.042505592841163314,
+          "id": "hs_005",
+          "shape": "rect",
+          "w": 0.15178571428571427,
+          "whyWrong": "Ресничный край кружева — тоже романтичный элемент.",
+          "x": 0.6458333333333334,
+          "y": 0.348993288590604
+        }
+      ],
+      "id": "ex-s_003",
+      "mode": "locate",
+      "operation": "I_style",
+      "successMessage": "Молодец. Верно!",
+      "type": "image_hotspot",
+      "version": "1.0"
+    },
+    "ex-s_004": {
+      "basis": "Заложенные складки по линии пояса — признак классических костюмных брюк; низ штанины стилю не соответствует однозначно.",
+      "hotspots": [
+        {
+          "correct": true,
+          "h": 0.10012515644555695,
+          "id": "hs_001",
+          "shape": "rect",
+          "w": 0.08333333333333333,
+          "x": 0.3333333333333333,
+          "y": 0.1251564455569462
+        },
+        {
+          "correct": true,
+          "h": 0.09136420525657071,
+          "id": "hs_002",
+          "shape": "rect",
+          "w": 0.08833333333333333,
+          "x": 0.495,
+          "y": 0.1251564455569462
+        },
+        {
+          "correct": false,
+          "h": 0.02127659574468085,
+          "id": "hs_004",
+          "shape": "rect",
+          "w": 0.13333333333333333,
+          "whyWrong": "Низ прямой штанины, нейтрален.",
+          "x": 0.3333333333333333,
+          "y": 0.8135168961201502
+        },
+        {
+          "correct": false,
+          "h": 0.02127659574468085,
+          "id": "hs_005",
+          "shape": "rect",
+          "w": 0.13333333333333333,
+          "whyWrong": "Низ прямой штанины, нейтрален.",
+          "x": 0.5616666666666666,
+          "y": 0.8260325406758448
+        }
+      ],
+      "id": "ex-s_004",
+      "mode": "locate_multi",
+      "operation": "I_style",
+      "successMessage": "Молодец. Верно!",
+      "type": "image_hotspot",
+      "version": "1.0"
+    },
+    "ex-s_005": {
+      "basis": "Бахрома по нижнему краю — признак намеренной небрежности, характерной для стритстайла.",
+      "hotspots": [
+        {
+          "correct": true,
+          "h": 0.040268456375838924,
+          "id": "hs_006",
+          "shape": "rect",
+          "w": 0.34226190476190477,
+          "x": 0.30357142857142855,
+          "y": 0.5324384787472036
+        },
+        {
+          "correct": false,
+          "h": 0.042505592841163314,
+          "id": "hs_007",
+          "shape": "rect",
+          "w": 0.19047619047619047,
+          "whyWrong": "Конструктивная деталь посадки.",
+          "x": 0.36904761904761907,
+          "y": 0.3870246085011186
+        },
+        {
+          "correct": false,
+          "h": 0.024608501118568233,
+          "id": "hs_001",
+          "shape": "rect",
+          "w": 0.10119047619047619,
+          "whyWrong": "Окантовка майки, не относится к юбке.",
+          "x": 0.3601190476190476,
+          "y": 0.174496644295302
+        }
+      ],
+      "id": "ex-s_005",
+      "mode": "locate",
+      "operation": "I_style",
+      "successMessage": "Молодец. Верно!",
+      "type": "image_hotspot",
+      "version": "1.0"
+    },
+    "ex-s_006": {
+      "basis": "Многослойные цепочки, широкие манжеты и крупные кольца образуют бохо-набор.",
+      "hotspots": [
+        {
+          "correct": true,
+          "h": 0.2428035043804756,
+          "id": "hs_009",
+          "shape": "rect",
+          "w": 0.26166666666666666,
+          "x": 0.3333333333333333,
+          "y": 0.11639549436795996
+        },
+        {
+          "correct": true,
+          "h": 0.10638297872340426,
+          "id": "hs_010",
+          "shape": "rect",
+          "w": 0.12666666666666668,
+          "x": 0.12,
+          "y": 0.38423028785982477
+        },
+        {
+          "correct": true,
+          "h": 0.0951188986232791,
+          "id": "hs_011",
+          "shape": "rect",
+          "w": 0.14,
+          "x": 0.755,
+          "y": 0.5344180225281602
+        },
+        {
+          "correct": true,
+          "h": 0.05006257822277847,
+          "id": "hs_012",
+          "shape": "rect",
+          "w": 0.05,
+          "x": 0.2833333333333333,
+          "y": 0
+        },
+        {
+          "correct": true,
+          "h": 0.04630788485607009,
+          "id": "hs_013",
+          "shape": "rect",
+          "w": 0.05,
+          "x": 0.5616666666666666,
+          "y": 0.028785982478097622
+        },
+        {
+          "correct": false,
+          "h": 0.04,
+          "id": "hs_004",
+          "shape": "rect",
+          "w": 0.04,
+          "whyWrong": "Деталь одежды, к украшениям не относится.",
+          "x": 0.46499999999999997,
+          "y": 0.668360450563204
+        },
+        {
+          "correct": false,
+          "h": 0.07133917396745933,
+          "id": "hs_005",
+          "shape": "rect",
+          "w": 0.028333333333333332,
+          "whyWrong": "Деталь одежды, к украшениям не относится.",
+          "x": 0.32166666666666666,
+          "y": 0.6633291614518148
+        }
+      ],
+      "id": "ex-s_006",
+      "mode": "locate_multi",
+      "operation": "I_style",
+      "successMessage": "Молодец. Верно!",
+      "type": "image_hotspot",
+      "version": "1.0"
+    }
+  },
+  "photo_slots": {
+    "photo-001": {
+      "code": "001",
+      "role": "lesson"
+    },
+    "photo-002": {
+      "code": "002",
+      "role": "lesson"
+    },
+    "photo-003": {
+      "code": "003",
+      "role": "lesson"
+    },
+    "photo-004": {
+      "code": "004",
+      "role": "lesson"
+    },
+    "photo-005": {
+      "code": "005",
+      "role": "lesson"
+    },
+    "photo-006": {
+      "code": "006",
+      "role": "lesson"
+    },
+    "photo-007": {
+      "code": "007",
+      "role": "lesson"
+    },
+    "photo-008": {
+      "code": "008",
+      "role": "lesson"
+    },
+    "photo-009": {
+      "code": "009",
+      "role": "lesson"
+    },
+    "photo-010": {
+      "code": "010",
+      "role": "lesson"
+    },
+    "photo-011": {
+      "code": "011",
+      "role": "lesson"
+    },
+    "photo-012": {
+      "code": "012",
+      "role": "lesson"
+    },
+    "photo-013": {
+      "code": "013",
+      "role": "lesson"
+    },
+    "photo-015": {
+      "code": "015",
+      "role": "lesson"
+    },
+    "photo-016": {
+      "code": "016",
+      "role": "lesson"
+    },
+    "photo-017": {
+      "code": "017",
+      "role": "lesson"
+    },
+    "photo-018": {
+      "code": "018",
+      "role": "lesson"
+    },
+    "photo-019": {
+      "code": "019",
+      "role": "lesson"
+    },
+    "photo-020": {
+      "code": "020",
+      "role": "lesson"
+    }
+  },
+  "screens": {
+    "scr-locate": {
+      "bindings": [
+        {
+          "element": "title",
+          "property": "data",
+          "required": true,
+          "source": "data.title"
+        },
+        {
+          "element": "task",
+          "property": "data",
+          "required": true,
+          "source": "data.task"
+        },
+        {
+          "element": "next",
+          "property": "data",
+          "required": true,
+          "source": "data.next"
+        }
+      ],
+      "elements": [
+        {
+          "id": "title",
+          "props": {
+            "level": 2
+          },
+          "type": "heading"
+        },
+        {
+          "id": "task",
+          "type": "image_hotspot"
+        },
+        {
+          "id": "next",
+          "props": {
+            "variant": "primary"
+          },
+          "type": "button"
+        }
+      ],
+      "id": "scr-locate",
+      "layout": {
+        "gap": "18px",
+        "type": "stack"
+      },
+      "version": "1.0"
+    },
+    "scr-locate-multi": {
+      "bindings": [
+        {
+          "element": "title",
+          "property": "data",
+          "required": true,
+          "source": "data.title"
+        },
+        {
+          "element": "task",
+          "property": "data",
+          "required": true,
+          "source": "data.task"
+        },
+        {
+          "element": "next",
+          "property": "data",
+          "required": true,
+          "source": "data.next"
+        }
+      ],
+      "elements": [
+        {
+          "id": "title",
+          "props": {
+            "level": 2
+          },
+          "type": "heading"
+        },
+        {
+          "id": "task",
+          "type": "image_hotspot"
+        },
+        {
+          "id": "next",
+          "props": {
+            "variant": "primary"
+          },
+          "type": "button"
+        }
+      ],
+      "id": "scr-locate-multi",
+      "layout": {
+        "gap": "18px",
+        "type": "stack"
+      },
+      "version": "1.0"
+    }
+  }
+}

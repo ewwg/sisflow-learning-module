@@ -1,0 +1,263 @@
+{
+  "course": {
+    "id": "branching-learning",
+    "version": "1.0.0",
+    "title": "Разветвлённое обучение",
+    "description": "Сценарный курс с выбором маршрута по результатам выполнения.",
+    "entry": "u-unit-lesson",
+    "transition_graph": {
+      "version": 1,
+      "entry": "lesson-node",
+      "nodes": [
+        {
+          "id": "lesson-node",
+          "kind": "unit",
+          "unit_ref": "u-unit-lesson"
+        },
+        {
+          "id": "exercise-node",
+          "kind": "unit",
+          "unit_ref": "u-unit-exercise"
+        },
+        {
+          "id": "remediation-node",
+          "kind": "unit",
+          "unit_ref": "u-unit-remediation"
+        },
+        {
+          "id": "finished",
+          "kind": "terminal",
+          "terminal_state": "finished"
+        }
+      ],
+      "transitions": [
+        {
+          "id": "lesson-next",
+          "from": "lesson-node",
+          "to": "exercise-node",
+          "action": "continue",
+          "condition": {
+            "type": "always"
+          }
+        },
+        {
+          "id": "exercise-correct",
+          "from": "exercise-node",
+          "to": "finished",
+          "action": "submit",
+          "condition": {
+            "type": "evaluation",
+            "outcome": "correct"
+          }
+        },
+        {
+          "id": "exercise-incorrect",
+          "from": "exercise-node",
+          "to": "remediation-node",
+          "action": "submit",
+          "condition": {
+            "type": "evaluation",
+            "outcome": "incorrect"
+          }
+        },
+        {
+          "id": "remediation-repeat",
+          "from": "remediation-node",
+          "to": "exercise-node",
+          "action": "continue",
+          "condition": {
+            "type": "always"
+          }
+        }
+      ]
+    },
+    "units": [
+      {
+        "id": "u-unit-lesson",
+        "type": "topic",
+        "title": "Теория: Разветвлённое обучение",
+        "screen": "scr-topic",
+        "content": "c-unit-lesson"
+      },
+      {
+        "id": "u-unit-exercise",
+        "type": "exercise",
+        "title": "Практика: Разветвлённое обучение",
+        "screen": "scr-choice",
+        "content": "c-unit-exercise",
+        "exercise": "ex-exercise-1"
+      },
+      {
+        "id": "u-unit-remediation",
+        "type": "topic",
+        "title": "Разбор и повторение",
+        "screen": "scr-topic",
+        "content": "c-unit-remediation"
+      }
+    ]
+  },
+  "screens": {
+    "scr-topic": {
+      "id": "scr-topic",
+      "version": "1.0",
+      "layout": {
+        "type": "stack",
+        "direction": "column",
+        "gap": "18px",
+        "align": "stretch"
+      },
+      "elements": [
+        {
+          "id": "title",
+          "type": "heading",
+          "props": {
+            "level": 1
+          }
+        },
+        {
+          "id": "body",
+          "type": "text"
+        },
+        {
+          "id": "next",
+          "type": "button",
+          "props": {
+            "variant": "primary"
+          }
+        }
+      ],
+      "bindings": [
+        {
+          "element": "title",
+          "property": "data",
+          "source": "data.title",
+          "required": true
+        },
+        {
+          "element": "body",
+          "property": "data",
+          "source": "data.body",
+          "required": true
+        },
+        {
+          "element": "next",
+          "property": "data",
+          "source": "data.next",
+          "required": true
+        }
+      ]
+    },
+    "scr-choice": {
+      "id": "scr-choice",
+      "version": "1.0",
+      "layout": {
+        "type": "stack",
+        "direction": "column",
+        "gap": "18px",
+        "align": "stretch"
+      },
+      "elements": [
+        {
+          "id": "title",
+          "type": "heading",
+          "props": {
+            "level": 2
+          }
+        },
+        {
+          "id": "task",
+          "type": "single_choice"
+        },
+        {
+          "id": "next",
+          "type": "button",
+          "props": {
+            "variant": "primary"
+          }
+        }
+      ],
+      "bindings": [
+        {
+          "element": "title",
+          "property": "data",
+          "source": "data.title",
+          "required": true
+        },
+        {
+          "element": "task",
+          "property": "data",
+          "source": "data",
+          "required": true
+        },
+        {
+          "element": "next",
+          "property": "data",
+          "source": "data.next",
+          "required": true
+        }
+      ]
+    }
+  },
+  "contents": {
+    "c-unit-lesson": {
+      "id": "c-unit-lesson",
+      "version": "1.0",
+      "data": {
+        "title": "Теория: Разветвлённое обучение",
+        "body": "В разветвлённом курсе результат проверки выбирает дальнейший маршрут. Ошибка ведёт к разбору затруднения и повторной попытке, а не к автоматическому завершению.",
+        "next": "Продолжить"
+      }
+    },
+    "c-unit-exercise": {
+      "id": "c-unit-exercise",
+      "version": "1.0",
+      "data": {
+        "title": "Практика: Разветвлённое обучение",
+        "type": "single_choice",
+        "prompt": "Какой маршрут следует предложить после неверного ответа, если цель — устранить затруднение?",
+        "options": [
+          {
+            "id": "evaluation-result",
+            "label": "Направить на разбор ошибки, затем вернуть к упражнению для повторной попытки."
+          },
+          {
+            "id": "finish-immediately",
+            "label": "Завершить курс независимо от результата ответа."
+          },
+          {
+            "id": "repeat-without-review",
+            "label": "Сразу повторить тот же вопрос без разбора затруднения."
+          },
+          {
+            "id": "skip-remediation",
+            "label": "Перейти к следующей теме, не устраняя ошибку."
+          }
+        ],
+        "correctAnswer": "evaluation-result",
+        "next": {
+          "label": "Продолжить",
+          "requiresEvaluation": true
+        }
+      }
+    },
+    "c-unit-remediation": {
+      "id": "c-unit-remediation",
+      "version": "1.0",
+      "data": {
+        "title": "Разбор и повторение",
+        "body": "В разветвлённом курсе результат проверки выбирает дальнейший маршрут. Ошибка ведёт к разбору затруднения и повторной попытке, а не к автоматическому завершению.",
+        "next": "Продолжить"
+      }
+    }
+  },
+  "exercises": {
+    "ex-exercise-1": {
+      "id": "ex-exercise-1",
+      "version": "1.0",
+      "type": "single_choice",
+      "operation": "classify",
+      "correctAnswer": "evaluation-result"
+    }
+  },
+  "photo_slots": {}
+}

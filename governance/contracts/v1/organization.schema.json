@@ -1,0 +1,178 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://sisflow.local/schemas/governance/organization-v1.json",
+  "title": "SisFlow Organization Graph v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "contract_version",
+    "graph_id",
+    "version",
+    "participants",
+    "roles",
+    "relationships",
+    "role_assignments"
+  ],
+  "properties": {
+    "contract_version": {
+      "const": 1
+    },
+    "graph_id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9._-]{0,95}$"
+    },
+    "version": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "participants": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "kind",
+          "display_name",
+          "status"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "human",
+              "agent",
+              "service"
+            ]
+          },
+          "display_name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "status": {
+            "enum": [
+              "active",
+              "inactive"
+            ]
+          },
+          "attributes": {
+            "type": "object"
+          }
+        }
+      }
+    },
+    "roles": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "name",
+          "authority_level"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "authority_level": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100
+          },
+          "system": {
+            "type": "boolean"
+          },
+          "authority": {
+            "type": "string",
+            "enum": [
+              "superuser"
+            ],
+            "description": "Explicit exceptional authority. Omit for ordinary roles."
+          }
+        }
+      }
+    },
+    "relationships": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "from_participant",
+          "to_participant",
+          "kind"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "from_participant": {
+            "type": "string"
+          },
+          "to_participant": {
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "reports_to",
+              "coordinates_with",
+              "delegates_to",
+              "owns_domain",
+              "assigned_to"
+            ]
+          },
+          "role_id": {
+            "type": "string"
+          },
+          "scope": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "role_assignments": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "participant_id",
+          "role_id",
+          "status"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "participant_id": {
+            "type": "string"
+          },
+          "role_id": {
+            "type": "string"
+          },
+          "scope": {
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "active",
+              "inactive"
+            ]
+          }
+        }
+      },
+      "minItems": 1
+    }
+  }
+}

@@ -1,0 +1,593 @@
+{
+  "course": {
+    "id": "photo-single-choice-lab",
+    "version": "1.0.0",
+    "title": "PhotoSingleChoice — лаборатория тестирования",
+    "description": "Изолированный тестовый курс для проверки PhotoSingleChoice в основном Learning Runtime: конфигурация, поведение, повторы, подсказки и телеметрия.",
+    "entry": "u-intro",
+    "behaviorAdaptation": {
+      "enabled": true,
+      "onConsecutiveWrong": 1,
+      "onWrongPatch": {
+        "layout": "list",
+        "columns": 1,
+        "showExplanation": true,
+        "showWrongExplanation": true
+      }
+    },
+    "behavior": {
+      "trackMetrics": true,
+      "trackFirstResponse": true,
+      "trackAttemptTime": true,
+      "trackAnswerChanges": true,
+      "trackSelectionSequence": true,
+      "trackFocusChanges": true,
+      "allowRetry": true,
+      "maxAttempts": 3,
+      "allowHint": true,
+      "showFeedback": true,
+      "showExplanation": true,
+      "showWrongExplanation": true,
+      "layout": "grid",
+      "columns": 2,
+      "showPhoto": true,
+      "showPrompt": true,
+      "showOptionLabels": true,
+      "showOptionImages": false,
+      "autoSubmit": false,
+      "confirmationRequired": false,
+      "selectionEnabled": true,
+      "allowAnswerChange": true
+    },
+    "units": [
+      {
+        "id": "u-intro",
+        "type": "welcome",
+        "title": "Лаборатория PhotoSingleChoice",
+        "screen": "scr-intro",
+        "content": "c-intro",
+        "next": "u-basic"
+      },
+      {
+        "id": "u-basic",
+        "type": "exercise",
+        "title": "Тест 1 — базовый выбор",
+        "screen": "scr-photo",
+        "content": "c-basic",
+        "exercise": "ex-basic",
+        "next": "u-image-options",
+        "onCorrect": "u-image-options",
+        "onWrong": "u-image-options"
+      },
+      {
+        "id": "u-image-options",
+        "type": "exercise",
+        "title": "Тест 2 — изображения вариантов",
+        "screen": "scr-photo",
+        "content": "c-image-options",
+        "exercise": "ex-image-options",
+        "next": "u-confirm",
+        "onCorrect": "u-confirm",
+        "onWrong": "u-confirm",
+        "behavior": {
+          "showOptionImages": true,
+          "shuffleOptions": true,
+          "columns": 3,
+          "layout": "grid",
+          "autoSubmit": false,
+          "confirmationRequired": false,
+          "showPhoto": true,
+          "showPrompt": true,
+          "showOptionLabels": true
+        }
+      },
+      {
+        "id": "u-confirm",
+        "type": "exercise",
+        "title": "Тест 3 — подтверждение и список",
+        "screen": "scr-photo",
+        "content": "c-confirm",
+        "exercise": "ex-confirm",
+        "next": "u-feedback",
+        "onCorrect": "u-feedback",
+        "onWrong": "u-feedback",
+        "behavior": {
+          "layout": "list",
+          "columns": 1,
+          "showPhoto": false,
+          "showPrompt": false,
+          "showOptionImages": false,
+          "showOptionLabels": true,
+          "autoSubmit": false,
+          "confirmationRequired": true,
+          "allowAnswerChange": false,
+          "showFeedback": true,
+          "showExplanation": true,
+          "showWrongExplanation": true
+        }
+      },
+      {
+        "id": "u-feedback",
+        "type": "exercise",
+        "title": "Тест 4 — подсказки, feedback и лимиты",
+        "screen": "scr-photo",
+        "content": "c-feedback",
+        "exercise": "ex-feedback",
+        "next": "u-summary",
+        "onCorrect": "u-summary",
+        "onWrong": "u-summary",
+        "behavior": {
+          "layout": "grid",
+          "columns": 2,
+          "showPhoto": true,
+          "showPrompt": true,
+          "showOptionImages": true,
+          "showOptionLabels": true,
+          "autoSubmit": false,
+          "confirmationRequired": false,
+          "allowAnswerChange": true,
+          "allowRetry": true,
+          "maxAttempts": 2,
+          "showFeedback": true,
+          "showExplanation": false,
+          "showWrongExplanation": true,
+          "allowHint": true,
+          "trackAnswerChanges": false,
+          "trackFocusChanges": false
+        }
+      },
+      {
+        "id": "u-summary",
+        "type": "summary",
+        "title": "Лаборатория завершена",
+        "screen": "scr-summary",
+        "content": "c-summary",
+        "next": null
+      }
+    ]
+  },
+  "screens": {
+    "scr-intro": {
+      "id": "scr-intro",
+      "version": "1.0",
+      "layout": {
+        "type": "stack",
+        "direction": "column",
+        "gap": "18px"
+      },
+      "elements": [
+        {
+          "id": "title",
+          "type": "heading",
+          "props": {
+            "level": 1
+          }
+        },
+        {
+          "id": "body",
+          "type": "text"
+        },
+        {
+          "id": "start",
+          "type": "button",
+          "props": {
+            "variant": "primary"
+          }
+        }
+      ],
+      "bindings": [
+        {
+          "element": "title",
+          "property": "data",
+          "source": "data.title",
+          "required": true
+        },
+        {
+          "element": "body",
+          "property": "data",
+          "source": "data.body",
+          "required": true
+        },
+        {
+          "element": "start",
+          "property": "data",
+          "source": "data.next",
+          "required": true
+        }
+      ]
+    },
+    "scr-photo": {
+      "id": "scr-photo",
+      "version": "1.0",
+      "layout": {
+        "type": "stack",
+        "direction": "column",
+        "gap": "18px",
+        "align": "stretch"
+      },
+      "elements": [
+        {
+          "id": "title",
+          "type": "heading",
+          "props": {
+            "level": 2
+          }
+        },
+        {
+          "id": "task",
+          "type": "single_choice",
+          "props": {}
+        },
+        {
+          "id": "next",
+          "type": "button",
+          "props": {
+            "variant": "primary"
+          }
+        }
+      ],
+      "bindings": [
+        {
+          "element": "title",
+          "property": "data",
+          "source": "data.title",
+          "required": true
+        },
+        {
+          "element": "task",
+          "property": "data",
+          "source": "data",
+          "required": true
+        },
+        {
+          "element": "next",
+          "property": "data",
+          "source": "data.next",
+          "required": true
+        }
+      ]
+    },
+    "scr-summary": {
+      "id": "scr-summary",
+      "version": "1.0",
+      "layout": {
+        "type": "stack",
+        "direction": "column",
+        "gap": "18px"
+      },
+      "elements": [
+        {
+          "id": "title",
+          "type": "heading",
+          "props": {
+            "level": 1
+          }
+        },
+        {
+          "id": "body",
+          "type": "text"
+        },
+        {
+          "id": "done",
+          "type": "button",
+          "props": {
+            "variant": "primary"
+          }
+        }
+      ],
+      "bindings": [
+        {
+          "element": "title",
+          "property": "data",
+          "source": "data.title",
+          "required": true
+        },
+        {
+          "element": "body",
+          "property": "data",
+          "source": "data.body",
+          "required": true
+        },
+        {
+          "element": "done",
+          "property": "data",
+          "source": "data.done",
+          "required": true
+        }
+      ]
+    }
+  },
+  "contents": {
+    "c-intro": {
+      "id": "c-intro",
+      "version": "1.0",
+      "data": {
+        "title": "PhotoSingleChoice — лаборатория",
+        "body": "Это отдельный тестовый курс. Он не меняет курс «Юбки» и не подменяет его упражнения.\n\nПроверь четыре режима: базовый выбор с ручной отправкой; варианты с изображениями и автоматической отправкой; подтверждение выбора и список; подсказки, обратную связь, повторы и метрики.\n\nВсе ответы проверяются сервером. Фронтенд только отображает задание и отправляет ID выбранного варианта.",
+        "next": "Начать тесты"
+      }
+    },
+    "c-basic": {
+      "id": "c-basic",
+      "version": "1.0",
+      "data": {
+        "title": "Тест 1. Базовый выбор",
+        "type": "photo_single_choice",
+        "taskId": "psc-basic-001",
+        "prompt": "Какой силуэт юбки расширяется от талии к подолу?",
+        "photo": "@psc-main-1",
+        "photoAlt": "Фотография юбки для определения силуэта",
+        "photoCaption": "Основное изображение задания",
+        "options": [
+          {
+            "id": "a-line",
+            "label": "А-силуэт"
+          },
+          {
+            "id": "straight",
+            "label": "Прямой силуэт"
+          },
+          {
+            "id": "pencil",
+            "label": "Юбка-карандаш"
+          }
+        ],
+        "correctAnswer": "a-line",
+        "hint": "Сравни ширину изделия в верхней и нижней части.",
+        "explanation": "А-силуэт постепенно расширяется книзу.",
+        "wrongExplanation": "Прямой силуэт сохраняет примерно постоянную ширину, а юбка-карандаш сужается к подолу.",
+        "next": {
+          "label": "Следующее задание",
+          "requiresEvaluation": true
+        },
+        "photoAspect": "3 / 4",
+        "photoFit": "contain",
+        "optionImageAspect": "4 / 3",
+        "optionImageFit": "cover",
+        "submittingLabel": "Отправка…",
+        "submitLabel": "Проверить",
+        "confirmLabel": "Подтвердить выбор",
+        "retryLabel": "Повторить",
+        "correctLabel": "Верно",
+        "incorrectLabel": "Не совсем",
+        "showRetry": true
+      }
+    },
+    "c-image-options": {
+      "id": "c-image-options",
+      "version": "1.0",
+      "data": {
+        "title": "Тест 2. Варианты с изображениями",
+        "type": "photo_single_choice",
+        "taskId": "psc-image-options-002",
+        "prompt": "Выбери изображение юбки с прямым силуэтом.",
+        "photo": "@psc-main-2",
+        "photoAlt": "Образец юбки",
+        "options": [
+          {
+            "id": "img-a",
+            "label": "Вариант A",
+            "image": "@psc-opt-a"
+          },
+          {
+            "id": "img-b",
+            "label": "Вариант B",
+            "image": "@psc-opt-b"
+          },
+          {
+            "id": "img-c",
+            "label": "Вариант C",
+            "image": "@psc-opt-c"
+          }
+        ],
+        "correctAnswer": "img-b",
+        "hint": "Ищи почти параллельные боковые линии.",
+        "explanation": "У прямого силуэта ширина по длине меняется незначительно.",
+        "wrongExplanation": "Не ориентируйся только на цвет и позу: оцени контур изделия.",
+        "next": {
+          "label": "Следующее задание",
+          "requiresEvaluation": true
+        },
+        "photoAspect": "3 / 4",
+        "photoFit": "contain",
+        "optionImageAspect": "4 / 3",
+        "optionImageFit": "cover",
+        "submittingLabel": "Отправка…",
+        "submitLabel": "Проверить",
+        "confirmLabel": "Подтвердить выбор",
+        "retryLabel": "Повторить",
+        "correctLabel": "Верно",
+        "incorrectLabel": "Не совсем",
+        "showRetry": true
+      }
+    },
+    "c-confirm": {
+      "id": "c-confirm",
+      "version": "1.0",
+      "data": {
+        "title": "Тест 3. Подтверждение выбора",
+        "type": "photo_single_choice",
+        "taskId": "psc-confirm-003",
+        "prompt": "Какой силуэт заметно сужается к подолу?",
+        "photo": "@psc-main-3",
+        "photoAlt": "Фотография юбки",
+        "options": [
+          {
+            "id": "a-line",
+            "label": "А-силуэт"
+          },
+          {
+            "id": "straight",
+            "label": "Прямой силуэт"
+          },
+          {
+            "id": "pencil",
+            "label": "Юбка-карандаш"
+          }
+        ],
+        "correctAnswer": "pencil",
+        "hint": "Сравни ширину изделия у бёдер и у нижнего края.",
+        "explanation": "Юбка-карандаш обычно сужается книзу.",
+        "wrongExplanation": "А-силуэт расширяется книзу, прямой сохраняет близкую ширину.",
+        "next": {
+          "label": "Следующее задание",
+          "requiresEvaluation": true
+        },
+        "photoAspect": "3 / 4",
+        "photoFit": "contain",
+        "optionImageAspect": "4 / 3",
+        "optionImageFit": "cover",
+        "submittingLabel": "Отправка…",
+        "submitLabel": "Проверить",
+        "confirmLabel": "Подтвердить выбор",
+        "retryLabel": "Повторить",
+        "correctLabel": "Верно",
+        "incorrectLabel": "Не совсем",
+        "showRetry": true
+      }
+    },
+    "c-feedback": {
+      "id": "c-feedback",
+      "version": "1.0",
+      "data": {
+        "title": "Тест 4. Подсказки, обратная связь и лимит попыток",
+        "type": "photo_single_choice",
+        "taskId": "psc-feedback-004",
+        "prompt": "Какой признак указывает на А-силуэт?",
+        "photo": "@psc-main-4",
+        "photoAlt": "Фотография юбки",
+        "options": [
+          {
+            "id": "a",
+            "label": "Расширение к подолу",
+            "image": "@psc-opt-d"
+          },
+          {
+            "id": "b",
+            "label": "Параллельные боковые линии",
+            "image": "@psc-opt-e"
+          },
+          {
+            "id": "c",
+            "label": "Сужение к подолу",
+            "image": "@psc-opt-f"
+          }
+        ],
+        "correctAnswer": "a",
+        "hint": "Подсказка: проследи направление боковых линий от талии к подолу.",
+        "explanation": "Верно: А-силуэт расширяется к подолу.",
+        "wrongExplanation": "Попробуй ещё раз: у А-силуэта нижняя часть шире верхней.",
+        "next": {
+          "label": "Завершить тесты",
+          "requiresEvaluation": true
+        },
+        "photoAspect": "3 / 4",
+        "photoFit": "contain",
+        "optionImageAspect": "4 / 3",
+        "optionImageFit": "cover",
+        "submittingLabel": "Отправка…",
+        "submitLabel": "Проверить",
+        "confirmLabel": "Подтвердить выбор",
+        "retryLabel": "Повторить",
+        "correctLabel": "Верно",
+        "incorrectLabel": "Не совсем",
+        "showRetry": true
+      }
+    },
+    "c-summary": {
+      "id": "c-summary",
+      "version": "1.0",
+      "data": {
+        "title": "Тестовый курс завершён",
+        "body": "Проверь телеметрию и историю попыток. Отдельно проверь, что поведение менялось между заданиями согласно backend behavior.\n\nВ тестах 1–4 задействованы конфигурация элемента, course behavior и unit behavior.",
+        "done": "Завершить"
+      }
+    }
+  },
+  "exercises": {
+    "ex-basic": {
+      "id": "ex-basic",
+      "version": "1.0",
+      "type": "image_choice",
+      "operation": "identify_features",
+      "topic_id": "psc-lab",
+      "correctAnswer": "a-line"
+    },
+    "ex-image-options": {
+      "id": "ex-image-options",
+      "version": "1.0",
+      "type": "image_choice",
+      "operation": "identify_features",
+      "topic_id": "psc-lab",
+      "correctAnswer": "img-b"
+    },
+    "ex-confirm": {
+      "id": "ex-confirm",
+      "version": "1.0",
+      "type": "image_choice",
+      "operation": "identify_features",
+      "topic_id": "psc-lab",
+      "correctAnswer": "pencil"
+    },
+    "ex-feedback": {
+      "id": "ex-feedback",
+      "version": "1.0",
+      "type": "image_choice",
+      "operation": "identify_features",
+      "topic_id": "psc-lab",
+      "correctAnswer": "a"
+    }
+  },
+  "photo_slots": {
+    "psc-main-1": {
+      "role": "lesson",
+      "code": "001",
+      "score_by": "garment"
+    },
+    "psc-main-2": {
+      "role": "lesson",
+      "code": "004",
+      "score_by": "garment"
+    },
+    "psc-main-3": {
+      "role": "lesson",
+      "code": "007",
+      "score_by": "garment"
+    },
+    "psc-main-4": {
+      "role": "lesson",
+      "code": "010",
+      "score_by": "garment"
+    },
+    "psc-opt-a": {
+      "role": "lesson",
+      "code": "002",
+      "score_by": "garment"
+    },
+    "psc-opt-b": {
+      "role": "lesson",
+      "code": "003",
+      "score_by": "garment"
+    },
+    "psc-opt-c": {
+      "role": "lesson",
+      "code": "005",
+      "score_by": "garment"
+    },
+    "psc-opt-d": {
+      "role": "lesson",
+      "code": "006",
+      "score_by": "garment"
+    },
+    "psc-opt-e": {
+      "role": "lesson",
+      "code": "008",
+      "score_by": "garment"
+    },
+    "psc-opt-f": {
+      "role": "lesson",
+      "code": "009",
+      "score_by": "garment"
+    }
+  }
+}

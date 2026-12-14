@@ -1,0 +1,73 @@
+{
+  "_meta": {
+    "purpose": "Проверка ветвления учебного сценария"
+  },
+  "course": {
+    "id": "steps-branch-test",
+    "version": "1.0",
+    "title": "Проверка ветвления"
+  },
+  "steps": [
+    {
+      "id": "start",
+      "type": "welcome",
+      "screen": "scr-welcome",
+      "content": {
+        "title": "Начало",
+        "body": "Изучим признак, затем проверим понимание.",
+        "next": "Начать"
+      },
+      "next": "question"
+    },
+    {
+      "id": "question",
+      "type": "exercise",
+      "screen": "scr-exercise",
+      "content": {
+        "title": "Проверка",
+        "photo": "test-photo",
+        "question": "Какой вариант правильный?",
+"options": [
+  {"id": "a", "label": "Первый"},
+  {"id": "b", "label": "Второй"},
+  {"id": "c", "label": "Третий"}
+],
+"correctAnswer": "b",
+        "next": "Ответить"
+      },
+      "exercise": {
+        "id": "ex-branch-test",
+        "version": "1.0",
+        "type": "single_choice",
+        "operation": "identify",
+        "correctAnswer": "b"
+      },
+      "on_correct": "success",
+      "on_wrong": "retry"
+    },
+    {
+      "id": "retry",
+      "type": "topic",
+      "screen": "scr-topic",
+      "content": {
+        "title": "Разберём ещё раз",
+        "photo": "test-photo",
+        "body": "Сравни варианты и обрати внимание на отличительный признак.",
+        "back": "Назад",
+        "next": "Продолжить"
+      },
+      "next": "question"
+    },
+    {
+      "id": "success",
+      "type": "summary",
+      "screen": "scr-summary",
+      "content": {
+        "title": "Верно",
+        "body": "Правильный вариант определён.",
+        "done": "Завершить"
+      },
+      "next": null
+    }
+  ]
+}

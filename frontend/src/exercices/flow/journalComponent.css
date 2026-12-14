@@ -1,0 +1,253 @@
+.journal {
+  color: var(--lf-ink, #20202a);
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+.journal__header {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  align-items: flex-start;
+}
+.journal__eyebrow,
+.journal__kicker {
+  color: var(--lf-accent, #a56c88);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.journal__header h2 { margin: 6px 0; font-size: 23px; }
+.journal__header p {
+  margin: 0;
+  max-width: 620px;
+  color: var(--lf-muted, #777);
+  line-height: 1.5;
+}
+.journal__stats {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 5px;
+  white-space: nowrap;
+  color: var(--lf-muted, #777);
+  font-size: 12px;
+}
+.journal__stats strong {
+  color: var(--lf-ink, #20202a);
+  font-size: 18px;
+}
+
+.journal__panel {
+  border: 1px solid var(--lf-border, #e5e1e7);
+  border-radius: 16px;
+  padding: clamp(18px, 4vw, 32px);
+  background: var(--lf-card, #fff);
+}
+.journal__panel h3 { margin: 6px 0 18px; font-size: 20px; }
+.journal__hint {
+  color: var(--lf-muted, #777);
+  font-size: 13px;
+  line-height: 1.55;
+}
+
+.journal__button {
+  border: 0;
+  border-radius: 10px;
+  padding: 12px 18px;
+  color: #fff;
+  background: var(--lf-accent, #8b5877);
+  font-weight: 700;
+  cursor: pointer;
+}
+.journal__button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+.journal__button--ghost {
+  background: transparent;
+  color: var(--lf-muted, #777);
+  border: 1px solid var(--lf-border, #e5e1e7);
+}
+
+.journal__row {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 18px;
+}
+
+/* ── Список записей ───────────────────────────────────────────────────── */
+.journal__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.journal__list-item {
+  padding: 14px 16px;
+  border: 1px solid var(--lf-border, #e5e1e7);
+  border-radius: 12px;
+  background: var(--lf-soft, #f7f4f7);
+  cursor: pointer;
+  transition: border-color 0.15s;
+}
+.journal__list-item:hover {
+  border-color: var(--lf-accent, #a56c88);
+}
+.journal__list-meta {
+  display: flex;
+  justify-content: space-between;
+  font-size: 12px;
+  color: var(--lf-muted, #777);
+  margin-bottom: 6px;
+}
+.journal__list-importance {
+  font-weight: 600;
+  color: var(--lf-accent, #a56c88);
+}
+.journal__list-excerpt {
+  margin: 0 0 6px;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--lf-ink, #20202a);
+}
+.journal__list-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+/* ── Теги ─────────────────────────────────────────────────────────────── */
+.journal__tag {
+  display: inline-block;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--lf-card, #fff);
+  border: 1px solid var(--lf-border, #e5e1e7);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--lf-muted, #777);
+  cursor: pointer;
+}
+.journal__tag.is-active {
+  background: var(--lf-accent, #8b5877);
+  border-color: var(--lf-accent, #8b5877);
+  color: #fff;
+}
+.journal__tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+.journal__tag-input {
+  display: flex;
+  gap: 8px;
+  margin-top: 10px;
+}
+.journal__input {
+  flex: 1;
+  padding: 10px 14px;
+  border: 1px solid var(--lf-border, #e5e1e7);
+  border-radius: 8px;
+  background: var(--lf-soft, #f7f4f7);
+  color: var(--lf-ink, #20202a);
+  font-family: inherit;
+  font-size: 13px;
+  box-sizing: border-box;
+}
+.journal__input:focus {
+  outline: none;
+  border-color: var(--lf-accent, #a56c88);
+}
+
+/* ── Блок промпта в редакторе ─────────────────────────────────────────── */
+.journal__prompt-block {
+  margin-bottom: 22px;
+}
+.journal__textarea {
+  width: 100%;
+  margin-top: 8px;
+  padding: 14px 16px;
+  border: 1px solid var(--lf-border, #e5e1e7);
+  border-radius: 12px;
+  background: var(--lf-soft, #f7f4f7);
+  color: var(--lf-ink, #20202a);
+  font-family: inherit;
+  font-size: 14px;
+  line-height: 1.5;
+  resize: vertical;
+  box-sizing: border-box;
+}
+.journal__textarea:focus {
+  outline: none;
+  border-color: var(--lf-accent, #a56c88);
+}
+.journal__prompt-meta {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 6px;
+  font-size: 12px;
+  color: var(--lf-muted, #777);
+}
+.journal__warn {
+  color: #b45a3c;
+  font-size: 12px;
+  margin-top: 8px;
+}
+
+/* ── Шкала важности ───────────────────────────────────────────────────── */
+.journal__scale {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+.journal__scale-btn {
+  flex: 1 1 48px;
+  min-width: 48px;
+  padding: 14px 8px;
+  border: 1px solid var(--lf-border, #e5e1e7);
+  border-radius: 10px;
+  background: var(--lf-soft, #f7f4f7);
+  color: var(--lf-ink, #20202a);
+  font-size: 18px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: border-color 0.15s, background 0.15s;
+}
+.journal__scale-btn:hover {
+  border-color: var(--lf-accent, #a56c88);
+}
+.journal__scale-btn.is-active {
+  border-color: var(--lf-accent, #a56c88);
+  background: var(--lf-accent, #8b5877);
+  color: #fff;
+}
+
+/* ── Просмотр прошлой записи ──────────────────────────────────────────── */
+.journal__view-block {
+  margin-bottom: 18px;
+  padding-bottom: 14px;
+  border-bottom: 1px dashed var(--lf-border, #e5e1e7);
+}
+.journal__view-block:last-child {
+  border-bottom: 0;
+}
+.journal__view-answer {
+  margin: 8px 0 0;
+  font-size: 15px;
+  line-height: 1.6;
+  white-space: pre-wrap;
+}
+.journal__view-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 12px 0;
+}

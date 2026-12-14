@@ -1,0 +1,438 @@
+package governance
+
+import (
+	"context"
+	"crypto/sha256"
+	"database/sql"
+	"encoding/hex"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"strings"
+	"time"
+)
+
+var ErrGraphNotFound = errors.New("governance graph not found")
+var ErrProcessNotFound = errors.New("governance process not found")
+
+type GraphStore struct {
+	DB       *sql.DB
+	Registry *Registry
+	Commands *CommandRegistry
+}
+
+func NewGraphStore(db *sql.DB) *GraphStore {
+	return &GraphStore{DB: db, Registry: DefaultRegistry(), Commands: DefaultCommands()}
+}
+
+type Process struct {
+	ID                  string         `json:"id"`
+	GraphType           GraphType      `json:"graph_type"`
+	GraphID             string         `json:"graph_id"`
+	GraphVersion        int            `json:"graph_version"`
+	OrganizationGraphID string         `json:"organization_graph_id,omitempty"`
+	OrganizationVersion int            `json:"organization_version,omitempty"`
+	PolicyGraphID       string         `json:"policy_graph_id,omitempty"`
+	PolicyVersion       int            `json:"policy_version,omitempty"`
+	CurrentNode         string         `json:"current_node"`
+	Status              string         `json:"status"`
+	Context             map[string]any `json:"context"`
+	CreatedBy           string         `json:"created_by"`
+	CreatedAt           time.Time      `json:"created_at"`
+	UpdatedAt           time.Time      `json:"updated_at"`
+}
+
+func (s *GraphStore) SaveDraft(ctx context.Context, doc Document, actor string) error {
+	if s == nil || s.DB == nil {
+		return fmt.Errorf("governance database is not configured")
+	}
+	if err := ValidateDocument(doc, s.Registry, s.Commands); err != nil {
+		return err
+	}
+	if actor == "" {
+		actor = "local-user"
+	}
+	definition, err := json.Marshal(doc)
+	if err != nil {
+		return err
+	}
+	sum := sha256.Sum256(definition)
+	tx, err := s.DB.BeginTx(ctx, nil)
+	if err != nil {
+		return err
+	}
+	defer tx.Rollback()
+	_, err = tx.ExecContext(ctx, `INSERT INTO public.governance_graph_definitions(graph_type,graph_id,version,contract_version,status,definition,checksum,created_by) VALUES($1,$2,$3,$4,'draft',$5::jsonb,$6,$7)`, doc.GraphType, doc.ID, doc.Version, doc.ContractVersion, string(definition), hex.EncodeToString(sum[:]), actor)
+	if err != nil {
+		return fmt.Errorf("save governance graph draft: %w", err)
+	}
+	if _, err = tx.ExecContext(ctx, `INSERT INTO public.governance_graph_events(graph_type,graph_id,graph_version,event_type,actor_id,payload) VALUES($1,$2,$3,'graph_draft_created',$4,jsonb_build_object('checksum',$5::text))`, doc.GraphType, doc.ID, doc.Version, actor, hex.EncodeToString(sum[:])); err != nil {
+		return err
+	}
+	return tx.Commit()
+}
+
+func (s *GraphStore) Publish(ctx context.Context, kind GraphType, id string, version int, actor string) error {
+	if s == nil || s.DB == nil {
+		return fmt.Errorf("governance database is not configured")
+	}
+	if actor == "" {
+		actor = "local-user"
+	}
+	tx, err := s.DB.BeginTx(ctx, nil)
+	if err != nil {
+		return err
+	}
+	defer tx.Rollback()
+	var status string
+	var definition []byte
+	err = tx.QueryRowContext(ctx, `SELECT status,definition FROM public.governance_graph_definitions WHERE graph_type=$1 AND graph_id=$2 AND version=$3 FOR UPDATE`, kind, id, version).Scan(&status, &definition)
+	if errors.Is(err, sql.ErrNoRows) {
+		return ErrGraphNotFound
+	}
+	if err != nil {
+		return err
+	}
+	if status == "published" {
+		return tx.Commit()
+	}
+	if status != "draft" {
+		return fmt.Errorf("graph status %q cannot be published", status)
+	}
+	var doc Document
+	if err = json.Unmarshal(definition, &doc); err != nil {
+		return err
+	}
+	if err = ValidateDocument(doc, s.Registry, s.Commands); err != nil {
+		return fmt.Errorf("publish validation: %w", err)
+	}
+	if _, err = tx.ExecContext(ctx, `UPDATE public.governance_graph_definitions SET status='published',published_at=now(),published_by=$4 WHERE graph_type=$1 AND graph_id=$2 AND version=$3`, kind, id, version, actor); err != nil {
+		return err
+	}
+	if _, err = tx.ExecContext(ctx, `INSERT INTO public.governance_graph_events(graph_type,graph_id,graph_version,event_type,actor_id,payload) VALUES($1,$2,$3,'graph_published',$4,'{}'::jsonb)`, kind, id, version, actor); err != nil {
+		return err
+	}
+	return tx.Commit()
+}
+
+// EnsurePublished atomically creates and publishes a graph version, or verifies
+// that an existing version has exactly the same canonical document checksum.
+// It is safe to call concurrently from multiple bootstrap processes.
+func (s *GraphStore) EnsurePublished(ctx context.Context, doc Document, actor string) (string, error) {
+	if s == nil || s.DB == nil {
+		return "", fmt.Errorf("governance database is not configured")
+	}
+	if err := ValidateDocument(doc, s.Registry, s.Commands); err != nil {
+		return "", err
+	}
+	if actor == "" {
+		actor = "governance-bootstrap"
+	}
+	definition, err := json.Marshal(doc)
+	if err != nil {
+		return "", err
+	}
+	sum := sha256.Sum256(definition)
+	checksum := hex.EncodeToString(sum[:])
+
+	tx, err := s.DB.BeginTx(ctx, nil)
+	if err != nil {
+		return "", err
+	}
+	defer tx.Rollback()
+
+	// Serialize bootstrap attempts for this exact graph version. The database
+	// uniqueness constraint remains the final integrity guard.
+	lockKey := fmt.Sprintf("%s:%s:%d", doc.GraphType, doc.ID, doc.Version)
+	var lockResult string
+	if err = tx.QueryRowContext(ctx, `SELECT pg_advisory_xact_lock(hashtextextended($1, 0))`, lockKey).Scan(&lockResult); err != nil {
+		return "", fmt.Errorf("lock governance graph version: %w", err)
+	}
+
+	var status, storedChecksum string
+	err = tx.QueryRowContext(ctx, `
+		SELECT status, checksum
+		FROM public.governance_graph_definitions
+		WHERE graph_type=$1 AND graph_id=$2 AND version=$3
+		FOR UPDATE`,
+		doc.GraphType, doc.ID, doc.Version,
+	).Scan(&status, &storedChecksum)
+
+	result := "created_and_published"
+	if errors.Is(err, sql.ErrNoRows) {
+		_, err = tx.ExecContext(ctx, `
+			INSERT INTO public.governance_graph_definitions
+				(graph_type,graph_id,version,contract_version,status,definition,checksum,created_by)
+			VALUES ($1,$2,$3,$4,'draft',$5::jsonb,$6,$7)`,
+			doc.GraphType, doc.ID, doc.Version, doc.ContractVersion, string(definition), checksum, actor,
+		)
+		if err != nil {
+			return "", fmt.Errorf("insert governance graph draft: %w", err)
+		}
+		if _, err = tx.ExecContext(ctx, `
+			INSERT INTO public.governance_graph_events
+				(graph_type,graph_id,graph_version,event_type,actor_id,payload)
+			VALUES ($1,$2,$3,'graph_draft_created',$4,jsonb_build_object('checksum',$5::text))`,
+			doc.GraphType, doc.ID, doc.Version, actor, checksum,
+		); err != nil {
+			return "", fmt.Errorf("record governance graph draft: %w", err)
+		}
+		status = "draft"
+	} else if err != nil {
+		return "", fmt.Errorf("read existing governance graph: %w", err)
+	} else {
+		if strings.TrimSpace(storedChecksum) != checksum {
+			return "", fmt.Errorf("governance graph %s/%s v%d already exists with different content (status=%s); refusing to overwrite",
+				doc.GraphType, doc.ID, doc.Version, status)
+		}
+		if status == "published" {
+			if err := tx.Commit(); err != nil {
+				return "", err
+			}
+			return "already_published", nil
+		}
+		if status != "draft" {
+			return "", fmt.Errorf("governance graph %s/%s v%d has status %q; refusing to publish",
+				doc.GraphType, doc.ID, doc.Version, status)
+		}
+		result = "published_existing_draft"
+	}
+
+	if status != "draft" {
+		return "", fmt.Errorf("unexpected governance graph status %q", status)
+	}
+	if _, err = tx.ExecContext(ctx, `
+		UPDATE public.governance_graph_definitions
+		SET status='published', published_at=now(), published_by=$4
+		WHERE graph_type=$1 AND graph_id=$2 AND version=$3`,
+		doc.GraphType, doc.ID, doc.Version, actor,
+	); err != nil {
+		return "", fmt.Errorf("publish governance graph: %w", err)
+	}
+	if _, err = tx.ExecContext(ctx, `
+		INSERT INTO public.governance_graph_events
+			(graph_type,graph_id,graph_version,event_type,actor_id,payload)
+		VALUES ($1,$2,$3,'graph_published',$4,'{}'::jsonb)`,
+		doc.GraphType, doc.ID, doc.Version, actor,
+	); err != nil {
+		return "", fmt.Errorf("record governance graph publication: %w", err)
+	}
+	if err := tx.Commit(); err != nil {
+		return "", err
+	}
+	return result, nil
+}
+
+func (s *GraphStore) Get(ctx context.Context, kind GraphType, id string, version int) (Document, string, error) {
+	if s == nil || s.DB == nil {
+		return Document{}, "", fmt.Errorf("governance database is not configured")
+	}
+	var raw []byte
+	var status string
+	err := s.DB.QueryRowContext(ctx, `SELECT definition,status FROM public.governance_graph_definitions WHERE graph_type=$1 AND graph_id=$2 AND version=$3`, kind, id, version).Scan(&raw, &status)
+	if errors.Is(err, sql.ErrNoRows) {
+		return Document{}, "", ErrGraphNotFound
+	}
+	if err != nil {
+		return Document{}, "", err
+	}
+	var doc Document
+	if err = json.Unmarshal(raw, &doc); err != nil {
+		return Document{}, "", err
+	}
+	if err = ValidateDocument(doc, s.Registry, s.Commands); err != nil {
+		return Document{}, "", fmt.Errorf("stored governance graph is invalid: %w", err)
+	}
+	return doc, status, nil
+}
+
+func (s *GraphStore) StartProcess(ctx context.Context, kind GraphType, id string, version int, principal Principal, policy PolicyGraph, policyAttributes, processContext map[string]any) (Process, error) {
+	if s == nil || s.DB == nil {
+		return Process{}, fmt.Errorf("governance database is not configured")
+	}
+	if kind != GraphWorkflow {
+		return Process{}, fmt.Errorf("only workflow graphs can start processes")
+	}
+	if principal.ID == "" || (principal.Role == "" && principal.Authority != "superuser") {
+		return Process{}, fmt.Errorf("trusted principal identity and role are required")
+	}
+	actor := principal.ID
+	startCommand, ok := s.Commands.Lookup("workflow.start")
+	if !ok || startCommand.ExecutionState != "runtime_control" {
+		return Process{}, fmt.Errorf("workflow.start is not enabled for process control")
+	}
+	decision := (PolicyEngine{}).Evaluate(policy, principal, "workflow.start", "workflow."+id, policyAttributes)
+	if !decision.Allowed {
+		return Process{}, fmt.Errorf("workflow start denied: %s", decision.Reason)
+	}
+	if processContext == nil {
+		processContext = map[string]any{}
+	}
+	tx, err := s.DB.BeginTx(ctx, nil)
+	if err != nil {
+		return Process{}, err
+	}
+	defer tx.Rollback()
+	var raw []byte
+	err = tx.QueryRowContext(ctx, `SELECT definition FROM public.governance_graph_definitions WHERE graph_type=$1 AND graph_id=$2 AND version=$3 AND status='published'`, kind, id, version).Scan(&raw)
+	if errors.Is(err, sql.ErrNoRows) {
+		return Process{}, ErrGraphNotFound
+	}
+	if err != nil {
+		return Process{}, err
+	}
+	var doc Document
+	if err = json.Unmarshal(raw, &doc); err != nil {
+		return Process{}, err
+	}
+	if err = ValidateDocument(doc, s.Registry, s.Commands); err != nil {
+		return Process{}, err
+	}
+	var graph WorkflowGraph
+	if err = json.Unmarshal(doc.Definition, &graph); err != nil {
+		return Process{}, err
+	}
+	ctxJSON, err := json.Marshal(processContext)
+	if err != nil {
+		return Process{}, err
+	}
+	var p Process
+	err = tx.QueryRowContext(ctx, `INSERT INTO public.governance_process_instances(graph_type,graph_id,graph_version,current_node,status,context,created_by) VALUES($1,$2,$3,$4,'running',$5::jsonb,$6) RETURNING id::text,created_at,updated_at`, kind, id, version, graph.Entry, string(ctxJSON), actor).Scan(&p.ID, &p.CreatedAt, &p.UpdatedAt)
+	if err != nil {
+		return Process{}, err
+	}
+	p.GraphType = kind
+	p.GraphID = id
+	p.GraphVersion = version
+	p.CurrentNode = graph.Entry
+	p.Status = "running"
+	p.Context = processContext
+	p.CreatedBy = actor
+	if _, err = tx.ExecContext(ctx, `INSERT INTO public.governance_process_events(process_id,event_type,actor_id,to_node,metadata) VALUES($1::uuid,'process_started',$2,$3,$4::jsonb)`, p.ID, actor, p.CurrentNode, string(ctxJSON)); err != nil {
+		return Process{}, err
+	}
+	if err = tx.Commit(); err != nil {
+		return Process{}, err
+	}
+	return p, nil
+}
+
+func (s *GraphStore) AdvanceProcess(ctx context.Context, processID, command string, principal Principal, policy PolicyGraph, resource string, attributes, contextPatch map[string]any) (Process, error) {
+	if s == nil || s.DB == nil {
+		return Process{}, fmt.Errorf("governance database is not configured")
+	}
+	if principal.ID == "" || (principal.Role == "" && principal.Authority != "superuser") {
+		return Process{}, fmt.Errorf("trusted principal identity and role are required")
+	}
+	actor := principal.ID
+	commandDescriptor, commandRegistered := s.Commands.Lookup(command)
+	if !commandRegistered {
+		return Process{}, fmt.Errorf("command %q is not registered", command)
+	}
+	if commandDescriptor.ExecutionState != "runtime_control" {
+		return Process{}, fmt.Errorf("command %q is contract-only; its executor is not implemented", command)
+	}
+	if resource == "" {
+		return Process{}, fmt.Errorf("resource is required for policy evaluation")
+	}
+	decision := (PolicyEngine{}).Evaluate(policy, principal, command, resource, attributes)
+	if !decision.Allowed {
+		return Process{}, fmt.Errorf("workflow transition denied: %s", decision.Reason)
+	}
+	if contextPatch == nil {
+		contextPatch = map[string]any{}
+	}
+	tx, err := s.DB.BeginTx(ctx, nil)
+	if err != nil {
+		return Process{}, err
+	}
+	defer tx.Rollback()
+	var p Process
+	var ctxRaw []byte
+	err = tx.QueryRowContext(ctx, `SELECT id::text,graph_type,graph_id,graph_version,COALESCE(organization_graph_id,''),COALESCE(organization_version,0),COALESCE(policy_graph_id,''),COALESCE(policy_version,0),current_node,status,context,created_by,created_at,updated_at FROM public.governance_process_instances WHERE id=$1::uuid FOR UPDATE`, processID).Scan(&p.ID, &p.GraphType, &p.GraphID, &p.GraphVersion, &p.OrganizationGraphID, &p.OrganizationVersion, &p.PolicyGraphID, &p.PolicyVersion, &p.CurrentNode, &p.Status, &ctxRaw, &p.CreatedBy, &p.CreatedAt, &p.UpdatedAt)
+	if errors.Is(err, sql.ErrNoRows) {
+		return Process{}, ErrProcessNotFound
+	}
+	if err != nil {
+		return Process{}, err
+	}
+	if p.Status != "running" {
+		return Process{}, fmt.Errorf("process is %s", p.Status)
+	}
+	if err = json.Unmarshal(ctxRaw, &p.Context); err != nil {
+		return Process{}, err
+	}
+	if p.Context == nil {
+		p.Context = map[string]any{}
+	}
+	for k, v := range contextPatch {
+		p.Context[k] = v
+	}
+	var raw []byte
+	err = tx.QueryRowContext(ctx, `SELECT definition FROM public.governance_graph_definitions WHERE graph_type=$1 AND graph_id=$2 AND version=$3`, p.GraphType, p.GraphID, p.GraphVersion).Scan(&raw)
+	if err != nil {
+		return Process{}, err
+	}
+	var doc Document
+	if err = json.Unmarshal(raw, &doc); err != nil {
+		return Process{}, err
+	}
+	if err = ValidateDocument(doc, s.Registry, s.Commands); err != nil {
+		return Process{}, err
+	}
+	var graph WorkflowGraph
+	if err = json.Unmarshal(doc.Definition, &graph); err != nil {
+		return Process{}, err
+	}
+	transition, err := NewWorkflowRuntime(s.Commands).Resolve(graph, p.CurrentNode, command, p.Context)
+	if err != nil {
+		return Process{}, err
+	}
+	from := p.CurrentNode
+	p.CurrentNode = transition.To
+	for _, node := range graph.Nodes {
+		if node.ID == p.CurrentNode && node.Kind == "terminal" {
+			p.Status = "completed"
+			break
+		}
+	}
+	ctxJSON, err := json.Marshal(p.Context)
+	if err != nil {
+		return Process{}, err
+	}
+	if _, err = tx.ExecContext(ctx, `UPDATE public.governance_process_instances SET current_node=$2,status=$3,context=$4::jsonb,updated_at=now() WHERE id=$1::uuid`, p.ID, p.CurrentNode, p.Status, string(ctxJSON)); err != nil {
+		return Process{}, err
+	}
+	if _, err = tx.ExecContext(ctx, `INSERT INTO public.governance_process_events(process_id,event_type,actor_id,from_node,to_node,command,metadata) VALUES($1::uuid,'transition_resolved',$2,$3,$4,$5,$6::jsonb)`, p.ID, actor, from, p.CurrentNode, command, string(ctxJSON)); err != nil {
+		return Process{}, err
+	}
+	if p.Status == "completed" {
+		if _, err = tx.ExecContext(ctx, `INSERT INTO public.governance_process_events(process_id,event_type,actor_id,from_node,to_node,command,metadata) VALUES($1::uuid,'process_completed',$2,$3,$4,$5,'{}'::jsonb)`, p.ID, actor, from, p.CurrentNode, command); err != nil {
+			return Process{}, err
+		}
+	}
+	p.UpdatedAt = time.Now().UTC()
+	if err = tx.Commit(); err != nil {
+		return Process{}, err
+	}
+	return p, nil
+}
+
+func (s *GraphStore) GetProcess(ctx context.Context, id string) (Process, error) {
+	if s == nil || s.DB == nil {
+		return Process{}, fmt.Errorf("governance database is not configured")
+	}
+	var p Process
+	var raw []byte
+	err := s.DB.QueryRowContext(ctx, `SELECT id::text,graph_type,graph_id,graph_version,COALESCE(organization_graph_id,''),COALESCE(organization_version,0),COALESCE(policy_graph_id,''),COALESCE(policy_version,0),current_node,status,context,created_by,created_at,updated_at FROM public.governance_process_instances WHERE id=$1::uuid`, id).Scan(&p.ID, &p.GraphType, &p.GraphID, &p.GraphVersion, &p.OrganizationGraphID, &p.OrganizationVersion, &p.PolicyGraphID, &p.PolicyVersion, &p.CurrentNode, &p.Status, &raw, &p.CreatedBy, &p.CreatedAt, &p.UpdatedAt)
+	if errors.Is(err, sql.ErrNoRows) {
+		return Process{}, ErrProcessNotFound
+	}
+	if err != nil {
+		return Process{}, err
+	}
+	if err = json.Unmarshal(raw, &p.Context); err != nil {
+		return Process{}, err
+	}
+	return p, nil
+}

@@ -1,0 +1,282 @@
+[
+  {
+    "slug": "visual-flash",
+    "format": "visual_flash",
+    "category": "photo",
+    "title": "Визуальный Flash-тренажёр",
+    "course_support": "adapter_required"
+  },
+  {
+    "slug": "hotspot",
+    "format": "hotspot",
+    "category": "photo",
+    "title": "Hotspot — точка на фото",
+    "course_support": "course_native"
+  },
+  {
+    "slug": "color-palette-quiz",
+    "format": "color_palette_quiz",
+    "category": "photo",
+    "title": "Цветовая палитра",
+    "course_support": "adapter_required"
+  },
+  {
+    "slug": "capsule-builder",
+    "format": "capsule_builder",
+    "category": "photo",
+    "title": "Сборка капсулы",
+    "course_support": "adapter_required"
+  },
+  {
+    "slug": "layering-builder",
+    "format": "layering_builder",
+    "category": "photo",
+    "title": "Многослойность",
+    "course_support": "adapter_required"
+  },
+  {
+    "slug": "moodboard",
+    "format": "moodboard",
+    "category": "photo",
+    "title": "Мудборд",
+    "course_support": "adapter_required"
+  },
+  {
+    "slug": "swipe-review",
+    "format": "swipe_review",
+    "category": "photo",
+    "title": "Свайп-обзор",
+    "course_support": "adapter_required"
+  },
+  {
+    "slug": "texture-zoom",
+    "format": "texture_zoom",
+    "category": "photo",
+    "title": "Фактура ткани",
+    "course_support": "adapter_required"
+  },
+  {
+    "slug": "timeline",
+    "format": "timeline",
+    "category": "photo",
+    "title": "Таймлайн моды",
+    "course_support": "adapter_required"
+  },
+  {
+    "slug": "trend-compare",
+    "format": "trend_compare",
+    "category": "photo",
+    "title": "Сравнение трендов",
+    "course_support": "adapter_required"
+  },
+  {
+    "slug": "visual-match",
+    "format": "visual_match",
+    "category": "photo",
+    "title": "Визуальное соответствие",
+    "course_support": "adapter_required"
+  },
+  {
+    "slug": "bug-hunter",
+    "format": "bug_hunter",
+    "category": "text",
+    "title": "Охота за ошибками",
+    "course_support": "adapter_required"
+  },
+  {
+    "slug": "categorization",
+    "format": "categorization",
+    "category": "text",
+    "title": "Категоризация",
+    "course_support": "adapter_required"
+  },
+  {
+    "slug": "fill-blank",
+    "format": "fill_blank",
+    "category": "text",
+    "title": "Заполните пропуск",
+    "course_support": "adapter_required"
+  },
+  {
+    "slug": "multi-select",
+    "format": "multi_select",
+    "category": "text",
+    "title": "Множественный выбор",
+    "course_support": "adapter_required"
+  },
+  {
+    "slug": "single-choice",
+    "format": "single_choice",
+    "category": "text",
+    "title": "Одиночный выбор",
+    "course_support": "course_native"
+  },
+  {
+    "slug": "step-ordering",
+    "format": "step_ordering",
+    "category": "text",
+    "title": "Порядок шагов",
+    "course_support": "adapter_required"
+  },
+  {
+    "slug": "test-quiz",
+    "format": "test_quiz",
+    "category": "text",
+    "title": "Тест",
+    "course_support": "adapter_required"
+  },
+  {
+    "slug": "photo-single-choice",
+    "format": "photo_single_choice",
+    "category": "photo",
+    "title": "Выбор по фото",
+    "course_support": "adapter_required"
+  },
+  {
+    "slug": "photo-fill-blank",
+    "format": "photo_fill_blank",
+    "category": "text",
+    "title": "Заполни пропуск по фото",
+    "course_support": "adapter_required"
+  },
+  {
+    "slug": "photo-true-false",
+    "format": "photo_true_false",
+    "category": "photo",
+    "title": "Верно / Неверно",
+    "course_support": "adapter_required"
+  },
+  {
+    "slug": "photo-match",
+    "format": "photo_match",
+    "category": "photo",
+    "title": "Сопоставление фото",
+    "course_support": "adapter_required"
+  },
+  {
+    "slug": "photo-describe",
+    "format": "photo_describe",
+    "category": "photo",
+    "title": "Опиши образ",
+    "course_support": "adapter_required"
+  },
+  {
+    "slug": "photo-flashcards",
+    "format": "photo_flashcards",
+    "category": "photo",
+    "title": "Флешкарты",
+    "course_support": "adapter_required"
+  },
+  {
+    "slug": "cinematic-caption",
+    "format": "cinematic_caption",
+    "category": "photo",
+    "title": "Кинематографический капшен (SisFlow)",
+    "course_support": "adapter_required"
+  },
+  {
+    "slug": "color-lock-module",
+    "format": "color_lock_module",
+    "category": "flow",
+    "title": "Color Lock — цветовой импринтинг",
+    "course_support": "adapter_required"
+  },
+  {
+    "slug": "affirmation-loop",
+    "format": "affirmation_loop",
+    "category": "flow",
+    "title": "Аффирмационный цикл",
+    "course_support": "standalone_only"
+  },
+  {
+    "slug": "daily-quest-dashboard",
+    "format": "daily_quest_dashboard",
+    "category": "flow",
+    "title": "Дневные квесты",
+    "course_support": "standalone_only"
+  },
+  {
+    "slug": "reflection-diary",
+    "format": "reflection_diary",
+    "category": "flow",
+    "title": "Дневник рефлексии",
+    "course_support": "standalone_only"
+  },
+  {
+    "slug": "mood-tracker",
+    "format": "mood_tracker",
+    "category": "flow",
+    "title": "Трекер настроения",
+    "course_support": "standalone_only"
+  },
+  {
+    "slug": "journal",
+    "format": "journal",
+    "category": "flow",
+    "title": "Структурированный дневник",
+    "course_support": "standalone_only"
+  },
+  {
+    "slug": "achievements",
+    "format": "achievement_system",
+    "category": "flow",
+    "title": "Достижения",
+    "course_support": "standalone_only"
+  },
+  {
+    "slug": "audio-trainer",
+    "format": "audio_trainer",
+    "category": "flow",
+    "title": "Вокальный тренажёр",
+    "course_support": "standalone_only"
+  },
+  {
+    "slug": "mirror-mode",
+    "format": "mirror_mode",
+    "category": "flow",
+    "title": "Зеркальный режим",
+    "course_support": "standalone_only"
+  },
+  {
+    "slug": "pose-analyzer",
+    "format": "pose_analyzer",
+    "category": "flow",
+    "title": "Анализатор позы",
+    "course_support": "standalone_only"
+  },
+  {
+    "slug": "routine-scheduler",
+    "format": "routine_scheduler",
+    "category": "flow",
+    "title": "Планировщик рутины",
+    "course_support": "standalone_only"
+  },
+  {
+    "slug": "coach-channel",
+    "format": "coach_channel",
+    "category": "flow",
+    "title": "Coach-канал",
+    "course_support": "standalone_only"
+  },
+  {
+    "slug": "hypnosis-player",
+    "format": "hypnosis_player",
+    "category": "flow",
+    "title": "Гипно-индукция",
+    "course_support": "standalone_only"
+  },
+  {
+    "slug": "voice-library",
+    "format": "voice_library",
+    "category": "flow",
+    "title": "Библиотека голосов",
+    "course_support": "standalone_only"
+  },
+  {
+    "slug": "regression-detector",
+    "format": "regression_detector",
+    "category": "flow",
+    "title": "Детектор откатов",
+    "course_support": "standalone_only"
+  }
+]

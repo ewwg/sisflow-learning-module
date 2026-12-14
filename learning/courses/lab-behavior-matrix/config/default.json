@@ -1,0 +1,1442 @@
+{
+  "course": {
+    "id": "lab-behavior-matrix",
+    "version": "1.0.0",
+    "title": "Лаборатория поведения: матрица типов",
+    "description": "Один экземпляр каждого типа упражнения с одинаковыми условиями адаптации.",
+    "entry": "lab-welcome",
+    "behavior": {
+      "mode": "practice",
+      "allowHint": true,
+      "allowSkip": false,
+      "showBasis": true,
+      "showWhyWrong": true,
+      "successMessage": "Верно."
+    },
+    "units": [
+      {
+        "id": "lab-welcome",
+        "type": "welcome",
+        "title": "Введение",
+        "screen": "lab-scr-welcome",
+        "content": "lab-c-welcome",
+        "next": "lab-topic"
+      },
+      {
+        "id": "lab-topic",
+        "type": "topic",
+        "title": "Устройство курса",
+        "screen": "lab-scr-topic",
+        "content": "lab-c-topic",
+        "next": "lab-single"
+      },
+      {
+        "id": "lab-single",
+        "type": "exercise",
+        "title": "1. Single choice",
+        "screen": "lab-scr-single",
+        "content": "lab-c-single",
+        "next": "lab-multi",
+        "exercise": "lab-ex-single"
+      },
+      {
+        "id": "lab-multi",
+        "type": "exercise",
+        "title": "2. Multi choice",
+        "screen": "lab-scr-multi",
+        "content": "lab-c-multi",
+        "next": "lab-tf",
+        "exercise": "lab-ex-multi"
+      },
+      {
+        "id": "lab-tf",
+        "type": "exercise",
+        "title": "3. True / False",
+        "screen": "lab-scr-tf",
+        "content": "lab-c-tf",
+        "next": "lab-ti",
+        "exercise": "lab-ex-tf"
+      },
+      {
+        "id": "lab-ti",
+        "type": "exercise",
+        "title": "4. Text input",
+        "screen": "lab-scr-ti",
+        "content": "lab-c-ti",
+        "next": "lab-order",
+        "exercise": "lab-ex-ti"
+      },
+      {
+        "id": "lab-order",
+        "type": "exercise",
+        "title": "5. Ordering",
+        "screen": "lab-scr-ordering",
+        "content": "lab-c-ordering",
+        "next": "lab-match",
+        "exercise": "lab-ex-ordering"
+      },
+      {
+        "id": "lab-match",
+        "type": "exercise",
+        "title": "6. Matching",
+        "screen": "lab-scr-matching",
+        "content": "lab-c-matching",
+        "next": "lab-image",
+        "exercise": "lab-ex-matching"
+      },
+      {
+        "id": "lab-image",
+        "type": "exercise",
+        "title": "7. Image choice",
+        "screen": "lab-scr-image",
+        "content": "lab-c-image",
+        "next": "lab-hotspot",
+        "exercise": "lab-ex-image"
+      },
+      {
+        "id": "lab-hotspot",
+        "type": "exercise",
+        "title": "8. Image hotspot",
+        "screen": "lab-scr-hotspot",
+        "content": "lab-c-hotspot",
+        "next": "lab-photo",
+        "exercise": "lab-ex-hotspot"
+      },
+      {
+        "id": "lab-photo",
+        "type": "exercise",
+        "title": "9. Фото + один вариант",
+        "screen": "lab-scr-photo",
+        "content": "lab-c-photo",
+        "next": "lab-summary",
+        "exercise": "lab-ex-photo"
+      },
+      {
+        "id": "lab-summary",
+        "type": "summary",
+        "title": "Итог",
+        "screen": "lab-scr-summary",
+        "content": "lab-c-summary",
+        "next": null
+      }
+    ]
+  },
+  "screens": {
+    "lab-scr-welcome": {
+      "id": "lab-scr-welcome",
+      "version": "1.0",
+      "layout": {
+        "type": "stack",
+        "direction": "column",
+        "gap": "18px"
+      },
+      "elements": [
+        {
+          "id": "title",
+          "type": "heading",
+          "props": {
+            "level": 1
+          }
+        },
+        {
+          "id": "body",
+          "type": "text"
+        },
+        {
+          "id": "next",
+          "type": "button",
+          "props": {
+            "variant": "primary"
+          }
+        }
+      ],
+      "bindings": [
+        {
+          "element": "title",
+          "property": "data",
+          "source": "data.title",
+          "required": true
+        },
+        {
+          "element": "body",
+          "property": "data",
+          "source": "data.body",
+          "required": true
+        },
+        {
+          "element": "next",
+          "property": "data",
+          "source": "data.next",
+          "required": true
+        }
+      ]
+    },
+    "lab-scr-topic": {
+      "id": "lab-scr-topic",
+      "version": "1.0",
+      "layout": {
+        "type": "stack",
+        "direction": "column",
+        "gap": "18px"
+      },
+      "elements": [
+        {
+          "id": "title",
+          "type": "heading",
+          "props": {
+            "level": 1
+          }
+        },
+        {
+          "id": "body",
+          "type": "text"
+        },
+        {
+          "id": "next",
+          "type": "button",
+          "props": {
+            "variant": "primary"
+          }
+        }
+      ],
+      "bindings": [
+        {
+          "element": "title",
+          "property": "data",
+          "source": "data.title",
+          "required": true
+        },
+        {
+          "element": "body",
+          "property": "data",
+          "source": "data.body",
+          "required": true
+        },
+        {
+          "element": "next",
+          "property": "data",
+          "source": "data.next",
+          "required": true
+        }
+      ]
+    },
+    "lab-scr-single": {
+      "id": "lab-scr-single",
+      "version": "1.0",
+      "layout": {
+        "type": "stack",
+        "direction": "column",
+        "gap": "18px"
+      },
+      "elements": [
+        {
+          "id": "title",
+          "type": "heading",
+          "props": {
+            "level": 2
+          }
+        },
+        {
+          "id": "task",
+          "type": "single_choice"
+        },
+        {
+          "id": "next",
+          "type": "button",
+          "props": {
+            "variant": "primary"
+          }
+        }
+      ],
+      "bindings": [
+        {
+          "element": "title",
+          "property": "data",
+          "source": "data.title",
+          "required": true
+        },
+        {
+          "element": "task",
+          "property": "data",
+          "source": "data",
+          "required": true
+        },
+        {
+          "element": "next",
+          "property": "data",
+          "source": "data.next",
+          "required": true
+        }
+      ]
+    },
+    "lab-scr-multi": {
+      "id": "lab-scr-multi",
+      "version": "1.0",
+      "layout": {
+        "type": "stack",
+        "direction": "column",
+        "gap": "18px"
+      },
+      "elements": [
+        {
+          "id": "title",
+          "type": "heading",
+          "props": {
+            "level": 2
+          }
+        },
+        {
+          "id": "task",
+          "type": "multi_choice"
+        },
+        {
+          "id": "next",
+          "type": "button",
+          "props": {
+            "variant": "primary"
+          }
+        }
+      ],
+      "bindings": [
+        {
+          "element": "title",
+          "property": "data",
+          "source": "data.title",
+          "required": true
+        },
+        {
+          "element": "task",
+          "property": "data",
+          "source": "data",
+          "required": true
+        },
+        {
+          "element": "next",
+          "property": "data",
+          "source": "data.next",
+          "required": true
+        }
+      ]
+    },
+    "lab-scr-tf": {
+      "id": "lab-scr-tf",
+      "version": "1.0",
+      "layout": {
+        "type": "stack",
+        "direction": "column",
+        "gap": "18px"
+      },
+      "elements": [
+        {
+          "id": "title",
+          "type": "heading",
+          "props": {
+            "level": 2
+          }
+        },
+        {
+          "id": "task",
+          "type": "true_false"
+        },
+        {
+          "id": "next",
+          "type": "button",
+          "props": {
+            "variant": "primary"
+          }
+        }
+      ],
+      "bindings": [
+        {
+          "element": "title",
+          "property": "data",
+          "source": "data.title",
+          "required": true
+        },
+        {
+          "element": "task",
+          "property": "data",
+          "source": "data",
+          "required": true
+        },
+        {
+          "element": "next",
+          "property": "data",
+          "source": "data.next",
+          "required": true
+        }
+      ]
+    },
+    "lab-scr-ti": {
+      "id": "lab-scr-ti",
+      "version": "1.0",
+      "layout": {
+        "type": "stack",
+        "direction": "column",
+        "gap": "18px"
+      },
+      "elements": [
+        {
+          "id": "title",
+          "type": "heading",
+          "props": {
+            "level": 2
+          }
+        },
+        {
+          "id": "task",
+          "type": "text_input"
+        },
+        {
+          "id": "next",
+          "type": "button",
+          "props": {
+            "variant": "primary"
+          }
+        }
+      ],
+      "bindings": [
+        {
+          "element": "title",
+          "property": "data",
+          "source": "data.title",
+          "required": true
+        },
+        {
+          "element": "task",
+          "property": "data",
+          "source": "data",
+          "required": true
+        },
+        {
+          "element": "next",
+          "property": "data",
+          "source": "data.next",
+          "required": true
+        }
+      ]
+    },
+    "lab-scr-ordering": {
+      "id": "lab-scr-ordering",
+      "version": "1.0",
+      "layout": {
+        "type": "stack",
+        "direction": "column",
+        "gap": "18px"
+      },
+      "elements": [
+        {
+          "id": "title",
+          "type": "heading",
+          "props": {
+            "level": 2
+          }
+        },
+        {
+          "id": "task",
+          "type": "ordering"
+        },
+        {
+          "id": "next",
+          "type": "button",
+          "props": {
+            "variant": "primary"
+          }
+        }
+      ],
+      "bindings": [
+        {
+          "element": "title",
+          "property": "data",
+          "source": "data.title",
+          "required": true
+        },
+        {
+          "element": "task",
+          "property": "data",
+          "source": "data",
+          "required": true
+        },
+        {
+          "element": "next",
+          "property": "data",
+          "source": "data.next",
+          "required": true
+        }
+      ]
+    },
+    "lab-scr-matching": {
+      "id": "lab-scr-matching",
+      "version": "1.0",
+      "layout": {
+        "type": "stack",
+        "direction": "column",
+        "gap": "18px"
+      },
+      "elements": [
+        {
+          "id": "title",
+          "type": "heading",
+          "props": {
+            "level": 2
+          }
+        },
+        {
+          "id": "task",
+          "type": "matching"
+        },
+        {
+          "id": "next",
+          "type": "button",
+          "props": {
+            "variant": "primary"
+          }
+        }
+      ],
+      "bindings": [
+        {
+          "element": "title",
+          "property": "data",
+          "source": "data.title",
+          "required": true
+        },
+        {
+          "element": "task",
+          "property": "data",
+          "source": "data",
+          "required": true
+        },
+        {
+          "element": "next",
+          "property": "data",
+          "source": "data.next",
+          "required": true
+        }
+      ]
+    },
+    "lab-scr-image": {
+      "id": "lab-scr-image",
+      "version": "1.0",
+      "layout": {
+        "type": "stack",
+        "direction": "column",
+        "gap": "18px"
+      },
+      "elements": [
+        {
+          "id": "title",
+          "type": "heading",
+          "props": {
+            "level": 2
+          }
+        },
+        {
+          "id": "task",
+          "type": "image_choice"
+        },
+        {
+          "id": "next",
+          "type": "button",
+          "props": {
+            "variant": "primary"
+          }
+        }
+      ],
+      "bindings": [
+        {
+          "element": "title",
+          "property": "data",
+          "source": "data.title",
+          "required": true
+        },
+        {
+          "element": "task",
+          "property": "data",
+          "source": "data",
+          "required": true
+        },
+        {
+          "element": "next",
+          "property": "data",
+          "source": "data.next",
+          "required": true
+        }
+      ]
+    },
+    "lab-scr-hotspot": {
+      "id": "lab-scr-hotspot",
+      "version": "1.0",
+      "layout": {
+        "type": "stack",
+        "direction": "column",
+        "gap": "18px"
+      },
+      "elements": [
+        {
+          "id": "title",
+          "type": "heading",
+          "props": {
+            "level": 2
+          }
+        },
+        {
+          "id": "task",
+          "type": "image_hotspot"
+        },
+        {
+          "id": "next",
+          "type": "button",
+          "props": {
+            "variant": "primary"
+          }
+        }
+      ],
+      "bindings": [
+        {
+          "element": "title",
+          "property": "data",
+          "source": "data.title",
+          "required": true
+        },
+        {
+          "element": "task",
+          "property": "data",
+          "source": "data",
+          "required": true
+        },
+        {
+          "element": "next",
+          "property": "data",
+          "source": "data.next",
+          "required": true
+        }
+      ]
+    },
+    "lab-scr-photo": {
+      "id": "lab-scr-photo",
+      "version": "1.0",
+      "layout": {
+        "type": "stack",
+        "direction": "column",
+        "gap": "18px"
+      },
+      "elements": [
+        {
+          "id": "title",
+          "type": "heading",
+          "props": {
+            "level": 2
+          }
+        },
+        {
+          "id": "photo",
+          "type": "image",
+          "props": {
+            "aspect": "portrait",
+            "rounded": true
+          }
+        },
+        {
+          "id": "task",
+          "type": "single_choice"
+        },
+        {
+          "id": "next",
+          "type": "button",
+          "props": {
+            "variant": "primary"
+          }
+        }
+      ],
+      "bindings": [
+        {
+          "element": "title",
+          "property": "data",
+          "source": "data.title",
+          "required": true
+        },
+        {
+          "element": "photo",
+          "property": "data",
+          "source": "data.photo",
+          "required": true
+        },
+        {
+          "element": "task",
+          "property": "data",
+          "source": "data",
+          "required": true
+        },
+        {
+          "element": "next",
+          "property": "data",
+          "source": "data.next",
+          "required": true
+        }
+      ]
+    },
+    "lab-scr-summary": {
+      "bindings": [
+        {
+          "element": "title",
+          "property": "data",
+          "required": true,
+          "source": "data.title"
+        },
+        {
+          "element": "body",
+          "property": "data",
+          "required": true,
+          "source": "data.body"
+        },
+        {
+          "element": "done",
+          "property": "data",
+          "required": true,
+          "source": "data.done"
+        }
+      ],
+      "elements": [
+        {
+          "id": "title",
+          "props": {
+            "level": 1
+          },
+          "type": "heading"
+        },
+        {
+          "id": "body",
+          "type": "text"
+        },
+        {
+          "id": "done",
+          "props": {
+            "variant": "primary"
+          },
+          "type": "button"
+        }
+      ],
+      "id": "lab-scr-summary",
+      "layout": {
+        "align": "center",
+        "gap": "18px",
+        "type": "stack"
+      },
+      "version": "1.0"
+    }
+  },
+  "contents": {
+    "lab-c-welcome": {
+      "id": "lab-c-welcome",
+      "version": "1.0.0",
+      "data": {
+        "title": {
+          "text": "Лаборатория поведения"
+        },
+        "body": {
+          "text": "Один экземпляр каждого типа упражнения. Условия одинаковые: один и тот же behavior, одинаковый сценарий, разный только тип взаимодействия."
+        },
+        "next": {
+          "action": "next",
+          "label": "Начать"
+        }
+      }
+    },
+    "lab-c-topic": {
+      "id": "lab-c-topic",
+      "version": "1.0.0",
+      "data": {
+        "title": {
+          "text": "Как устроен лабораторный курс"
+        },
+        "body": {
+          "text": "9 упражнений идут подряд. Каждое получает одинаковые правила: подсказка разрешена, пропуск запрещён, показывается базис и разбор ошибки. Дальше — два блока-компонента без оценки и итог."
+        },
+        "next": {
+          "action": "next",
+          "label": "Далее"
+        }
+      }
+    },
+    "lab-c-single": {
+      "id": "lab-c-single",
+      "version": "1.0.0",
+      "data": {
+        "title": {
+          "text": "1. Single choice"
+        },
+        "prompt": "Какой вариант правильный?",
+        "options": [
+          {
+            "id": "a",
+            "label": "Первый вариант"
+          },
+          {
+            "id": "b",
+            "label": "Второй вариант"
+          },
+          {
+            "id": "c",
+            "label": "Третий вариант"
+          }
+        ],
+        "task": {
+          "prompt": "Какой вариант правильный?",
+          "options": [
+            {
+              "id": "a",
+              "label": "Первый вариант"
+            },
+            {
+              "id": "b",
+              "label": "Второй вариант"
+            },
+            {
+              "id": "c",
+              "label": "Третий вариант"
+            }
+          ],
+          "hint": "Правильный — первый."
+        },
+        "next": {
+          "action": "next",
+          "label": "Далее"
+        },
+        "hint": "Правильный — первый.",
+        "allowRetry": true,
+        "showRetry": true,
+        "maxAttempts": 0,
+        "allowHint": true
+      }
+    },
+    "lab-c-multi": {
+      "id": "lab-c-multi",
+      "version": "1.0.0",
+      "data": {
+        "title": {
+          "text": "2. Multi choice"
+        },
+        "prompt": "Выберите все правильные варианты (их три).",
+        "options": [
+          {
+            "id": "a",
+            "label": "Первый"
+          },
+          {
+            "id": "b",
+            "label": "Второй"
+          },
+          {
+            "id": "c",
+            "label": "Третий"
+          },
+          {
+            "id": "d",
+            "label": "Четвёртый (лишний)"
+          }
+        ],
+        "task": {
+          "prompt": "Выберите все правильные варианты (их три).",
+          "options": [
+            {
+              "id": "a",
+              "label": "Первый"
+            },
+            {
+              "id": "b",
+              "label": "Второй"
+            },
+            {
+              "id": "c",
+              "label": "Третий"
+            },
+            {
+              "id": "d",
+              "label": "Четвёртый (лишний)"
+            }
+          ],
+          "expectedCount": 3,
+          "hint": "Правильные — первые три."
+        },
+        "next": {
+          "action": "next",
+          "label": "Далее"
+        },
+        "expectedCount": 3,
+        "hint": "Правильные — первые три.",
+        "allowRetry": true,
+        "showRetry": true,
+        "maxAttempts": 0,
+        "allowHint": true
+      }
+    },
+    "lab-c-tf": {
+      "id": "lab-c-tf",
+      "version": "1.0.0",
+      "data": {
+        "title": {
+          "text": "3. True / False"
+        },
+        "prompt": "Платье объединяет верх и низ в одном изделии.",
+        "task": {
+          "prompt": "Платье объединяет верх и низ в одном изделии.",
+          "trueLabel": "Верно",
+          "falseLabel": "Неверно",
+          "hint": "Правильный ответ — «Верно»."
+        },
+        "next": {
+          "action": "next",
+          "label": "Далее"
+        },
+        "trueLabel": "Верно",
+        "falseLabel": "Неверно",
+        "hint": "Правильный ответ — «Верно».",
+        "allowRetry": true,
+        "showRetry": true,
+        "maxAttempts": 0,
+        "allowHint": true
+      }
+    },
+    "lab-c-ti": {
+      "id": "lab-c-ti",
+      "version": "1.0.0",
+      "data": {
+        "title": {
+          "text": "4. Text input"
+        },
+        "prompt": "Напишите слово «плиссе».",
+        "acceptedAnswers": [
+          "плиссе",
+          "плиссе"
+        ],
+        "task": {
+          "prompt": "Напишите слово «плиссе» (в любом регистре).",
+          "placeholder": "Ваш ответ…",
+          "hint": "Правильный ответ — «плиссе»."
+        },
+        "next": {
+          "action": "next",
+          "label": "Далее"
+        },
+        "placeholder": "Ваш ответ…",
+        "hint": "Правильный ответ — «плиссе».",
+        "allowRetry": true,
+        "showRetry": true,
+        "maxAttempts": 0,
+        "allowHint": true
+      }
+    },
+    "lab-c-ordering": {
+      "id": "lab-c-ordering",
+      "version": "1.0.0",
+      "data": {
+        "title": {
+          "text": "5. Ordering"
+        },
+        "prompt": "Расставьте по порядку: первый, второй, третий, четвёртый.",
+        "options": [
+          {
+            "id": "i1",
+            "label": "Первый"
+          },
+          {
+            "id": "i2",
+            "label": "Второй"
+          },
+          {
+            "id": "i3",
+            "label": "Третий"
+          },
+          {
+            "id": "i4",
+            "label": "Четвёртый"
+          }
+        ],
+        "task": {
+          "prompt": "Расставьте по порядку: первый, второй, третий, четвёртый.",
+          "items": [
+            {
+              "id": "i1",
+              "label": "Первый"
+            },
+            {
+              "id": "i2",
+              "label": "Второй"
+            },
+            {
+              "id": "i3",
+              "label": "Третий"
+            },
+            {
+              "id": "i4",
+              "label": "Четвёртый"
+            }
+          ],
+          "hint": "Правильный порядок — i1, i2, i3, i4."
+        },
+        "next": {
+          "action": "next",
+          "label": "Далее"
+        },
+        "items": [
+          {
+            "id": "i1",
+            "label": "Первый"
+          },
+          {
+            "id": "i2",
+            "label": "Второй"
+          },
+          {
+            "id": "i3",
+            "label": "Третий"
+          },
+          {
+            "id": "i4",
+            "label": "Четвёртый"
+          }
+        ],
+        "hint": "Правильный порядок — i1, i2, i3, i4.",
+        "allowRetry": true,
+        "showRetry": true,
+        "maxAttempts": 0,
+        "allowHint": true
+      }
+    },
+    "lab-c-matching": {
+      "id": "lab-c-matching",
+      "version": "1.0.0",
+      "data": {
+        "title": {
+          "text": "6. Matching"
+        },
+        "prompt": "Соедините термин и определение.",
+        "correctMatches": {
+          "l1": "r1",
+          "l2": "r2",
+          "l3": "r3"
+        },
+        "task": {
+          "prompt": "Соедините термин и определение.",
+          "left": [
+            {
+              "id": "l1",
+              "label": "Деним"
+            },
+            {
+              "id": "l2",
+              "label": "Джерси"
+            },
+            {
+              "id": "l3",
+              "label": "Кружево"
+            }
+          ],
+          "right": [
+            {
+              "id": "r1",
+              "label": "Плотный хлопок, почти не тянется"
+            },
+            {
+              "id": "r2",
+              "label": "Трикотаж, тянется"
+            },
+            {
+              "id": "r3",
+              "label": "Ажурное, полупрозрачное"
+            }
+          ],
+          "hint": "l1→r1, l2→r2, l3→r3."
+        },
+        "next": {
+          "action": "next",
+          "label": "Далее"
+        },
+        "left": [
+          {
+            "id": "l1",
+            "label": "Деним"
+          },
+          {
+            "id": "l2",
+            "label": "Джерси"
+          },
+          {
+            "id": "l3",
+            "label": "Кружево"
+          }
+        ],
+        "right": [
+          {
+            "id": "r1",
+            "label": "Плотный хлопок, почти не тянется"
+          },
+          {
+            "id": "r2",
+            "label": "Трикотаж, тянется"
+          },
+          {
+            "id": "r3",
+            "label": "Ажурное, полупрозрачное"
+          }
+        ],
+        "hint": "l1→r1, l2→r2, l3→r3.",
+        "allowRetry": true,
+        "showRetry": true,
+        "maxAttempts": 0,
+        "allowHint": true
+      }
+    },
+    "lab-c-image": {
+      "id": "lab-c-image",
+      "version": "1.0.0",
+      "data": {
+        "title": {
+          "text": "7. Image choice"
+        },
+        "prompt": "Выберите правильное изображение.",
+        "options": [
+          {
+            "id": "a",
+            "label": "Вариант A",
+            "src": "@lab-image"
+          },
+          {
+            "id": "b",
+            "label": "Вариант B",
+            "src": "@lab-image"
+          },
+          {
+            "id": "c",
+            "label": "Вариант C",
+            "src": "@lab-image"
+          }
+        ],
+        "task": {
+          "prompt": "Выберите правильное изображение.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Вариант A",
+              "src": "@lab-image"
+            },
+            {
+              "id": "b",
+              "label": "Вариант B",
+              "src": "@lab-image"
+            },
+            {
+              "id": "c",
+              "label": "Вариант C",
+              "src": "@lab-image"
+            }
+          ],
+          "hint": "Правильный — первый."
+        },
+        "next": {
+          "action": "next",
+          "label": "Далее"
+        },
+        "hint": "Правильный — первый.",
+        "allowRetry": true,
+        "showRetry": true,
+        "maxAttempts": 0,
+        "allowHint": true
+      }
+    },
+    "lab-c-hotspot": {
+      "id": "lab-c-hotspot",
+      "version": "1.0.0",
+      "data": {
+        "title": {
+          "text": "8. Image hotspot"
+        },
+        "prompt": "Кликните по верхней части изделия.",
+        "task": {
+          "prompt": "Кликните по верхней части изделия.",
+          "src": "@lab-hotspot",
+          "alt": "Платье",
+          "hint": "Правильная зона — сверху.",
+          "photo": "/media/clothing-described/train-00000-of-00004/017.jpg",
+          "hotspots": [
+            {
+              "id": "waistband",
+              "shape": "rect",
+              "x": 0.29,
+              "y": 0.22,
+              "w": 0.42,
+              "h": 0.16,
+              "correct": true
+            },
+            {
+              "id": "middle",
+              "shape": "rect",
+              "x": 0.21,
+              "y": 0.38,
+              "w": 0.58,
+              "h": 0.23,
+              "correct": false
+            },
+            {
+              "id": "hem",
+              "shape": "rect",
+              "x": 0.18,
+              "y": 0.61,
+              "w": 0.64,
+              "h": 0.21,
+              "correct": false
+            }
+          ]
+        },
+        "next": {
+          "action": "next",
+          "label": "Далее"
+        },
+        "photo": "/media/clothing-described/train-00000-of-00004/017.jpg",
+        "hotspots": [
+          {
+            "id": "waistband",
+            "shape": "rect",
+            "x": 0.29,
+            "y": 0.22,
+            "w": 0.42,
+            "h": 0.16,
+            "correct": true
+          },
+          {
+            "id": "middle",
+            "shape": "rect",
+            "x": 0.21,
+            "y": 0.38,
+            "w": 0.58,
+            "h": 0.23,
+            "correct": false
+          },
+          {
+            "id": "hem",
+            "shape": "rect",
+            "x": 0.18,
+            "y": 0.61,
+            "w": 0.64,
+            "h": 0.21,
+            "correct": false
+          }
+        ],
+        "src": "@lab-hotspot",
+        "alt": "Платье",
+        "hint": "Правильная зона — сверху.",
+        "allowRetry": true,
+        "showRetry": true,
+        "maxAttempts": 0,
+        "allowHint": true
+      }
+    },
+    "lab-c-photo": {
+      "id": "lab-c-photo",
+      "version": "1.0.0",
+      "data": {
+        "title": {
+          "text": "9. Фото + один вариант"
+        },
+        "prompt": "Что изображено на фотографии?",
+        "photo": "@lab-photo",
+        "media": [
+          "@lab-photo"
+        ],
+        "options": [
+          {
+            "id": "a",
+            "label": "Платье"
+          },
+          {
+            "id": "b",
+            "label": "Юбка"
+          },
+          {
+            "id": "c",
+            "label": "Топ"
+          }
+        ],
+        "task": {
+          "prompt": "Что изображено на фотографии?",
+          "src": "@lab-photo",
+          "media": [
+            "@lab-photo"
+          ],
+          "options": [
+            {
+              "id": "a",
+              "label": "Платье"
+            },
+            {
+              "id": "b",
+              "label": "Юбка"
+            },
+            {
+              "id": "c",
+              "label": "Топ"
+            }
+          ],
+          "hint": "Правильный ответ — платье."
+        },
+        "next": {
+          "action": "next",
+          "label": "Далее"
+        },
+        "src": "@lab-photo",
+        "hint": "Правильный ответ — платье.",
+        "allowRetry": true,
+        "showRetry": true,
+        "maxAttempts": 0,
+        "allowHint": true
+      }
+    },
+    "lab-c-summary": {
+      "id": "lab-c-summary",
+      "version": "1.0.0",
+      "data": {
+        "title": {
+          "text": "Итог лаборатории"
+        },
+        "body": {
+          "markdown": "Пройдены все девять типов. Сравните поведение: одинаковая настройка, разные механики."
+        },
+        "done": {
+          "action": "finish_screen",
+          "label": "Завершить"
+        }
+      }
+    }
+  },
+  "exercises": {
+    "lab-ex-single": {
+      "id": "lab-ex-single",
+      "version": "1.0.0",
+      "type": "single_choice",
+      "operation": "recognize",
+      "correctAnswer": "a",
+      "successMessage": "Верно."
+    },
+    "lab-ex-multi": {
+      "id": "lab-ex-multi",
+      "version": "1.0.0",
+      "type": "multi_choice",
+      "operation": "recognize",
+      "correctAnswers": [
+        "a",
+        "b",
+        "c"
+      ],
+      "successMessage": "Верно."
+    },
+    "lab-ex-tf": {
+      "id": "lab-ex-tf",
+      "version": "1.0.0",
+      "type": "true_false",
+      "operation": "recognize",
+      "correctAnswer": "true",
+      "successMessage": "Верно."
+    },
+    "lab-ex-ti": {
+      "id": "lab-ex-ti",
+      "version": "1.0.0",
+      "type": "text_input",
+      "operation": "recognize",
+      "acceptedAnswers": [
+        "плиссе"
+      ],
+      "caseSensitive": false,
+      "successMessage": "Верно."
+    },
+    "lab-ex-ordering": {
+      "id": "lab-ex-ordering",
+      "version": "1.0.0",
+      "type": "ordering",
+      "operation": "recognize",
+      "correctAnswers": [
+        "i1",
+        "i2",
+        "i3",
+        "i4"
+      ],
+      "successMessage": "Верно."
+    },
+    "lab-ex-matching": {
+      "id": "lab-ex-matching",
+      "version": "1.0.0",
+      "type": "matching",
+      "operation": "recognize",
+      "correctMatches": {
+        "l1": "r1",
+        "l2": "r2",
+        "l3": "r3"
+      },
+      "successMessage": "Верно."
+    },
+    "lab-ex-image": {
+      "id": "lab-ex-image",
+      "version": "1.0.0",
+      "type": "image_choice",
+      "operation": "recognize",
+      "correctAnswer": "a",
+      "successMessage": "Верно."
+    },
+    "lab-ex-hotspot": {
+      "hotspots": [
+        {
+          "correct": true,
+          "h": 0.16,
+          "id": "waistband",
+          "shape": "rect",
+          "w": 0.42,
+          "x": 0.29,
+          "y": 0.22
+        },
+        {
+          "correct": false,
+          "h": 0.23,
+          "id": "middle",
+          "shape": "rect",
+          "w": 0.58,
+          "x": 0.21,
+          "y": 0.38
+        },
+        {
+          "correct": false,
+          "h": 0.21,
+          "id": "hem",
+          "shape": "rect",
+          "w": 0.64,
+          "x": 0.18,
+          "y": 0.61
+        }
+      ],
+      "id": "lab-ex-hotspot",
+      "operation": "identify_position",
+      "type": "image_hotspot",
+      "version": "1.0"
+    },
+    "lab-ex-photo": {
+      "id": "lab-ex-photo",
+      "version": "1.0.0",
+      "type": "single_choice",
+      "operation": "recognize",
+      "correctAnswer": "a",
+      "successMessage": "Верно."
+    }
+  },
+  "photo_slots": {
+    "lab-image": {
+      "role": "exercise",
+      "code": "017"
+    },
+    "lab-hotspot": {
+      "role": "exercise",
+      "code": "017"
+    },
+    "lab-photo": {
+      "role": "exercise",
+      "code": "017"
+    }
+  }
+}

@@ -1,0 +1,524 @@
+{
+ "trainer": "hotspot",
+ "version": "3.1",
+ "glossary_version": "1.0",
+ "assumption": "Спорные определения (ярус/волан/рюш, ширринг/сборка, отворот/подгиб, пояс на резинке/притачной) приняты как в glossary_v1.json.",
+ "notes": [
+  "010.jpg: вопрос про «рибану» не включён: чёрный пояс тоже может быть рибаной, правильный ответ неоднозначен.",
+  "001.jpg: вопрос про леопардовый принт не включён: леопард есть и на рукавах.",
+  "020.jpg: вопрос про клёш не включён: силуэт уже проверяется в questions_v3.1.json."
+ ],
+ "questions": [
+  {
+   "question_id": "j_001",
+   "file_name": "012.jpg",
+   "question_type": "J_term",
+   "skill_id": "garment_terminology",
+   "term_id": "t_12",
+   "term": "ширинка (гульфик)",
+   "concept": "ширинка (гульфик)",
+   "difficulty": "medium",
+   "interaction": "hotspot_click",
+   "prompt": "Отметьте ширинку на этих капри.",
+   "answer": {
+    "hotspot_id": "hs_006",
+    "target": "fly"
+   },
+   "distractors": [
+    {
+     "hotspot_id": "hs_001",
+     "target": "waist_button",
+     "why_wrong": "Застёжка верхнего края, но не центральная застёжка по всей передней линии."
+    },
+    {
+     "hotspot_id": "hs_002",
+     "target": "left_belt_loop",
+     "why_wrong": "Петля для ремня, к застёжке не относится."
+    },
+    {
+     "hotspot_id": "hs_004",
+     "target": "left_pocket_stitching",
+     "why_wrong": "Декоративная строчка кармана."
+    }
+   ],
+   "knowledge_required": "Центральная застёжка брюк по средней передней линии.",
+   "confusable_with": [
+    "пояс",
+    "пуговица пояса"
+   ],
+   "reasoning_steps": [
+    "Вспомнить: ширинка идёт по средней передней линии.",
+    "Найти вертикальную полосу под пуговицей.",
+    "Исключить пояс, шлёвки и карманы."
+   ],
+   "basis": "Ширинка — вертикальная деталь по центру переда ниже пуговицы; пуговица, шлёвки и карманы выполняют другие функции."
+  },
+  {
+   "question_id": "j_002",
+   "file_name": "002.jpg",
+   "question_type": "J_term",
+   "skill_id": "garment_terminology",
+   "term_id": "t_13",
+   "term": "застёжка на пуговицах навыпуск",
+   "concept": "застёжка на пуговицах навыпуск",
+   "difficulty": "medium",
+   "interaction": "hotspot_click",
+   "prompt": "Отметьте застёжку на пуговицах навыпуск.",
+   "answer": {
+    "hotspot_id": "hs_001",
+    "target": "exposed_button_closure"
+   },
+   "distractors": [
+    {
+     "hotspot_id": "hs_002",
+     "target": "jeans_waistband",
+     "why_wrong": "Верхний край, лежащий рядом, но пуговицы на нём не образуют ряд."
+    },
+    {
+     "hotspot_id": "hs_003",
+     "target": "front_pocket_with_hand",
+     "why_wrong": "Вход кармана, застёжки не содержит."
+    }
+   ],
+   "knowledge_required": "Ряд открытых пуговиц по центру переда, видимый снаружи.",
+   "confusable_with": [
+    "молния",
+    "скрытая застёжка"
+   ],
+   "reasoning_steps": [
+    "Найти вертикальный ряд пуговиц.",
+    "Убедиться, что он расположен снаружи, а не скрыт."
+   ],
+   "basis": "Открытый ряд пуговиц идёт по центру переда сверху вниз и виден снаружи."
+  },
+  {
+   "question_id": "j_003",
+   "file_name": "009.jpg",
+   "question_type": "J_term",
+   "skill_id": "garment_terminology",
+   "term_id": "t_14",
+   "term": "пуговица пояса",
+   "concept": "пуговица пояса",
+   "difficulty": "medium",
+   "interaction": "hotspot_click",
+   "prompt": "Отметьте пуговицу пояса.",
+   "answer": {
+    "hotspot_id": "hs_002",
+    "target": "waist_button"
+   },
+   "distractors": [
+    {
+     "hotspot_id": "hs_004",
+     "target": "left_belt_loop",
+     "why_wrong": "Петля для ремня, а не застёжка."
+    },
+    {
+     "hotspot_id": "hs_001",
+     "target": "zip_fly",
+     "why_wrong": "Центральная застёжка, а не застёжка верхнего края."
+    }
+   ],
+   "knowledge_required": "Одиночная застёжка, соединяющая концы пояса спереди.",
+   "confusable_with": [
+    "шлёвка",
+    "ряд пуговиц"
+   ],
+   "reasoning_steps": [
+    "Найти точку, где соединяются концы пояса.",
+    "Отличить её от шлёвок и ширинки."
+   ],
+   "basis": "Одиночная металлическая пуговица в центре пояса соединяет его концы."
+  },
+  {
+   "question_id": "j_004",
+   "file_name": "009.jpg",
+   "question_type": "J_term",
+   "skill_id": "garment_terminology",
+   "term_id": "t_18",
+   "term": "врезной карман",
+   "concept": "врезной карман",
+   "difficulty": "medium",
+   "interaction": "hotspot_click_multi",
+   "prompt": "Отметьте врезные карманы на этих джинсах.",
+   "answer": [
+    {
+     "hotspot_id": "hs_006",
+     "target": "left_front_pocket"
+    },
+    {
+     "hotspot_id": "hs_007",
+     "target": "right_front_pocket_with_hand"
+    }
+   ],
+   "distractors": [
+    {
+     "hotspot_id": "hs_001",
+     "target": "zip_fly",
+     "why_wrong": "Центральная застёжка, а не карман."
+    },
+    {
+     "hotspot_id": "hs_004",
+     "target": "left_belt_loop",
+     "why_wrong": "Петля для ремня, а не карман."
+    },
+    {
+     "hotspot_id": "hs_003",
+     "target": "jeans_waistband",
+     "why_wrong": "Верхний край, а не карман."
+    }
+   ],
+   "knowledge_required": "Карман, вход которого прорезан в самом полотне изделия.",
+   "confusable_with": [
+    "накладной карман"
+   ],
+   "reasoning_steps": [
+    "Вспомнить: вход врезного кармана прорезан в самом полотне.",
+    "Найти входы по бокам переда.",
+    "Исключить детали пояса и застёжки."
+   ],
+   "basis": "Входы карманов прорезаны в полотне переда, накладных деталей поверх изделия нет."
+  },
+  {
+   "question_id": "j_005",
+   "file_name": "006.jpg",
+   "question_type": "J_term",
+   "skill_id": "garment_terminology",
+   "term_id": "t_17",
+   "term": "накладной карман",
+   "concept": "накладной карман",
+   "difficulty": "medium",
+   "interaction": "hotspot_click_multi",
+   "prompt": "Отметьте накладные карманы на этих джинсах.",
+   "answer": [
+    {
+     "hotspot_id": "hs_002",
+     "target": "left_back_pocket"
+    },
+    {
+     "hotspot_id": "hs_003",
+     "target": "right_back_pocket"
+    }
+   ],
+   "distractors": [
+    {
+     "hotspot_id": "hs_001",
+     "target": "elastic_waistband",
+     "why_wrong": "Верхний край, а не карман."
+    },
+    {
+     "hotspot_id": "hs_004",
+     "target": "frayed_ankle_hem_raised_leg",
+     "why_wrong": "Низ штанины, а не карман."
+    }
+   ],
+   "knowledge_required": "Карман, пришитый поверх изделия снаружи.",
+   "confusable_with": [
+    "врезной карман"
+   ],
+   "reasoning_steps": [
+    "Вспомнить: накладной карман пришит поверх изделия.",
+    "Найти пришитые детали на задней части."
+   ],
+   "basis": "Карманы сзади пришиты поверх полотна и имеют видимые строчки по контуру."
+  },
+  {
+   "question_id": "j_006",
+   "file_name": "010.jpg",
+   "question_type": "J_term",
+   "skill_id": "garment_terminology",
+   "term_id": "t_16",
+   "term": "пояс на резинке",
+   "concept": "пояс на резинке",
+   "difficulty": "medium",
+   "interaction": "hotspot_click_multi",
+   "prompt": "Отметьте пояса на резинке.",
+   "answer": [
+    {
+     "hotspot_id": "hs_001",
+     "target": "black_waistband_elastic"
+    },
+    {
+     "hotspot_id": "hs_002",
+     "target": "gray_waistband_ribbed"
+    }
+   ],
+   "distractors": [
+    {
+     "hotspot_id": "hs_004",
+     "target": "gray_left_cuff",
+     "why_wrong": "Отворот внизу, а не пояс."
+    },
+    {
+     "hotspot_id": "hs_003",
+     "target": "gray_gather_zone",
+     "why_wrong": "Складки полотна под резинкой, а не сам пояс."
+    }
+   ],
+   "knowledge_required": "Верх изделия, стянутый резинкой; изделие надевается без застёжки.",
+   "confusable_with": [
+    "притачной пояс",
+    "ширринг"
+   ],
+   "reasoning_steps": [
+    "Найти верхние края обеих моделей.",
+    "Убедиться, что они растягиваются без застёжки.",
+    "Исключить складки под поясом и отвороты."
+   ],
+   "basis": "Оба изделия имеют верх, стянутый резинкой, без пуговиц и молний."
+  },
+  {
+   "question_id": "j_007",
+   "file_name": "015.jpg",
+   "question_type": "J_term",
+   "skill_id": "garment_terminology",
+   "term_id": "t_15",
+   "term": "притачной пояс",
+   "concept": "притачной пояс",
+   "difficulty": "medium",
+   "interaction": "hotspot_click",
+   "prompt": "Отметьте притачной пояс этих брюк.",
+   "answer": {
+    "hotspot_id": "hs_003",
+    "target": "trouser_waistband"
+   },
+   "distractors": [
+    {
+     "hotspot_id": "hs_001",
+     "target": "left_waist_pleats",
+     "why_wrong": "Складки уходят вниз от пояса, но сами не являются поясом."
+    },
+    {
+     "hotspot_id": "hs_002",
+     "target": "right_waist_pleats",
+     "why_wrong": "Складки уходят вниз от пояса, но сами не являются поясом."
+    },
+    {
+     "hotspot_id": "hs_004",
+     "target": "left_trouser_hem",
+     "why_wrong": "Низ штанины."
+    }
+   ],
+   "knowledge_required": "Отдельная жёсткая деталь, пришитая к верхнему краю брюк или юбки.",
+   "confusable_with": [
+    "пояс на резинке"
+   ],
+   "reasoning_steps": [
+    "Вспомнить: притачной пояс — отдельная жёсткая деталь по верхнему краю.",
+    "Найти горизонтальную полосу по линии талии."
+   ],
+   "basis": "Узкая горизонтальная деталь по верхнему краю — отдельный притачной пояс."
+  },
+  {
+   "question_id": "j_008",
+   "file_name": "013.jpg",
+   "question_type": "J_term",
+   "skill_id": "garment_terminology",
+   "term_id": "t_23",
+   "term": "волан",
+   "concept": "волан",
+   "difficulty": "hard",
+   "interaction": "hotspot_click_multi",
+   "prompt": "Отметьте воланы на этой юбке.",
+   "answer": [
+    {
+     "hotspot_id": "hs_002",
+     "target": "ruffle_tier_1"
+    },
+    {
+     "hotspot_id": "hs_004",
+     "target": "ruffle_tier_2"
+    }
+   ],
+   "distractors": [
+    {
+     "hotspot_id": "hs_001",
+     "target": "smocked_waistband",
+     "why_wrong": "Верх юбки, стянутый строчкой; не волан."
+    },
+    {
+     "hotspot_id": "hs_003",
+     "target": "tier_joint_seam",
+     "why_wrong": "Только шов стыка, а не сама широкая оборка."
+    }
+   ],
+   "knowledge_required": "Широкая оборка, пришитая по одной линии, нижний край свободен.",
+   "confusable_with": [
+    "ярус",
+    "рюш"
+   ],
+   "reasoning_steps": [
+    "Вспомнить: волан — широкая оборка с одной линией пришивания и свободным нижним краем.",
+    "Найти две широкие слоёные оборки.",
+    "Исключить пояс и линию стыка."
+   ],
+   "basis": "Две широкие оборки пришиты по одной линии каждая, нижний край свободный."
+  },
+  {
+   "question_id": "j_009",
+   "file_name": "004.jpg",
+   "question_type": "J_term",
+   "skill_id": "garment_terminology",
+   "term_id": "t_24",
+   "term": "рюш",
+   "concept": "рюш",
+   "difficulty": "hard",
+   "interaction": "hotspot_click_multi",
+   "prompt": "Отметьте рюши на этой юбке.",
+   "answer": [
+    {
+     "hotspot_id": "hs_002",
+     "target": "frill_seam_1"
+    },
+    {
+     "hotspot_id": "hs_003",
+     "target": "frill_seam_2"
+    },
+    {
+     "hotspot_id": "hs_004",
+     "target": "frill_seam_3"
+    }
+   ],
+   "distractors": [
+    {
+     "hotspot_id": "hs_001",
+     "target": "elastic_waistband",
+     "why_wrong": "Верх юбки на резинке, а не узкая декоративная полоска."
+    },
+    {
+     "hotspot_id": "hs_005",
+     "target": "eyelet_tier_2_body",
+     "why_wrong": "Широкое полотно яруса, а не узкая полоска."
+    }
+   ],
+   "knowledge_required": "Узкая присборенная полоска ткани в виде оборки.",
+   "confusable_with": [
+    "волан"
+   ],
+   "reasoning_steps": [
+    "Вспомнить: рюш — узкая присборенная полоска.",
+    "Найти узкие собранные полоски на стыках ярусов.",
+    "Исключить пояс и полотно яруса."
+   ],
+   "basis": "Узкие присборенные полоски лежат на стыках ярусов; полотно яруса значительно шире."
+  },
+  {
+   "question_id": "j_010",
+   "file_name": "004.jpg",
+   "question_type": "J_term",
+   "skill_id": "garment_terminology",
+   "term_id": "t_33",
+   "term": "ажурная перфорация",
+   "concept": "ажурная перфорация",
+   "difficulty": "medium",
+   "interaction": "hotspot_click",
+   "prompt": "Отметьте участок с ажурной перфорацией.",
+   "answer": {
+    "hotspot_id": "hs_005",
+    "target": "eyelet_tier_2_body"
+   },
+   "distractors": [
+    {
+     "hotspot_id": "hs_001",
+     "target": "elastic_waistband",
+     "why_wrong": "Гладкая резинка без сквозного узора."
+    },
+    {
+     "hotspot_id": "hs_003",
+     "target": "frill_seam_2",
+     "why_wrong": "Узкая присборенная полоска без узора из отверстий."
+    }
+   ],
+   "knowledge_required": "Мелкие сквозные отверстия, образующие узор на ткани.",
+   "confusable_with": [
+    "ажурное вязание"
+   ],
+   "reasoning_steps": [
+    "Найти участок с мелкими сквозными отверстиями.",
+    "Отличить его от гладких деталей."
+   ],
+   "basis": "На полотне яруса виден повторяющийся узор из мелких сквозных отверстий."
+  },
+  {
+   "question_id": "j_011",
+   "file_name": "008.jpg",
+   "question_type": "J_term",
+   "skill_id": "garment_terminology",
+   "term_id": "t_34",
+   "term": "ажурное вязание",
+   "concept": "ажурное вязание",
+   "difficulty": "hard",
+   "interaction": "hotspot_click",
+   "prompt": "Отметьте ажурное вязание.",
+   "answer": {
+    "hotspot_id": "hs_005",
+    "target": "openwork_body"
+   },
+   "distractors": [
+    {
+     "hotspot_id": "hs_002",
+     "target": "scalloped_hem_band",
+     "why_wrong": "Плотная полоса по низу, ажура нет."
+    },
+    {
+     "hotspot_id": "hs_001",
+     "target": "scalloped_neckline",
+     "why_wrong": "Плотная фигурная полоса выреза."
+    },
+    {
+     "hotspot_id": "hs_003",
+     "target": "left_sleeve_edge",
+     "why_wrong": "Фигурный край рукава, а не ажурный узор."
+    }
+   ],
+   "knowledge_required": "Трикотаж с сквозным узором из петель.",
+   "confusable_with": [
+    "ажурная перфорация"
+   ],
+   "reasoning_steps": [
+    "Вспомнить: ажурное вязание — трикотаж со сквозным узором из петель.",
+    "Найти участок со сквозным узором.",
+    "Отличить его от фигурных краёв."
+   ],
+   "basis": "Основное полотно топа вязано сквозным узором; полосы выреза и низа плотнее и имеют фигурный край."
+  },
+  {
+   "question_id": "j_012",
+   "file_name": "011.jpg",
+   "question_type": "J_term",
+   "skill_id": "garment_terminology",
+   "term_id": "t_32",
+   "term": "графический принт",
+   "concept": "графический принт",
+   "difficulty": "easy",
+   "interaction": "hotspot_click",
+   "prompt": "Отметьте графический принт.",
+   "answer": {
+    "hotspot_id": "hs_003",
+    "target": "cherry_graphic"
+   },
+   "distractors": [
+    {
+     "hotspot_id": "hs_001",
+     "target": "neckline_binding",
+     "why_wrong": "Красная окантовка выреза, не рисунок."
+    },
+    {
+     "hotspot_id": "hs_007",
+     "target": "skirt_waistband_yoke",
+     "why_wrong": "Деталь юбки, рисунка нет."
+    }
+   ],
+   "knowledge_required": "Напечатанное изображение или надпись на ткани.",
+   "confusable_with": [
+    "окантовка"
+   ],
+   "reasoning_steps": [
+    "Найти напечатанное изображение на ткани."
+   ],
+   "basis": "На майке напечатано изображение вишен — графический принт."
+  }
+ ],
+ "generation_summary": {
+  "generated_count": 12
+ }
+}

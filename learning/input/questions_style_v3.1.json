@@ -1,0 +1,268 @@
+{
+ "trainer": "hotspot",
+ "version": "3.1",
+ "question_type_definition": {
+  "I_style": "Вопрос о том, какие видимые детали определяют заявленный стиль. Стиль называется в условии, цель клика — деталь-признак. Обязательно поле style_markers: проверяемые признаки. Запрещены оценки вкуса (красивее, элегантнее).",
+  "min_distractors": 2,
+  "distractors_rule": "Дистракторы — нейтральные детали из того же образа; нельзя использовать детали, которые тоже работают на заявленный стиль."
+ },
+ "questions": [
+  {
+   "question_id": "s_001",
+   "file_name": "017.jpg",
+   "question_type": "I_style",
+   "skill_id": "garment_style_markers",
+   "concept": "бохо / курортный",
+   "difficulty": "medium",
+   "interaction": "hotspot_click_multi",
+   "prompt": "Образ читается как курортное бохо. Отметьте детали, которые это определяют.",
+   "answer": [
+    {
+     "hotspot_id": "hs_008",
+     "target": "straw_hat"
+    },
+    {
+     "hotspot_id": "hs_009",
+     "target": "straw_shoulder_bag"
+    },
+    {
+     "hotspot_id": "hs_010",
+     "target": "left_wedge_sandal"
+    },
+    {
+     "hotspot_id": "hs_011",
+     "target": "right_wedge_sandal"
+    }
+   ],
+   "distractors": [
+    {
+     "hotspot_id": "hs_002",
+     "target": "round_neckline",
+     "why_wrong": "Классический вырез, не относится к направлению."
+    },
+    {
+     "hotspot_id": "hs_001",
+     "target": "gathered_waist",
+     "why_wrong": "Конструктивная деталь посадки, к стилю не привязана."
+    }
+   ],
+   "style_markers": [
+    "плетёные и натуральные материалы (солома)",
+    "шляпа с полями",
+    "обувь на платформе (танкетка)"
+   ],
+   "reasoning_steps": [
+    "Вспомнить признаки бохо/курортного стиля.",
+    "Найти предметы из натуральных плетёных материалов.",
+    "Исключить конструктивные детали платья."
+   ],
+   "basis": "Соломенная шляпа, плетёная сумка и танкетки образуют набор признаков курортного бохо; вырез и сборка на талии к стилю не привязаны."
+  },
+  {
+   "question_id": "s_002",
+   "file_name": "019.jpg",
+   "question_type": "I_style",
+   "skill_id": "garment_style_markers",
+   "concept": "ретро (70-е)",
+   "difficulty": "medium",
+   "interaction": "hotspot_click",
+   "prompt": "Эти джинсы отсылают к моде 70-х. Отметьте деталь, которая определяет это направление.",
+   "answer": {
+    "hotspot_id": "hs_010",
+    "target": "left_flare_lower_leg"
+   },
+   "distractors": [
+    {
+     "hotspot_id": "hs_009",
+     "target": "waist_button",
+     "why_wrong": "Нейтральная застёжка, бывает в любом стиле."
+    },
+    {
+     "hotspot_id": "hs_001",
+     "target": "left_knee_hole",
+     "why_wrong": "Рваные колени относятся к другому направлению (гранж/стрит)."
+    }
+   ],
+   "style_markers": [
+    "клёш: штанина расширяется книзу"
+   ],
+   "reasoning_steps": [
+    "Вспомнить визуальные маркеры 70-х.",
+    "Найти деталь силуэта, а не отделки.",
+    "Исключить застёжку и разрывы."
+   ],
+   "basis": "Расширение штанины книзу — главный силуэтный признак 70-х."
+  },
+  {
+   "question_id": "s_003",
+   "file_name": "016.jpg",
+   "question_type": "I_style",
+   "skill_id": "garment_style_markers",
+   "concept": "романтичный верх с «рок»-акцентом",
+   "difficulty": "medium",
+   "interaction": "hotspot_click",
+   "prompt": "Верх с кружевом читается романтично. Отметьте деталь, которая вносит грубоватый акцент.",
+   "answer": {
+    "hotspot_id": "hs_007",
+    "target": "shorts_frayed_hem"
+   },
+   "distractors": [
+    {
+     "hotspot_id": "hs_001",
+     "target": "dense_lace_hem_band",
+     "why_wrong": "Кружево усиливает романтичный характер."
+    },
+    {
+     "hotspot_id": "hs_005",
+     "target": "right_sleeve_edge",
+     "why_wrong": "Ресничный край кружева — тоже романтичный элемент."
+    }
+   ],
+   "style_markers": [
+    "необработанный бахромчатый срез",
+    "потёртый деним"
+   ],
+   "reasoning_steps": [
+    "Определить, что кружево работает на романтику.",
+    "Найти деталь, которая этому противоречит.",
+    "Выбрать необработанный срез."
+   ],
+   "basis": "Бахрома на шортах контрастирует с нежным кружевом и добавляет небрежный, грубоватый характер."
+  },
+  {
+   "question_id": "s_004",
+   "file_name": "015.jpg",
+   "question_type": "I_style",
+   "skill_id": "garment_style_markers",
+   "concept": "деловая классика",
+   "difficulty": "hard",
+   "interaction": "hotspot_click_multi",
+   "prompt": "Эти брюки читаются как деловая классика, а не повседневная одежда. Отметьте детали, которые это определяют.",
+   "answer": [
+    {
+     "hotspot_id": "hs_001",
+     "target": "left_waist_pleats"
+    },
+    {
+     "hotspot_id": "hs_002",
+     "target": "right_waist_pleats"
+    }
+   ],
+   "distractors": [
+    {
+     "hotspot_id": "hs_004",
+     "target": "left_trouser_hem",
+     "why_wrong": "Низ прямой штанины, нейтрален."
+    },
+    {
+     "hotspot_id": "hs_005",
+     "target": "right_trouser_hem",
+     "why_wrong": "Низ прямой штанины, нейтрален."
+    }
+   ],
+   "style_markers": [
+    "заложенные складки на поясе",
+    "прямая штанина"
+   ],
+   "reasoning_steps": [
+    "Вспомнить признаки классических брюк.",
+    "Найти детали кроя, а не отделки.",
+    "Выбрать складки на поясе."
+   ],
+   "basis": "Заложенные складки по линии пояса — признак классических костюмных брюк; низ штанины стилю не соответствует однозначно."
+  },
+  {
+   "question_id": "s_005",
+   "file_name": "011.jpg",
+   "question_type": "I_style",
+   "skill_id": "garment_style_markers",
+   "concept": "стритстайл",
+   "difficulty": "medium",
+   "interaction": "hotspot_click",
+   "prompt": "Образ выдержан в духе небрежного стритстайла. Отметьте деталь юбки, которая это определяет.",
+   "answer": {
+    "hotspot_id": "hs_006",
+    "target": "frayed_lower_hem"
+   },
+   "distractors": [
+    {
+     "hotspot_id": "hs_007",
+     "target": "skirt_waistband_yoke",
+     "why_wrong": "Конструктивная деталь посадки."
+    },
+    {
+     "hotspot_id": "hs_001",
+     "target": "neckline_binding",
+     "why_wrong": "Окантовка майки, не относится к юбке."
+    }
+   ],
+   "style_markers": [
+    "необработанный бахромчатый срез",
+    "деним"
+   ],
+   "reasoning_steps": [
+    "Определить признаки небрежности: необработанный край.",
+    "Выбрать деталь именно юбки."
+   ],
+   "basis": "Бахрома по нижнему краю — признак намеренной небрежности, характерной для стритстайла."
+  },
+  {
+   "question_id": "s_006",
+   "file_name": "003.jpg",
+   "question_type": "I_style",
+   "skill_id": "garment_style_markers",
+   "concept": "бохо (украшения)",
+   "difficulty": "medium",
+   "interaction": "hotspot_click_multi",
+   "prompt": "Образ выдержан в духе бохо. Отметьте украшения, которые это определяют.",
+   "answer": [
+    {
+     "hotspot_id": "hs_009",
+     "target": "layered_necklaces"
+    },
+    {
+     "hotspot_id": "hs_010",
+     "target": "left_cuff_bracelets"
+    },
+    {
+     "hotspot_id": "hs_011",
+     "target": "right_cuff_bracelet"
+    },
+    {
+     "hotspot_id": "hs_012",
+     "target": "left_hoop_earring"
+    },
+    {
+     "hotspot_id": "hs_013",
+     "target": "right_hoop_earring"
+    }
+   ],
+   "distractors": [
+    {
+     "hotspot_id": "hs_004",
+     "target": "shorts_button",
+     "why_wrong": "Деталь одежды, к украшениям не относится."
+    },
+    {
+     "hotspot_id": "hs_005",
+     "target": "left_belt_loop",
+     "why_wrong": "Деталь одежды, к украшениям не относится."
+    }
+   ],
+   "style_markers": [
+    "многослойные цепочки",
+    "широкие манжеты-браслеты",
+    "крупные серьги-кольца"
+   ],
+   "reasoning_steps": [
+    "Вспомнить признаки бохо в украшениях.",
+    "Найти многослойные и крупные элементы.",
+    "Исключить детали одежды."
+   ],
+   "basis": "Многослойные цепочки, широкие манжеты и крупные кольца образуют бохо-набор."
+  }
+ ],
+ "generation_summary": {
+  "generated_count": 6
+ }
+}

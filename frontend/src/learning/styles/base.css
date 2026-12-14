@@ -1,0 +1,58 @@
+.learning-page {
+    --lp-bg: var(--bg);
+    --lp-card: var(--card);
+    --lp-text: var(--ink);
+    --lp-text-muted: var(--sub);
+    --lp-muted: var(--sub-2);
+    --lp-soft: var(--accent-light);
+    --lp-border: var(--line);
+    --lp-border-soft: var(--line);
+    --lp-border-strong: var(--line-strong);
+    --lp-accent: var(--accent);
+    --lp-accent-dark: var(--accent-dark);
+    --lp-accent-light: var(--accent-light);
+    --lp-accent-soft: var(--soft);
+    --lp-accent-bg: var(--accent-soft);
+    --lp-accent-gradient: linear-gradient(135deg, var(--accent-light) 0%, var(--accent) 100%);
+
+    --lp-success: #4e7a5a;
+    --lp-success-border: #a9c4a9;
+    --lp-success-soft: rgba(156, 179, 156, 0.12);
+    --lp-error: #a85c5c;
+    --lp-error-border: #d99696;
+    --lp-error-soft: rgba(217, 150, 150, 0.12);
+
+    --lp-shadow-card: var(--shadow-card);
+    --lp-shadow-soft: var(--shadow-soft);
+    --lp-font-serif: var(--font-serif);
+
+    min-height: 100%;
+    color: var(--lp-text);
+    font-family: var(--font-sans);
+    font-size: 16px;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+}
+
+.learning-page__inner {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0;
+}
+
+.learning-page__loading,
+.learning-page__error {
+    max-width: 480px;
+    margin: 80px auto;
+    padding: 32px;
+    text-align: center;
+    font-size: 15px;
+    color: var(--sub);
+}
+
+.learning-page__error {
+    color: var(--lp-error);
+    background: var(--lp-error-soft);
+    border: 1px solid var(--lp-error-border);
+    border-radius: 20px;
+}

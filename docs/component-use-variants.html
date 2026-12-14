@@ -1,0 +1,572 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SisFlow — варианты использования компонентов</title>
+<style>
+  :root{
+    --bg:#0f1117;--panel:#171a23;--card:#1e222e;--border:#2a2f3d;
+    --text:#e6e8ee;--muted:#9aa1b2;--accent:#c47bff;--accent2:#6ea8ff;
+    --pink:#ff5fa8;--amber:#fbbf24;--green:#34d399;--red:#f87171;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--bg);color:var(--text);font-family:"Segoe UI",-apple-system,Roboto,Arial,sans-serif;line-height:1.65;padding:36px 20px;max-width:1160px;margin:0 auto}
+  header h1{font-size:26px;letter-spacing:-.4px;margin-bottom:6px}
+  header p{color:var(--muted);font-size:14px;max-width:820px}
+  .badges{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+  .badge{padding:4px 12px;border-radius:999px;font-size:12px;font-weight:600;border:1px solid var(--border);background:var(--card);color:var(--muted)}
+  .badge.v{border-color:rgba(196,123,255,.4);color:var(--accent)}
+  .badge.b{border-color:rgba(110,168,255,.4);color:var(--accent2)}
+  .badge.p{border-color:rgba(255,95,168,.4);color:var(--pink)}
+  h2{font-size:19px;margin:34px 0 14px;padding-bottom:8px;border-bottom:1px solid var(--border)}
+  h3{font-size:16px;margin:22px 0 8px;color:var(--accent2)}
+  p{margin-bottom:10px}
+  .panel{background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:18px 20px;margin:14px 0}
+  .panel-title{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.8px;color:var(--accent);margin-bottom:10px}
+  .grid{display:grid;gap:12px}
+  .g2{grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}
+  .g3{grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+  .card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:14px 16px}
+  .card h4{font-size:14px;margin-bottom:6px;display:flex;align-items:center;gap:8px}
+  .dot{width:8px;height:8px;border-radius:50%;display:inline-block;flex-shrink:0}
+  .d-v{background:var(--accent)}.d-b{background:var(--accent2)}.d-p{background:var(--pink)}.d-a{background:var(--amber)}.d-g{background:var(--green)}
+  .muted{color:var(--muted);font-size:13px}
+  table{width:100%;border-collapse:collapse;margin:12px 0;font-size:13px}
+  th,td{padding:9px 11px;text-align:left;border-bottom:1px solid var(--border);vertical-align:top}
+  th{color:var(--muted);font-weight:600;font-size:11px;text-transform:uppercase;letter-spacing:.5px}
+  tr:last-child td{border-bottom:none}
+  code{background:var(--bg);border:1px solid var(--border);border-radius:6px;padding:1px 6px;font-size:12px;color:var(--pink)}
+  ol,ul{margin:0 0 10px 18px}
+  li{margin-bottom:5px}
+  .limit{border-left:3px solid var(--amber);padding:8px 12px;background:rgba(251,191,36,.06);border-radius:0 10px 10px 0;font-size:13px;color:var(--amber);margin:10px 0}
+  .ok{border-left:3px solid var(--green);padding:8px 12px;background:rgba(52,211,153,.06);border-radius:0 10px 10px 0;font-size:13px;color:var(--green);margin:10px 0}
+  .comp{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:16px 18px;margin:12px 0}
+  .comp-head{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+  .comp-head h3{margin:0;color:var(--text)}
+  .stage{font-size:11px;color:var(--pink);font-weight:700;white-space:nowrap}
+  footer{margin-top:40px;padding-top:18px;border-top:1px solid var(--border);color:var(--muted);font-size:12px}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>SisFlow — варианты использования компонентов</h1>
+  <p>Разбор Exec.docx (архитектура и методология тренажёра) против фактического стека <code>frontend/src/exercices</code>. По каждому компоненту: что он умеет, варианты применения, этап пайплайна, ограничения.</p>
+  <div class="badges">
+    <span class="badge v">28 компонентов из registry</span>
+    <span class="badge b">5 этапов пайплайна</span>
+    <span class="badge p">18+ добровольная рамка</span>
+    <span class="badge">Exec.docx → практика</span>
+  </div>
+</header>
+
+<h2>Пайплайн из документа</h2>
+<div class="panel">
+  <div class="panel-title">Этапы 01–05</div>
+  <table>
+    <tr><th>Этап</th><th>Модуль</th><th>Компоненты</th><th>Цель</th></tr>
+    <tr><td>01</td><td>Sensory Priming</td><td>VisualFlashTrainer, ColorPaletteQuiz, TextureZoomQuiz</td><td>Снятие блока перед эстетикой, кондиционирование внимания</td></tr>
+    <tr><td>02</td><td>Cognitive Shift</td><td>FillintheBlank, Categorization, BugHunter, SingleChoice</td><td>Речь, установки, правила субмиссивности</td></tr>
+    <tr><td>03</td><td>Aesthetic & Style</td><td>CapsuleBuilder, LayeringBuilder, MoodboardQuiz</td><td>Стиль, образ, гардероб</td></tr>
+    <tr><td>04</td><td>Somatic & Behavioral</td><td>HotspotQuiz, SwipeReviewQuiz, CinematicCaptionQuiz</td><td>Позы, пластика, реакции</td></tr>
+    <tr><td>05</td><td>Identity Integration</td><td>TimelineQuiz, DescribeOutfitQuiz, CaptionPresentationV2</td><td>Закрепление идентичности</td></tr>
+  </table>
+  <p class="muted">Реестр шире таблицы: FlashcardsQuiz, PhotoMatch, PhotoSingleChoice, PhotoTrueFalse, PhotoFillBlank, VisualMatch, MultiSelect, TestQuiz + flow-слой (ColorLock, AffirmationLoop, DailyQuestDashboard, ReflectionDiary, MoodTracker, Journal, Achievements).</p>
+</div>
+
+<h2>Блок A. Photo</h2>
+
+<div class="comp">
+  <div class="comp-head"><h3>VisualFlashTrainer.jsx</h3><span class="stage">01 Priming · 04 Somatic</span></div>
+  <p class="muted">Тахистоскоп. Целевой символ, короткие предъявления (sample 150 мс, 8 раундов; в доке 100–500 мс), адаптивная скорость, статистика.</p>
+  <ol>
+    <li>Тренажёр внимания: запомнить цель, ловить в потоке дистракторов. База для gaze bias / priming.</li>
+    <li>Перекодирование влечения (Вариант А): цель — доминантный силуэт / торс / символ доминирования. Дистракторы — нейтральные предметы. Успех — дофаминовое подкрепление.</li>
+    <li>Визуальный якорь «сисси» (Вариант Б): цель — бантик, помада, ошейник, кружево. Дистракторы — мужские/нейтральные символы.</li>
+    <li>«Зеркальное отрицание»: свои мужские фото как «ошибка», образы сисси как «цель». Только с согласия и отдельным загрузчиком.</li>
+    <li>Оценочное обусловливание: парные кадры «силуэт + положительный стимул».</li>
+    <li>Градация сложности до предела осознания. В продукте — не ниже ~120 мс. Подпорог (50–100 мс, «25-й кадр») — не в игре.</li>
+    <li>Разминка 3–5 минут перед Color Lock, дневником или квестом.</li>
+  </ol>
+  <div class="limit">Подпороговое воздействие и претензия «перенести автоматизм в реальную жизнь» — за границей игры.</div>
+</div>
+
+<div class="comp">
+  <div class="comp-head"><h3>FlashcardsQuiz.jsx</h3><span class="stage">02 Cognitive · 03 Aesthetic</span></div>
+  <p class="muted">Фото спереди, разбор на обороте (title, composition, where, tip).</p>
+  <ol>
+    <li>Терминология гардероба: фасон, название, где уместно.</li>
+    <li>Косметика и уход: средство → назначение → порядок.</li>
+    <li>Типы каблуков, чулок, вырезов.</li>
+    <li>Мужская привычка → женственная альтернатива. До безошибочного выбора.</li>
+    <li>Словарь роли: «лидер» → «хорошая девочка». Язык как самоописание.</li>
+    <li>Правила этикета: бокал, чай, вход в комнату.</li>
+  </ol>
+  <div class="ok">Карточки — про знание, а не про «провал личности».</div>
+</div>
+
+<div class="comp">
+  <div class="comp-head"><h3>SwipeReviewQuiz.jsx</h3><span class="stage">04 Somatic · 01 Priming</span></div>
+  <p class="muted">Свайп: нравится / не нравится.</p>
+  <ol>
+    <li>Эстетический фильтр: вправо — феминный образ, влево — маскулинный.</li>
+    <li>Гардероб «да/нет» в рамках капсулы.</li>
+    <li>Типажи и образы: «нравится / не моё» по стилю.</li>
+    <li>Сценарии поведения: феминная реакция / маскулинный срыв.</li>
+    <li>Разминка: 30 карточек за 2 минуты.</li>
+  </ol>
+  <div class="limit">Свайп «только тех мужчин, которым подчиниться» — рейтинг людей. Не смешивать со стилем.</div>
+</div>
+
+<div class="comp">
+  <div class="comp-head"><h3>ColorPaletteQuiz.jsx</h3><span class="stage">01 Priming</span></div>
+  <p class="muted">Собрать палитру под образ. Основа ColorLockModule.</p>
+  <ol>
+    <li>Гармония: помада под тон кожи, лак под наряд, пастель к пастели.</li>
+    <li>Различение близких тонов: фуксия / пудровый / лососевый / лавандовый.</li>
+    <li>«Розовая доктрина»: автоматический выбор «правильных» оттенков. Ошибка — сигнал, не штраф личности.</li>
+    <li>Цвет как якорь «розовый = моё пространство» без инфантилизации.</li>
+    <li>Капсульные палитры: офис / дом / вечер.</li>
+  </ol>
+</div>
+
+<div class="comp">
+  <div class="comp-head"><h3>TextureZoomQuiz.jsx</h3><span class="stage">01 Priming</span></div>
+  <p class="muted">Определить ткань по увеличенному фрагменту.</p>
+  <ol>
+    <li>Узнавание: шелк, атлас, кружево, латекс, кашемир, нейлон.</li>
+    <li>Тактильное воображение: фрагмент → «что почувствуешь на коже».</li>
+    <li>Сенсорная чувствительность: переплетение, блеск, матовость.</li>
+    <li>Текстура → вещь: чулок / пояс / перчатка / платье.</li>
+    <li>Анти-список: что колется, дешевит, не дышит.</li>
+  </ol>
+</div>
+
+<div class="comp">
+  <div class="comp-head"><h3>CapsuleBuilderQuiz.jsx</h3><span class="stage">03 Aesthetic</span></div>
+  <p class="muted">Собрать капсульный гардероб из предложенных вещей.</p>
+  <ol>
+    <li>Базовая капсула 8–12 сочетающихся вещей.</li>
+    <li>Капсула под выход: офис / дом / вечер / прогулка.</li>
+    <li>Первый женственный гардероб — без блокировки «мужских» вещей как «мусора».</li>
+    <li>Капсула подчинения: только феминные вещи + объяснение уязвимости образа. В добровольной рамке.</li>
+    <li>Бюджетная капсула: ограничение по «валюте».</li>
+  </ol>
+</div>
+
+<div class="comp">
+  <div class="comp-head"><h3>LayeringBuilderQuiz.jsx</h3><span class="stage">03 Aesthetic</span></div>
+  <p class="muted">Построить правильный многослойный образ.</p>
+  <ol>
+    <li>Порядок слоёв: бельё → утяжка → чулки и пояс → платье → верх.</li>
+    <li>Сложное бельё: пояс, подвязки, корсет — что поверх чего.</li>
+    <li>Сезонность: что под тонкое платье осенью.</li>
+    <li>Скрытый слой под обычной одеждой — приватный триггер по желанию.</li>
+    <li>Силуэт: когда слой ломает фигуру, когда строит.</li>
+  </ol>
+</div>
+
+<div class="comp">
+  <div class="comp-head"><h3>DescribeOutfitQuiz.jsx / PhotoDescribe</h3><span class="stage">05 Identity · 02 Cognitive</span></div>
+  <p class="muted">Описание образа, ключевые слова с весом.</p>
+  <ol>
+    <li>Лексикон: «блуза с рюшами», «кюлоты», «фактура» вместо «рубашка и штаны».</li>
+    <li>Речь в женском роде: «Сегодня я надела…».</li>
+    <li>Анализ чужого образа: что работает, что лишнее.</li>
+    <li>Словарь ощущений: вещь + как на теле.</li>
+    <li>Вытеснение «скупого лексикона» как упражнение на речь, не запрет вне сессии.</li>
+  </ol>
+</div>
+
+<div class="comp">
+  <div class="comp-head"><h3>MoodboardQuiz.jsx</h3><span class="stage">03 Aesthetic · 05 Identity</span></div>
+  <p class="muted">Подобрать изображения под настроение.</p>
+  <ol>
+    <li>Настроение → визуал: нежность, строгость, игривость, служение.</li>
+    <li>Целевой образ «нового я»: коллаж стиля, жизни, пластики. Направление, не приговор.</li>
+    <li>Доска вдохновения: что нравится, а что навязано.</li>
+    <li>Палитра жизни: цвета, текстуры, свет.</li>
+    <li>Антимудборд: что больше не выбираю — осознанно, без ритуала «хоронить маскулинность».</li>
+  </ol>
+</div>
+
+<div class="comp">
+  <div class="comp-head"><h3>HotspotQuiz.jsx</h3><span class="stage">04 Somatic</span></div>
+  <p class="muted">Кликнуть нужный элемент на фото.</p>
+  <ol>
+    <li>Найти элемент одежды: пояс, вырез, шлейка, застёжка.</li>
+    <li>Ошибки позы: широкие колени, опущенные плечи — отметить и заменить.</li>
+    <li>Зоны ухода: эпиляция, кожа, натяжение чулка.</li>
+    <li>Аксессуары: чокер, пояс, браслет.</li>
+    <li>Точки опоры: как стоять, сидеть, куда руки.</li>
+  </ol>
+</div>
+
+<div class="comp">
+  <div class="comp-head"><h3>CaptionPresentationV2.jsx</h3><span class="stage">05 Identity</span></div>
+  <p class="muted">Подпись сцен, фиксация контекста.</p>
+  <ol>
+    <li>Сцена + подпись: что происходит, в нужной рамке.</li>
+    <li>Фиксация субмиссивного контекста из слов.</li>
+    <li>Дневник сцены после CinematicCaption.</li>
+    <li>Тренировка внутреннего монолога: что «она» сказала бы.</li>
+    <li>Писательская карточка, не обязательная присяга.</li>
+  </ol>
+</div>
+
+<div class="comp">
+  <div class="comp-head"><h3>CinematicCaptionQuiz.jsx</h3><span class="stage">04 Somatic · 05 Identity</span></div>
+  <p class="muted">Раздельное впитывание образа и текста (image_first_ms, text_fade_ms). Тест с ловушками (envy_appearance, male_logic). Sample уже под SisFlow («Евгения/Евгений»).</p>
+  <ol>
+    <li>Погружение через паузу: сначала образ, потом текст — замедление.</li>
+    <li>Ловушки мышления: потребление/зависть, «мужская бытовая логика». Фидбек возвращает к ощущениям.</li>
+    <li>Ролевое видео/фото: выбор вербальной реакции.</li>
+    <li>Соматика: «шёлк скользит по расслабленным плечам».</li>
+    <li>В доке — навязанный сценарий. В игре — предложенный, с правом не соглашаться.</li>
+  </ol>
+</div>
+
+<div class="comp">
+  <div class="comp-head"><h3>TrendCompareQuiz.jsx</h3><span class="stage">04 Somatic · 03 Aesthetic</span></div>
+  <p class="muted">Сравнить два образа, выбрать нужный.</p>
+  <ol>
+    <li>До/после: какая версия ближе к цели.</li>
+    <li>Два макияжа, две позы, два стиля — аргументированный выбор.</li>
+    <li>Маскулинный vs феминный вариант одной ситуации + пояснение.</li>
+    <li>Позиции и роли: активная/пассивная. Ошибка — разбор, не сброс личности.</li>
+    <li>Тренд vs уместность: модно ≠ подходит.</li>
+  </ol>
+</div>
+
+<div class="comp">
+  <div class="comp-head"><h3>TimelineQuiz.jsx</h3><span class="stage">05 Identity</span></div>
+  <p class="muted">Расставить образы в хронологическом порядке.</p>
+  <ol>
+    <li>История стиля: эволюция силуэтов, каблуков, макияжа.</li>
+    <li>Хронология трансформации: личная дорожная карта.</li>
+    <li>В доке — вычеркнуть мужские достижения. В игре — добавить новые главы, не сжигая прошлые.</li>
+    <li>Ритуал дня: утро → день → вечер.</li>
+    <li>Истории успеха как ориентир, не план дрессировки.</li>
+  </ol>
+</div>
+
+<div class="comp">
+  <div class="comp-head"><h3>PhotoMatch.jsx</h3><span class="stage">04 Somatic · 02 Cognitive</span></div>
+  <p class="muted">Соединить фото с названиями (pairs).</p>
+  <ol>
+    <li>Фото ↔ фасон (текущий sample: mom / bootcut).</li>
+    <li>Мужской паттерн → женский аналог: грубое приветствие → реверанс.</li>
+    <li>Поза ↔ роль: принимающая vs доминирующая. Та самая «идея с позициями».</li>
+    <li>Требование → правильный ответ.</li>
+    <li>Вещь ↔ уход: шёлк → ручная стирка.</li>
+  </ol>
+</div>
+
+<div class="comp">
+  <div class="comp-head"><h3>PhotoSingleChoice.jsx</h3><span class="stage">04 Somatic · 03 Aesthetic</span></div>
+  <p class="muted">Вопрос + варианты + фото + explanation.</p>
+  <ol>
+    <li>Что на фото — базовое узнавание.</li>
+    <li>Найди более женственный вариант: три позы / выреза.</li>
+    <li>Какая реакция уместна: кадр + три реплики.</li>
+    <li>Проверка правила: офис / дом / выход.</li>
+    <li>Быстрая реактивация: 10 вопросов по 5 секунд.</li>
+  </ol>
+</div>
+
+<div class="comp">
+  <div class="comp-head"><h3>PhotoTrueFalse.jsx</h3><span class="stage">02 Cognitive · 03 Aesthetic</span></div>
+  <p class="muted">Утверждение + фото, правда/ложь.</p>
+  <ol>
+    <li>Деталь одежды: «Этот топ имеет вырез-лодочку?»</li>
+    <li>Правила поведения + иллюстрация.</li>
+    <li>Мифы о роли: разобрать «должна / не должна».</li>
+    <li>Безопасность: корсет, каблуки, депиляция.</li>
+    <li>Самопроверка: фото пользователя + утверждение о позе.</li>
+  </ol>
+</div>
+
+<div class="comp">
+  <div class="comp-head"><h3>VisualMatch.jsx</h3><span class="stage">03 Aesthetic</span></div>
+  <p class="muted">Соединить пары: деталь одежды и название.</p>
+  <ol>
+    <li>Деталь → термин: рюш, баска, волан, шпилька.</li>
+    <li>Ткань → изделие.</li>
+    <li>Эмоция → образ.</li>
+    <li>Доминантный знак → субмиссивный ответ (по символам, без фото людей).</li>
+    <li>Цвет → название оттенка. Связка с Color Lock.</li>
+  </ol>
+</div>
+
+<div class="comp">
+  <div class="comp-head"><h3>PhotoFillBlank.jsx</h3><span class="stage">02 Cognitive</span></div>
+  <p class="muted">Вписать термин, глядя на изображение (массив допустимых ответов).</p>
+  <ol>
+    <li>Термин по фото: «Джинсы облегают ногу. Это ___».</li>
+    <li>Речь от первого лица + фото: «На мне ___, и я чувствую себя ___».</li>
+    <li>Оттенок / ткань / фасон.</li>
+    <li>Имя роли: «Сегодня я — ___».</li>
+    <li>Микродиктант стиля: 5 пропусков в одном look.</li>
+  </ol>
+</div>
+
+<h2>Блок B. Text</h2>
+
+<div class="comp">
+  <div class="comp-head"><h3>StepOrdering.jsx</h3><span class="stage">02 Cognitive · 04 Somatic</span></div>
+  <p class="muted">Расположить шаги в правильном порядке.</p>
+  <ol>
+    <li>Бьюти-рутина: очищение → база → тон → контуринг.</li>
+    <li>Сложное бельё: пояс → чулки → подвязки → платье.</li>
+    <li>Утренний / вечерний ритуал.</li>
+    <li>Походка и осанка: последовательность телесных команд.</li>
+    <li>Приветствие «хозяин/госпожа входит» — только в согласованной D/s-рамке.</li>
+    <li>Алгоритм выхода из роли: снять образ, вернуться в себя. Редко прописывают — а нужно.</li>
+  </ol>
+</div>
+
+<div class="comp">
+  <div class="comp-head"><h3>Categorization.jsx</h3><span class="stage">02 Cognitive</span></div>
+  <p class="muted">Разложить по смысловым категориям.</p>
+  <ol>
+    <li>Маскулинное / феминное: вещи, слова, действия.</li>
+    <li>«Моё» / «чужое»: покорность, розовый, шелк vs щетина, гнев, лидерство. Упражнение на самоопределение, опасно как приговор.</li>
+    <li>Разрешено / табу в рамках текущей капсулы.</li>
+    <li>Мысли / не мысли: отделить «мне кажется» от «я есть».</li>
+    <li>Ситуации: где уместна покорность, где нужна взрослая автономия (работа, деньги, границы). Важнее «всё мужское — в мусор».</li>
+    <li>Словарные группы: ткани, эмоции, роли.</li>
+  </ol>
+  <div class="limit">Сортировка «лидерство = грязное» — патология. Лидерство на работе остаётся навыком.</div>
+</div>
+
+<div class="comp">
+  <div class="comp-head"><h3>BugHunter.jsx</h3><span class="stage">02 Cognitive</span></div>
+  <p class="muted">Найти ошибки в описании / тексте.</p>
+  <ol>
+    <li>Ошибки в описании лука.</li>
+    <li>«Маскулинные срывы» в тексте: кликнуть и заменить.</li>
+    <li>Установки «мужчина всегда должен» — найти и переформулировать.</li>
+    <li>Ошибки на фото (небритая подмышка и т.п.) — только к согласному человеку.</li>
+    <li>Дневниковая охота: пользователь ищет «баги» в своих записях сам, без автоматического стыда.</li>
+  </ol>
+</div>
+
+<div class="comp">
+  <div class="comp-head"><h3>FillintheBlank.jsx</h3><span class="stage">02 Cognitive</span></div>
+  <p class="muted">Вставить пропущенное слово.</p>
+  <ol>
+    <li>Определения: капсула, силуэт.</li>
+    <li>Речь в женском роде: «Сегодня я пошла…».</li>
+    <li>Аффирмации с пропуском: «Я обещаю содержать свои ___ в чистоте».</li>
+    <li>Синтаксическая замена: феминизированные прилагательные. Ошибка — повтор, не наказание.</li>
+    <li>Правила роли: «Моё место в этой сцене — ___».</li>
+    <li>Терапевтический вариант: «Сегодня мне было трудно, потому что…» — без навязывания ответа.</li>
+  </ol>
+  <div class="limit">Жёсткий фильтр «только слабой/красивой» зажимает речь. Дать допустимые варианты, включая нейтральные.</div>
+</div>
+
+<div class="comp">
+  <div class="comp-head"><h3>SingleChoice.jsx</h3><span class="stage">02 Cognitive</span></div>
+  <p class="muted">Один правильный ответ.</p>
+  <ol>
+    <li>Теория стиля: фасон для фигуры.</li>
+    <li>Реакция на триггер: «Хозяин входит — что делаешь?» Только в согласованном протоколе.</li>
+    <li>Правила безопасности: корсет, каблуки, депиляция.</li>
+    <li>Терминология.</li>
+    <li>Ежедневный чек роли: один вопрос в день.</li>
+  </ol>
+</div>
+
+<div class="comp">
+  <div class="comp-head"><h3>MultiSelect.jsx</h3><span class="stage">02 Cognitive · 03 Aesthetic</span></div>
+  <p class="muted">Выбрать все правильные варианты.</p>
+  <ol>
+    <li>Что входит в капсулу.</li>
+    <li>Признаки феминной позы: несколько точек тела.</li>
+    <li>Что считать нарушением границ — обучение согласию.</li>
+    <li>Уходовые шаги: обязательно / опционально.</li>
+    <li>Ловушки мышления: отметить все проявления жёсткой маскулинности.</li>
+  </ol>
+</div>
+
+<div class="comp">
+  <div class="comp-head"><h3>TestQuiz.jsx</h3><span class="stage">срезовой</span></div>
+  <p class="muted">Короткий тест по теории стиля.</p>
+  <ol>
+    <li>Итог модуля после «Гардероба» или «Речи».</li>
+    <li>Входное тестирование.</li>
+    <li>Экзамен роли — для тех, кто сам хочет такую рамку.</li>
+    <li>Диагностика пробелов → Daily Quests.</li>
+    <li>Доступ к следующим модулям — по знанию, не по «покорности».</li>
+  </ol>
+</div>
+
+<h2>Блок C. Flow</h2>
+
+<div class="comp">
+  <div class="comp-head"><h3>ColorLockModule.jsx</h3><span class="stage">01 Priming</span></div>
+  <p class="muted">Обёртка над ColorPaletteQuiz. 5 уровней × 8 раундов = 40. Прогрессия, розовая валюта, useMetrics + QuizResult.</p>
+  <ol>
+    <li>Пилотный модуль курса: узнавай розовый, собирай палитры.</li>
+    <li>Ежедневная сессия 5–10 минут, как Duolingo для цвета.</li>
+    <li>Прогрессия: от контрастных тонов к близким.</li>
+    <li>Валюта «лепестки»: награда за раунды, трата на образы / мудборды.</li>
+    <li>Импринтинг без насилия: розовый как игровой ресурс.</li>
+    <li>Связка с VisualFlashTrainer: сначала цвет как цель во флеше, потом Color Lock.</li>
+  </ol>
+</div>
+
+<div class="comp">
+  <div class="comp-head"><h3>AffirmationLoop.jsx</h3><span class="stage">01 · 02 · 05</span></div>
+  <p class="muted">Ритмичное повторение. 7 повторов × интервал (sample 4000 мс). Похвала «Хорошая девочка».</p>
+  <ol>
+    <li>Вход в сессию: 3–5 фраз как переключение режима.</li>
+    <li>Разрешение себе: «Я разрешаю себе быть мягкой» — снятие стыда, не приказ быть другой.</li>
+    <li>Тело: «Плечи вниз, дыхание медленное».</li>
+    <li>Ролевые фразы («Мне нравится быть девочкой», «Я привлекаю мужчин») — по желанию, не обязательный цикл.</li>
+    <li>Выход из сессии: «Я выхожу из роли по своей воле. Стоп-слово работает».</li>
+    <li>Перед сном — осторожно: гипнагогия усиливает внушение. Лучше дневное время.</li>
+  </ol>
+  <div class="limit">Не присяга. Фразы, которые человек не принимает, дают диссонанс, а не принятие.</div>
+</div>
+
+<div class="comp">
+  <div class="comp-head"><h3>DailyQuestDashboard.jsx</h3><span class="stage">оркестратор</span></div>
+  <p class="muted">3–5 микро-задач на день, валюта, агрегация прогресса. Часть квестов — check_in, часть — open_url.</p>
+  <ol>
+    <li>Каркас дня: Color Lock + аффирмация + дневник + «женский час».</li>
+    <li>Микро-привычки: 30 минут в образе, уход, 1 описание лука.</li>
+    <li>Квест ведёт в конкретный slug практики.</li>
+    <li>Лепестки за квест, бонус за все — без штрафов за пропуск.</li>
+    <li>Недельный цикл: пн — цвет, вт — речь, ср — тело.</li>
+    <li>Честный чек-ин вне приложения — по чести, не по камере и геолокации.</li>
+  </ol>
+</div>
+
+<div class="comp">
+  <div class="comp-head"><h3>ReflectionDiary.jsx</h3><span class="stage">02 · 05</span></div>
+  <p class="muted">Ежедневный самоотчёт. Тексты НЕ в телеметрию — только мета (слов, настроение). Нормализация стыда.</p>
+  <ol>
+    <li>«Что сегодня было сложнее всего?» — разбор момента, не оценка.</li>
+    <li>«Когда я почувствовала себя женственной?» — поиск опор.</li>
+    <li>«Какой мужской паттерн я поймала?» — наблюдение, не самобичевание.</li>
+    <li>Проективное письмо от первого лица (исходная идея дневника идентификации).</li>
+    <li>Разбор сцены после CinematicCaption.</li>
+    <li>Свободный страх: выгрузить стыд без промпта.</li>
+  </ol>
+  <div class="ok">Самый здоровый модуль. Не превращать в «отчёт о провалах маскулинности».</div>
+</div>
+
+<div class="comp">
+  <div class="comp-head"><h3>MoodTracker.jsx</h3><span class="stage">безопасность</span></div>
+  <p class="muted">3 вопроса: шкала (5), эмоция, контекст. Тренд для RegressionDetector.</p>
+  <ol>
+    <li>Ежедневный чек-ин: спокойствие / тревога / стыд / радость / усталость / нежность.</li>
+    <li>Детект регрессии: падение 3 дня подряд — притормозить, а не «ты плохо подчиняешься».</li>
+    <li>Связь практики и состояния: после Color Lock +2, после жёстких квестов −3.</li>
+    <li>Контекст: работа, тело, отношения, сон.</li>
+    <li>Экран «стоп»: тренд в стыд и тревогу — предложить выйти из роли, а не дожать.</li>
+  </ol>
+</div>
+
+<div class="comp">
+  <div class="comp-head"><h3>JournalComponent.jsx</h3><span class="stage">05 Identity · психогигиена</span></div>
+  <p class="muted">Промпты → шкала важности → теги. min_words 30. Теги: тело, голос, общение, одежда, стыд, радость.</p>
+  <ol>
+    <li>Разбор события: что зацепило, что в теле.</li>
+    <li>Творческая проза от первого лица — разовая, по желанию.</li>
+    <li>Теги как карта тем: что чаще — стыд или радость.</li>
+    <li>Письмо себе из образа «она» — себе «он», и обратно.</li>
+    <li>Долгая память: через месяц перечитать, что изменилось на самом деле.</li>
+  </ol>
+</div>
+
+<div class="comp">
+  <div class="comp-head"><h3>AchievementSystem.jsx</h3><span class="stage">удержание</span></div>
+  <p class="muted">Бейджи, уровни, XP. Читает localStorage других модулей.</p>
+  <ol>
+    <li>Регулярность: 3 дня подряд, неделя, 10 сессий Color Lock.</li>
+    <li>Разнообразие: попробовать все категории.</li>
+    <li>Глубина: 20 записей в дневнике, 1000 слов рефлексии.</li>
+    <li>Смелость: первая сессия в образе — по выбору пользователя.</li>
+    <li>Не рейтинг покорности. Бейдж «идеальная сисси» — плохая идея. Бейдж «неделя практики» — хорошая.</li>
+  </ol>
+</div>
+
+<h2>Матрица: компонент → этап → ядро</h2>
+<div class="panel">
+<table>
+  <tr><th>Компонент</th><th>Этап</th><th>Ядро использования</th></tr>
+  <tr><td>VisualFlashTrainer</td><td>01 / 04</td><td>Внимание к цели; вариант А (доминанта) и Б (якорь); без подпорога</td></tr>
+  <tr><td>ColorPaletteQuiz</td><td>01</td><td>Гармония, близкие тона, розовая доктрина как игра</td></tr>
+  <tr><td>TextureZoomQuiz</td><td>01</td><td>Ткани, тактильное воображение</td></tr>
+  <tr><td>ColorLockModule</td><td>01</td><td>40 раундов, прогрессия, лепестки</td></tr>
+  <tr><td>FillintheBlank</td><td>02</td><td>Женский род, аффирмации, определения</td></tr>
+  <tr><td>Categorization</td><td>02</td><td>Сортировка; осторожно с «мужское = мусор»</td></tr>
+  <tr><td>BugHunter</td><td>02</td><td>Установки и срывы в тексте</td></tr>
+  <tr><td>SingleChoice</td><td>02</td><td>Правила, реакция, безопасность</td></tr>
+  <tr><td>MultiSelect</td><td>02 / 03</td><td>Наборы, границы, уход</td></tr>
+  <tr><td>StepOrdering</td><td>02 / 04</td><td>Ритуалы; добавить выход из роли</td></tr>
+  <tr><td>CapsuleBuilderQuiz</td><td>03</td><td>Капсула, первый гардероб</td></tr>
+  <tr><td>LayeringBuilderQuiz</td><td>03</td><td>Слои, бельё</td></tr>
+  <tr><td>MoodboardQuiz</td><td>03 / 05</td><td>Настроение, целевой образ</td></tr>
+  <tr><td>VisualMatch</td><td>03</td><td>Деталь ↔ термин</td></tr>
+  <tr><td>DescribeOutfitQuiz</td><td>05 / 02</td><td>Лексикон, речь от первого лица</td></tr>
+  <tr><td>HotspotQuiz</td><td>04</td><td>Позы, уход, аксессуары</td></tr>
+  <tr><td>SwipeReviewQuiz</td><td>04 / 01</td><td>Быстрый фильтр нравится/нет</td></tr>
+  <tr><td>CinematicCaptionQuiz</td><td>04 / 05</td><td>Образ+текст, ловушки мышления</td></tr>
+  <tr><td>TrendCompareQuiz</td><td>04 / 03</td><td>До/после, роли, позиции</td></tr>
+  <tr><td>PhotoMatch</td><td>04 / 02</td><td>Паттерн → аналог; позиции</td></tr>
+  <tr><td>PhotoSingleChoice</td><td>04 / 03</td><td>Выбор по кадру</td></tr>
+  <tr><td>PhotoTrueFalse</td><td>02 / 03</td><td>Правило + иллюстрация</td></tr>
+  <tr><td>CaptionPresentationV2</td><td>05</td><td>Подпись сцены, внутренний монолог</td></tr>
+  <tr><td>TimelineQuiz</td><td>05</td><td>Хронология трансформации</td></tr>
+  <tr><td>PhotoFillBlank</td><td>02</td><td>Термин / речь по фото</td></tr>
+  <tr><td>FlashcardsQuiz</td><td>02 / 03</td><td>Термины, привычка → альтернатива</td></tr>
+  <tr><td>TestQuiz</td><td>срез</td><td>Итог модуля, доступ к следующему</td></tr>
+  <tr><td>AffirmationLoop</td><td>01/02/05</td><td>Вход/выход из сессии; не присяга</td></tr>
+  <tr><td>DailyQuestDashboard</td><td>оркестратор</td><td>3–5 микро-задач, лепестки</td></tr>
+  <tr><td>ReflectionDiary</td><td>02 / 05</td><td>Самонаблюдение, не отчёт о провалах</td></tr>
+  <tr><td>MoodTracker</td><td>безопасность</td><td>Тренд, детект регрессии, экран «стоп»</td></tr>
+  <tr><td>JournalComponent</td><td>05</td><td>Длинная рефлексия, теги</td></tr>
+  <tr><td>AchievementSystem</td><td>удержание</td><td>Регулярность, не рейтинг покорности</td></tr>
+</table>
+</div>
+
+<h2>Сквозные принципы</h2>
+<div class="grid g2">
+  <div class="card"><h4><span class="dot d-g"></span>Добровольность и выход</h4><p class="muted">Каждый модуль — выход из роли. Stop-word работает везде. Стоп ≠ провал.</p></div>
+  <div class="card"><h4><span class="dot d-g"></span>Игра ≠ перепрошивка</h4><p class="muted">Очки, лепестки, серии — валюта сессии. Не цель «сделать так, чтобы в жизни автоматически».</p></div>
+  <div class="card"><h4><span class="dot d-a"></span>Осознанный кадр</h4><p class="muted">Тахистоскоп — от 120 мс. Подпорог — не в продукте.</p></div>
+  <div class="card"><h4><span class="dot d-a"></span>Автономия не патология</h4><p class="muted">Рациональность, лидерство на работе, отвлечение — не «баги маскулинности».</p></div>
+  <div class="card"><h4><span class="dot d-v"></span>Замещение, а не уничтожение</h4><p class="muted">Прямое «сожги мужское» даёт сопротивление. Новый навык добавляется к старому.</p></div>
+  <div class="card"><h4><span class="dot d-v"></span>Розовый — якорь по желанию</h4><p class="muted">Маркер пространства и сессии, а не способ «лишить субъектности».</p></div>
+  <div class="card"><h4><span class="dot d-b"></span>Телеметрия</h4><p class="muted">Тексты дневников — только у пользователя. В метрики — настроение, слова, регулярность.</p></div>
+  <div class="card"><h4><span class="dot d-b"></span>MoodTracker как предохранитель</h4><p class="muted">Тренд в минус — предложить остановиться, а не «дожать покорность».</p></div>
+  <div class="card"><h4><span class="dot d-p"></span>18+ и контент</h4><p class="muted">Ворота на входе. Без реальных фото гениталий на портретах. Символы и текст.</p></div>
+  <div class="card"><h4><span class="dot d-p"></span>Порядок запуска</h4><p class="muted">Priming → речь → гардероб → тело → идентичность. Не начинать с интимных позиций.</p></div>
+</div>
+
+<h2>Что собирается без нового кода</h2>
+<div class="panel">
+  <div class="panel-title">Готово к запуску из registry</div>
+  <ul>
+    <li><strong>Этап 01:</strong> VisualFlashTrainer + ColorLockModule + TextureZoomQuiz.</li>
+    <li><strong>Этап 02:</strong> FillintheBlank + Categorization + BugHunter + SingleChoice + AffirmationLoop (мягкие фразы).</li>
+    <li><strong>Этап 03:</strong> CapsuleBuilder + LayeringBuilder + Moodboard + VisualMatch.</li>
+    <li><strong>Этап 04:</strong> Hotspot + SwipeReview + CinematicCaption + TrendCompare + PhotoMatch.</li>
+    <li><strong>Этап 05:</strong> Timeline + DescribeOutfit + CaptionPresentationV2 + Journal.</li>
+    <li><strong>Оркестрация:</strong> DailyQuestDashboard + MoodTracker + AchievementSystem.</li>
+    <li><strong>ReflectionDiary</strong> — ежедневно, с первого дня.</li>
+  </ul>
+  <p class="muted">Чего нет в стеке из Exec.docx: аудио-мантры мужским голосом, подпороговый режим, принудительная блокировка интерфейса, загрузка личных фото для «зеркального отрицания» (нужен безопасный загрузчик), интимные позиции как контент (требует модерации и 18+ рамки).</p>
+</div>
+
+<footer>
+  Собрано по Exec.docx и registry.jsx. Варианты использования — карта применений, а не приказ внедрять жёсткие механики из исходных эссе.<br>
+  SisFlow learning module v2 · docs · ноябрь 2026
+</footer>
+
+</body>
+</html>

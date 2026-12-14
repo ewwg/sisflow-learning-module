@@ -1,0 +1,173 @@
+{
+  "version": "2.0",
+
+  "elements": {
+    "heading": {
+      "description": "Заголовок",
+      "bindings": {
+        "data": { "type": "object", "required": true }
+      },
+      "props": {
+        "level": {
+          "type": "number",
+          "enum": [1, 2, 3, 4, 5, 6],
+          "default": 1
+        }
+      }
+    },
+
+    "text": {
+      "description": "Текст",
+      "bindings": {
+        "data": { "type": "object", "required": true }
+      },
+      "props": {}
+    },
+
+    "image": {
+      "description": "Изображение",
+      "bindings": {
+        "data": { "type": "object", "required": true }
+      },
+      "props": {
+        "aspect": {
+          "type": "string",
+          "enum": ["square", "portrait", "landscape", "auto"],
+          "default": "auto"
+        },
+        "rounded": {
+          "type": "boolean",
+          "default": false
+        }
+      }
+    },
+
+    "button": {
+      "description": "Кнопка",
+      "bindings": {
+        "data": { "type": "object", "required": true }
+      },
+      "props": {
+        "variant": {
+          "type": "string",
+          "enum": ["primary", "secondary", "danger", "ghost"],
+          "default": "primary"
+        },
+        "disabled": {
+          "type": "boolean",
+          "default": false
+        }
+      }
+    },
+
+    "single_choice": {
+      "description": "Один правильный вариант",
+      "bindings": {
+        "data": { "type": "object", "required": true }
+      },
+      "props": {
+        "layout": {
+          "type": "string",
+          "enum": ["vertical", "horizontal"],
+          "default": "vertical"
+        }
+      }
+    },
+
+    "multi_choice": {
+      "description": "Несколько правильных",
+      "bindings": {
+        "data": { "type": "object", "required": true }
+      },
+      "props": {
+        "layout": {
+          "type": "string",
+          "enum": ["vertical", "horizontal"],
+          "default": "vertical"
+        }
+      }
+    },
+
+    "true_false": {
+      "description": "Верно / неверно",
+      "bindings": {
+        "data": { "type": "object", "required": true }
+      },
+      "props": {}
+    },
+
+    "text_input": {
+      "description": "Свободный ввод",
+      "bindings": {
+        "data": { "type": "object", "required": true }
+      },
+      "props": {
+        "rows": {
+          "type": "number",
+          "default": 4
+        }
+      }
+    },
+
+    "ordering": {
+      "description": "Расставить по порядку",
+      "bindings": {
+        "data": { "type": "object", "required": true }
+      },
+      "props": {}
+    },
+
+    "matching": {
+      "description": "Сопоставить пары",
+      "bindings": {
+        "data": { "type": "object", "required": true }
+      },
+      "props": {}
+    },
+
+    "image_choice": {
+      "description": "Выбор картинки",
+      "bindings": {
+        "data": { "type": "object", "required": true }
+      },
+      "props": {
+        "columns": {
+          "type": "number",
+          "default": 2
+        }
+      }
+    },
+
+    "image_hotspot": {
+      "description": "Клик по зоне фото",
+      "bindings": {
+        "data": { "type": "object", "required": true }
+      },
+      "props": {}
+    },
+
+    "theory-timeline": {
+      "description": "Хроника (rich)",
+      "bindings": {
+        "data": { "type": "object", "required": true }
+      },
+      "props": {}
+    },
+
+    "photo-color-palette": {
+      "description": "Палитра (rich)",
+      "bindings": {
+        "data": { "type": "object", "required": true }
+      },
+      "props": {}
+    },
+
+    "fill-in-the-blank": {
+      "description": "Заполнение пропусков (rich)",
+      "bindings": {
+        "data": { "type": "object", "required": true }
+      },
+      "props": {}
+    }
+  }
+}

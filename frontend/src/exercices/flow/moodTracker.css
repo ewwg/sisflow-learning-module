@@ -1,0 +1,205 @@
+.mood-tracker {
+  color: var(--lf-ink, #20202a);
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+.mood-tracker__header {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  align-items: flex-start;
+}
+.mood-tracker__eyebrow,
+.mood-tracker__kicker {
+  color: var(--lf-accent, #a56c88);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.mood-tracker__header h2 { margin: 6px 0; font-size: 23px; }
+.mood-tracker__header p {
+  margin: 0;
+  max-width: 620px;
+  color: var(--lf-muted, #777);
+  line-height: 1.5;
+}
+.mood-tracker__stats {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 5px;
+  white-space: nowrap;
+  color: var(--lf-muted, #777);
+  font-size: 12px;
+}
+.mood-tracker__stats strong {
+  color: var(--lf-ink, #20202a);
+  font-size: 18px;
+}
+
+.mood-tracker__panel {
+  border: 1px solid var(--lf-border, #e5e1e7);
+  border-radius: 16px;
+  padding: clamp(18px, 4vw, 32px);
+  background: var(--lf-card, #fff);
+}
+.mood-tracker__panel h3 { margin: 6px 0 18px; font-size: 20px; }
+.mood-tracker__hint {
+  color: var(--lf-muted, #777);
+  font-size: 13px;
+  line-height: 1.55;
+}
+
+/* ── Сводка «уже отмечали» ────────────────────────────────────────────── */
+.mood-tracker__today {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 12px;
+  margin: 16px 0;
+  padding: 14px 16px;
+  border-radius: 12px;
+  background: var(--lf-soft, #f7f4f7);
+}
+.mood-tracker__today > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  align-items: baseline;
+  font-size: 14px;
+}
+.mood-tracker__today span {
+  color: var(--lf-muted, #777);
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+.mood-tracker__today strong {
+  font-size: 15px;
+  font-weight: 600;
+  text-align: right;
+}
+
+/* ── Шкала настроения ─────────────────────────────────────────────────── */
+.mood-tracker__scale {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 14px;
+}
+.mood-tracker__scale-btn {
+  flex: 1 1 90px;
+  min-width: 90px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 18px 12px;
+  border: 1px solid var(--lf-border, #e5e1e7);
+  border-radius: 14px;
+  background: var(--lf-soft, #f7f4f7);
+  color: var(--lf-ink, #20202a);
+  cursor: pointer;
+  transition: border-color 0.15s, background 0.15s, transform 0.1s;
+}
+.mood-tracker__scale-btn:hover {
+  border-color: var(--lf-accent, #a56c88);
+}
+.mood-tracker__scale-btn.is-active {
+  border-color: var(--lf-accent, #a56c88);
+  background: var(--lf-accent, #8b5877);
+  color: #fff;
+}
+.mood-tracker__scale-num {
+  font-size: 26px;
+  font-weight: 800;
+  line-height: 1;
+}
+.mood-tracker__scale-label {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+/* ── Сетка эмоций ─────────────────────────────────────────────────────── */
+.mood-tracker__emotions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 14px;
+}
+.mood-tracker__emotion {
+  padding: 12px 18px;
+  border: 1px solid var(--lf-border, #e5e1e7);
+  border-radius: 999px;
+  background: var(--lf-soft, #f7f4f7);
+  color: var(--lf-ink, #20202a);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 0.15s, background 0.15s;
+}
+.mood-tracker__emotion:hover {
+  border-color: var(--lf-accent, #a56c88);
+}
+.mood-tracker__emotion.is-active {
+  border-color: var(--lf-accent, #a56c88);
+  background: var(--lf-accent, #8b5877);
+  color: #fff;
+}
+
+/* ── Поле контекста ───────────────────────────────────────────────────── */
+.mood-tracker__textarea {
+  width: 100%;
+  margin-top: 14px;
+  padding: 14px 16px;
+  border: 1px solid var(--lf-border, #e5e1e7);
+  border-radius: 12px;
+  background: var(--lf-soft, #f7f4f7);
+  color: var(--lf-ink, #20202a);
+  font-family: inherit;
+  font-size: 14px;
+  line-height: 1.5;
+  resize: vertical;
+  box-sizing: border-box;
+}
+.mood-tracker__textarea:focus {
+  outline: none;
+  border-color: var(--lf-accent, #a56c88);
+}
+.mood-tracker__row {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 18px;
+}
+.mood-tracker__button {
+  border: 0;
+  border-radius: 10px;
+  padding: 12px 18px;
+  color: #fff;
+  background: var(--lf-accent, #8b5877);
+  font-weight: 700;
+  cursor: pointer;
+}
+.mood-tracker__button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+.mood-tracker__button--ghost {
+  background: transparent;
+  color: var(--lf-muted, #777);
+  border: 1px solid var(--lf-border, #e5e1e7);
+}
+
+.mood-tracker__saved-context {
+  margin: 0 0 12px;
+  padding: 12px 14px;
+  border-left: 3px solid var(--lf-accent, #a56c88);
+  background: var(--lf-soft, #f7f4f7);
+  border-radius: 0 8px 8px 0;
+  font-style: italic;
+  color: var(--lf-ink, #20202a);
+}

@@ -1,0 +1,185 @@
+.affirmation-loop {
+  color: var(--lf-ink, #20202a);
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+.affirmation-loop__header {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  align-items: flex-start;
+}
+.affirmation-loop__eyebrow,
+.affirmation-loop__kicker {
+  color: var(--lf-accent, #a56c88);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.affirmation-loop__header h2 { margin: 6px 0; font-size: 23px; }
+.affirmation-loop__header p {
+  margin: 0;
+  max-width: 620px;
+  color: var(--lf-muted, #777);
+  line-height: 1.5;
+}
+.affirmation-loop__stats {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 5px;
+  white-space: nowrap;
+  color: var(--lf-muted, #777);
+  font-size: 12px;
+}
+.affirmation-loop__stats strong {
+  color: var(--lf-ink, #20202a);
+  font-size: 18px;
+}
+.affirmation-loop__panel {
+  border: 1px solid var(--lf-border, #e5e1e7);
+  border-radius: 16px;
+  padding: clamp(18px, 4vw, 32px);
+  background: var(--lf-card, #fff);
+}
+.affirmation-loop__panel h3 { margin: 6px 0 18px; font-size: 20px; }
+.affirmation-loop__breath {
+  min-height: 170px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin: 14px 0;
+  border-radius: 14px;
+  background: var(--lf-soft, #f7f4f7);
+}
+.affirmation-loop__breath-label,
+.affirmation-loop__hint {
+  color: var(--lf-muted, #777);
+  font-size: 13px;
+}
+.affirmation-loop__task {
+  max-width: 460px;
+  text-align: center;
+  font-size: 22px;
+  line-height: 1.35;
+}
+.affirmation-loop__hint { line-height: 1.55; }
+.affirmation-loop__button {
+  border: 0;
+  border-radius: 10px;
+  padding: 12px 18px;
+  color: white;
+  background: var(--lf-accent, #8b5877);
+  font-weight: 700;
+  cursor: pointer;
+}
+.affirmation-loop__stage {
+  min-height: 360px;
+  border-radius: 16px;
+  background: #1a1216;
+  color: white;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  overflow: hidden;
+  padding: 24px;
+  gap: 16px;
+}
+.affirmation-loop__round {
+  position: absolute;
+  top: 18px;
+  left: 20px;
+  color: #d8b4c4;
+  font-size: 12px;
+  letter-spacing: 0.08em;
+}
+.affirmation-loop__stage-caption {
+  position: absolute;
+  bottom: 18px;
+  color: #d8b4c4;
+  font-size: 12px;
+}
+.affirmation-loop__phrase {
+  text-align: center;
+  max-width: 560px;
+}
+.affirmation-loop__phrase-text {
+  font-size: clamp(22px, 4vw, 32px);
+  line-height: 1.35;
+  margin: 0;
+  font-family: var(--font-serif, Georgia, serif);
+  font-weight: 600;
+}
+.affirmation-loop__phrase-hint {
+  margin: 12px 0 0;
+  font-size: 13px;
+  color: #c8a0b0;
+  letter-spacing: 0.04em;
+}
+.affirmation-loop__repeats {
+  display: flex;
+  gap: 8px;
+}
+.affirmation-loop__dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #3a2a30;
+  transition: background 0.2s ease, transform 0.2s ease;
+}
+.affirmation-loop__dot.is-done {
+  background: #d8a4b8;
+}
+.affirmation-loop__dot.is-current {
+  background: #fff;
+  transform: scale(1.25);
+}
+.affirmation-loop__praise {
+  position: absolute;
+  bottom: 56px;
+  color: #ffe0ec;
+  font-size: 14px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  font-weight: 700;
+  animation: affirmation-loop__praise-fade 1.6s ease-out;
+}
+@keyframes affirmation-loop__praise-fade {
+  0%   { opacity: 0; transform: translateY(6px); }
+  30%  { opacity: 1; transform: translateY(0); }
+  100% { opacity: 0.7; }
+}
+.affirmation-loop__progress {
+  height: 9px;
+  background: #eee;
+  border-radius: 99px;
+  overflow: hidden;
+}
+.affirmation-loop__progress span {
+  display: block;
+  height: 100%;
+  background: var(--lf-accent, #8b5877);
+}
+.affirmation-loop__bar {
+  height: 4px;
+  background: var(--lf-soft, #f0e9ee);
+  border-radius: 99px;
+  overflow: hidden;
+}
+.affirmation-loop__bar-fill {
+  display: block;
+  height: 100%;
+  background: var(--lf-accent, #8b5877);
+  transition: width 0.3s ease;
+}
+@media (max-width: 560px) {
+  .affirmation-loop__header { flex-direction: column; }
+  .affirmation-loop__stats { flex-direction: row; align-items: center; }
+  .affirmation-loop__phrase-text { font-size: 20px; }
+}

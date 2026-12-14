@@ -1,0 +1,1003 @@
+{
+  "version": "1.0",
+
+  "categories": [
+    { "id": "silhouette", "title_ru": "Силуэт",       "title_en": "Silhouette" },
+    { "id": "neckline",   "title_ru": "Вырез",        "title_en": "Neckline" },
+    { "id": "sleeves",    "title_ru": "Рукав",        "title_en": "Sleeves" },
+    { "id": "waist",      "title_ru": "Линия талии",  "title_en": "Waist" },
+    { "id": "hem",        "title_ru": "Подол",        "title_en": "Hem" },
+    { "id": "material",   "title_ru": "Материал",     "title_en": "Material" },
+    { "id": "color",      "title_ru": "Цвет",         "title_en": "Color" },
+    { "id": "surface",    "title_ru": "Поверхность",  "title_en": "Surface" },
+    { "id": "fit",        "title_ru": "Посадка",      "title_en": "Fit" },
+    { "id": "category",   "title_ru": "Категория",    "title_en": "Category" }
+  ],
+
+  "terms": [
+    {
+      "id": "silhouette.hourglass",
+      "category": "silhouette",
+      "concept": "silhouette_shape",
+      "value": "hourglass",
+      "label_ru": "Песочные часы",
+      "label_en": "Hourglass",
+      "definition_ru": "Форма с выраженной талией и равными по объёму верхом и низом. Одежда подчёркивает талию.",
+      "definition_en": "Defined waist with balanced volume above and below."
+    },
+    {
+      "id": "silhouette.rectangle",
+      "category": "silhouette",
+      "concept": "silhouette_shape",
+      "value": "rectangle",
+      "label_ru": "Прямоугольник",
+      "label_en": "Rectangle",
+      "definition_ru": "Плечи и бёдра одной ширины, талия не подчёркнута. Прямая линия от плеч до низа.",
+      "definition_en": "Shoulders and hips of equal width, straight line."
+    },
+    {
+      "id": "silhouette.a_line",
+      "category": "silhouette",
+      "concept": "silhouette_shape",
+      "value": "a_line",
+      "label_ru": "А-силуэт",
+      "label_en": "A-line",
+      "synonyms_ru": ["трапеция"],
+      "definition_ru": "Расширяется от плеч или талии книзу. Классика — платья-трапеции и расклешённые юбки.",
+      "definition_en": "Widens downward from shoulders or waist."
+    },
+    {
+      "id": "silhouette.column",
+      "category": "silhouette",
+      "concept": "silhouette_shape",
+      "value": "column",
+      "label_ru": "Колонна",
+      "label_en": "Column",
+      "definition_ru": "Узкий вытянутый силуэт, одна ширина от плеч до низа. Часто длинные прямые платья.",
+      "definition_en": "Narrow vertical silhouette, even width top to bottom."
+    },
+    {
+      "id": "silhouette.trapezoid",
+      "category": "silhouette",
+      "concept": "silhouette_shape",
+      "value": "trapezoid",
+      "label_ru": "Трапеция",
+      "label_en": "Trapezoid",
+      "definition_ru": "Расширяется к низу без акцента на талии, обычно от линии груди или плеч.",
+      "definition_en": "Widens to the bottom without waist emphasis."
+    },
+    {
+      "id": "silhouette.inverted_triangle",
+      "category": "silhouette",
+      "concept": "silhouette_shape",
+      "value": "inverted_triangle",
+      "label_ru": "Перевёрнутый треугольник",
+      "label_en": "Inverted triangle",
+      "definition_ru": "Широкий верх, узкий низ. Акцент на плечах или груди.",
+      "definition_en": "Broad shoulders or chest, narrow bottom."
+    },
+
+    {
+      "id": "neckline.v_neck",
+      "category": "neckline",
+      "concept": "construction_neckline",
+      "value": "v_neck",
+      "label_ru": "V-образный",
+      "label_en": "V-neck",
+      "definition_ru": "Углублённая форма в виде буквы V. Визуально удлиняет шею.",
+      "definition_en": "Deep V-shaped opening."
+    },
+    {
+      "id": "neckline.crew",
+      "category": "neckline",
+      "concept": "construction_neckline",
+      "value": "crew",
+      "label_ru": "Под горло",
+      "label_en": "Crew neck",
+      "definition_ru": "Плотно облегает шею, неглубокий. Базовый вариант для футболок и свитшотов.",
+      "definition_en": "Close-fitting round neck, not deep."
+    },
+    {
+      "id": "neckline.round",
+      "category": "neckline",
+      "concept": "construction_neckline",
+      "value": "round",
+      "label_ru": "Круглый",
+      "label_en": "Round neck",
+      "definition_ru": "Мягкая округлая линия вокруг шеи. Открывает ключицы.",
+      "definition_en": "Soft rounded line around the neck."
+    },
+    {
+      "id": "neckline.scoop",
+      "category": "neckline",
+      "concept": "construction_neckline",
+      "value": "scoop",
+      "label_ru": "Округлый",
+      "label_en": "Scoop neck",
+      "definition_ru": "Широкий и глубокий округлый вырез. Открывает грудь и ключицы.",
+      "definition_en": "Wide, deep rounded neckline."
+    },
+    {
+      "id": "neckline.collared",
+      "category": "neckline",
+      "concept": "construction_neckline",
+      "value": "collared",
+      "label_ru": "С воротником",
+      "label_en": "Collared",
+      "definition_ru": "Есть отложной воротник. Характерен для рубашек и блуз.",
+      "definition_en": "Has a fold-down collar."
+    },
+    {
+      "id": "neckline.strapless",
+      "category": "neckline",
+      "concept": "construction_neckline",
+      "value": "strapless",
+      "label_ru": "Без бретелей",
+      "label_en": "Strapless",
+      "definition_ru": "Верхняя линия ровная, держится за счёт посадки. Открывает плечи.",
+      "definition_en": "No straps, straight top line."
+    },
+    {
+      "id": "neckline.halter",
+      "category": "neckline",
+      "concept": "construction_neckline",
+      "value": "halter",
+      "label_ru": "Халтер",
+      "label_en": "Halter",
+      "definition_ru": "Бретели идут вокруг шеи, спина обычно открыта.",
+      "definition_en": "Straps go around the neck, open back."
+    },
+    {
+      "id": "neckline.square",
+      "category": "neckline",
+      "concept": "construction_neckline",
+      "value": "square",
+      "label_ru": "Квадратный",
+      "label_en": "Square neck",
+      "definition_ru": "Прямые линии, вырез идёт ровно вниз. Часто с выраженными уголками.",
+      "definition_en": "Straight neckline with square corners."
+    },
+    {
+      "id": "neckline.hooded",
+      "category": "neckline",
+      "concept": "construction_neckline",
+      "value": "hooded",
+      "label_ru": "С капюшоном",
+      "label_en": "Hooded",
+      "definition_ru": "Воротник-капюшон. Обычно у свитшотов, худи и спортивных курток.",
+      "definition_en": "Hood neckline."
+    },
+    {
+      "id": "neckline.boat",
+      "category": "neckline",
+      "concept": "construction_neckline",
+      "value": "boat",
+      "label_ru": "Лодочка",
+      "label_en": "Boat neck",
+      "synonyms_ru": ["бато"],
+      "definition_ru": "Широкий неглубокий вырез по линии плеч. Открывает ключицы, но не грудь.",
+      "definition_en": "Wide shallow neckline along the shoulders."
+    },
+    {
+      "id": "neckline.one_shoulder",
+      "category": "neckline",
+      "concept": "construction_neckline",
+      "value": "one_shoulder",
+      "label_ru": "На одно плечо",
+      "label_en": "One-shoulder",
+      "definition_ru": "Открывает одно плечо, второе закрыто. Асимметричный вырез.",
+      "definition_en": "Asymmetric, exposes one shoulder."
+    },
+    {
+      "id": "neckline.turtleneck",
+      "category": "neckline",
+      "concept": "construction_neckline",
+      "value": "turtleneck",
+      "label_ru": "Водолазка",
+      "label_en": "Turtleneck",
+      "definition_ru": "Высокий воротник, облегающий шею и закрывающий её полностью.",
+      "definition_en": "High close-fitting neck covering the neck."
+    },
+    {
+      "id": "neckline.cowl",
+      "category": "neckline",
+      "concept": "construction_neckline",
+      "value": "cowl",
+      "label_ru": "Драпированный",
+      "label_en": "Cowl neck",
+      "definition_ru": "Мягкие складки вокруг шеи, ткань свободно падает.",
+      "definition_en": "Soft folds of fabric draping around the neck."
+    },
+    {
+      "id": "neckline.mock_neck",
+      "category": "neckline",
+      "concept": "construction_neckline",
+      "value": "mock_neck",
+      "label_ru": "Стойка",
+      "label_en": "Mock neck",
+      "definition_ru": "Высокий воротник без отворота, прилегает к шее.",
+      "definition_en": "High collar without fold, fits the neck."
+    },
+
+    {
+      "id": "sleeves.sleeveless",
+      "category": "sleeves",
+      "concept": "construction_sleeves",
+      "value": "sleeveless",
+      "label_ru": "Без рукавов",
+      "label_en": "Sleeveless",
+      "definition_ru": "Плечи открыты. Могут быть бретели или лямки.",
+      "definition_en": "No sleeves, only straps."
+    },
+    {
+      "id": "sleeves.long",
+      "category": "sleeves",
+      "concept": "construction_sleeves",
+      "value": "long",
+      "label_ru": "Длинный",
+      "label_en": "Long sleeve",
+      "definition_ru": "Закрывает руку полностью, до запястья.",
+      "definition_en": "Covers the arm to the wrist."
+    },
+    {
+      "id": "sleeves.short",
+      "category": "sleeves",
+      "concept": "construction_sleeves",
+      "value": "short",
+      "label_ru": "Короткий",
+      "label_en": "Short sleeve",
+      "definition_ru": "Доходит до середины плеча или чуть ниже.",
+      "definition_en": "Reaches mid-upper arm."
+    },
+    {
+      "id": "sleeves.flutter",
+      "category": "sleeves",
+      "concept": "construction_sleeves",
+      "value": "flutter",
+      "label_ru": "Крылышко",
+      "label_en": "Flutter sleeve",
+      "definition_ru": "Короткий рукав со свободно свисающими краями, напоминает крыло.",
+      "definition_en": "Short loose sleeve that hangs like a wing."
+    },
+    {
+      "id": "sleeves.balloon",
+      "category": "sleeves",
+      "concept": "construction_sleeves",
+      "value": "balloon",
+      "label_ru": "Фонарик",
+      "label_en": "Balloon sleeve",
+      "synonyms_ru": ["буф"],
+      "definition_ru": "Объёмный рукав, присобранный у плеча и у запястья.",
+      "definition_en": "Voluminous sleeve gathered at shoulder and cuff."
+    },
+    {
+      "id": "sleeves.three_quarter",
+      "category": "sleeves",
+      "concept": "construction_sleeves",
+      "value": "three_quarter",
+      "label_ru": "Три четверти",
+      "label_en": "Three-quarter sleeve",
+      "definition_ru": "Закрывает руку примерно до середины предплечья.",
+      "definition_en": "Ends at mid-forearm."
+    },
+    {
+      "id": "sleeves.cap",
+      "category": "sleeves",
+      "concept": "construction_sleeves",
+      "value": "cap",
+      "label_ru": "Кап",
+      "label_en": "Cap sleeve",
+      "definition_ru": "Очень короткий рукав, только по верху плеча.",
+      "definition_en": "Very short sleeve over the shoulder."
+    },
+    {
+      "id": "sleeves.puff",
+      "category": "sleeves",
+      "concept": "construction_sleeves",
+      "value": "puff",
+      "label_ru": "Пышный",
+      "label_en": "Puff sleeve",
+      "definition_ru": "Объёмный рукав с присборкой у плеча, облегающий в нижней части.",
+      "definition_en": "Gathered volume at the shoulder."
+    },
+    {
+      "id": "sleeves.dolman",
+      "category": "sleeves",
+      "concept": "construction_sleeves",
+      "value": "dolman",
+      "label_ru": "Долман",
+      "label_en": "Dolman sleeve",
+      "synonyms_ru": ["летучая мышь", "реглан"],
+      "definition_ru": "Широкий рукав, выкроенный вместе с полочкой. Плавно расширяется от шеи.",
+      "definition_en": "Wide sleeve cut in one piece with the bodice."
+    },
+
+    {
+      "id": "waist.high",
+      "category": "waist",
+      "concept": "construction_waist_design",
+      "value": "high",
+      "label_ru": "Высокая посадка",
+      "label_en": "High waist",
+      "definition_ru": "Линия пояса выше естественной талии. Визуально удлиняет ноги.",
+      "definition_en": "Waistband above the natural waist."
+    },
+    {
+      "id": "waist.belted",
+      "category": "waist",
+      "concept": "construction_waist_design",
+      "value": "belted",
+      "label_ru": "С поясом",
+      "label_en": "Belted",
+      "definition_ru": "Талия подчёркнута ремнём или завязкой.",
+      "definition_en": "Waist defined by a belt or tie."
+    },
+    {
+      "id": "waist.elastic",
+      "category": "waist",
+      "concept": "construction_waist_design",
+      "value": "elastic",
+      "label_ru": "На резинке",
+      "label_en": "Elastic waist",
+      "definition_ru": "Мягкий пояс со вставкой резинки, тянется по фигуре.",
+      "definition_en": "Soft waistband with elastic."
+    },
+    {
+      "id": "waist.smocked",
+      "category": "waist",
+      "concept": "construction_waist_design",
+      "value": "smocked",
+      "label_ru": "Смок",
+      "label_en": "Smocked",
+      "definition_ru": "Ткань присобрана рядами резиновых нитей. Эластично и декоративно.",
+      "definition_en": "Fabric gathered with rows of elastic threads."
+    },
+    {
+      "id": "waist.seamed",
+      "category": "waist",
+      "concept": "construction_waist_design",
+      "value": "seamed",
+      "label_ru": "По шву",
+      "label_en": "Seamed",
+      "definition_ru": "Талия обозначена конструкционным швом. Часто у платьев и брюк по фигуре.",
+      "definition_en": "Waist defined by a construction seam."
+    },
+    {
+      "id": "waist.drawstring",
+      "category": "waist",
+      "concept": "construction_waist_design",
+      "value": "drawstring",
+      "label_ru": "На завязках",
+      "label_en": "Drawstring",
+      "definition_ru": "Пояс стягивается шнурком. Обычно у спортивных и домашних вещей.",
+      "definition_en": "Waist tightened by a cord."
+    },
+    {
+      "id": "waist.mid",
+      "category": "waist",
+      "concept": "construction_waist_design",
+      "value": "mid",
+      "label_ru": "Средняя посадка",
+      "label_en": "Mid waist",
+      "definition_ru": "Линия пояса на естественной талии.",
+      "definition_en": "Waistband at the natural waist."
+    },
+    {
+      "id": "waist.low",
+      "category": "waist",
+      "concept": "construction_waist_design",
+      "value": "low",
+      "label_ru": "Низкая посадка",
+      "label_en": "Low waist",
+      "definition_ru": "Линия пояса ниже естественной талии. Часто у джинсов и брюк.",
+      "definition_en": "Waistband below the natural waist."
+    },
+    {
+      "id": "waist.wrap",
+      "category": "waist",
+      "concept": "construction_waist_design",
+      "value": "wrap",
+      "label_ru": "С запахом",
+      "label_en": "Wrap",
+      "definition_ru": "Полы одежды заходят одна на другую и фиксируются завязкой или поясом.",
+      "definition_en": "Front panels overlap and are fixed by a tie."
+    },
+    {
+      "id": "waist.paperbag",
+      "category": "waist",
+      "concept": "construction_waist_design",
+      "value": "paperbag",
+      "label_ru": "Бумажный пакет",
+      "label_en": "Paperbag",
+      "definition_ru": "Высокий пояс со сборками по верхнему краю. Силуэт напоминает бумажный пакет.",
+      "definition_en": "High gathered waistband, paper-bag shape."
+    },
+    {
+      "id": "waist.empire",
+      "category": "waist",
+      "concept": "construction_waist_design",
+      "value": "empire",
+      "label_ru": "Ампир",
+      "label_en": "Empire waist",
+      "definition_ru": "Завышенная линия талии сразу под грудью.",
+      "definition_en": "Waistline just under the bust."
+    },
+
+    {
+      "id": "hem.straight",
+      "category": "hem",
+      "concept": "construction_hem",
+      "value": "straight",
+      "label_ru": "Прямой",
+      "label_en": "Straight hem",
+      "definition_ru": "Ровная линия низа, идёт параллельно полу.",
+      "definition_en": "Even hem parallel to the floor."
+    },
+    {
+      "id": "hem.wide",
+      "category": "hem",
+      "concept": "construction_hem",
+      "value": "wide",
+      "label_ru": "Широкий",
+      "label_en": "Wide hem",
+      "definition_ru": "Объёмный низ, часто со сборками или плиссе.",
+      "definition_en": "Voluminous hem, often gathered or pleated."
+    },
+    {
+      "id": "hem.raw",
+      "category": "hem",
+      "concept": "construction_hem",
+      "value": "raw",
+      "label_ru": "Необработанный",
+      "label_en": "Raw hem",
+      "synonyms_ru": ["рваный"],
+      "definition_ru": "Край не подшит, видны нити. Часто у джинсов и casual-вещей.",
+      "definition_en": "Unfinished edge with visible threads."
+    },
+    {
+      "id": "hem.ribbed",
+      "category": "hem",
+      "concept": "construction_hem",
+      "value": "ribbed",
+      "label_ru": "В резинку",
+      "label_en": "Ribbed hem",
+      "definition_ru": "Край связан резинкой. У свитшотов, свитеров, трикотажа.",
+      "definition_en": "Ribbed finish."
+    },
+    {
+      "id": "hem.curved",
+      "category": "hem",
+      "concept": "construction_hem",
+      "value": "curved",
+      "label_ru": "Изогнутый",
+      "label_en": "Curved hem",
+      "definition_ru": "Линия низа изогнута, обычно длиннее по бокам или сзади.",
+      "definition_en": "Curved bottom line."
+    },
+    {
+      "id": "hem.asymmetric",
+      "category": "hem",
+      "concept": "construction_hem",
+      "value": "asymmetric",
+      "label_ru": "Асимметричный",
+      "label_en": "Asymmetric hem",
+      "definition_ru": "Разная длина с разных сторон. Один край заметно длиннее.",
+      "definition_en": "Different length on different sides."
+    },
+    {
+      "id": "hem.scalloped",
+      "category": "hem",
+      "concept": "construction_hem",
+      "value": "scalloped",
+      "label_ru": "Волнистый",
+      "label_en": "Scalloped hem",
+      "definition_ru": "Край с волнистой или зубчатой формой.",
+      "definition_en": "Wavy or scalloped edge."
+    },
+    {
+      "id": "hem.cropped",
+      "category": "hem",
+      "concept": "construction_hem",
+      "value": "cropped",
+      "label_ru": "Укороченный",
+      "label_en": "Cropped hem",
+      "definition_ru": "Укороченная длина, выше стандартной.",
+      "definition_en": "Shortened length."
+    },
+
+    {
+      "id": "material.knit",
+      "category": "material",
+      "concept": "material",
+      "value": "knit",
+      "label_ru": "Трикотаж",
+      "label_en": "Knit",
+      "definition_ru": "Вязаное полотно из петель. Тянется, мягкое, не мнётся.",
+      "definition_en": "Looped knitted fabric, stretches."
+    },
+    {
+      "id": "material.denim",
+      "category": "material",
+      "concept": "material",
+      "value": "denim",
+      "label_ru": "Деним",
+      "label_en": "Denim",
+      "definition_ru": "Плотная хлопковая ткань с диагональным плетением. Материал джинсов.",
+      "definition_en": "Dense cotton fabric with diagonal weave."
+    },
+    {
+      "id": "material.woven",
+      "category": "material",
+      "concept": "material",
+      "value": "woven",
+      "label_ru": "Тканый",
+      "label_en": "Woven",
+      "definition_ru": "Ткань с переплетением нитей. Не тянется (без эластана).",
+      "definition_en": "Woven fabric, does not stretch."
+    },
+    {
+      "id": "material.cotton",
+      "category": "material",
+      "concept": "material",
+      "value": "cotton",
+      "label_ru": "Хлопок",
+      "label_en": "Cotton",
+      "definition_ru": "Натуральное волокно, матовое на вид, не блестит.",
+      "definition_en": "Natural matte fibre."
+    },
+    {
+      "id": "material.jersey",
+      "category": "material",
+      "concept": "material",
+      "value": "jersey",
+      "label_ru": "Джерси",
+      "label_en": "Jersey",
+      "definition_ru": "Мягкий трикотаж с гладкой лицевой стороной. Часто идёт на футболки.",
+      "definition_en": "Soft knit with smooth face."
+    },
+    {
+      "id": "material.fleece",
+      "category": "material",
+      "concept": "material",
+      "value": "fleece",
+      "label_ru": "Флис",
+      "label_en": "Fleece",
+      "definition_ru": "Тёплая ворсистая ткань. Внешне матовая, мягкая.",
+      "definition_en": "Warm fluffy fabric."
+    },
+    {
+      "id": "material.wool",
+      "category": "material",
+      "concept": "material",
+      "value": "wool",
+      "label_ru": "Шерсть",
+      "label_en": "Wool",
+      "definition_ru": "Тёплое волокно с небольшим ворсом. На вид плотное и матовое.",
+      "definition_en": "Warm hairy fibre."
+    },
+    {
+      "id": "material.gauze",
+      "category": "material",
+      "concept": "material",
+      "value": "gauze",
+      "label_ru": "Марля",
+      "label_en": "Gauze",
+      "definition_ru": "Лёгкая разрежённая ткань с эффектом сжатости. Полупрозрачная.",
+      "definition_en": "Light loose fabric, semi-transparent."
+    },
+    {
+      "id": "material.synthetic",
+      "category": "material",
+      "concept": "material",
+      "value": "synthetic",
+      "label_ru": "Синтетика",
+      "label_en": "Synthetic",
+      "definition_ru": "Искусственные волокна — полиэстер, вискоза, нейлон. Часто с блеском.",
+      "definition_en": "Man-made fibres — polyester, viscose, nylon."
+    },
+    {
+      "id": "material.crochet",
+      "category": "material",
+      "concept": "material",
+      "value": "crochet",
+      "label_ru": "Крючок",
+      "label_en": "Crochet",
+      "definition_ru": "Вязаное полотно с крупными ячейками. Видны отдельные петли.",
+      "definition_en": "Large looped knit, individual stitches visible."
+    },
+    {
+      "id": "material.satin",
+      "category": "material",
+      "concept": "material",
+      "value": "satin",
+      "label_ru": "Атлас",
+      "label_en": "Satin",
+      "definition_ru": "Гладкая ткань с характерным блеском. Имеет лицевую и изнаночную стороны.",
+      "definition_en": "Smooth glossy fabric."
+    },
+    {
+      "id": "material.leather",
+      "category": "material",
+      "concept": "material",
+      "value": "leather",
+      "label_ru": "Кожа",
+      "label_en": "Leather",
+      "definition_ru": "Плотный материал с лёгким блеском. Держит форму, иначе ложится в складки, чем ткань.",
+      "definition_en": "Dense material with a slight sheen."
+    },
+    {
+      "id": "material.linen",
+      "category": "material",
+      "concept": "material",
+      "value": "linen",
+      "label_ru": "Лён",
+      "label_en": "Linen",
+      "definition_ru": "Натуральная ткань с характерной помятостью и слегка рыхлой текстурой.",
+      "definition_en": "Natural fabric with a wrinkled look."
+    },
+    {
+      "id": "material.lace",
+      "category": "material",
+      "concept": "material",
+      "value": "lace",
+      "label_ru": "Кружево",
+      "label_en": "Lace",
+      "definition_ru": "Ажурное полотно с узором. Просвечивает, часто с рельефом.",
+      "definition_en": "Openwork patterned fabric."
+    },
+    {
+      "id": "material.metallic",
+      "category": "material",
+      "concept": "material",
+      "value": "metallic",
+      "label_ru": "Металлик",
+      "label_en": "Metallic",
+      "definition_ru": "Ткань с блеском металла. Часто используется для вечерних образов.",
+      "definition_en": "Fabric with metallic sheen."
+    },
+    {
+      "id": "material.chiffon",
+      "category": "material",
+      "concept": "material",
+      "value": "chiffon",
+      "label_ru": "Шифон",
+      "label_en": "Chiffon",
+      "definition_ru": "Лёгкая полупрозрачная ткань, хорошо драпируется.",
+      "definition_en": "Light semi-transparent fabric."
+    },
+    {
+      "id": "material.mesh",
+      "category": "material",
+      "concept": "material",
+      "value": "mesh",
+      "label_ru": "Сетка",
+      "label_en": "Mesh",
+      "definition_ru": "Полупрозрачное полотно с ячейками. Часто идёт поверх другой ткани.",
+      "definition_en": "Sheer fabric with holes."
+    },
+    {
+      "id": "material.corduroy",
+      "category": "material",
+      "concept": "material",
+      "value": "corduroy",
+      "label_ru": "Вельвет",
+      "label_en": "Corduroy",
+      "definition_ru": "Ткань с продольными рубчиками. Ворсистая, матовая.",
+      "definition_en": "Fabric with vertical ribs."
+    },
+    {
+      "id": "material.velvet",
+      "category": "material",
+      "concept": "material",
+      "value": "velvet",
+      "label_ru": "Бархат",
+      "label_en": "Velvet",
+      "definition_ru": "Мягкая ворсистая ткань. Играет на свету, глубоко матовая.",
+      "definition_en": "Soft pile fabric with rich surface."
+    },
+    {
+      "id": "material.tweed",
+      "category": "material",
+      "concept": "material",
+      "value": "tweed",
+      "label_ru": "Твид",
+      "label_en": "Tweed",
+      "definition_ru": "Плотная шерстяная ткань с фактурной поверхностью. Классика жакетов.",
+      "definition_en": "Dense wool fabric with texture."
+    },
+
+    {
+      "id": "color.neutral",
+      "category": "color",
+      "concept": "color_temperature",
+      "value": "neutral",
+      "label_ru": "Нейтральный",
+      "label_en": "Neutral",
+      "definition_ru": "Ни тёплый, ни холодный оттенок. Серые, белые, чёрные и близкие к ним.",
+      "definition_en": "Neither warm nor cool."
+    },
+    {
+      "id": "color.cool",
+      "category": "color",
+      "concept": "color_temperature",
+      "value": "cool",
+      "label_ru": "Холодный",
+      "label_en": "Cool",
+      "definition_ru": "Оттенки с примесью синего или серого — синий, серый, изумрудный.",
+      "definition_en": "Blue or grey undertones."
+    },
+    {
+      "id": "color.warm",
+      "category": "color",
+      "concept": "color_temperature",
+      "value": "warm",
+      "label_ru": "Тёплый",
+      "label_en": "Warm",
+      "definition_ru": "Оттенки с примесью жёлтого или красного — бежевый, коричневый, тёплый зелёный.",
+      "definition_en": "Yellow or red undertones."
+    },
+    {
+      "id": "color.light",
+      "category": "color",
+      "concept": "color_depth",
+      "value": "light",
+      "label_ru": "Светлый",
+      "label_en": "Light",
+      "definition_ru": "Высокая светлота. Белый, бежевый, светлые пастельные оттенки.",
+      "definition_en": "High lightness."
+    },
+    {
+      "id": "color.medium",
+      "category": "color",
+      "concept": "color_depth",
+      "value": "medium",
+      "label_ru": "Средний",
+      "label_en": "Medium",
+      "definition_ru": "Средняя светлота. Большинство базовых цветов.",
+      "definition_en": "Average lightness."
+    },
+    {
+      "id": "color.dark",
+      "category": "color",
+      "concept": "color_depth",
+      "value": "dark",
+      "label_ru": "Тёмный",
+      "label_en": "Dark",
+      "definition_ru": "Низкая светлота. Чёрный, тёмно-синий, тёмно-зелёный.",
+      "definition_en": "Low lightness."
+    },
+    {
+      "id": "color.muted",
+      "category": "color",
+      "concept": "color_saturation",
+      "value": "muted",
+      "label_ru": "Приглушённый",
+      "label_en": "Muted",
+      "definition_ru": "Низкая насыщенность. Цвет как будто разбавлен серым.",
+      "definition_en": "Low saturation."
+    },
+    {
+      "id": "color.saturated",
+      "category": "color",
+      "concept": "color_saturation",
+      "value": "saturated",
+      "label_ru": "Насыщенный",
+      "label_en": "Saturated",
+      "definition_ru": "Высокая насыщенность. Цвет плотный, выраженный.",
+      "definition_en": "High saturation."
+    },
+    {
+      "id": "color.vivid",
+      "category": "color",
+      "concept": "color_saturation",
+      "value": "vivid",
+      "label_ru": "Яркий",
+      "label_en": "Vivid",
+      "definition_ru": "Максимальная насыщенность. Кислотный, ярко-розовый, электрик.",
+      "definition_en": "Maximum saturation."
+    },
+
+    {
+      "id": "surface.smooth",
+      "category": "surface",
+      "concept": "smoothness",
+      "value": "smooth",
+      "label_ru": "Гладкая",
+      "label_en": "Smooth",
+      "definition_ru": "Ровная поверхность без фактуры. Свет ложится однородно.",
+      "definition_en": "Flat surface, no texture."
+    },
+    {
+      "id": "surface.textured",
+      "category": "surface",
+      "concept": "smoothness",
+      "value": "textured",
+      "label_ru": "Фактурная",
+      "label_en": "Textured",
+      "definition_ru": "Есть рельеф — вязание, тиснение, ворс. Свет ложится неравномерно.",
+      "definition_en": "Relief surface, uneven light."
+    },
+    {
+      "id": "surface.rough",
+      "category": "surface",
+      "concept": "smoothness",
+      "value": "rough",
+      "label_ru": "Шероховатая",
+      "label_en": "Rough",
+      "definition_ru": "Выраженная неровность. Вискозная, грубая ткань, лён.",
+      "definition_en": "Visibly rough surface."
+    },
+    {
+      "id": "surface.matte",
+      "category": "surface",
+      "concept": "sheen",
+      "value": "matte",
+      "label_ru": "Матовая",
+      "label_en": "Matte",
+      "definition_ru": "Не отражает свет. Большинство тканей — матовые.",
+      "definition_en": "No reflection."
+    },
+    {
+      "id": "surface.satin",
+      "category": "surface",
+      "concept": "sheen",
+      "value": "satin",
+      "label_ru": "Сатиновая",
+      "label_en": "Satin",
+      "definition_ru": "Умеренный блеск, мягкие отражения света.",
+      "definition_en": "Soft sheen."
+    },
+    {
+      "id": "surface.metallic",
+      "category": "surface",
+      "concept": "sheen",
+      "value": "metallic",
+      "label_ru": "Металлическая",
+      "label_en": "Metallic",
+      "definition_ru": "Отражения как у металла. Сильный блеск, цветной отлив.",
+      "definition_en": "Metallic reflections."
+    },
+    {
+      "id": "surface.glossy",
+      "category": "surface",
+      "concept": "sheen",
+      "value": "glossy",
+      "label_ru": "Глянцевая",
+      "label_en": "Glossy",
+      "definition_ru": "Сильный блеск, почти как лак.",
+      "definition_en": "High-gloss shine."
+    },
+    {
+      "id": "surface.opaque",
+      "category": "surface",
+      "concept": "transparency",
+      "value": "opaque",
+      "label_ru": "Непрозрачная",
+      "label_en": "Opaque",
+      "definition_ru": "Совсем не просвечивает.",
+      "definition_en": "Not see-through."
+    },
+    {
+      "id": "surface.semi_sheer",
+      "category": "surface",
+      "concept": "transparency",
+      "value": "semi_sheer",
+      "label_ru": "Полупрозрачная",
+      "label_en": "Semi-sheer",
+      "definition_ru": "Частично просвечивает. Тонкий трикотаж, лёгкие блузки.",
+      "definition_en": "Partially see-through."
+    },
+    {
+      "id": "surface.sheer",
+      "category": "surface",
+      "concept": "transparency",
+      "value": "sheer",
+      "label_ru": "Прозрачная",
+      "label_en": "Sheer",
+      "definition_ru": "Хорошо просвечивает. Шифон, органза, тонкое кружево.",
+      "definition_en": "Fully see-through."
+    },
+
+    {
+      "id": "fit.fitted",
+      "category": "fit",
+      "concept": "fit",
+      "value": "fitted",
+      "label_ru": "По фигуре",
+      "label_en": "Fitted",
+      "definition_ru": "Садится плотно, повторяет контуры тела.",
+      "definition_en": "Close to the body."
+    },
+    {
+      "id": "fit.bodycon",
+      "category": "fit",
+      "concept": "fit",
+      "value": "bodycon",
+      "label_ru": "В обтяжку",
+      "label_en": "Bodycon",
+      "definition_ru": "Максимально плотное облегание. Как у платьев-бодикон.",
+      "definition_en": "Extremely close fit."
+    },
+    {
+      "id": "fit.relaxed",
+      "category": "fit",
+      "concept": "fit",
+      "value": "relaxed",
+      "label_ru": "Свободная",
+      "label_en": "Relaxed",
+      "definition_ru": "Не стягивает, но и не выглядит мешковато. Средний объём.",
+      "definition_en": "Loose but not oversized."
+    },
+    {
+      "id": "fit.oversized",
+      "category": "fit",
+      "concept": "fit",
+      "value": "oversized",
+      "label_ru": "Оверсайз",
+      "label_en": "Oversized",
+      "definition_ru": "Заметно больше размера. Свисает, скрывает фигуру.",
+      "definition_en": "Larger than the size."
+    },
+    {
+      "id": "fit.loose",
+      "category": "fit",
+      "concept": "fit",
+      "value": "loose",
+      "label_ru": "Широкая",
+      "label_en": "Loose",
+      "definition_ru": "Свободный крой, много воздуха между тканью и телом.",
+      "definition_en": "Loose cut, much air."
+    },
+    {
+      "id": "fit.straight",
+      "category": "fit",
+      "concept": "fit",
+      "value": "straight",
+      "label_ru": "Прямая",
+      "label_en": "Straight",
+      "definition_ru": "Одинаковая ширина сверху донизу.",
+      "definition_en": "Same width top to bottom."
+    },
+
+    {
+      "id": "category.top",
+      "category": "category",
+      "concept": "garment_category",
+      "value": "top",
+      "label_ru": "Верх",
+      "label_en": "Top",
+      "definition_ru": "Верхняя часть одежды — футболки, рубашки, свитеры, топы.",
+      "definition_en": "Upper garment."
+    },
+    {
+      "id": "category.bottom",
+      "category": "category",
+      "concept": "garment_category",
+      "value": "bottom",
+      "label_ru": "Низ",
+      "label_en": "Bottom",
+      "definition_ru": "Нижняя часть — брюки, джинсы, юбки, шорты.",
+      "definition_en": "Lower garment."
+    },
+    {
+      "id": "category.dress",
+      "category": "category",
+      "concept": "garment_category",
+      "value": "dress",
+      "label_ru": "Платье",
+      "label_en": "Dress",
+      "definition_ru": "Одна вещь, объединяющая верх и низ. Может быть разной длины.",
+      "definition_en": "Single piece combining top and bottom."
+    },
+    {
+      "id": "category.outerwear",
+      "category": "category",
+      "concept": "garment_category",
+      "value": "outerwear",
+      "label_ru": "Верхняя одежда",
+      "label_en": "Outerwear",
+      "definition_ru": "Пальто, куртки, жакеты, тренчи. Носят поверх основного образа.",
+      "definition_en": "Coats, jackets, trenches."
+    }
+  ]
+}

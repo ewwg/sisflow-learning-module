@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CPS v0.1 — разбор архитектуры</title>
+<style>
+:root{--cream:#FBF8F5;--surface:#FFF;--powder:#F3E3E0;--rose:#B77A86;--plum:#5C3B46;--text:#2E292B;--muted:#7A7175;--border:#EADFDC;}
+*{box-sizing:border-box;}
+body{margin:0;background:var(--cream);color:var(--text);font:16px/1.6 "Manrope","Segoe UI",system-ui,sans-serif;}
+header{background:var(--surface);border-bottom:1px solid var(--border);padding:30px 40px;}
+.kicker{color:var(--rose);font-size:12px;letter-spacing:1.6px;text-transform:uppercase;font-weight:700;}
+h1{font-family:Georgia,serif;font-weight:400;color:var(--plum);font-size:32px;margin:8px 0 8px;}
+header p{margin:0;color:var(--muted);font-size:14.5px;max-width:920px;}
+main{max-width:1080px;margin:0 auto;padding:30px 40px 80px;}
+h2{font-family:Georgia,serif;font-weight:400;color:var(--plum);font-size:24px;margin:38px 0 10px;}
+p.lead{margin:0 0 14px;color:#4A3F43;}
+.table-wrap{overflow-x:auto;background:var(--surface);border:1px solid var(--border);border-radius:14px;margin:14px 0 8px;}
+table{border-collapse:collapse;width:100%;font-size:14px;}
+th{background:var(--powder);color:var(--plum);text-align:left;padding:11px 14px;font-weight:700;border-bottom:1px solid var(--border);}
+td{padding:11px 14px;border-bottom:1px solid #F2EAE7;vertical-align:top;}
+tr:last-child td{border-bottom:none;}
+tr:nth-child(even) td{background:#FDFAF8;}
+td:first-child{font-weight:600;color:var(--plum);}
+code{font-family:ui-monospace,Consolas,monospace;font-size:12px;background:#F6EEEA;padding:1px 5px;border-radius:4px;}
+.box{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:18px 22px;margin:14px 0;}
+.box h3{font-family:Georgia,serif;font-weight:400;color:var(--plum);font-size:18px;margin:0 0 8px;}
+.box ul{margin:6px 0 0 18px;padding:0;}
+.box li{margin:6px 0;font-size:14.5px;}
+.verdict{background:var(--surface);border:1px solid var(--border);border-left:4px solid var(--rose);border-radius:14px;padding:18px 22px;margin:26px 0 0;font-size:14.5px;color:#4A3F43;}
+.pill{display:inline-block;font-size:11.5px;padding:2px 9px;border-radius:999px;background:var(--cream);border:1px solid var(--border);color:var(--muted);margin-left:6px;}
+@media (max-width:820px){header,main{padding:18px;} h1{font-size:26px;}}
+</style>
+</head>
+<body>
+<header>
+  <div class="kicker">Разбор · content-production v0.1</div>
+  <h1>Что зафиксировали и где остались дыры</h1>
+  <p>Пять документов: README, ARCHITECTURE, ARTIFACT-CONTRACTS, шаблон спецификации и backlog. Ниже — модель, сильные места и вопросы, которые стоит закрыть до CPS-3.</p>
+</header>
+<main>
+
+<h2>Модель в одном абзаце</h2>
+<p class="lead">CPS — производственный слой, который превращает предметную область в проверенный bundle для Core. Четыре сущности принципиально различны: Learning Map (что осваивается), Curriculum (в каком порядке), Educational Context (контракт темы: понятия, различия, признаки, операции) и Unit Graph (что реально открывается на экране). Конвейер из десяти стадий заканчивается release gate, который запрещает публикацию при ошибках.</p>
+
+<h2>Что сделано хорошо</h2>
+<div class="box">
+<ul>
+<li><b>Разделение смысла и маршрута.</b> Unit Graph больше не притворяется картой знаний — это главная ошибка большинства «курсовых» форматов.</li>
+<li><b>Core не переделывается.</b> CPS компилирует в существующие <code>course/screens/contents/exercises/photo_slots</code>, а не требует нового рантайма.</li>
+<li><b>Учебная цель первична.</b> Прямо сказано: наличие фото или hotspot не повод для задания.</li>
+<li><b>Две валидации.</b> Production (педагогика) и runtime (исполнимость) — разные проверки, и одной недостаточно.</li>
+<li><b>Честный аудит.</b> Семь разрывов названы открыто, включая «learning_plan — упрощённый DSL» и «нет release gate».</li>
+</ul>
+</div>
+
+<h2>Где контракты недоговаривают</h2>
+<div class="table-wrap">
+<table>
+<thead><tr><th>Вопрос</th><th>Что в документах</th><th>Чем это грозит</th></tr></thead>
+<tbody>
+<tr><td>Урок ↔ контекст</td><td><code>lessons[].educational_context</code> — одно значение</td><td>Урок на два навыка невыразим; либо дробим урок, либо теряем связь</td></tr>
+<tr><td>Exercise → runtime</td><td>Есть <code>answer_key</code>, но нет матрицы перевода в <code>correctAnswer</code> / <code>correctAnswers</code> / <code>acceptedAnswers</code> / <code>correctMatches</code> / <code>hotspots</code></td><td>Компилятор CPS-3 будет угадывать; ошибки ключей всплывут только в рантайме</td></tr>
+<tr><td>Difficulty policy</td><td>Значения <code>introductory</code>, <code>hint_on_request</code>, <code>allow_uncertain_answer</code> приведены как пример</td><td>Нет перечня допустимых значений и связи с <code>behavior</code> курса (allowHint, allowSkip, showBasis)</td></tr>
+<tr><td>Покрытие навыка</td><td>«Проверить покрытие» без критерия</td><td>Неясно, покрытие — это один урок, один exercise или набор операций с evidence</td></tr>
+<tr><td>Стабильные ID</td><td>Требование есть, схемы нет</td><td>При переупорядочивании тем поедут идентификаторы и история прогресса</td></tr>
+<tr><td>Media evidence</td><td>«Фото должно позволять выполнить задание»</td><td>Проверка ручная; нужна машинная связка required_evidence ↔ теги/разметка фото</td></tr>
+<tr><td>Legacy</td><td>«Сохранить импорт lessons / learning_plan / steps»</td><td>Нет инвентаризации 14 конфигов: какие переносим, какие smoke-тесты и выбрасываем</td></tr>
+<tr><td>Метрики</td><td>Не упомянуты в CPS</td><td>Core собирает события, но CPS не объявляет, какие наблюдаемые признаки считаются доказательством освоения</td></tr>
+</tbody>
+</table>
+</div>
+
+<h2>Что я бы сделал первым</h2>
+<div class="table-wrap">
+<table>
+<thead><tr><th>Шаг</th><th>Артефакт</th><th>Зачем сейчас</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>JSON Schema для <code>course-production-spec</code> + перечень enum</td><td>Без неё CPS-2 нечего валидировать</td></tr>
+<tr><td>2</td><td>Матрица «interaction_type → поля runtime bundle» для 8 типов</td><td>Снимает главный риск CPS-3</td></tr>
+<tr><td>3</td><td>Правила ID: <code>&lt;course&gt;.&lt;module&gt;.&lt;topic&gt;.&lt;nn&gt;</code>, запрет перенумерации</td><td>Сохраняет прогресс и ссылки</td></tr>
+<tr><td>4</td><td>Формальное определение покрытия: skill = материал с evidence + ≥1 задание на каждую разрешённую операцию</td><td>Превращает «проверить покрытие» в проверяемое правило</td></tr>
+<tr><td>5</td><td>Пилот на одном модуле «Женской одежды»: 3 контекста, 3 урока, 12 заданий</td><td>Проверяет конвейер до масштабирования на 128 тем</td></tr>
+</tbody>
+</table>
+</div>
+
+<h2>Связь с тем, что уже есть</h2>
+<p class="lead">Карта, собранная ранее (128 тем, 799 пунктов знаний, дерево <code>knowledge-tree.json</code>), ближе всего к стадиям 2–3: это Learning Map и Curriculum, но не уроки. Пункты знаний вроде «Кроп-топ» — это concepts и topics, а не материалы с объяснением и не задания с evidence. Их можно взять как черновик карты навыков, но Educational Context и Exercise Bank для них ещё не написаны.</p>
+
+<div class="verdict">
+<b>Вердикт.</b> Документы задают правильную рамку: один источник истины, Core как потребитель, две валидации, release gate. Это уже лучше, чем текущее состояние репозитория. Но между «архитектурой» и «компилятором» не хватает трёх вещей: схемы с enum, матрицы exercise → runtime и формального критерия покрытия. Пока их нет, CPS-2 и CPS-3 будут опираться на устные договорённости.
+</div>
+
+</main>
+</body>
+</html>

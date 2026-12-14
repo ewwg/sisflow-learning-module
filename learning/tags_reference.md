@@ -1,0 +1,1392 @@
+# Справочник тегов
+
+Сгенерировано из БД. Используется в `photo_slots` для фильтрации фото.
+
+**Правило:** тег в фильтре обязан начинаться с префикса. Без префикса — ловит мусор из других тегов.
+
+## `cat:` — 5 тегов
+
+- `cat:bottom`
+- `cat:dress`
+- `cat:outerwear`
+- `cat:top`
+- `cat:unknown`
+
+## `type:` — 212 тегов
+
+- `type:bike shorts`
+- `type:bikini bottom`
+- `type:bikini_bottoms`
+- `type:bikini_top`
+- `type:black undergarment layer`
+- `type:blazer`
+- `type:blouse`
+- `type:bodycon dress`
+- `type:bralette`
+- `type:button-back blouse`
+- `type:cami`
+- `type:camisole`
+- `type:camouflage cargo pants`
+- `type:camouflage wide-leg pants`
+- `type:capri leggings`
+- `type:capri pants`
+- `type:cardigan`
+- `type:cargo capri pants`
+- `type:cargo pants`
+- `type:cargo shorts`
+- `type:cargo_pants`
+- `type:casual shorts`
+- `type:cold-shoulder cropped sweatshirt`
+- `type:cold-shoulder floral midi dress`
+- `type:collared blouse`
+- `type:corset top`
+- `type:corset_top`
+- `type:crew-neck t-shirt`
+- `type:crochet crop top`
+- `type:crochet dress`
+- `type:crochet top`
+- `type:crop tank top`
+- `type:crop top`
+- `type:crop_top`
+- `type:cropped crew-neck sweatshirt`
+- `type:cropped crew-neck t-shirt`
+- `type:cropped crew-neck t-shirt (set of four, neutral colors)`
+- `type:cropped hoodie`
+- `type:cropped long-sleeve top`
+- `type:cropped patterned knit sweater`
+- `type:cropped pullover sweater`
+- `type:cropped ribbed sweater`
+- `type:cropped shirt`
+- `type:cropped short-sleeve top`
+- `type:cropped sleeveless tank top`
+- `type:cropped sleeveless top`
+- `type:cropped sweater`
+- `type:cropped t-shirt`
+- `type:cropped tank top`
+- `type:cropped top`
+- `type:cropped top (partially visible)`
+- `type:cropped top edge`
+- `type:cropped trousers`
+- `type:day dress`
+- `type:denim jacket`
+- `type:denim pants`
+- `type:denim shorts`
+- `type:denim skirt`
+- `type:denim_shorts`
+- `type:drawstring elastic-waist print shorts`
+- `type:drawstring print shorts`
+- `type:drawstring shorts (set of three, black, dark gray, light gray)`
+- `type:dress`
+- `type:dungarees`
+- `type:elastic-waist a-line knee-length skirt`
+- `type:elastic-waist text-print shorts`
+- `type:eyelet blouse`
+- `type:fitted short-sleeve top`
+- `type:fitted skirt`
+- `type:fitted strappy crop top`
+- `type:fitted trousers`
+- `type:flared jeans`
+- `type:flared skirt`
+- `type:flared trousers`
+- `type:floral wide-leg jumpsuit`
+- `type:graphic hoodie`
+- `type:halter crop top`
+- `type:halter dress`
+- `type:halter maxi dress`
+- `type:halter top`
+- `type:halter_top`
+- `type:high-waist frayed denim shorts`
+- `type:high-waist leather shorts`
+- `type:high-waist straight jeans`
+- `type:high-waist striped leggings`
+- `type:high-waisted button-front jeans`
+- `type:high-waisted denim shorts`
+- `type:high-waisted distressed denim shorts`
+- `type:high-waisted distressed skinny jeans`
+- `type:high-waisted fitted jeans`
+- `type:high-waisted flared patterned pants`
+- `type:high-waisted full-length leggings`
+- `type:high-waisted jeans (waistband portion visible)`
+- `type:high-waisted leather shorts`
+- `type:high-waisted pants (waistband portion visible)`
+- `type:high-waisted pleated wide-leg pants`
+- `type:high-waisted shorts`
+- `type:high-waisted slim cropped pants`
+- `type:high-waisted straight jeans`
+- `type:high-waisted straight-leg jeans`
+- `type:high-waisted wide-flare jeans`
+- `type:high-waisted wide-leg ankle-cropped jeans`
+- `type:high-waisted wide-leg distressed jeans`
+- `type:high-waisted wide-leg pants`
+- `type:hoodie`
+- `type:jeans`
+- `type:joggers`
+- `type:jumpsuit`
+- `type:knee-length slip-style dress`
+- `type:knit crop top`
+- `type:knit cropped tank`
+- `type:knit sweater`
+- `type:knit top`
+- `type:knitted halter top`
+- `type:lace crop top`
+- `type:lace top`
+- `type:leather pants`
+- `type:leggings`
+- `type:long cardigan`
+- `type:long open cardigan`
+- `type:long-sleeve blouse`
+- `type:long-sleeve crew-neck crop top`
+- `type:long-sleeve cropped top`
+- `type:long-sleeve shirt worn as overlayer`
+- `type:long_sleeve_top`
+- `type:maxi dress`
+- `type:mid-rise straight distressed jeans (visible portion)`
+- `type:mid-rise straight jeans`
+- `type:mid-thigh denim shorts`
+- `type:midi denim skirt`
+- `type:midi dress`
+- `type:midi pencil skirt`
+- `type:mini dress`
+- `type:mini skirt`
+- `type:mini sundress`
+- `type:one-shoulder midi dress`
+- `type:one-shoulder ribbed crop top`
+- `type:open-knit cropped sweater with wavy stripes`
+- `type:open-knit sweater`
+- `type:overall_jumpsuit`
+- `type:oversized crew-neck sweatshirt`
+- `type:oversized striped knit sweater`
+- `type:pants`
+- `type:plaid overshirt`
+- `type:pleated mini skirt`
+- `type:polka dot sundress`
+- `type:pullover sweater`
+- `type:racerback cropped tank top`
+- `type:ribbed cropped tank top`
+- `type:ribbed knit crop tank top`
+- `type:ripped jeans`
+- `type:romper`
+- `type:sheath dress`
+- `type:sheer ribbed cropped cardigan`
+- `type:shirt`
+- `type:short-sleeve blouse with rolled cuffs`
+- `type:short-sleeve button-down blouse`
+- `type:short-sleeve knee-length dress`
+- `type:short-sleeve top`
+- `type:short_sleeve_dress`
+- `type:shorts`
+- `type:skater dress`
+- `type:skirt`
+- `type:skort`
+- `type:sleeveless crop top`
+- `type:sleeveless cropped tank`
+- `type:sleeveless fitted crop top`
+- `type:sleeveless fitted top`
+- `type:sleeveless floral top`
+- `type:sleeveless high-low dress`
+- `type:sleeveless knee-length dress`
+- `type:sleeveless ribbed knit dress with drawstring waist`
+- `type:sleeveless_top`
+- `type:slim cropped pants`
+- `type:slip-style mini dress`
+- `type:smocked shorts`
+- `type:socks`
+- `type:sports bra`
+- `type:straight jeans`
+- `type:straight pants`
+- `type:strapless crop top`
+- `type:strapless mermaid evening gown with attached cape`
+- `type:strapless tiered dress`
+- `type:strapless_pencil_dress`
+- `type:striped midi dress`
+- `type:sundress`
+- `type:sweat_shorts`
+- `type:sweater`
+- `type:sweater dress`
+- `type:sweatpants`
+- `type:sweatshirt`
+- `type:t-shirt`
+- `type:t_shirt`
+- `type:tank top`
+- `type:tank_top`
+- `type:textured v-neck top`
+- `type:tie-dye print midi dress`
+- `type:tiered floral sundress`
+- `type:tiered maxi skirt`
+- `type:tiered midi dress`
+- `type:tiered_dress`
+- `type:top`
+- `type:trousers`
+- `type:tunic`
+- `type:twist-front camisole top`
+- `type:underlayer top`
+- `type:waffle-knit top`
+- `type:wide-leg jeans`
+- `type:wide-leg jumpsuit`
+- `type:wide-leg pants`
+- `type:wide-leg trousers`
+- `type:zip utility jacket`
+
+## `color:` — 70 тегов
+
+- `color:beige`
+- `color:black`
+- `color:black (top)`
+- `color:black and white`
+- `color:blue`
+- `color:bright orange`
+- `color:bright pink`
+- `color:brown`
+- `color:burgundy`
+- `color:burnt orange`
+- `color:camouflage`
+- `color:chocolate brown`
+- `color:coral`
+- `color:cream`
+- `color:dark blue`
+- `color:dark gray`
+- `color:dark green`
+- `color:dark grey`
+- `color:dark indigo blue`
+- `color:deep burgundy`
+- `color:deep red`
+- `color:gold`
+- `color:gray`
+- `color:green`
+- `color:khaki`
+- `color:light base`
+- `color:light base with orange, pink, yellow flowers`
+- `color:light beige`
+- `color:light beige off-white`
+- `color:light blue`
+- `color:light blue and white`
+- `color:light blue wash`
+- `color:light brown`
+- `color:light gray`
+- `color:light green`
+- `color:light neutral`
+- `color:light olive green`
+- `color:light pink`
+- `color:light to medium blue wash`
+- `color:lime green`
+- `color:maroon`
+- `color:medium blue`
+- `color:medium blue wash`
+- `color:medium to dark blue`
+- `color:medium to dark blue wash`
+- `color:mid blue`
+- `color:mid-blue`
+- `color:mid-wash blue`
+- `color:multicolor`
+- `color:mustard yellow`
+- `color:muted dusty pink`
+- `color:muted olive green`
+- `color:navy`
+- `color:navy blue`
+- `color:navy blue and white`
+- `color:not resolvable in sliver`
+- `color:off-white`
+- `color:off-white / cream`
+- `color:olive green`
+- `color:orange`
+- `color:pastel pink`
+- `color:pink`
+- `color:red`
+- `color:rust`
+- `color:rust orange`
+- `color:teal green`
+- `color:turquoise`
+- `color:vibrant leafy green`
+- `color:vibrant red`
+- `color:white`
+
+## `mat:` — 239 тегов
+
+- `mat:black denim`
+- `mat:blue denim`
+- `mat:bulky wool or wool-blend yarn`
+- `mat:chiffon-like lightweight fabric`
+- `mat:chunky knit wool blend`
+- `mat:cotton`
+- `mat:cotton blend`
+- `mat:cotton blend jersey`
+- `mat:cotton blend with some synthetic fiber`
+- `mat:cotton blend woven`
+- `mat:cotton corduroy`
+- `mat:cotton crochet yarn`
+- `mat:cotton denim`
+- `mat:cotton denim with a gray cast`
+- `mat:cotton denim with slight stretch`
+- `mat:cotton denim with stretch`
+- `mat:cotton fleece`
+- `mat:cotton fleece with rhinestone appliqué`
+- `mat:cotton fleece-like knit`
+- `mat:cotton jersey`
+- `mat:cotton jersey knit`
+- `mat:cotton knit`
+- `mat:cotton knit jersey`
+- `mat:cotton knit or jersey`
+- `mat:cotton open-knit yarn`
+- `mat:cotton or acrylic crochet yarn`
+- `mat:cotton or chiffon blend`
+- `mat:cotton or cotton blend`
+- `mat:cotton or cotton blend knit`
+- `mat:cotton or cotton blend twill`
+- `mat:cotton or cotton-blend jersey`
+- `mat:cotton or cotton-blend knit`
+- `mat:cotton or cotton-blend ribbed knit`
+- `mat:cotton or cotton-blend woven`
+- `mat:cotton or cotton-spandex-like blend`
+- `mat:cotton or jersey blend`
+- `mat:cotton or linen blend`
+- `mat:cotton or linen-blend-like lightweight woven`
+- `mat:cotton or rib knit`
+- `mat:cotton or synthetic blend`
+- `mat:cotton poplin`
+- `mat:cotton rib knit`
+- `mat:cotton sweatshirt knit`
+- `mat:cotton twill`
+- `mat:cotton twill-like blend`
+- `mat:cotton voile or lawn`
+- `mat:cotton-blend brushed knit`
+- `mat:cotton-like lightweight woven fabric`
+- `mat:cotton-like woven blend`
+- `mat:cotton-like woven fabric with lace trim at the yoke`
+- `mat:cotton-like woven shirt fabric`
+- `mat:crochet cotton or acrylic yarn`
+- `mat:crochet yarn, cotton or blend`
+- `mat:crochet yarn, cotton or cotton blend`
+- `mat:dark-wash denim`
+- `mat:denim`
+- `mat:denim with slight sheen finish`
+- `mat:denim with stretch-look`
+- `mat:denim, cotton-based`
+- `mat:denim, cotton-based likely with stretch`
+- `mat:denim, likely with some stretch`
+- `mat:faux leather`
+- `mat:faux leather with a high sheen`
+- `mat:fine cotton or cotton blend knit`
+- `mat:flannel cotton blend`
+- `mat:flowing viscose or cotton blend`
+- `mat:fuzzy fleece-like knit fabric`
+- `mat:knit`
+- `mat:knit (wool or acrylic blend)`
+- `mat:knit / crochet cotton yarn`
+- `mat:knit blend`
+- `mat:knit cotton blend`
+- `mat:knit cotton or wool blend`
+- `mat:knit fabric`
+- `mat:knit or jersey blend`
+- `mat:knit wool or wool blend`
+- `mat:knit wool-like fabric`
+- `mat:knit yarn`
+- `mat:knit yarn fabric`
+- `mat:lace`
+- `mat:lace over a fine base`
+- `mat:lace-like openwork knit`
+- `mat:leather`
+- `mat:leather or faux leather`
+- `mat:leather or leather-like fabric`
+- `mat:leather or leather-look synthetic`
+- `mat:light cotton or viscose blend`
+- `mat:light-wash denim`
+- `mat:lightweight cotton`
+- `mat:lightweight cotton blend`
+- `mat:lightweight cotton denim`
+- `mat:lightweight cotton or cotton blend`
+- `mat:lightweight cotton or linen-like fabric`
+- `mat:lightweight cotton or polyester blend`
+- `mat:lightweight drapey woven fabric`
+- `mat:lightweight fabric like chiffon or a soft blend`
+- `mat:lightweight fabric, possibly a blend with some stretch`
+- `mat:lightweight flowing fabric, chiffon-like`
+- `mat:lightweight flowing woven fabric`
+- `mat:lightweight flowing woven with sheen`
+- `mat:lightweight flowy fabric with a slight sheen`
+- `mat:lightweight knit`
+- `mat:lightweight knit blend`
+- `mat:lightweight knit or jersey`
+- `mat:lightweight knit or jersey-like`
+- `mat:lightweight linen or cotton blend`
+- `mat:lightweight linen-like`
+- `mat:lightweight possibly sheer woven`
+- `mat:lightweight slightly stretchy fabric`
+- `mat:lightweight stretchy fabric, cotton or a blend`
+- `mat:lightweight synthetic, polyester-like`
+- `mat:lightweight viscose or chiffon-like fabric`
+- `mat:lightweight wool or wool-blend woven`
+- `mat:lightweight woven`
+- `mat:lightweight woven blend`
+- `mat:lightweight woven blend with lace trim`
+- `mat:lightweight woven cotton or rayon`
+- `mat:lightweight woven cotton-like fabric`
+- `mat:lightweight woven fabric`
+- `mat:lightweight woven fabric with an elastic waist`
+- `mat:lightweight woven fabric, likely a crepe or challis`
+- `mat:lightweight woven fabric, likely a rayon or cotton blend`
+- `mat:lightweight woven fabric, likely cotton or rayon`
+- `mat:lightweight woven fabric, likely viscose or rayon`
+- `mat:lightweight woven or knit-like`
+- `mat:lightweight woven synthetic blend`
+- `mat:linen or cotton-like`
+- `mat:linen or linen blend`
+- `mat:linen-like woven fabric`
+- `mat:medium-weight cotton twill`
+- `mat:metallic-thread woven fabric`
+- `mat:not resolvable`
+- `mat:nylon-cotton blend`
+- `mat:olive denim or cotton twill`
+- `mat:polyester or synthetic blend`
+- `mat:polyester-spandex-like stretch woven fabric`
+- `mat:ribbed cotton jersey`
+- `mat:ribbed knit cotton blend`
+- `mat:ribbed knit fabric`
+- `mat:ribbed knit, likely a wool blend`
+- `mat:satin-like synthetic blend`
+- `mat:sheer knit blend`
+- `mat:smooth slightly stretchy knit`
+- `mat:smooth stretch knit-like`
+- `mat:smooth stretchy fabric`
+- `mat:smooth stretchy fabric, cotton-elastane or performance blend`
+- `mat:smooth stretchy knit`
+- `mat:smooth stretchy woven blend`
+- `mat:smooth woven blend`
+- `mat:smooth woven or knit-like fabric`
+- `mat:soft breathable cotton or cotton blend`
+- `mat:soft cotton-blend knit, fleece-like weight`
+- `mat:soft cotton-like knit`
+- `mat:soft flowing knit or woven with sheen`
+- `mat:soft flowy fabric like chiffon or satin`
+- `mat:soft jersey-like knit`
+- `mat:soft lightweight cotton or cotton blend`
+- `mat:soft lightweight woven fabric`
+- `mat:soft possibly stretchy blend, possibly polyester or spandex`
+- `mat:soft ribbed knit wool-like yarn`
+- `mat:soft slightly shiny fabric`
+- `mat:soft stretch knit`
+- `mat:soft stretchy cotton`
+- `mat:soft stretchy cotton blend`
+- `mat:soft stretchy cotton blend or jersey`
+- `mat:soft stretchy cotton-blend-like knit`
+- `mat:soft stretchy fabric`
+- `mat:soft stretchy fabric like jersey or spandex blend`
+- `mat:soft stretchy knit`
+- `mat:soft stretchy knit, cotton or blend`
+- `mat:soft wool or wool blend, possibly mohair`
+- `mat:soft woven or jersey fabric`
+- `mat:stretch cotton blend`
+- `mat:stretch cotton knit`
+- `mat:stretch cotton or cotton blend`
+- `mat:stretch cotton or synthetic blend`
+- `mat:stretch cotton or synthetic knit`
+- `mat:stretch cotton-like knit`
+- `mat:stretch denim or denim-like blend with elastane`
+- `mat:stretch denim or woven blend`
+- `mat:stretch denim-like twill`
+- `mat:stretch jersey`
+- `mat:stretch jersey or synthetic blend`
+- `mat:stretch knit`
+- `mat:stretch knit blend`
+- `mat:stretch knit or blend`
+- `mat:stretch knit-like fabric`
+- `mat:stretch lace`
+- `mat:stretch performance fabric`
+- `mat:stretch ribbed knit`
+- `mat:stretch synthetic blend`
+- `mat:stretch synthetic jersey`
+- `mat:stretch synthetic knit`
+- `mat:stretchy cotton or wool-blend knit`
+- `mat:stretchy form-fitting fabric`
+- `mat:stretchy form-fitting fabric with mesh panels`
+- `mat:stretchy jersey-like fabric`
+- `mat:stretchy knit`
+- `mat:stretchy knit blend`
+- `mat:stretchy knit cotton blend`
+- `mat:stretchy knit or jersey-like blend`
+- `mat:stretchy performance fabric`
+- `mat:stretchy ponte-like knit blend`
+- `mat:stretchy ribbed cotton knit`
+- `mat:stretchy ribbed knit blend`
+- `mat:stretchy smooth fabric with a slight sheen`
+- `mat:stretchy smooth knit`
+- `mat:stretchy synthetic blend`
+- `mat:stretchy synthetic blend (spandex-like)`
+- `mat:stretchy synthetic jersey`
+- `mat:structured cotton blend`
+- `mat:structured stretch blend`
+- `mat:swimwear synthetic`
+- `mat:synthetic blend with a slight sheen`
+- `mat:synthetic blend woven`
+- `mat:synthetic leather or faux leather, possibly pu-coated`
+- `mat:synthetic stretch blend`
+- `mat:textured cotton or blend`
+- `mat:textured lightweight woven fabric`
+- `mat:textured woven blend`
+- `mat:textured woven cotton blend`
+- `mat:unknown`
+- `mat:waffle-knit cotton blend`
+- `mat:white denim`
+- `mat:wool or wool blend`
+- `mat:wool or wool blend knit`
+- `mat:wool or wool-blend-like knit`
+- `mat:wool or wool-blend-like structured fabric`
+- `mat:wool-like knit blend`
+- `mat:woven blend`
+- `mat:woven cotton blend`
+- `mat:woven cotton or blend`
+- `mat:woven cotton shirting`
+- `mat:woven cotton-like`
+- `mat:woven cotton-like fabric`
+- `mat:woven fabric with stretch`
+- `mat:woven synthetic blend`
+- `mat:woven with slight structure`
+- `mat:yarn knit`
+
+## `fin:` — 61 тегов
+
+- `fin:clean even finish`
+- `fin:clean tailored finish with sharp seams`
+- `fin:dark wash`
+- `fin:distressed frayed hem`
+- `fin:distressed with raw frayed holes`
+- `fin:faded distressed wash`
+- `fin:glossy`
+- `fin:glossy wet-look`
+- `fin:glossy with metallic embroidery`
+- `fin:heavily washed and distressed`
+- `fin:light wash`
+- `fin:light wash with contrast stitching`
+- `fin:matte`
+- `fin:matte casual`
+- `fin:matte cotton`
+- `fin:matte delicate`
+- `fin:matte distressed`
+- `fin:matte faded`
+- `fin:matte handmade-look`
+- `fin:matte light wash`
+- `fin:matte natural`
+- `fin:matte print`
+- `fin:matte utility`
+- `fin:matte with a soft sheen`
+- `fin:matte with decorative hem`
+- `fin:matte with exposed white threads at hems`
+- `fin:matte with frayed edges`
+- `fin:matte with lace detail`
+- `fin:matte with metal hardware`
+- `fin:matte with raw edges`
+- `fin:matte with raw hem`
+- `fin:matte with raw uneven hem`
+- `fin:matte with sheer sections`
+- `fin:matte with slight sheen`
+- `fin:matte with sparkle accents`
+- `fin:matte with subtle gold dot accents`
+- `fin:matte with subtle sheen`
+- `fin:matte worn`
+- `fin:matte, distressed`
+- `fin:matte, raw hem`
+- `fin:not determinable`
+- `fin:not resolvable`
+- `fin:semi_glossy`
+- `fin:shiny`
+- `fin:sleek minimalist`
+- `fin:slightly glossy`
+- `fin:slightly satiny`
+- `fin:slightly sheer with soft sheen`
+- `fin:slightly shiny`
+- `fin:soft sheen`
+- `fin:solid black`
+- `fin:solid black wash`
+- `fin:subtle gloss`
+- `fin:subtle sheen`
+- `fin:washed`
+- `fin:washed dark denim with distressing`
+- `fin:washed denim`
+- `fin:washed denim with fraying`
+- `fin:washed distressed`
+- `fin:washed distressed denim`
+- `fin:washed distressed with raw hem`
+
+## `sil:` — 405 тегов
+
+- `sil:`
+- `sil:a-line flared pleated mini`
+- `sil:a-line flowy from a gathered high waist`
+- `sil:a-line skirt flaring gently from the waist to the knees`
+- `sil:a-line with slight fullness`
+- `sil:a-line, flared from waist`
+- `sil:a-line, flares from defined waistband`
+- `sil:athletic knit shorts laid flat as the bottom piece of the stack`
+- `sil:athletic knit shorts laid flat as the second piece of the stack`
+- `sil:athletic knit shorts laid flat as the third piece of the stack`
+- `sil:athletic knit shorts laid flat as the top piece of the stack`
+- `sil:bib top with shoulder straps over wide-leg full-length pants`
+- `sil:bib-and-brace jumpsuit hanging from buckle straps over the white t-shirt with full-length legs`
+- `sil:body mostly hidden under the red jumpsuit`
+- `sil:body of the top cut out of frame above the top edge`
+- `sil:body-hugging mini skirt`
+- `sil:body-hugging strapless pencil column`
+- `sil:bodycon, full length`
+- `sil:boxy cropped`
+- `sil:boxy loose cropped bodice`
+- `sil:boxy oversized layer hanging open at the front`
+- `sil:boxy utility shell hanging open`
+- `sil:button-front cropped jacket`
+- `sil:cropped boxy tee, lower edge visible`
+- `sil:cropped fitted top ending above the waistband`
+- `sil:cropped long-sleeve top`
+- `sil:cropped sleeveless top, lower edge visible`
+- `sil:cropped snug bra top`
+- `sil:cropped tank-style top with rounded armholes and shoulder straps`
+- `sil:fit-and-flare with tied waist`
+- `sil:fitted`
+- `sil:fitted at bust, loose at waist and hips, flared with ruffled hem`
+- `sil:fitted at the high waistband; rest out of frame`
+- `sil:fitted at the waist, relaxed through the hips, flaring into a ruffle hem`
+- `sil:fitted at the waist, wide flare from mid-thigh`
+- `sil:fitted at waist and hips, flared from knee to floor`
+- `sil:fitted bandeau-style top`
+- `sil:fitted bodice`
+- `sil:fitted bodice between the open cardigan fronts`
+- `sil:fitted bodice flaring into a pleated midi skirt`
+- `sil:fitted bodice flaring into a skater skirt`
+- `sil:fitted bodice following the back`
+- `sil:fitted bodice lying smoothly over the back`
+- `sil:fitted bodice over flowing a-line skirt`
+- `sil:fitted bodice seen from behind`
+- `sil:fitted bodice under the open cardigan`
+- `sil:fitted bodice with a gathered waist and a loose tiered skirt`
+- `sil:fitted bodice with fitted waist, loose flowing skirt`
+- `sil:fitted bodice with flared hem`
+- `sil:fitted bodice with flared tiered skirt`
+- `sil:fitted bodice with tied waist and flared skirt`
+- `sil:fitted bodice with v-neck`
+- `sil:fitted bodice with voluminous puffed sleeves`
+- `sil:fitted bodice, belted waist, flared tiered skirt`
+- `sil:fitted bodice, column skirt`
+- `sil:fitted bodice, flared a-line skirt`
+- `sil:fitted bodice, tie waist, flared skirt`
+- `sil:fitted bodice, tiered a-line skirt`
+- `sil:fitted bodycon`
+- `sil:fitted camisole body following the torso`
+- `sil:fitted column following the body from the shoulders to the knees`
+- `sil:fitted corset-style blouse shaped by vertical seams`
+- `sil:fitted crop top`
+- `sil:fitted crop top ending above the navel`
+- `sil:fitted crop top, lower body visible at the top frame edge`
+- `sil:fitted cropped`
+- `sil:fitted cropped blouse with front tie`
+- `sil:fitted cropped bodice`
+- `sil:fitted cropped bodice top`
+- `sil:fitted cropped bralette shape`
+- `sil:fitted cropped knit shell`
+- `sil:fitted cropped one-shoulder top`
+- `sil:fitted cropped pullover`
+- `sil:fitted cropped shell`
+- `sil:fitted cropped t-shirt`
+- `sil:fitted cropped tank`
+- `sil:fitted cropped tank (lower portion visible)`
+- `sil:fitted cropped tank across the back`
+- `sil:fitted cropped tank ending above the skort waistband`
+- `sil:fitted cropped top`
+- `sil:fitted cropped top ending above the jeans waistband`
+- `sil:fitted cropped top over the shoulders and upper back`
+- `sil:fitted cropped with twisted front`
+- `sil:fitted high-waist short`
+- `sil:fitted high-waisted cargo shorts`
+- `sil:fitted knit, only lower body and sleeve edges in frame`
+- `sil:fitted legging column from the v waistband to the ankles`
+- `sil:fitted long-sleeve bodice`
+- `sil:fitted long-sleeve crop top`
+- `sil:fitted long-sleeve pullover`
+- `sil:fitted pencil shape through the hips falling straight to the midi hem`
+- `sil:fitted pencil sheath from the shoulders to the knee`
+- `sil:fitted pencil-style shape to mid-thigh`
+- `sil:fitted pullover lace top`
+- `sil:fitted pullover top`
+- `sil:fitted sheath following the body contours`
+- `sil:fitted short from high waist`
+- `sil:fitted shorts`
+- `sil:fitted shorts from ruched high waistband`
+- `sil:fitted shorts, snug through hips`
+- `sil:fitted sleek body-hugging one-piece`
+- `sil:fitted sleeveless`
+- `sil:fitted sleeveless blouse cropped at waist`
+- `sil:fitted sleeveless bodice`
+- `sil:fitted sleeveless bodice ending above the skirt waistband`
+- `sil:fitted sleeveless crop top`
+- `sil:fitted sleeveless cropped top`
+- `sil:fitted sleeveless dress shaped by wavy color-blocked panels`
+- `sil:fitted sleeveless halter top`
+- `sil:fitted sleeveless shell over the torso`
+- `sil:fitted sleeveless tank`
+- `sil:fitted sleeveless top`
+- `sil:fitted smocked bodice opening into a gathered a-line mini skirt`
+- `sil:fitted smocked bodice with a flared a-line skirt`
+- `sil:fitted smocked bodice, a-line skirt`
+- `sil:fitted straight bodice`
+- `sil:fitted straight top`
+- `sil:fitted strapless bodice flowing into loose mid-thigh shorts`
+- `sil:fitted strapless bodice into mermaid flare skirt`
+- `sil:fitted strapless cropped knit`
+- `sil:fitted tank shape`
+- `sil:fitted tank shell`
+- `sil:fitted through hips and legs, low rise`
+- `sil:fitted through hips and thighs, flaring from knees`
+- `sil:fitted through hips and thighs, tapered to mid-calf`
+- `sil:fitted through hips, short straight legs`
+- `sil:fitted through hips, straight short legs`
+- `sil:fitted through the hips and thighs`
+- `sil:fitted through the hips and thighs, flaring from the knee`
+- `sil:fitted through the hips and thighs, straight down the leg`
+- `sil:fitted through the hips and thighs, widening from the knee to a flared hem`
+- `sil:fitted through the hips with loose thighs ending mid-thigh`
+- `sil:fitted through the hips, beginning to flare below the frame edge`
+- `sil:fitted through the hips, flaring from the knees`
+- `sil:fitted through the waist and hips opening into a wide flare`
+- `sil:fitted through thighs, relaxed at calves, cropped`
+- `sil:fitted through waist and hips, flaring from knee to wide hem`
+- `sil:fitted through waist and hips, flaring from knees to ankles`
+- `sil:fitted top following the torso into the shorts waistband`
+- `sil:fitted top following torso`
+- `sil:fitted top silhouette`
+- `sil:fitted top with cinched waist over wide flowing legs`
+- `sil:fitted top with flared two-tier skirt`
+- `sil:fitted top with relaxed tailored shorts`
+- `sil:fitted top, only lower body visible in crop`
+- `sil:fitted, cropped`
+- `sil:fitted, cropped tank`
+- `sil:flared a-line skirt panel over built-in shorts`
+- `sil:flared tiered a-line maxi`
+- `sil:flared tiered a-line skirt`
+- `sil:flared tiered mini skirt`
+- `sil:flared two-tier skirt from the elastic waistband to the knees`
+- `sil:flared with two tiered ruffle layers`
+- `sil:form-fitting column mini dress`
+- `sil:form-fitting cropped halter shell`
+- `sil:form-fitting cropped shell`
+- `sil:form-fitting leg column`
+- `sil:form-fitting legging, high rise`
+- `sil:form-fitting mini column over the hips`
+- `sil:form-fitting straight dress`
+- `sil:form-fitting underlayer shape implied through knit`
+- `sil:full a-line column widening through gathered tiers to the ground`
+- `sil:full flowing maxi column from a gathered waist`
+- `sil:high waist visible; leg shape out of frame`
+- `sil:high waist with wide leg opening, lower legs out of crop`
+- `sil:high-rise cargo shorts flaring slightly with large side pockets at the hips`
+- `sil:high-rise short shorts over the hips and upper thighs`
+- `sil:high-rise shorts sitting at the waist over the hips`
+- `sil:high-waist a-line flare`
+- `sil:high-waist fitted shorts`
+- `sil:high-waist loose short`
+- `sil:high-waist straight leg`
+- `sil:high-waisted brief with a high-cut leg line and cheeky back`
+- `sil:high-waisted brief with hip string ties`
+- `sil:high-waisted fitted jeans following the hips and legs`
+- `sil:high-waisted fitted pants`
+- `sil:high-waisted flared jeans, snug through the hips and thighs and flaring wide from the knees`
+- `sil:high-waisted flared leg, flare starting at the knee`
+- `sil:high-waisted flared skort with layered ruffles`
+- `sil:high-waisted flared-leg jeans`
+- `sil:high-waisted jeans, legs cropped by frame`
+- `sil:high-waisted short shorts with turned cuffs`
+- `sil:high-waisted short shorts, snug at waist and hips`
+- `sil:high-waisted snug shorts`
+- `sil:high-waisted straight denim shorts`
+- `sil:high-waisted straight trousers`
+- `sil:high-waisted straight trousers, ankle-cropped`
+- `sil:high-waisted straight-leg jeans`
+- `sil:high-waisted tiered flared mini`
+- `sil:high-waisted wide-leg jeans`
+- `sil:high-waisted wide-leg shorts flaring from the hips`
+- `sil:high-waisted wide-leg shorts with a tied front waistband`
+- `sil:high-waisted wide-leg straight fall`
+- `sil:high-waisted wide-leg trousers`
+- `sil:high-waisted wide-leg trousers with pleats`
+- `sil:high-waisted wide-leg trousers, ankle-cropped`
+- `sil:jeans visible from the waistband to the upper thighs`
+- `sil:jeans visible only at the waist edge`
+- `sil:long loose column hanging open from the shoulders`
+- `sil:long loose open cardigan`
+- `sil:long open-front cardigan with relaxed voluminous panels`
+- `sil:loose a-line`
+- `sil:loose a-line day dress`
+- `sil:loose a-line dress from the shoulders to the mid-calf hem`
+- `sil:loose a-line dress gathered at the waist and flaring to the knees`
+- `sil:loose a-line dress hanging from the shoulders to the knees`
+- `sil:loose a-line, flaring from shoulders`
+- `sil:loose blouse body with voluminous puff sleeves over the shoulders`
+- `sil:loose boxy bodice with shoulder cutouts`
+- `sil:loose button-up shirt falling from the shoulders over the hips`
+- `sil:loose casual shorts with side pockets`
+- `sil:loose cropped open-front layer`
+- `sil:loose cropped top with a straight elastic band neckline worn off the shoulder`
+- `sil:loose draped blouse with gathered puff sleeves`
+- `sil:loose dress under cardigan`
+- `sil:loose flowing a-line maxi`
+- `sil:loose flowing wide-leg trouser`
+- `sil:loose flowy shorts with smocked waistband`
+- `sil:loose jogger sweatpants`
+- `sil:loose maxi dress falling from the shoulders to the ankles`
+- `sil:loose pull-on shorts`
+- `sil:loose relaxed a-line dress`
+- `sil:loose relaxed pant legs falling straight from the gathered waistband`
+- `sil:loose shift dress seen from behind, cinched by a waist tie`
+- `sil:loose shift flowing from the shoulders to the hem`
+- `sil:loose shift hanging straight from the shoulders to the hem`
+- `sil:loose short shorts`
+- `sil:loose short-sleeve blouse`
+- `sil:loose sleeveless blouse`
+- `sil:loose sleeveless pullover`
+- `sil:loose slightly oversized pullover`
+- `sil:loose straight a-line maxi with high-low hem`
+- `sil:loose straight cargo leg`
+- `sil:loose straight knit dress`
+- `sil:loose straight legs from the elastic waistband to the ribbed cuffs`
+- `sil:loose straight overshirt`
+- `sil:loose sweater bodice`
+- `sil:loose top over wide full-length legs`
+- `sil:loose tunic falling from the shoulders to the mid-thigh`
+- `sil:loose wide-leg`
+- `sil:loose wide-leg cargo with straight fall`
+- `sil:loose wide-leg column from the high gathered waist down`
+- `sil:loose wide-leg column from the high waist down`
+- `sil:loose wide-leg jeans falling from the high waist to the floor`
+- `sil:mid-rise straight-leg jeans`
+- `sil:mid-rise very short shorts`
+- `sil:mid-waist short with straight short line`
+- `sil:only a sliver of hem visible at frame top above waistband`
+- `sil:only edge visible at neckline and along upper back`
+- `sil:only lower edge visible at frame top, cropped at waist`
+- `sil:only the cropped band of the top visible above the jeans waistband`
+- `sil:only the hem band enters the frame at the top edge`
+- `sil:only the high waistband visible at the frame edge`
+- `sil:only the lower edge visible at the upper frame line`
+- `sil:only the lower portion of the top is in frame`
+- `sil:oversized boxy`
+- `sil:oversized boxy t-shirt`
+- `sil:oversized button-down shirt worn open`
+- `sil:oversized loose`
+- `sil:oversized open-front cardigan`
+- `sil:oversized pullover sweater`
+- `sil:oversized sweater falling from dropped shoulders over the hips`
+- `sil:relaxed blouse`
+- `sil:relaxed blouse falling from the shoulders over the hips`
+- `sil:relaxed blouse shape`
+- `sil:relaxed blouse silhouette`
+- `sil:relaxed bodice over flowy skirt`
+- `sil:relaxed bodice with a soft gathered waist and a loose skirt`
+- `sil:relaxed bodice with blouson sleeves over wide straight legs`
+- `sil:relaxed bodice with tie-cinched waist over wide straight legs`
+- `sil:relaxed boxy pullover`
+- `sil:relaxed cropped`
+- `sil:relaxed cropped pullover`
+- `sil:relaxed cropped shirt hanging loose over the shorts waistband`
+- `sil:relaxed cropped sweater`
+- `sil:relaxed cropped tee over the shoulders`
+- `sil:relaxed denim shorts over the seated hips`
+- `sil:relaxed fit through the torso`
+- `sil:relaxed fit visible only at waist and upper hips in crop`
+- `sil:relaxed fitted bodice over the torso`
+- `sil:relaxed fitted tank cropped at waist`
+- `sil:relaxed high-waisted denim shorts`
+- `sil:relaxed hoodie`
+- `sil:relaxed jogger sweatpants`
+- `sil:relaxed knit shirt falling from the shoulders over the waistband`
+- `sil:relaxed mid-length short`
+- `sil:relaxed mid-thigh shorts at the hips`
+- `sil:relaxed oversized shell`
+- `sil:relaxed pullover hoodie shape`
+- `sil:relaxed pullover, cropped at the waist`
+- `sil:relaxed short silhouette sitting on the hips`
+- `sil:relaxed slightly loose short`
+- `sil:relaxed slightly loose short with gentle drape`
+- `sil:relaxed slightly oversized fit`
+- `sil:relaxed slightly oversized with dropped shoulders`
+- `sil:relaxed straight bodice hanging loose over the jeans`
+- `sil:relaxed straight cargo leg, capri length`
+- `sil:relaxed straight column with a gathered waist`
+- `sil:relaxed straight leg, cropped`
+- `sil:relaxed straight pullover`
+- `sil:relaxed straight short`
+- `sil:relaxed straight shorts`
+- `sil:relaxed straight sweatpants with an elastic drawstring waist`
+- `sil:relaxed straight top over the back`
+- `sil:relaxed straight-leg jeans from the high waist to the ankles`
+- `sil:relaxed straight-leg light wash jeans`
+- `sil:relaxed straight-leg sweatpants from the elastic waist to the ankle cuffs`
+- `sil:relaxed sweater body blousing softly over the belt`
+- `sil:relaxed through hips and legs, tapered at the elastic cuffs`
+- `sil:relaxed wide-leg column from the high waist down`
+- `sil:relaxed, slightly boxy`
+- `sil:relaxed, slightly boxy bodice`
+- `sil:relaxed, slightly cropped`
+- `sil:relaxed, slightly voluminous, flaring toward the hem`
+- `sil:relaxed-fit sweat shorts`
+- `sil:second-skin column`
+- `sil:short cropped top with thin straps`
+- `sil:short fitted shorts`
+- `sil:short shorts visible below oversized tee hem`
+- `sil:short-sleeve cropped shirt`
+- `sil:short-sleeve cropped top`
+- `sil:skinny, tapered to the ankle`
+- `sil:sleeveless fitted dress`
+- `sil:sleeveless jumpsuit with a cinched waist and wide full-length pant legs`
+- `sil:sleeveless loose crop top`
+- `sil:sleeveless sundress with a striped bodice and a skirt flaring from the elastic waist`
+- `sil:slightly loose collared blouse`
+- `sil:slightly loose flowing a-line with cinched waist`
+- `sil:slightly loose top hanging relaxed over the jeans`
+- `sil:slim fit through the hips and upper legs`
+- `sil:slim fitted jeans from the high waist to the ankles`
+- `sil:slim fitted jeans from the mid-rise waist to the ankles`
+- `sil:slim fitted leg`
+- `sil:slim sheath following the body from the shoulders to the knees`
+- `sil:slim straight leg`
+- `sil:slim to straight fit tapering slightly toward the ankle`
+- `sil:slim to straight leg`
+- `sil:smocked fitted bodice, wide-leg pants`
+- `sil:snug at the waist and hips, flaring dramatically from the thighs into a wide leg`
+- `sil:snug column through the hips and thighs`
+- `sil:snug cropped halter`
+- `sil:snug cropped pullover`
+- `sil:snug cropped pullover following the shoulders and upper back`
+- `sil:snug cropped shirt, upper body out of frame`
+- `sil:snug cycling shorts`
+- `sil:snug fit through the waist, hips and legs with a cropped straight leg`
+- `sil:snug fitted crop shape`
+- `sil:snug fitted jeans from the high waist down into the frame`
+- `sil:snug fitted tank following the upper back`
+- `sil:snug fitted through hips`
+- `sil:snug halter cups with thin straps crossing in an x across the back`
+- `sil:snug high-waist short with straight short line`
+- `sil:snug high-waisted trousers`
+- `sil:snug jeans fitting the waist, hips and upper legs from behind`
+- `sil:snug long-sleeve pullover`
+- `sil:snug short with straight leg opening`
+- `sil:snug straight leg`
+- `sil:snug straight leg from high waist`
+- `sil:snug straight-cut cropped shell`
+- `sil:snug tapered leg, cropped below knee`
+- `sil:straight bodice`
+- `sil:straight clean leg line from the hips down`
+- `sil:straight jeans leg`
+- `sil:straight leg`
+- `sil:straight leg (visible portion)`
+- `sil:straight leg from the hips`
+- `sil:straight leg trousers`
+- `sil:straight leg with slight taper to ankle`
+- `sil:straight leg, slightly loose`
+- `sil:straight legs`
+- `sil:straight legs from high waist`
+- `sil:straight relaxed tank`
+- `sil:straight slim`
+- `sil:straight slim legs from high waist`
+- `sil:straight to a-line skirt shape`
+- `sil:straight, fitted through hips`
+- `sil:straight, wide-leg`
+- `sil:straight-leg column from the mid-rise waist`
+- `sil:straight-leg column from the mid-rise waistband to the ankle`
+- `sil:straight-leg pants falling from the mid-rise waistband`
+- `sil:straight-leg tailored trousers`
+- `sil:straight-leg utility column from the mid-rise waist`
+- `sil:streamlined body-hugging column`
+- `sil:streamlined fitted column from the wide waistband down`
+- `sil:structured corset silhouette with fitted waist shaping`
+- `sil:tailored shorts smoothing over hips`
+- `sil:tailored with slightly cinched waist`
+- `sil:thin white straps crossing at the bare upper back`
+- `sil:tight fitted top over the lower back`
+- `sil:tubes from shoe to just below knee`
+- `sil:upper body cut out of frame, only the lower portion visible above the waistband`
+- `sil:upper body of the top cut out by the top frame edge`
+- `sil:upper part of the top cut by the frame`
+- `sil:upper part of the top cut by the frame edge`
+- `sil:very short snug shorts wrapping the hips and upper thighs`
+- `sil:wide straight leg`
+- `sil:wide straight legs`
+- `sil:wide straight legs from high waist`
+- `sil:wide straight legs to ankle`
+- `sil:wide straight-flared legs from high waist`
+- `sil:wide-leg loose`
+- `sil:wide-leg loose fit from high waist`
+- `sil:wide-leg straight column`
+- `sil:wide-leg trapezoid from waist`
+- `sil:wide-leg, pooling at the ankle`
+
+## `len:` — 347 тегов
+
+- `len:`
+- `len:above the knee`
+- `len:above-knee hem, cropped by frame at mid-calf`
+- `len:above-knee, cropped by frame just above the knees`
+- `len:ankle length`
+- `len:ankle length, frayed hem`
+- `len:ankle-cropped`
+- `len:ankle-length`
+- `len:ankle-length cut, the hem below the bottom frame edge`
+- `len:ankle-length pants, straight hem just above the ankles`
+- `len:ankle-length with gathered hem`
+- `len:ankle-length with straight hem`
+- `len:ankle-length, hem above the sneaker collars`
+- `len:ankle-length, hems above the bottom edge of the frame`
+- `len:ankle-length, hems below the mid-thigh crop of the frame`
+- `len:ankle-length, straight hem`
+- `len:blouse length, hem over the skirt waistband`
+- `len:body hidden under romper`
+- `len:capri / knee-length`
+- `len:capri length, ending at mid-calf`
+- `len:crop length, hem falling above the natural waist`
+- `len:cropped`
+- `len:cropped above ankle (lower part out of frame)`
+- `len:cropped above natural waist`
+- `len:cropped above navel`
+- `len:cropped above pants waistband`
+- `len:cropped above the high waistband`
+- `len:cropped above the knee`
+- `len:cropped above the midriff`
+- `len:cropped above the waist`
+- `len:cropped above the waistband`
+- `len:cropped above waist`
+- `len:cropped above waist exposing midriff`
+- `len:cropped above waist, exposing lower back`
+- `len:cropped above waist, exposing midriff`
+- `len:cropped above waistband`
+- `len:cropped ankle-length, raw hems above the sneaker collars`
+- `len:cropped at calf / ankle`
+- `len:cropped at mid-calf`
+- `len:cropped at the ankle`
+- `len:cropped at the ankle with clean hems`
+- `len:cropped at the ankle with turned cuffs`
+- `len:cropped at the ankle, frame cuts at the lower thigh`
+- `len:cropped at the ankle, frame cuts at the upper thighs`
+- `len:cropped at the lower back above the shorts waistband`
+- `len:cropped at the mid-back`
+- `len:cropped at the ribcage`
+- `len:cropped at the waist`
+- `len:cropped at the waist, exposing the lower back`
+- `len:cropped at upper abdomen`
+- `len:cropped at waist`
+- `len:cropped at waist, tucked under cardigan`
+- `len:cropped by frame at the thighs`
+- `len:cropped hem ending above the ankles`
+- `len:cropped just above the waist`
+- `len:cropped length visible, full length out of frame`
+- `len:cropped loose hem ending above the shorts waistband`
+- `len:cropped straight hem above the pants waistband`
+- `len:cropped style, ends above jeans waistband`
+- `len:cropped swim top ending above the waistband`
+- `len:cropped with a tie detail at the hem`
+- `len:cropped with ankles visible, just above ankle bone`
+- `len:cropped, bralette length`
+- `len:cropped, ending above the natural waist and baring the lower back`
+- `len:cropped, ending above the shorts waistband`
+- `len:cropped, ending above the waist`
+- `len:cropped, ending above the waistband`
+- `len:cropped, ending at the elastic band under the bust`
+- `len:cropped, ending at the jeans waistband`
+- `len:cropped, ending at the waist`
+- `len:cropped, ends above navel`
+- `len:cropped, ends above the jeans waistband line`
+- `len:cropped, ends above the skirt waistband`
+- `len:cropped, ends at the waist above shorts waistband`
+- `len:cropped, ends at waist`
+- `len:cropped, ends just below the bust`
+- `len:cropped, frayed hems above the ankles`
+- `len:cropped, hem above the high elastic waistband`
+- `len:cropped, hem above waist`
+- `len:cropped, hem above waist exposing midriff`
+- `len:cropped, hem at bust line`
+- `len:cropped, hem at mid-thigh`
+- `len:cropped, hem ending above the jeans waistband`
+- `len:cropped, hem ending above the shorts waistband leaving a band of lower back bare`
+- `len:cropped, hem ending above the sweatpants waistband`
+- `len:cropped, hem ends at the jeans waistband`
+- `len:cropped, hem ends at the natural waist above the shorts waistband`
+- `len:cropped, hem ends at the waist`
+- `len:cropped, hem ends at the waist with a small gap above the jeans band`
+- `len:cropped, hem ends at waist at trouser waistband`
+- `len:cropped, hem ends at waist meeting skirt band`
+- `len:cropped, hem ends just above the jeans waistband`
+- `len:cropped, hem ends just above the waist`
+- `len:cropped, hem ends just below the bust`
+- `len:cropped, hem meets cargo waistband covering the lower back`
+- `len:cropped, hem meets the high waistband of the trousers`
+- `len:cropped, hem meets the pants waistband`
+- `len:cropped, hem sits above the waist`
+- `len:cropped, hem stopping above the jeans waistband`
+- `len:cropped, meets jeans waistband`
+- `len:cropped, raw hem ending above the belted waistband`
+- `len:cropped, raw-edge hem at the shorts waistband`
+- `len:cropped, scalloped hem ending at the shorts waistband`
+- `len:cropped, straight hem above the high waistband`
+- `len:cropped, straight hem above the natural waist`
+- `len:cropped, straight hem ending above the trouser waistband`
+- `len:cropped, straight hem meets the sweatpants waistband`
+- `len:cropped, the visible fragment ending just above the shorts waistband`
+- `len:cropped, uneven hem ending above the shorts waistband`
+- `len:cut at mid-thigh by the frame, full length not visible`
+- `len:cut by the bottom frame edge at mid-thigh`
+- `len:cut by the bottom frame edge just below the knees`
+- `len:ends above shorts waistband, midriff exposed`
+- `len:ends around mid-thigh`
+- `len:ends at jeans waistband`
+- `len:ends at mid-thigh`
+- `len:ends at natural waist level on display`
+- `len:ends at the high waistband of the pants`
+- `len:ends at the jeans waistband`
+- `len:ends at the shorts waistband`
+- `len:ends at the shorts waistband area with a scalloped hem`
+- `len:ends at the skirt waist`
+- `len:ends at the skirt's high waistband`
+- `len:ends just above waist`
+- `len:ends mid-thigh`
+- `len:extended, hem ends around mid-thigh`
+- `len:extends to mid-thigh`
+- `len:extends to the ankles, frame crops at mid-calf`
+- `len:extent under dress not fully visible`
+- `len:extra full-length, raw hem dragging on the floor`
+- `len:falls to the lower thighs at the frame edge`
+- `len:floor length`
+- `len:floor-length at back to ankles, mid-calf at front`
+- `len:floor-length over the sneakers`
+- `len:floor-length, cropped by frame at mid-thigh visibility`
+- `len:floor-length, cropped by frame just below the ankles`
+- `len:floor-length, hem just above the sandals`
+- `len:floor-length, hems dragging over the sneakers`
+- `len:floor-length, wide hem brushing floor`
+- `len:full length`
+- `len:full length covering ankles`
+- `len:full length cut by the bottom frame edge at mid-thigh`
+- `len:full length not visible, hem area at the waistband`
+- `len:full length to ankle`
+- `len:full length to flat ankle hems`
+- `len:full length to floor`
+- `len:full length to shoe`
+- `len:full length to the ankles`
+- `len:full length to the ankles (visible portion)`
+- `len:full length to the ankles with elastic cuffs`
+- `len:full length touching floor`
+- `len:full length with cuffed hems at the ankles`
+- `len:full length with cuffed hems at the ankles, cut by the bottom edge`
+- `len:full length with raw or slightly frayed hem over shoes`
+- `len:full length with ribbed cuffs at the ankles`
+- `len:full length, clean hem ends just above the sneakers`
+- `len:full length, covering the shoes`
+- `len:full length, cropped by frame`
+- `len:full length, frayed hems at the sneakers`
+- `len:full length, hem at hip meeting jeans waistband`
+- `len:full length, hem at the ankles`
+- `len:full length, hem covers tops of shoes`
+- `len:full length, hem drags slightly on the floor over sneakers`
+- `len:full length, hem ending at the shoe tops, not dragging`
+- `len:full length, hems at ankle over sneakers`
+- `len:full length, hems over sneakers`
+- `len:full length, hems over the sneaker tops`
+- `len:full length, hems pooling over the sneaker tops`
+- `len:full length, hems resting just above the sneakers`
+- `len:full length, hems touch the sandals at the floor`
+- `len:full length, lower legs cropped by frame`
+- `len:full length, lower part cropped by frame`
+- `len:full length, pant legs ending at the ankles above the sandals`
+- `len:full length, pooling over the sneakers`
+- `len:full length, raw hem at ankle`
+- `len:full length, snug ribbed ankle cuffs over the sneakers`
+- `len:full length, standard hem at the ankle where the frame cuts`
+- `len:full length, the frame cutting the legs at mid-thigh before the hems`
+- `len:full length, wide hems breaking over the platform boots`
+- `len:full-length body, standard hip length on hanger`
+- `len:full-length jeans cut by the bottom frame edge at the lower thigh`
+- `len:full-length legs ending in cuffs at the ankles`
+- `len:full-length pants (partially out of frame)`
+- `len:full-length pants to ankle`
+- `len:full-length to the ankles`
+- `len:full-length to the ankles, frame crops at mid-thigh`
+- `len:full-length to the feet`
+- `len:full-length with cuffed hems`
+- `len:full-length with elastic cuffed hems`
+- `len:full-length, covering the body from the high neckline to the ankles`
+- `len:full-length, cropped by frame above the knees`
+- `len:full-length, cropped by frame at the lower legs`
+- `len:full-length, cropped by frame at the upper thighs`
+- `len:full-length, hem falling above the sandals, not touching the ground`
+- `len:hem above knees`
+- `len:hem above the knee`
+- `len:hem at hip level`
+- `len:hem at upper thigh, frame crops below`
+- `len:hem cut by the bottom frame edge just below mid-calf`
+- `len:hem ending at the waist where the frame cuts`
+- `len:hem ends above leggings waistband leaving a 2-3 inch bare midriff strip`
+- `len:hem ends above the navel, leaving the midriff bare`
+- `len:hem ends above the skirt waistband`
+- `len:hem ends at natural waist`
+- `len:hem ends at the high waistband of the jeans`
+- `len:hem ends at the shorts waistband`
+- `len:hem ends at the upper hips below the belt line`
+- `len:hem ends at waist at the shorts waistband`
+- `len:hem ends just above the jeans waistband`
+- `len:hem ends just above the pants waistband, overlapping it`
+- `len:hem ends just above the shorts waistband`
+- `len:hem ends just below the chest`
+- `len:hem hidden under the jumpsuit`
+- `len:hem line visible at frame edge; full length out of frame`
+- `len:hem meets the jeans waistband, no midriff gap visible`
+- `len:hem out of frame below mid-thigh`
+- `len:hem reportedly cropped above the ankle, not visible in frame`
+- `len:hem sits at the high waist of the trousers`
+- `len:hem visible at the jeans waistband, full length out of frame`
+- `len:hip length`
+- `len:hip length, curved hem untucked over the jeans`
+- `len:hip length, hem hanging untucked over the jeans waistband`
+- `len:hip length, meeting shorts waistband area`
+- `len:hip length, tucked or overlapped by belt`
+- `len:hip length, untucked over the skirt`
+- `len:hip length, worn untucked`
+- `len:hip-length`
+- `len:hip-length, hem just above the shorts waistband`
+- `len:hip-length, hem meeting the jeans waistband`
+- `len:hip-length, straight hem resting over the hips`
+- `len:knee length`
+- `len:knee length, high-low hem`
+- `len:knee-high, tops just below the knee`
+- `len:knee-length`
+- `len:knee-length hem`
+- `len:knee-length midi`
+- `len:knee-length to mid-calf`
+- `len:knee-length with an asymmetrical hem`
+- `len:knee-length, hem above the mid-calf cut of the frame`
+- `len:knee-length, hem above the mid-thigh cut of the frame`
+- `len:knee-length, hem above the sneakers`
+- `len:knee-length, hem at the bottom edge of the frame`
+- `len:knee-length, hem at the knees`
+- `len:knee-length, lower tier ending at the bottom frame edge`
+- `len:knee-length, straight hem near the bottom frame edge`
+- `len:laid flat, body-relative length not observable`
+- `len:legs cut by the bottom edge at mid-thigh`
+- `len:legs cut by the bottom frame edge`
+- `len:legs cut by the frame at mid-thigh`
+- `len:long shirt hem ending near the hips above the frame cut`
+- `len:long top, hem over hips`
+- `len:long with a raw frayed high-low hem, longer at the back than the front`
+- `len:long, hem drags slightly on ground`
+- `len:long, hem falling above the knees at mid-thigh`
+- `len:long, overlapping shorts waistband`
+- `len:long, reaching below the hips`
+- `len:long, uneven hem longer at back`
+- `len:lower legs out of frame`
+- `len:lower legs out of frame at the hips crop`
+- `len:maxi, slightly uneven hem just above the sandal straps`
+- `len:maxi, to lower leg / ankle`
+- `len:mid-calf (capri)`
+- `len:mid-calf at the front dipping with a high-low uneven hem at the rear`
+- `len:mid-calf, raw hem`
+- `len:mid-length`
+- `len:mid-length, ending on the mid-thigh`
+- `len:mid-length, legs cut by the frame at mid-thigh`
+- `len:mid-thigh`
+- `len:mid-thigh curved hem, a strip of bare leg visible below it to the frame edge`
+- `len:mid-thigh hem`
+- `len:mid-thigh leg length`
+- `len:mid-thigh length`
+- `len:mid-thigh length with an asymmetrical hem`
+- `len:mid-thigh length, frayed hems above the frame edge`
+- `len:mid-thigh length, frayed hems across the upper thighs`
+- `len:mid-thigh length, raw hem swinging over the legs`
+- `len:mid-thigh to knee length`
+- `len:mid-thigh to knee-length depending on the wearer`
+- `len:mid-thigh while seated`
+- `len:mid-thigh, cropped by frame`
+- `len:mid-thigh, cropped by frame at that point`
+- `len:mid-thigh, cut legs visible below`
+- `len:mid-thigh, frame crops lower edge`
+- `len:mid-thigh, hem ends at mid-thigh`
+- `len:mid-thigh, legs cut by the frame edge`
+- `len:mid-thigh, ruffled hems across the upper thighs`
+- `len:midi to ankle length`
+- `len:midi, above ankle`
+- `len:midi, below the knee of the display form`
+- `len:midi, hem at mid-calf`
+- `len:midi, hem at the mid-calf where the frame edge cuts`
+- `len:midi, hem below mid-calf`
+- `len:midi, hem below the knee`
+- `len:midi, hem falling at mid-calf`
+- `len:midi, just below knees`
+- `len:midi, straight hem at the mid-calf just above the frame edge`
+- `len:mini length, hem at the upper thigh`
+- `len:mini, above the knee`
+- `len:mini, ending above the knee toward mid-thigh`
+- `len:mini, ending at mid-thigh`
+- `len:mini, ending mid-thigh`
+- `len:mini, hem at mid-thigh`
+- `len:mini, hem ends at mid-thigh`
+- `len:mini, upper thigh`
+- `len:only the lower hem visible, full length not in frame`
+- `len:out of frame`
+- `len:out of frame below the hips`
+- `len:out of frame below the waist`
+- `len:short, above-kear length`
+- `len:short, above-the-knee length`
+- `len:short, hem at mid-thigh`
+- `len:short, hem ending at mid-thigh`
+- `len:short, hems ending high on the thighs`
+- `len:short, mid-thigh`
+- `len:short, mid-thigh hems cut by the bottom edge of the frame`
+- `len:short, similar length to black pair`
+- `len:short, upper thigh`
+- `len:short, upper-thigh visible below`
+- `len:shorts end above the knee at mid-thigh`
+- `len:shorts ending mid-thigh`
+- `len:sits above the hips, high-cut legs`
+- `len:slightly cropped, hem sitting just above the high jeans waistband`
+- `len:standard hip-length sweatshirt`
+- `len:standard tank length under bib`
+- `len:straight hem falling just below the hips`
+- `len:swim brief cut ending at the upper thigh`
+- `len:top body not visible from the rear, hemline at the front is hidden`
+- `len:top ends at trouser waistband`
+- `len:tucked at the waist`
+- `len:upper-thigh`
+- `len:upper-thigh to mid-thigh`
+- `len:upper-thigh, cropped by frame`
+- `len:very short, exposing significant leg`
+- `len:very short, exposing significant thigh`
+- `len:very short, exposing upper thighs`
+- `len:very short, hems ending high on the upper thighs`
+- `len:very short, upper thigh`
+- `len:very short, upper thighs exposed`
+- `len:waist length`
+- `len:waist length, meets pants waistband`
+- `len:waist length, tucked into jeans`
+- `len:waist-length`
+- `len:waist-length over the jeans`
+- `len:waist-length with slightly curved hem`
+- `len:waist-length, cropped by frame at the waist`
+- `len:waist-length, scalloped hem over shorts waistband`
+- `len:waist-length, tucked/meets skirt waistband`
+
+## `style:` — 9 тегов
+
+- `style:athleisure`
+- `style:boho`
+- `style:casual`
+- `style:evening`
+- `style:minimalist`
+- `style:romantic`
+- `style:smart_casual`
+- `style:sporty`
+- `style:streetwear`
+
+## `form:` — 5 тегов
+
+- `form:business_casual`
+- `form:casual`
+- `form:formal`
+- `form:smart_casual`
+- `form:very_casual`
+
+## `scene:` — 3 тегов
+
+- `scene:indoor`
+- `scene:outdoor`
+- `scene:studio`
+

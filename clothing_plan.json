@@ -1,0 +1,37 @@
+{
+  "viewpoint": "clothing",
+
+  "generation_plan": {
+    "target_count": 20,
+
+    "operations": {
+      "identify_item": 2,
+      "identify_category": 1,
+      "identify_color": 2,
+      "identify_material": 2,
+      "identify_silhouette": 1,
+      "identify_fit": 1,
+      "identify_detail": 2,
+      "identify_brand": 1,
+      "compare_attribute": 1,
+      "find_difference": 1,
+      "find_item_by_attributes": 2,
+      "identify_complete_description": 2,
+      "auto": 2
+    },
+
+    "difficulty": {
+      "1": 8,
+      "2": 6,
+      "3": 4,
+      "4": 2
+    },
+
+    "constraints": {
+      "max_per_operation": 3,
+      "min_different_operations": 6,
+      "allow_comparison": true,
+      "allow_combination": true
+    }
+  }
+}

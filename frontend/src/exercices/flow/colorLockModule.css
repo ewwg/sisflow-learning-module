@@ -1,0 +1,316 @@
+/* colorLockModule.css — пилотный модуль «Color Lock».
+   Переиспользует CSS-переменные проекта (--lf-*), чтобы визуально лечь
+   в существующий стиль. Розовая тема — акцентный фон, тёплая пастель. */
+
+.color-lock {
+  color: var(--lf-ink, #20202a);
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.color-lock__header {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  align-items: flex-start;
+}
+.color-lock__eyebrow,
+.color-lock__kicker {
+  color: var(--lf-accent, #a56c88);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.color-lock__header h2 { margin: 6px 0; font-size: 23px; }
+.color-lock__header p {
+  margin: 0;
+  max-width: 620px;
+  color: var(--lf-muted, #777);
+  line-height: 1.5;
+}
+.color-lock__wallet {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 5px;
+  white-space: nowrap;
+  color: var(--lf-muted, #777);
+  font-size: 12px;
+  background: var(--lf-soft, #f7f4f7);
+  border-radius: 12px;
+  padding: 10px 14px;
+}
+.color-lock__wallet strong {
+  color: var(--lf-accent, #8b5877);
+  font-size: 22px;
+  font-weight: 800;
+}
+
+.color-lock__intro-hint {
+  margin: 0;
+  color: var(--lf-muted, #777);
+  font-size: 14px;
+  line-height: 1.55;
+  background: var(--lf-soft, #f7f4f7);
+  border-left: 3px solid var(--lf-accent, #a56c88);
+  border-radius: 0 12px 12px 0;
+  padding: 12px 16px;
+}
+
+/* ── Список уровней ───────────────────────────────────────── */
+.color-lock__levels {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 14px;
+}
+.color-lock__level {
+  margin: 0;
+}
+.color-lock__level-btn {
+  width: 100%;
+  text-align: left;
+  border: 1px solid var(--lf-border, #e5e1e7);
+  border-radius: 16px;
+  padding: 16px;
+  background: var(--lf-card, #fff);
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  transition: border-color 0.2s ease, transform 0.15s ease, box-shadow 0.2s ease;
+  font: inherit;
+  color: inherit;
+}
+.color-lock__level-btn:hover:not(:disabled) {
+  border-color: var(--lf-accent, #8b5877);
+  transform: translateY(-2px);
+  box-shadow: 0 6px 18px rgba(165, 108, 136, 0.15);
+}
+.color-lock__level-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.color-lock__level--perfect .color-lock__level-btn {
+  border-color: var(--lf-ok, #4e7a5a);
+}
+.color-lock__level--unlocked .color-lock__level-btn {
+  border-color: var(--lf-accent, #a56c88);
+}
+
+.color-lock__level-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.color-lock__level-head h3 {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 700;
+  flex: 1;
+  min-width: 0;
+}
+.color-lock__level-num {
+  display: inline-flex;
+  width: 30px;
+  height: 30px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: var(--lf-accent, #8b5877);
+  color: white;
+  font-weight: 800;
+  font-size: 13px;
+  flex-shrink: 0;
+}
+.color-lock__level-badge {
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 3px 8px;
+  border-radius: 99px;
+  white-space: nowrap;
+}
+.color-lock__level-badge--perfect {
+  background: var(--lf-ok, #4e7a5a);
+  color: white;
+}
+.color-lock__level-badge--done {
+  background: var(--lf-soft, #f7f4f7);
+  color: var(--lf-accent, #8b5877);
+}
+.color-lock__level-badge--new {
+  background: var(--lf-accent, #8b5877);
+  color: white;
+}
+.color-lock__level-badge--locked {
+  background: var(--lf-soft, #f0e9ee);
+  color: var(--lf-muted, #999);
+}
+
+.color-lock__level-sub {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--lf-muted, #666);
+}
+.color-lock__level-foot {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  font-size: 12px;
+  color: var(--lf-muted, #777);
+  margin-top: 4px;
+}
+.color-lock__level-cta {
+  color: var(--lf-accent, #8b5877);
+  font-weight: 700;
+}
+
+/* ── Панель интро уровня и финала ──────────────────────────── */
+.color-lock__panel {
+  border: 1px solid var(--lf-border, #e5e1e7);
+  border-radius: 16px;
+  padding: clamp(18px, 4vw, 32px);
+  background: var(--lf-card, #fff);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.color-lock__breath {
+  min-height: 130px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 14px;
+  background: var(--lf-soft, #f7f4f7);
+  padding: 18px;
+}
+.color-lock__task {
+  max-width: 480px;
+  text-align: center;
+  font-size: 19px;
+  line-height: 1.4;
+  color: var(--lf-accent, #8b5877);
+}
+.color-lock__hint {
+  margin: 0;
+  color: var(--lf-muted, #777);
+  font-size: 14px;
+  line-height: 1.55;
+}
+.color-lock__actions {
+  display: flex;
+  gap: 10px;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+}
+.color-lock__button {
+  border: 0;
+  border-radius: 10px;
+  padding: 12px 18px;
+  color: white;
+  background: var(--lf-accent, #8b5877);
+  font-weight: 700;
+  cursor: pointer;
+  font: inherit;
+}
+.color-lock__button--ghost {
+  background: transparent;
+  color: var(--lf-accent, #8b5877);
+  border: 1px solid var(--lf-border, #e5e1e7);
+}
+.color-lock__button--ghost:hover {
+  border-color: var(--lf-accent, #8b5877);
+}
+
+/* ── Раунд ─────────────────────────────────────────────────── */
+.color-lock__round-progress {
+  height: 6px;
+  background: var(--lf-soft, #f0e9ee);
+  border-radius: 99px;
+  overflow: hidden;
+}
+.color-lock__round-progress-bar {
+  display: block;
+  height: 100%;
+  background: var(--lf-accent, #8b5877);
+  transition: width 0.3s ease;
+}
+.color-lock__round-dots {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.color-lock__round-dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--lf-soft, #e0d4dc);
+  transition: background 0.2s ease, transform 0.2s ease;
+}
+.color-lock__round-dot.is-ok {
+  background: var(--lf-ok, #4e7a5a);
+}
+.color-lock__round-dot.is-bad {
+  background: var(--lf-bad, #c75a5a);
+}
+.color-lock__round-dot.is-current {
+  transform: scale(1.3);
+  box-shadow: 0 0 0 2px var(--lf-accent, #a56c88);
+}
+.color-lock__round-wrap {
+  border: 1px solid var(--lf-border, #e5e1e7);
+  border-radius: 16px;
+  padding: clamp(16px, 3vw, 24px);
+  background: var(--lf-card, #fff);
+}
+.color-lock__score-line {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--lf-ink, #20202a);
+  text-align: center;
+}
+
+/* ── Финал модуля ──────────────────────────────────────────── */
+.color-lock--complete .color-lock__summary-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+  margin: 8px 0;
+}
+.color-lock--complete .color-lock__summary-grid > div {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 14px;
+  border-radius: 12px;
+  background: var(--lf-soft, #f7f4f7);
+}
+.color-lock--complete .color-lock__summary-grid span {
+  font-size: 11px;
+  color: var(--lf-muted, #777);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.color-lock--complete .color-lock__summary-grid strong {
+  font-size: 20px;
+  color: var(--lf-accent, #8b5877);
+}
+
+@media (max-width: 560px) {
+  .color-lock__header { flex-direction: column; }
+  .color-lock__wallet { flex-direction: row; align-items: center; align-self: stretch; justify-content: space-between; }
+  .color-lock__levels { grid-template-columns: 1fr; }
+  .color-lock--complete .color-lock__summary-grid { grid-template-columns: repeat(2, 1fr); }
+  .color-lock__actions { flex-direction: column-reverse; }
+  .color-lock__actions .color-lock__button { width: 100%; }
+}

@@ -1,0 +1,239 @@
+{
+  "format": "sisflow-ulcas-provenance-v1",
+  "source_package": {
+    "package_id": "branching-learning-package",
+    "package_version": "1.0.0",
+    "course_id": "branching-learning",
+    "course_version": "1.0.0"
+  },
+  "source_units": [
+    "unit-lesson",
+    "unit-exercise",
+    "unit-remediation"
+  ],
+  "source_exercises": {
+    "exercise-1": {
+      "id": "exercise-1",
+      "version": "1.0.0",
+      "title": "Основное упражнение: Разветвлённое обучение",
+      "item_refs": [
+        {
+          "id": "item-1",
+          "version": "1.0.0"
+        }
+      ],
+      "learning_binding": {
+        "concept_refs": [
+          {
+            "namespace": "catalog",
+            "id": "concept-learning-evidence"
+          }
+        ],
+        "evidence_refs": [
+          {
+            "namespace": "catalog",
+            "id": "evidence-distinguishes-evaluation"
+          }
+        ]
+      }
+    },
+    "exercise-review": {
+      "id": "exercise-review",
+      "version": "1.0.0",
+      "title": "После разбора ошибки выполните повторную попытку и проверьте, изменился ли результат.",
+      "item_refs": [
+        {
+          "id": "item-1",
+          "version": "1.0.0"
+        }
+      ],
+      "learning_binding": {
+        "evidence_refs": [
+          {
+            "namespace": "catalog",
+            "id": "evidence-distinguishes-evaluation"
+          }
+        ]
+      }
+    }
+  },
+  "source_items": {
+    "item-1": {
+      "id": "item-1",
+      "version": "1.0.0",
+      "task_type": "single_choice",
+      "prompt": {
+        "content_type": "text",
+        "value": "Какой маршрут следует предложить после неверного ответа, если цель — устранить затруднение?"
+      },
+      "response_specification_ref": {
+        "id": "response-single-choice",
+        "version": "1.0.0"
+      },
+      "learning_binding": {
+        "concept_refs": [
+          {
+            "namespace": "catalog",
+            "id": "concept-learning-evidence"
+          }
+        ]
+      },
+      "choice_spec": {
+        "selection_mode": "exactly_one",
+        "options": [
+          {
+            "id": "evaluation-result",
+            "content": {
+              "content_type": "text",
+              "value": "Направить на разбор ошибки, затем вернуть к упражнению для повторной попытки."
+            }
+          },
+          {
+            "id": "finish-immediately",
+            "content": {
+              "content_type": "text",
+              "value": "Завершить курс независимо от результата ответа."
+            }
+          },
+          {
+            "id": "repeat-without-review",
+            "content": {
+              "content_type": "text",
+              "value": "Сразу повторить тот же вопрос без разбора затруднения."
+            }
+          },
+          {
+            "id": "skip-remediation",
+            "content": {
+              "content_type": "text",
+              "value": "Перейти к следующей теме, не устраняя ошибку."
+            }
+          }
+        ]
+      },
+      "answer_key": {
+        "correct_option_ids": [
+          "evaluation-result"
+        ],
+        "scoring": "exact_match",
+        "version": "1.0.0"
+      }
+    }
+  },
+  "learning_bindings": {
+    "exercise:exercise-1": {
+      "concept_refs": [
+        {
+          "namespace": "catalog",
+          "id": "concept-learning-evidence"
+        }
+      ],
+      "evidence_refs": [
+        {
+          "namespace": "catalog",
+          "id": "evidence-distinguishes-evaluation"
+        }
+      ]
+    },
+    "item:item-1": {
+      "concept_refs": [
+        {
+          "namespace": "catalog",
+          "id": "concept-learning-evidence"
+        }
+      ]
+    },
+    "exercise:exercise-review": {
+      "evidence_refs": [
+        {
+          "namespace": "catalog",
+          "id": "evidence-distinguishes-evaluation"
+        }
+      ]
+    }
+  },
+  "assessments": {
+    "refs": [
+      {
+        "id": "assessment-final",
+        "version": "1.0.0"
+      }
+    ],
+    "execution": "not_imported; retained as source provenance only"
+  },
+  "navigation_graph": {
+    "version": "1.0.0",
+    "entry": "lesson-node",
+    "nodes": [
+      {
+        "id": "lesson-node",
+        "kind": "unit",
+        "unit_ref": "unit-lesson"
+      },
+      {
+        "id": "exercise-node",
+        "kind": "unit",
+        "unit_ref": "unit-exercise"
+      },
+      {
+        "id": "remediation-node",
+        "kind": "unit",
+        "unit_ref": "unit-remediation"
+      },
+      {
+        "id": "finished",
+        "kind": "terminal",
+        "terminal_state": "finished"
+      }
+    ],
+    "transitions": [
+      {
+        "id": "lesson-next",
+        "from": "lesson-node",
+        "to": "exercise-node",
+        "action": "continue",
+        "condition": {
+          "type": "always"
+        }
+      },
+      {
+        "id": "exercise-correct",
+        "from": "exercise-node",
+        "to": "finished",
+        "action": "submit",
+        "condition": {
+          "type": "evaluation",
+          "outcome": "correct"
+        }
+      },
+      {
+        "id": "exercise-incorrect",
+        "from": "exercise-node",
+        "to": "remediation-node",
+        "action": "submit",
+        "condition": {
+          "type": "evaluation",
+          "outcome": "incorrect"
+        }
+      },
+      {
+        "id": "remediation-repeat",
+        "from": "remediation-node",
+        "to": "exercise-node",
+        "action": "continue",
+        "condition": {
+          "type": "always"
+        }
+      }
+    ],
+    "id": "main-route",
+    "ctg_version": 1
+  },
+  "limitations": [
+    "ULCAS CTG v1 is preserved with all reachable branches and cycles; runtime execution must be verified on the target SisFlow version.",
+    "ULCAS Assessment/Attempt/AssessmentResult are preserved as provenance, not executed by SisFlow.",
+    "ULCAS Learning Bindings are preserved verbatim; no native SisFlow LearningEvidenceBinding is inferred.",
+    "A source Exercise not referenced by a CTG unit is retained in provenance but is not instantiated as a runtime unit.",
+    "The same source Item reused by multiple Exercises becomes separate native runtime exercises with shared source provenance."
+  ]
+}

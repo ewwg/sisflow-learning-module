@@ -1,0 +1,995 @@
+{
+  "_meta": {
+    "schema_version": "0.1",
+    "status": "review"
+  },
+  "course": {
+    "id": "dresses-topic-1-4_NEW",
+    "version": "0.2.0-rc.2",
+    "title": "Женская одежда — тема 1.4: Платья",
+    "language": "ru"
+  },
+  "domain": {
+    "id": "women-clothing-dresses",
+    "title": "Платья: конструкция, фасоны и описание",
+    "purpose": "Научиться распознавать платье как категорию, различать основные фасоны и описывать их по наблюдаемым признакам с учётом материала и контекста.",
+    "included": [
+      "платье как цельное изделие",
+      "конструкция и основные фасоны",
+      "ткань, фактура и принт",
+      "сочетание фасона с ситуацией и целостным образом"
+    ],
+    "excluded": [
+      "история моды",
+      "дизайнеры и бренды",
+      "профессиональное конструирование и пошив"
+    ]
+  },
+  "learning_map": {
+    "sections": [
+      {
+        "id": "section-dresses",
+        "title": "Платья",
+        "skills": [
+          {
+            "id": "skill-dress-recognition",
+            "title": "Распознавание и описание платьев",
+            "goal": "Определять категорию и фасон платья по видимым конструктивным признакам, объяснять различия и описывать ограничения визуальных данных.",
+            "concepts": [
+              "платье как цельное изделие",
+              "платье-рубашка",
+              "маленькое чёрное платье (LBD)",
+              "платье-футляр",
+              "платье с запахом",
+              "платье-комбинация",
+              "платье-трапеция",
+              "платье-баллон"
+            ],
+            "operations": [
+              "classify",
+              "differentiate",
+              "explain",
+              "identify_features",
+              "recognize"
+            ],
+            "evidence": [
+              "цельность конструкции",
+              "рубашечные детали: воротник и планка",
+              "лаконичность и чёрный цвет без единого обязательного фасона",
+              "собранный относительно прилегающий силуэт",
+              "перекрывающиеся передние полотнища",
+              "тонкие бретели и бельевой характер конструкции",
+              "свободный корпус без выраженной талии",
+              "округлый объём нижней части"
+            ],
+            "canonical_code": "t1_4_platya"
+          }
+        ]
+      }
+    ]
+  },
+  "curriculum": {
+    "modules": [
+      {
+        "id": "module-dresses-14",
+        "title": "Тема 1.4. Платья",
+        "purpose": "От базового понимания цельного изделия к распознаванию фасонов, анализу материала и оценке целостного образа.",
+        "skills": [
+          "skill-dress-recognition"
+        ],
+        "topics": [
+          {
+            "id": "topic-dresses-base",
+            "title": "Платья: база",
+            "educational_context": "ctx-dresses-14"
+          },
+          {
+            "id": "topic-dresses-styles",
+            "title": "Платья: фасоны",
+            "educational_context": "ctx-dresses-14"
+          },
+          {
+            "id": "topic-dresses-fabric",
+            "title": "Платья: ткань и принт",
+            "educational_context": "ctx-dresses-14"
+          },
+          {
+            "id": "topic-dresses-context",
+            "title": "Платья: повод и целостный образ",
+            "educational_context": "ctx-dresses-14"
+          },
+          {
+            "id": "topic-dresses-canonical",
+            "canonical_code": "1.4",
+            "title": "Платья — каноническая тема 1.4",
+            "educational_context": "ctx-dresses-14"
+          }
+        ],
+        "canonical_code": "clothing-types"
+      }
+    ]
+  },
+  "educational_contexts": [
+    {
+      "id": "ctx-dresses-14",
+      "section": "section-dresses",
+      "skill": "skill-dress-recognition",
+      "studied_concepts": [
+        "платье как цельное изделие",
+        "платье-рубашка",
+        "маленькое чёрное платье (LBD)",
+        "платье-футляр",
+        "платье с запахом",
+        "платье-комбинация",
+        "платье-трапеция",
+        "платье-баллон"
+      ],
+      "distinctions": [
+        {
+          "id": "dress-construction",
+          "basis": "Цельность конструкции и наличие отдельных предметов",
+          "required_evidence": [
+            "цельность конструкции"
+          ]
+        },
+        {
+          "id": "dress-style-features",
+          "basis": "Решающий конструктивный признак фасона",
+          "required_evidence": [
+            "рубашечные детали: воротник и планка",
+            "лаконичность и чёрный цвет без единого обязательного фасона",
+            "собранный относительно прилегающий силуэт",
+            "перекрывающиеся передние полотнища",
+            "тонкие бретели и бельевой характер конструкции",
+            "свободный корпус без выраженной талии",
+            "округлый объём нижней части"
+          ]
+        }
+      ],
+      "features_rules": [
+        "Категорию определяет конструкция, а не длина, посадка или повод.",
+        "Фасоны могут сочетаться по длине и силуэту.",
+        "Отделяй наблюдаемый признак от предположения о скрытой конструкции или составе материала.",
+        "Если фото не показывает решающий признак, обозначай неопределённость."
+      ],
+      "operations_allowed": [
+        "classify",
+        "differentiate",
+        "explain",
+        "identify_features",
+        "recognize"
+      ],
+      "learning_goal": "Распознать платье и основные фасоны, обосновать классификацию видимыми признаками и описать границы уверенного вывода.",
+      "difficulty_policy": {
+        "initial_level": "basic",
+        "hint_policy": "Подсказка указывает на решающий конструктивный признак, не сообщает ответ.",
+        "unknown_evidence_policy": "Если признак не виден, фиксировать недостаточность данных."
+      }
+    }
+  ],
+  "lessons": [
+    {
+      "id": "lesson-dresses-base",
+      "title": "Платья: база",
+      "educational_context": "ctx-dresses-14",
+      "materials": [
+        {
+          "id": "lesson-dresses-base",
+          "type": "lesson_text",
+          "body": "Платье — цельное изделие, которое закрывает верхнюю и нижнюю части тела. Категорию определяют конструкция и видимые признаки, а не длина, посадка или повод. Лиф, талия и подол помогают описывать изделие."
+        }
+      ]
+    },
+    {
+      "id": "lesson-dresses-styles",
+      "title": "Платья: фасоны",
+      "educational_context": "ctx-dresses-14",
+      "materials": [
+        {
+          "id": "lesson-dresses-styles",
+          "type": "lesson_text",
+          "body": "Фасон — характерная конструкция и форма изделия. Платье-рубашка распознаётся по рубашечным деталям; футляр — по собранному относительно прилегающему силуэту; запах — по перекрывающимся полотнищам; комбинация — по тонким бретелям и бельевому характеру. Признаки могут сочетаться."
+        }
+      ]
+    },
+    {
+      "id": "lesson-dresses-fabric",
+      "title": "Платья: ткань и принт",
+      "educational_context": "ctx-dresses-14",
+      "materials": [
+        {
+          "id": "lesson-dresses-fabric",
+          "type": "lesson_text",
+          "body": "Материал и поверхность влияют на впечатление от платья, но внешний вид не доказывает точный волокнистый состав. Описывай наблюдаемую фактуру, блеск, рисунок и движение ткани; отделяй наблюдение от предположения."
+        }
+      ]
+    },
+    {
+      "id": "lesson-dresses-context",
+      "title": "Платья: повод и целостный образ",
+      "educational_context": "ctx-dresses-14",
+      "materials": [
+        {
+          "id": "lesson-dresses-context",
+          "type": "lesson_text",
+          "body": "Один фасон выглядит по-разному в зависимости от ткани, обуви, верхнего слоя и контекста. Уместность зависит от требований ситуации, комфорта, практичности и желаемого впечатления. LBD — обозначение лаконичного чёрного платья, а не один конкретный фасон."
+        }
+      ]
+    }
+  ],
+  "exercise_bank": [
+    {
+      "id": "q-dress-category",
+      "educational_context": "ctx-dresses-14",
+      "skill": "skill-dress-recognition",
+      "operation": "recognize",
+      "interaction_type": "single_choice",
+      "prompt": "Какой признак определяет платье как категорию?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Цельное изделие для верхней и нижней частей тела"
+        },
+        {
+          "id": "b",
+          "label": "Обязательная длина до колена"
+        },
+        {
+          "id": "c",
+          "label": "Обязательно приталенный крой"
+        }
+      ],
+      "answer_key": {
+        "correct_option": "a"
+      },
+      "required_evidence": [
+        "цельность конструкции"
+      ],
+      "feedback": {
+        "correct": "Верно: решение опирается на конструктивный или категориальный признак.",
+        "incorrect": "Сравни решающий признак с альтернативами; не делай вывод только по длине, цвету или поводу."
+      },
+      "topic": "topic-dresses-canonical",
+      "learning": {
+        "concept_id": "dress_recognition_and_description",
+        "evidence_id": "recognize_dress_as_garment",
+        "variant_id": "q-dress-category",
+        "target_level": 1,
+        "mechanic_id": "single_choice",
+        "evaluation_mode": "backend"
+      }
+    },
+    {
+      "id": "q-shirt-dress",
+      "educational_context": "ctx-dresses-14",
+      "skill": "skill-dress-recognition",
+      "operation": "identify_features",
+      "interaction_type": "single_choice",
+      "prompt": "Что помогает распознать платье-рубашку?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Воротник и планка с пуговицами"
+        },
+        {
+          "id": "b",
+          "label": "Только чёрный цвет"
+        },
+        {
+          "id": "c",
+          "label": "Только длина макси"
+        }
+      ],
+      "answer_key": {
+        "correct_option": "a"
+      },
+      "required_evidence": [
+        "рубашечные детали: воротник и планка"
+      ],
+      "feedback": {
+        "correct": "Верно: решение опирается на конструктивный или категориальный признак.",
+        "incorrect": "Сравни решающий признак с альтернативами; не делай вывод только по длине, цвету или поводу."
+      },
+      "topic": "topic-dresses-canonical",
+      "learning": {
+        "concept_id": "dress_recognition_and_description",
+        "evidence_id": "identify_shirt_dress",
+        "variant_id": "q-shirt-dress",
+        "target_level": 1,
+        "mechanic_id": "single_choice",
+        "evaluation_mode": "backend"
+      }
+    },
+    {
+      "id": "q-lbd",
+      "educational_context": "ctx-dresses-14",
+      "skill": "skill-dress-recognition",
+      "operation": "explain",
+      "interaction_type": "single_choice",
+      "prompt": "Что означает LBD?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Little Black Dress; это не один строго заданный фасон"
+        },
+        {
+          "id": "b",
+          "label": "Любое длинное чёрное платье"
+        },
+        {
+          "id": "c",
+          "label": "Платье с запахом"
+        }
+      ],
+      "answer_key": {
+        "correct_option": "a"
+      },
+      "required_evidence": [
+        "лаконичность и чёрный цвет без единого обязательного фасона"
+      ],
+      "feedback": {
+        "correct": "Верно: решение опирается на конструктивный или категориальный признак.",
+        "incorrect": "Сравни решающий признак с альтернативами; не делай вывод только по длине, цвету или поводу."
+      },
+      "topic": "topic-dresses-canonical",
+      "learning": {
+        "concept_id": "dress_recognition_and_description",
+        "evidence_id": "identify_little_black_dress",
+        "variant_id": "q-lbd",
+        "target_level": 1,
+        "mechanic_id": "single_choice",
+        "evaluation_mode": "backend"
+      }
+    },
+    {
+      "id": "q-sheath",
+      "educational_context": "ctx-dresses-14",
+      "skill": "skill-dress-recognition",
+      "operation": "differentiate",
+      "interaction_type": "single_choice",
+      "prompt": "Какой признак характерен для платья-футляра?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Собранный относительно прилегающий силуэт"
+        },
+        {
+          "id": "b",
+          "label": "Округлый объёмный подол"
+        },
+        {
+          "id": "c",
+          "label": "Две отдельные вещи: топ и юбка"
+        }
+      ],
+      "answer_key": {
+        "correct_option": "a"
+      },
+      "required_evidence": [
+        "собранный относительно прилегающий силуэт"
+      ],
+      "feedback": {
+        "correct": "Верно: решение опирается на конструктивный или категориальный признак.",
+        "incorrect": "Сравни решающий признак с альтернативами; не делай вывод только по длине, цвету или поводу."
+      },
+      "topic": "topic-dresses-canonical",
+      "learning": {
+        "concept_id": "dress_recognition_and_description",
+        "evidence_id": "identify_sheath_dress",
+        "variant_id": "q-sheath",
+        "target_level": 1,
+        "mechanic_id": "single_choice",
+        "evaluation_mode": "backend"
+      }
+    },
+    {
+      "id": "q-wrap",
+      "educational_context": "ctx-dresses-14",
+      "skill": "skill-dress-recognition",
+      "operation": "identify_features",
+      "interaction_type": "single_choice",
+      "prompt": "Какой конструктивный признак у платья с запахом?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Одна передняя часть перекрывает другую"
+        },
+        {
+          "id": "b",
+          "label": "Тонкие бретели без рукавов"
+        },
+        {
+          "id": "c",
+          "label": "Рубашечный воротник обязателен"
+        }
+      ],
+      "answer_key": {
+        "correct_option": "a"
+      },
+      "required_evidence": [
+        "перекрывающиеся передние полотнища"
+      ],
+      "feedback": {
+        "correct": "Верно: решение опирается на конструктивный или категориальный признак.",
+        "incorrect": "Сравни решающий признак с альтернативами; не делай вывод только по длине, цвету или поводу."
+      },
+      "topic": "topic-dresses-canonical",
+      "learning": {
+        "concept_id": "dress_recognition_and_description",
+        "evidence_id": "identify_wrap_dress",
+        "variant_id": "q-wrap",
+        "target_level": 1,
+        "mechanic_id": "single_choice",
+        "evaluation_mode": "backend"
+      }
+    },
+    {
+      "id": "q-slip",
+      "educational_context": "ctx-dresses-14",
+      "skill": "skill-dress-recognition",
+      "operation": "classify",
+      "interaction_type": "single_choice",
+      "prompt": "Что помогает распознать платье-комбинацию?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Тонкие бретели и бельевой характер конструкции"
+        },
+        {
+          "id": "b",
+          "label": "Обязательный воротник и манжеты"
+        },
+        {
+          "id": "c",
+          "label": "Объёмный округлый подол"
+        }
+      ],
+      "answer_key": {
+        "correct_option": "a"
+      },
+      "required_evidence": [
+        "тонкие бретели и бельевой характер конструкции"
+      ],
+      "feedback": {
+        "correct": "Верно: решение опирается на конструктивный или категориальный признак.",
+        "incorrect": "Сравни решающий признак с альтернативами; не делай вывод только по длине, цвету или поводу."
+      },
+      "topic": "topic-dresses-canonical",
+      "learning": {
+        "concept_id": "dress_recognition_and_description",
+        "evidence_id": "identify_slip_dress",
+        "variant_id": "q-slip",
+        "target_level": 1,
+        "mechanic_id": "single_choice",
+        "evaluation_mode": "backend"
+      }
+    }
+  ],
+  "media_assignments": [
+    {
+      "id": "dress-lesson-1",
+      "target_ref": "lesson-dresses-base",
+      "role": "lesson",
+      "purpose": "illustration",
+      "tags_all": [
+        "cat:dress"
+      ],
+      "score_by": "garment",
+      "strict": false
+    },
+    {
+      "id": "dress-lesson-2",
+      "target_ref": "lesson-dresses-styles",
+      "role": "lesson",
+      "purpose": "illustration",
+      "tags_all": [
+        "cat:dress"
+      ],
+      "score_by": "garment",
+      "strict": false
+    },
+    {
+      "id": "dress-lesson-3",
+      "target_ref": "lesson-dresses-fabric",
+      "role": "lesson",
+      "purpose": "illustration",
+      "tags_all": [
+        "cat:dress"
+      ],
+      "score_by": "garment",
+      "strict": false
+    },
+    {
+      "id": "dress-lesson-4",
+      "target_ref": "lesson-dresses-context",
+      "role": "lesson",
+      "purpose": "illustration",
+      "tags_all": [
+        "cat:dress"
+      ],
+      "score_by": "garment",
+      "strict": false
+    },
+    {
+      "id": "dress-exercise-1",
+      "target_ref": "q-dress-category",
+      "role": "exercise",
+      "purpose": "example",
+      "tags_all": [
+        "cat:dress"
+      ],
+      "score_by": "garment",
+      "strict": false
+    },
+    {
+      "id": "dress-exercise-2",
+      "target_ref": "q-shirt-dress",
+      "role": "exercise",
+      "purpose": "example",
+      "tags_all": [
+        "cat:dress"
+      ],
+      "score_by": "garment",
+      "strict": false
+    },
+    {
+      "id": "dress-exercise-3",
+      "target_ref": "q-lbd",
+      "role": "exercise",
+      "purpose": "example",
+      "tags_all": [
+        "cat:dress"
+      ],
+      "score_by": "garment",
+      "strict": false
+    },
+    {
+      "id": "dress-exercise-4",
+      "target_ref": "q-sheath",
+      "role": "exercise",
+      "purpose": "example",
+      "tags_all": [
+        "cat:dress"
+      ],
+      "score_by": "garment",
+      "strict": false
+    },
+    {
+      "id": "dress-exercise-5",
+      "target_ref": "q-wrap",
+      "role": "exercise",
+      "purpose": "example",
+      "tags_all": [
+        "cat:dress"
+      ],
+      "score_by": "garment",
+      "strict": false
+    },
+    {
+      "id": "dress-exercise-6",
+      "target_ref": "q-slip",
+      "role": "exercise",
+      "purpose": "example",
+      "tags_all": [
+        "cat:dress"
+      ],
+      "score_by": "garment",
+      "strict": false
+    }
+  ],
+  "assembly": {
+    "template": "course-template",
+    "entry": "lesson-dresses-base",
+    "unit_graph": [
+      {
+        "id": "lesson-dresses-base",
+        "type": "lesson"
+      },
+      {
+        "id": "lesson-dresses-styles",
+        "type": "lesson"
+      },
+      {
+        "id": "lesson-dresses-fabric",
+        "type": "lesson"
+      },
+      {
+        "id": "lesson-dresses-context",
+        "type": "lesson"
+      },
+      {
+        "id": "q-dress-category",
+        "type": "exercise"
+      },
+      {
+        "id": "q-shirt-dress",
+        "type": "exercise"
+      },
+      {
+        "id": "q-lbd",
+        "type": "exercise"
+      },
+      {
+        "id": "q-sheath",
+        "type": "exercise"
+      },
+      {
+        "id": "q-wrap",
+        "type": "exercise"
+      },
+      {
+        "id": "q-slip",
+        "type": "exercise"
+      }
+    ],
+    "transition_graph": {
+      "version": 1,
+      "entry": "lesson-dresses-base",
+      "nodes": [
+        {
+          "id": "lesson-dresses-base",
+          "kind": "unit",
+          "unit_ref": "lesson-dresses-base"
+        },
+        {
+          "id": "lesson-dresses-styles",
+          "kind": "unit",
+          "unit_ref": "lesson-dresses-styles"
+        },
+        {
+          "id": "lesson-dresses-fabric",
+          "kind": "unit",
+          "unit_ref": "lesson-dresses-fabric"
+        },
+        {
+          "id": "lesson-dresses-context",
+          "kind": "unit",
+          "unit_ref": "lesson-dresses-context"
+        },
+        {
+          "id": "q-dress-category",
+          "kind": "unit",
+          "unit_ref": "q-dress-category"
+        },
+        {
+          "id": "q-shirt-dress",
+          "kind": "unit",
+          "unit_ref": "q-shirt-dress"
+        },
+        {
+          "id": "q-lbd",
+          "kind": "unit",
+          "unit_ref": "q-lbd"
+        },
+        {
+          "id": "q-sheath",
+          "kind": "unit",
+          "unit_ref": "q-sheath"
+        },
+        {
+          "id": "q-wrap",
+          "kind": "unit",
+          "unit_ref": "q-wrap"
+        },
+        {
+          "id": "q-slip",
+          "kind": "unit",
+          "unit_ref": "q-slip"
+        },
+        {
+          "id": "finished",
+          "kind": "terminal",
+          "terminal_state": "finished"
+        }
+      ],
+      "transitions": [
+        {
+          "id": "lesson-base-next",
+          "from": "lesson-dresses-base",
+          "action": "continue",
+          "condition": {
+            "type": "always"
+          },
+          "to": "lesson-dresses-styles"
+        },
+        {
+          "id": "lesson-styles-next",
+          "from": "lesson-dresses-styles",
+          "action": "continue",
+          "condition": {
+            "type": "always"
+          },
+          "to": "lesson-dresses-fabric"
+        },
+        {
+          "id": "lesson-fabric-next",
+          "from": "lesson-dresses-fabric",
+          "action": "continue",
+          "condition": {
+            "type": "always"
+          },
+          "to": "lesson-dresses-context"
+        },
+        {
+          "id": "lesson-context-next",
+          "from": "lesson-dresses-context",
+          "action": "continue",
+          "condition": {
+            "type": "always"
+          },
+          "to": "q-dress-category"
+        },
+        {
+          "id": "category-correct",
+          "from": "q-dress-category",
+          "action": "submit",
+          "condition": {
+            "type": "evaluation",
+            "outcome": "correct"
+          },
+          "to": "q-shirt-dress"
+        },
+        {
+          "id": "category-incorrect",
+          "from": "q-dress-category",
+          "action": "submit",
+          "condition": {
+            "type": "evaluation",
+            "outcome": "incorrect"
+          },
+          "to": "q-dress-category"
+        },
+        {
+          "id": "category-incomplete",
+          "from": "q-dress-category",
+          "action": "submit",
+          "condition": {
+            "type": "evaluation",
+            "outcome": "incomplete"
+          },
+          "to": "q-dress-category"
+        },
+        {
+          "id": "shirt-correct",
+          "from": "q-shirt-dress",
+          "action": "submit",
+          "condition": {
+            "type": "evaluation",
+            "outcome": "correct"
+          },
+          "to": "q-lbd"
+        },
+        {
+          "id": "shirt-incorrect",
+          "from": "q-shirt-dress",
+          "action": "submit",
+          "condition": {
+            "type": "evaluation",
+            "outcome": "incorrect"
+          },
+          "to": "q-shirt-dress"
+        },
+        {
+          "id": "shirt-incomplete",
+          "from": "q-shirt-dress",
+          "action": "submit",
+          "condition": {
+            "type": "evaluation",
+            "outcome": "incomplete"
+          },
+          "to": "q-shirt-dress"
+        },
+        {
+          "id": "lbd-correct",
+          "from": "q-lbd",
+          "action": "submit",
+          "condition": {
+            "type": "evaluation",
+            "outcome": "correct"
+          },
+          "to": "q-sheath"
+        },
+        {
+          "id": "lbd-incorrect",
+          "from": "q-lbd",
+          "action": "submit",
+          "condition": {
+            "type": "evaluation",
+            "outcome": "incorrect"
+          },
+          "to": "q-lbd"
+        },
+        {
+          "id": "lbd-incomplete",
+          "from": "q-lbd",
+          "action": "submit",
+          "condition": {
+            "type": "evaluation",
+            "outcome": "incomplete"
+          },
+          "to": "q-lbd"
+        },
+        {
+          "id": "sheath-correct",
+          "from": "q-sheath",
+          "action": "submit",
+          "condition": {
+            "type": "evaluation",
+            "outcome": "correct"
+          },
+          "to": "q-wrap"
+        },
+        {
+          "id": "sheath-incorrect",
+          "from": "q-sheath",
+          "action": "submit",
+          "condition": {
+            "type": "evaluation",
+            "outcome": "incorrect"
+          },
+          "to": "q-sheath"
+        },
+        {
+          "id": "sheath-incomplete",
+          "from": "q-sheath",
+          "action": "submit",
+          "condition": {
+            "type": "evaluation",
+            "outcome": "incomplete"
+          },
+          "to": "q-sheath"
+        },
+        {
+          "id": "wrap-correct",
+          "from": "q-wrap",
+          "action": "submit",
+          "condition": {
+            "type": "evaluation",
+            "outcome": "correct"
+          },
+          "to": "q-slip"
+        },
+        {
+          "id": "wrap-incorrect",
+          "from": "q-wrap",
+          "action": "submit",
+          "condition": {
+            "type": "evaluation",
+            "outcome": "incorrect"
+          },
+          "to": "q-wrap"
+        },
+        {
+          "id": "wrap-incomplete",
+          "from": "q-wrap",
+          "action": "submit",
+          "condition": {
+            "type": "evaluation",
+            "outcome": "incomplete"
+          },
+          "to": "q-wrap"
+        },
+        {
+          "id": "slip-correct",
+          "from": "q-slip",
+          "action": "submit",
+          "condition": {
+            "type": "evaluation",
+            "outcome": "correct"
+          },
+          "to": "finished"
+        },
+        {
+          "id": "slip-incorrect",
+          "from": "q-slip",
+          "action": "submit",
+          "condition": {
+            "type": "evaluation",
+            "outcome": "incorrect"
+          },
+          "to": "q-slip"
+        },
+        {
+          "id": "slip-incomplete",
+          "from": "q-slip",
+          "action": "submit",
+          "condition": {
+            "type": "evaluation",
+            "outcome": "incomplete"
+          },
+          "to": "q-slip"
+        },
+        {
+          "id": "skip-lesson-dresses-base",
+          "from": "lesson-dresses-base",
+          "action": "skip",
+          "condition": {
+            "type": "always"
+          },
+          "to": "lesson-dresses-styles"
+        },
+        {
+          "id": "skip-lesson-dresses-styles",
+          "from": "lesson-dresses-styles",
+          "action": "skip",
+          "condition": {
+            "type": "always"
+          },
+          "to": "lesson-dresses-fabric"
+        },
+        {
+          "id": "skip-lesson-dresses-fabric",
+          "from": "lesson-dresses-fabric",
+          "action": "skip",
+          "condition": {
+            "type": "always"
+          },
+          "to": "lesson-dresses-context"
+        },
+        {
+          "id": "skip-lesson-dresses-context",
+          "from": "lesson-dresses-context",
+          "action": "skip",
+          "condition": {
+            "type": "always"
+          },
+          "to": "q-dress-category"
+        },
+        {
+          "id": "skip-q-dress-category",
+          "from": "q-dress-category",
+          "action": "skip",
+          "condition": {
+            "type": "always"
+          },
+          "to": "q-shirt-dress"
+        },
+        {
+          "id": "skip-q-shirt-dress",
+          "from": "q-shirt-dress",
+          "action": "skip",
+          "condition": {
+            "type": "always"
+          },
+          "to": "q-lbd"
+        },
+        {
+          "id": "skip-q-lbd",
+          "from": "q-lbd",
+          "action": "skip",
+          "condition": {
+            "type": "always"
+          },
+          "to": "q-sheath"
+        },
+        {
+          "id": "skip-q-sheath",
+          "from": "q-sheath",
+          "action": "skip",
+          "condition": {
+            "type": "always"
+          },
+          "to": "q-wrap"
+        },
+        {
+          "id": "skip-q-wrap",
+          "from": "q-wrap",
+          "action": "skip",
+          "condition": {
+            "type": "always"
+          },
+          "to": "q-slip"
+        },
+        {
+          "id": "skip-q-slip",
+          "from": "q-slip",
+          "action": "skip",
+          "condition": {
+            "type": "always"
+          },
+          "to": "finished"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,156 @@
+<!DOCTYPE html><html lang="ru"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SisFlow QA — 2026-11-04 23:29</title>
+<style>
+:root{--cream:#FBF8F5;--surface:#FFF;--powder:#F3E3E0;--rose:#B77A86;--plum:#5C3B46;--text:#2E292B;--muted:#7A7175;--border:#EADFDC;}
+*{box-sizing:border-box}
+body{margin:0;background:var(--cream);color:var(--text);font:15px/1.5 "Manrope","Segoe UI",system-ui,sans-serif}
+header{background:var(--surface);border-bottom:1px solid var(--border);padding:24px 34px}
+.kicker{color:var(--rose);font-size:11.5px;letter-spacing:1.6px;text-transform:uppercase;font-weight:700}
+h1{font-family:Georgia,serif;font-weight:400;color:var(--plum);font-size:28px;margin:8px 0 4px}
+header p{margin:0;color:var(--muted);font-size:13px}
+main{max-width:1100px;margin:0 auto;padding:24px 34px 70px}
+.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:22px}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:14px 16px}
+.card .n{font-family:Georgia,serif;font-size:26px;color:#A05E5E}
+.card .l{color:var(--muted);font-size:12px}
+table{width:100%;border-collapse:collapse;background:var(--surface);border:1px solid var(--border);border-radius:12px;overflow:hidden;font-size:13px}
+th{background:var(--powder);color:var(--plum);text-align:left;padding:9px 12px}
+td{padding:8px 12px;border-bottom:1px solid #F2EAE7;vertical-align:top}
+tr.detail td{padding:0 12px 10px;border-bottom:1px solid #F2EAE7}
+tr.detail pre{margin:0;background:var(--cream);border-radius:8px;padding:8px 10px;font-size:11.5px;white-space:pre-wrap;color:#4A3F43;max-height:260px;overflow:auto}
+tr.ok td.st{color:#5F7A5C;font-weight:700}
+tr.bad td.st{color:#A05E5E;font-weight:700}
+tr.skip td.st{color:#8A6C3F;font-weight:700}
+td.sec{color:var(--muted);text-align:right;white-space:nowrap}
+tr.bad{background:#FDF3F3}
+@media(max-width:820px){.cards{grid-template-columns:repeat(2,1fr)}header,main{padding:16px}}
+</style></head><body>
+<header><div class="kicker">QA run · 2026-11-04 23:29</div><h1>SisFlow: автотестирование</h1>
+<p>API · база · конфиги курсов · Go-тесты · UI. Отчёт генерируется командой <code>python qa/run_qa.py</code>.</p></header>
+<main>
+<div class="cards">
+<div class="card"><div class="n">23</div><div class="l">проверок</div></div>
+<div class="card"><div class="n" style="color:#5F7A5C">15</div><div class="l">успешно</div></div>
+<div class="card"><div class="n" style="color:#A05E5E">8</div><div class="l">провалено</div></div>
+<div class="card"><div class="n" style="color:#8A6C3F">0</div><div class="l">пропущено</div></div>
+</div>
+<table><thead><tr><th>Проверка</th><th>Статус</th><th>Результат</th><th>Сек</th></tr></thead><tbody><tr class="bad"><td>API health</td><td class="st">FAIL</td><td>недоступен</td><td class="sec">0.00</td></tr><tr class="detail bad"><td colspan="4"><pre>HTTP Error 404: Not Found</pre></td></tr><tr class="ok"><td>БД: Модули, темы, связи</td><td class="st">PASS</td><td>10,130,273,30,1272</td><td class="sec">0.26</td></tr><tr class="detail ok"><td colspan="4"><pre>modules,topics,skills,operations,links
+10,130,273,30,1272
+</pre></td></tr><tr class="ok"><td>БД: Темы без навыков</td><td class="st">PASS</td><td>нарушений: 0</td><td class="sec">0.29</td></tr><tr class="detail ok"><td colspan="4"><pre>count
+0
+</pre></td></tr><tr class="ok"><td>БД: Дубли связей</td><td class="st">PASS</td><td>нарушений: 0</td><td class="sec">0.31</td></tr><tr class="detail ok"><td colspan="4"><pre>count
+0
+</pre></td></tr><tr class="ok"><td>БД: Битые ссылки</td><td class="st">PASS</td><td>нарушений: 0</td><td class="sec">0.31</td></tr><tr class="detail ok"><td colspan="4"><pre>count
+0
+</pre></td></tr><tr class="bad"><td>БД: Навыки без описания в связях</td><td class="st">FAIL</td><td>нарушений: 111</td><td class="sec">0.29</td></tr><tr class="detail bad"><td colspan="4"><pre>count
+111
+</pre></td></tr><tr class="ok"><td>БД: Конфликты sort_order тем</td><td class="st">PASS</td><td>нарушений: 0</td><td class="sec">0.23</td></tr><tr class="detail ok"><td colspan="4"><pre>count
+0
+</pre></td></tr><tr class="bad"><td>Курс womens-fashion-inside</td><td class="st">FAIL</td><td></td><td class="sec">2.27</td></tr><tr class="detail bad"><td colspan="4"><pre>course validation failed: 139 errors
+- units[3] (m1-04): exercise &quot;m1-ex-1&quot;: exercise &quot;m1-ex-1&quot;: content must contain at least 2 options with IDs
+- units[4] (u-mc): exercise &quot;ex-mc-1&quot;: exercise &quot;ex-mc-1&quot;: content options with IDs are required
+- units[6] (m2-01): binding body.data source &quot;data.body&quot; resolves to empty object in content &quot;m2-welcome&quot;
+- units[6] (m2-01): binding next.data source &quot;data.next&quot; resolves to empty object in content &quot;m2-welcome&quot;
+- units[7] (m2-02): binding body.data source &quot;data.body&quot; resolves to empty object in content &quot;m2-skirts&quot;
+- units[7] (m2-02): binding back.data source &quot;data.back&quot; resolves to empty object in content &quot;m2-skirts&quot;
+- units[7] (m2-02): binding next.data source &quot;data.next&quot; resolves to empty object in content &quot;m2-skirts&quot;
+- units[8] (m2-03): exercise &quot;</pre></td></tr><tr class="ok"><td>Курс hotspot-001-020</td><td class="st">PASS</td><td>OK: hotspot-001-020</td><td class="sec">1.50</td></tr><tr class="detail ok"><td colspan="4"><pre>OK: hotspot-001-020
+  units:       37
+  screens:     2
+  contents:    37
+  exercises:   37
+  photo_slots: 19
+</pre></td></tr><tr class="bad"><td>Курс test-all-types</td><td class="st">FAIL</td><td></td><td class="sec">1.14</td></tr><tr class="detail bad"><td colspan="4"><pre>course validation failed: 6 errors
+- units[2] (t-single): exercise &quot;t-ex-single&quot;: exercise &quot;t-ex-single&quot;: content must contain at least 2 options with IDs
+- units[3] (t-multi): exercise &quot;t-ex-multi&quot;: exercise &quot;t-ex-multi&quot;: content options with IDs are required
+- units[5] (t-ti): exercise &quot;t-ex-ti&quot;: exercise &quot;t-ex-ti&quot;: content acceptedAnswers is empty
+- units[6] (t-order): exercise &quot;t-ex-ordering&quot;: exercise &quot;t-ex-ordering&quot;: content options with IDs are required
+- units[7] (t-match): exercise &quot;t-ex-matching&quot;: exercise &quot;t-ex-matching&quot;: content correctMatches is missing
+- units[8] (t-image): exercise &quot;t-ex-image&quot;: exercise &quot;t-ex-image&quot;: content must contain at least 2 options with IDs
+exit status 1
+</pre></td></tr><tr class="ok"><td>Курс womens-fashion-construction</td><td class="st">PASS</td><td>OK: womens-fashion-construction</td><td class="sec">2.38</td></tr><tr class="detail ok"><td colspan="4"><pre>OK: womens-fashion-construction
+  units:       34
+  screens:     4
+  contents:    34
+  exercises:   13
+  photo_slots: 26
+</pre></td></tr><tr class="ok"><td>Курс womens-clothing</td><td class="st">PASS</td><td>OK: womens-clothing</td><td class="sec">2.00</td></tr><tr class="detail ok"><td colspan="4"><pre>OK: womens-clothing
+  units:       49
+  screens:     12
+  contents:    49
+  exercises:   25
+  photo_slots: 18
+</pre></td></tr><tr class="ok"><td>Курс learning-plan-smoke-test</td><td class="st">PASS</td><td>OK: learning-plan-smoke-test</td><td class="sec">2.43</td></tr><tr class="detail ok"><td colspan="4"><pre>OK: learning-plan-smoke-test
+  units:       11
+  screens:     4
+  contents:    11
+  exercises:   3
+  photo_slots: 4
+</pre></td></tr><tr class="bad"><td>Курс womens-wardrobe-a1</td><td class="st">FAIL</td><td></td><td class="sec">1.95</td></tr><tr class="detail bad"><td colspan="4"><pre>course validation failed: 5 errors
+- photo_slot &quot;p-u27p1&quot;: tags_like_any: LIKE tag &quot;subtype:shoulder_bag&quot; has no % wildcard
+- photo_slot &quot;p-u27p1&quot;: tags_like_any: LIKE tag &quot;subtype:handbag&quot; has no % wildcard
+- photo_slot &quot;p-u27p1&quot;: tags_like_any: LIKE tag &quot;subtype:clutch&quot; has no % wildcard
+- photo_slot &quot;p-u27p1&quot;: tags_like_any: LIKE tag &quot;subtype:crossbody_bag&quot; has no % wildcard
+- photo_slot &quot;p-u27p1&quot;: tags_like_any: LIKE tag &quot;subtype:tote_bag&quot; has no % wildcard
+exit status 1
+</pre></td></tr><tr class="bad"><td>Курс womens-wardrobe-a2</td><td class="st">FAIL</td><td></td><td class="sec">1.25</td></tr><tr class="detail bad"><td colspan="4"><pre>course validation failed: 1 errors
+- screen &quot;scr-ti&quot;: screen validation failed:
+- binding validation failed:
+- element &quot;task&quot; of type &quot;text_input&quot; does not allow binding property &quot;prompt&quot;
+- element &quot;task&quot; of type &quot;text_input&quot; does not allow binding property &quot;placeholder&quot;
+- element &quot;task&quot; of type &quot;text_input&quot; does not allow binding property &quot;hint&quot;
+- required binding missing: element &quot;task&quot; property &quot;data&quot;
+exit status 1
+</pre></td></tr><tr class="bad"><td>Курс womens-wardrobe-a1-section-0</td><td class="st">FAIL</td><td></td><td class="sec">1.30</td></tr><tr class="detail bad"><td colspan="4"><pre>course validation failed: 13 errors
+- units[13] (s0-e03): exercise &quot;ex-s0-e03&quot;: exercise &quot;ex-s0-e03&quot;: content correctMatches is missing
+- units[20] (s0-e06): exercise &quot;ex-s0-e06&quot;: exercise &quot;ex-s0-e06&quot;: acceptedAnswers is empty
+- units[27] (s0-e09): exercise &quot;ex-s0-e09&quot;: exercise &quot;ex-s0-e09&quot;: content correctMatches is missing
+- units[29] (s0-e10): exercise &quot;ex-s0-e10&quot;: exercise &quot;ex-s0-e10&quot;: acceptedAnswers is empty
+- units[36] (s0-e13): exercise &quot;ex-s0-e13&quot;: exercise &quot;ex-s0-e13&quot;: content options with IDs are required
+- units[38] (s0-e14): exercise &quot;ex-s0-e14&quot;: exercise &quot;ex-s0-e14&quot;: acceptedAnswers is empty
+- units[45] (s0-e17): exercise &quot;ex-s0-e17&quot;: exercise &quot;ex-s0-e17&quot;: acceptedAnswers is empty
+- units[52] (s0-exam-3): exercise &quot;ex-s0-exam-3&quot;: exercise &quot;ex-s0-exam-3&quot;: acceptedAnswers is em</pre></td></tr><tr class="bad"><td>Курс womens-wardrobe-a1-section-1</td><td class="st">FAIL</td><td></td><td class="sec">1.39</td></tr><tr class="detail bad"><td colspan="4"><pre>course validation failed: 33 errors
+- units[5] (s1-t01-e2): exercise &quot;ex-s1-t01-e2&quot;: exercise &quot;ex-s1-t01-e2&quot;: content correctMatches is missing
+- units[11] (s1-t02-e2): exercise &quot;ex-s1-t02-e2&quot;: exercise &quot;ex-s1-t02-e2&quot;: content correctMatches is missing
+- units[17] (s1-t03-e2): exercise &quot;ex-s1-t03-e2&quot;: exercise &quot;ex-s1-t03-e2&quot;: content correctMatches is missing
+- units[23] (s1-t04-e2): exercise &quot;ex-s1-t04-e2&quot;: exercise &quot;ex-s1-t04-e2&quot;: content correctMatches is missing
+- units[29] (s1-t05-e2): exercise &quot;ex-s1-t05-e2&quot;: exercise &quot;ex-s1-t05-e2&quot;: content correctMatches is missing
+- units[35] (s1-t06-e2): exercise &quot;ex-s1-t06-e2&quot;: exercise &quot;ex-s1-t06-e2&quot;: content correctMatches is missing
+- units[41] (s1-t07-e2): exercise &quot;ex-s1-t07-e2&quot;: exercise &quot;ex-s1-t07-e2&quot;: content correctMatches is missing
+- </pre></td></tr><tr class="ok"><td>Курс skirt-silhouette-mvp</td><td class="st">PASS</td><td>OK: skirt-silhouette-mvp</td><td class="sec">2.36</td></tr><tr class="detail ok"><td colspan="4"><pre>OK: skirt-silhouette-mvp
+  units:       8
+  screens:     3
+  contents:    8
+  exercises:   2
+  photo_slots: 0
+</pre></td></tr><tr class="ok"><td>Курс dresses-topic-1-4</td><td class="st">PASS</td><td>OK: dresses-topic-1-4</td><td class="sec">10.09</td></tr><tr class="detail ok"><td colspan="4"><pre>OK: dresses-topic-1-4
+  units:       10
+  screens:     12
+  contents:    10
+  exercises:   6
+  photo_slots: 10
+</pre></td></tr><tr class="ok"><td>Курс clothing-construction-diagnostic</td><td class="st">PASS</td><td>OK: clothing-construction-diagnostic</td><td class="sec">2.20</td></tr><tr class="detail ok"><td colspan="4"><pre>OK: clothing-construction-diagnostic
+  units:       7
+  screens:     3
+  contents:    7
+  exercises:   5
+  photo_slots: 0
+</pre></td></tr><tr class="ok"><td>go test ./internal/... ./learning/...</td><td class="st">PASS</td><td>FAIL-строк: 0</td><td class="sec">20.15</td></tr><tr class="detail ok"><td colspan="4"><pre>?   	github.com/sisflow/learning-module/internal/assets	[no test files]
+?   	github.com/sisflow/learning-module/internal/assets/fs	[no test files]
+?   	github.com/sisflow/learning-module/internal/config	[no test files]
+?   	github.com/sisflow/learning-module/internal/content	[no test files]
+ok  	github.com/sisflow/learning-module/internal/contentproduction	0.423s
+?   	github.com/sisflow/learning-module/internal/domain	[no test files]
+ok  	github.com/sisflow/learning-module/internal/engine	0.383s
+ok  	github.com/sisflow/learning-module/internal/httpapi	0.265s
+?   	github.com/sisflow/learning-module/internal/metrics	[no test files]
+?   	github.com/sisflow/learning-module/internal/normalize	[no test files]
+?   	github.com/sisflow/learning-module/internal/photorepo	[no test files]
+?   	github.com/sisflow/learning-module/internal/store	[no test files]
+ok  	github.com/sisflow/learning-module/learning/runtime	0.367s</pre></td></tr><tr class="ok"><td>UI smoke: загрузка</td><td class="st">PASS</td><td>открыт http://localhost:5173</td><td class="sec">0.00</td></tr><tr class="detail ok"><td colspan="4"><pre>http://localhost:5173/learning
+http://localhost:5173/lessons
+http://localhost:5173/progress
+http://localhost:5173/practice
+http://localhost:5173/settings</pre></td></tr><tr class="ok"><td>UI smoke: консоль</td><td class="st">PASS</td><td>ошибок: 0</td><td class="sec">0.00</td></tr><tr class="detail ok"><td colspan="4"><pre></pre></td></tr></tbody></table>
+</main></body></html>

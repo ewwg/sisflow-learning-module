@@ -1,0 +1,322 @@
+.practice {
+    display: flex;
+    flex-direction: column;
+    gap: 32px;
+    max-width: 1200px;
+}
+
+/* ─── Заголовок страницы ───────────────────────── */
+
+.practice__head { max-width: 640px; }
+
+.practice__head-title {
+    margin: 0 0 8px;
+    font-family: var(--font-serif);
+    font-size: 32px;
+    font-weight: 600;
+    color: var(--ink);
+    letter-spacing: 0.01em;
+}
+
+.practice__head-sub {
+    margin: 0;
+    color: var(--sub);
+    font-size: 15px;
+    line-height: 1.55;
+}
+
+/* ─── Табы ─────────────────────────────────────── */
+
+.practice__tabs {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 4px;
+    background: var(--soft);
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    align-self: flex-start;
+}
+
+.practice__tab {
+    appearance: none;
+    -webkit-appearance: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 16px;
+    border: 1px solid transparent;
+    border-radius: 999px;
+    background: transparent;
+    color: var(--sub);
+    font-family: var(--font-sans);
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background .15s, color .15s, border-color .15s, box-shadow .15s;
+}
+
+.practice__tab:hover { color: var(--ink); }
+
+.practice__tab.is-active {
+    background: #fff;
+    color: var(--ink);
+    border-color: var(--accent-soft-2);
+    box-shadow: 0 2px 6px rgba(199, 163, 153, .10),
+                0 0 0 1px rgba(226, 191, 182, .25);
+}
+
+.practice__tab-count {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 22px;
+    height: 20px;
+    padding: 0 7px;
+    border-radius: 999px;
+    background: var(--accent-soft);
+    color: var(--accent);
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 1;
+}
+
+.practice__tab.is-active .practice__tab-count {
+    background: var(--accent);
+    color: #fff;
+}
+
+/* ─── Секции и сетка карточек ──────────────────── */
+
+.practice__section {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.practice__section-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 0 4px;
+}
+
+.practice__section-title {
+    margin: 0;
+    font-family: var(--font-serif);
+    font-size: 24px;
+    font-weight: 600;
+    color: var(--ink);
+}
+
+.practice__section-count {
+    font-size: 12px;
+    color: var(--sub-2);
+    text-transform: uppercase;
+    letter-spacing: 1.2px;
+}
+
+.practice__grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 20px;
+}
+
+.practice__card {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 26px 26px 20px;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 24px;
+    text-align: left;
+    font: inherit;
+    cursor: pointer;
+    color: inherit;
+    box-shadow: 0 10px 30px rgba(199, 163, 153, .06);
+    transition: border-color .15s, transform .15s, box-shadow .15s;
+}
+
+.practice__card:hover {
+    border-color: var(--accent);
+    transform: translateY(-2px);
+    box-shadow: 0 16px 36px rgba(199, 163, 153, .14);
+}
+
+.practice__card-pill {
+    align-self: flex-start;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1.2px;
+    text-transform: uppercase;
+    color: var(--accent);
+    background: var(--accent-soft);
+    border: 1px solid var(--accent-soft-2);
+    padding: 4px 12px;
+    border-radius: 999px;
+}
+
+.practice__card-title {
+    margin: 4px 0 0;
+    font-family: var(--font-serif);
+    font-size: 20px;
+    font-weight: 600;
+    color: var(--ink);
+    line-height: 1.25;
+}
+
+.practice__card-sub {
+    margin: 0;
+    font-size: 14px;
+    line-height: 1.55;
+    color: var(--sub);
+    flex: 1;
+}
+
+.practice__card-foot {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 12px;
+    margin-top: 8px;
+    padding-top: 14px;
+    border-top: 1px solid var(--line);
+}
+
+.practice__card-meta {
+    font-size: 11px;
+    color: var(--sub-2);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.practice__card-cta {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--accent);
+    flex-shrink: 0;
+}
+
+/* ─── Открытое упражнение (stage) ─────────────── */
+
+.practice-stage {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    max-width: 1200px;
+    width: 100%;
+}
+
+.practice-stage__head {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+}
+
+.practice-stage__back {
+    appearance: none;
+    -webkit-appearance: none;
+    display: inline-flex;
+    align-items: center;
+    padding: 8px 14px;
+    border-radius: 12px;
+    border: 1px solid var(--line);
+    background: #fff;
+    color: var(--sub);
+    font-family: var(--font-sans);
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: color .15s, border-color .15s, background .15s;
+}
+
+.practice-stage__back:hover {
+    color: var(--accent);
+    border-color: var(--accent-soft-2);
+    background: var(--soft);
+}
+
+.practice-stage__title-wrap {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+    flex-wrap: nowrap;
+}
+
+.practice-stage__tag {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1.2px;
+    text-transform: uppercase;
+    color: var(--accent);
+    background: var(--accent-soft);
+    border: 1px solid var(--accent-soft-2);
+    padding: 4px 12px;
+    border-radius: 999px;
+    flex-shrink: 0;
+}
+
+.practice-stage__title {
+    margin: 0;
+    font-family: var(--font-serif);
+    font-size: 24px;
+    font-weight: 600;
+    color: var(--ink);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.practice-stage__body {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 24px;
+    padding: 32px;
+    box-shadow: var(--shadow-card);
+    min-height: 320px;
+}
+
+/* ─── Утилиты ──────────────────────────────────── */
+
+.practice__loading,
+.practice__error,
+.practice__empty {
+    max-width: 480px;
+    margin: 80px auto;
+    padding: 24px;
+    text-align: center;
+    color: var(--sub);
+    font-size: 15px;
+}
+
+.practice__error {
+    color: #a85c5c;
+    background: rgba(217, 150, 150, .12);
+    border: 1px solid #d99696;
+    border-radius: 16px;
+}
+
+/* ─── Мобильный ────────────────────────────────── */
+
+@media (max-width: 640px) {
+    .practice__head-title { font-size: 24px; }
+    .practice__grid { grid-template-columns: 1fr; gap: 16px; }
+    .practice__card { padding: 22px 20px 18px; border-radius: 20px; }
+    .practice__section-title { font-size: 20px; }
+    .practice-stage__head { flex-wrap: wrap; gap: 12px; }
+    .practice-stage__title { white-space: normal; font-size: 20px; }
+    .practice-stage__body { padding: 20px; border-radius: 20px; }
+}
+.practice__card-level { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; }
+.practice__card-level-dot { width: 8px; height: 8px; border-radius: 50%; }

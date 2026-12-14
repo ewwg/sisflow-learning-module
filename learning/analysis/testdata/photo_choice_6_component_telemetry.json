@@ -1,0 +1,984 @@
+[
+  {
+    "index": 1,
+    "at": "2026-11-05T22:52:37.355493+03:00",
+    "type": "photo_choice_rendered",
+    "payload": {
+      "activity_session_id": "8890eec9-9244-4e5f-8dde-d705ce2eb53a",
+      "behavior_version": "bhv-27bf293712b9",
+      "client_attempt_id": "0c40f528-a458-4029-b5ac-87e1d1bcfacf",
+      "component": "photo_single_choice",
+      "context": {
+        "page": "/learning/photo-single-choice-lab"
+      },
+      "element_id": "task",
+      "occurred_at": "2026-11-05T19:52:34.056Z",
+      "source": "frontend",
+      "task_id": "psc-basic-001",
+      "task_instance_id": "task:psc-basic-001",
+      "task_opened_at": "2026-11-05T19:52:34.015Z",
+      "user_id": "local-user"
+    }
+  },
+  {
+    "index": 2,
+    "at": "2026-11-05T22:52:37.355493+03:00",
+    "type": "photo_choice_behavior_applied",
+    "payload": {
+      "activity_session_id": "8890eec9-9244-4e5f-8dde-d705ce2eb53a",
+      "behavior_version": "bhv-27bf293712b9",
+      "client_attempt_id": "0c40f528-a458-4029-b5ac-87e1d1bcfacf",
+      "component": "photo_single_choice",
+      "context": {
+        "page": "/learning/photo-single-choice-lab"
+      },
+      "effective_behavior": {
+        "allow_answer_change": true,
+        "allow_hint": true,
+        "allow_retry": true,
+        "attempt_limit_reached": false,
+        "auto_submit": false,
+        "behavior_version": "bhv-27bf293712b9",
+        "columns": 2,
+        "confirmation_required": false,
+        "layout": "grid",
+        "max_attempts": 3,
+        "photo_height": null,
+        "selection_enabled": true,
+        "show_explanation": true,
+        "show_feedback": true,
+        "show_option_images": false,
+        "show_option_labels": true,
+        "show_photo": true,
+        "show_prompt": true,
+        "show_wrong_explanation": true,
+        "show_zoom": true,
+        "shuffle_options": false,
+        "track_metrics": true
+      },
+      "element_id": "task",
+      "occurred_at": "2026-11-05T19:52:34.057Z",
+      "source": "frontend",
+      "task_id": "psc-basic-001",
+      "task_instance_id": "task:psc-basic-001",
+      "user_id": "local-user"
+    }
+  },
+  {
+    "index": 3,
+    "at": "2026-11-05T22:52:37.355493+03:00",
+    "type": "photo_choice_first_interaction",
+    "payload": {
+      "activity_session_id": "8890eec9-9244-4e5f-8dde-d705ce2eb53a",
+      "behavior_version": "bhv-27bf293712b9",
+      "client_attempt_id": "0c40f528-a458-4029-b5ac-87e1d1bcfacf",
+      "component": "photo_single_choice",
+      "context": {
+        "page": "/learning/photo-single-choice-lab"
+      },
+      "element_id": "task",
+      "first_interaction_at": "2026-11-05T19:52:36.971Z",
+      "first_response_time_ms": 2955.7000000476837,
+      "occurred_at": "2026-11-05T19:52:36.971Z",
+      "source": "frontend",
+      "task_id": "psc-basic-001",
+      "task_instance_id": "task:psc-basic-001",
+      "user_id": "local-user"
+    }
+  },
+  {
+    "index": 4,
+    "at": "2026-11-05T22:52:37.896564+03:00",
+    "type": "photo_choice_response_submitted",
+    "payload": {
+      "activity_session_id": "8890eec9-9244-4e5f-8dde-d705ce2eb53a",
+      "answer_changes": 0,
+      "attempt_duration_ms": 3867,
+      "attempt_number": 1,
+      "behavior_version": "bhv-27bf293712b9",
+      "client_attempt_id": "0c40f528-a458-4029-b5ac-87e1d1bcfacf",
+      "component": "photo_single_choice",
+      "context": {
+        "page": "/learning/photo-single-choice-lab"
+      },
+      "element_id": "task",
+      "focus_change_count": 0,
+      "occurred_at": "2026-11-05T19:52:37.882Z",
+      "retry_count": 0,
+      "selected_option_id": "straight",
+      "selection_sequence": [
+        "straight"
+      ],
+      "source": "frontend",
+      "submission_delay_after_first_interaction_ms": 911.3999999761581,
+      "submitted_at": "2026-11-05T19:52:37.882Z",
+      "task_id": "psc-basic-001",
+      "task_instance_id": "task:psc-basic-001",
+      "total_duration_ms": 3867,
+      "user_id": "local-user"
+    }
+  },
+  {
+    "index": 5,
+    "at": "2026-11-05T22:52:41.058225+03:00",
+    "type": "photo_choice_behavior_applied",
+    "payload": {
+      "activity_session_id": "8890eec9-9244-4e5f-8dde-d705ce2eb53a",
+      "behavior_version": "bhv-fe7bb705f3a1",
+      "client_attempt_id": "0c40f528-a458-4029-b5ac-87e1d1bcfacf",
+      "component": "photo_single_choice",
+      "context": {
+        "page": "/learning/photo-single-choice-lab"
+      },
+      "effective_behavior": {
+        "allow_answer_change": true,
+        "allow_hint": true,
+        "allow_retry": true,
+        "attempt_limit_reached": false,
+        "auto_submit": false,
+        "behavior_version": "bhv-fe7bb705f3a1",
+        "columns": 1,
+        "confirmation_required": false,
+        "layout": "list",
+        "max_attempts": 3,
+        "photo_height": null,
+        "selection_enabled": true,
+        "show_explanation": true,
+        "show_feedback": true,
+        "show_option_images": false,
+        "show_option_labels": true,
+        "show_photo": true,
+        "show_prompt": true,
+        "show_wrong_explanation": true,
+        "show_zoom": true,
+        "shuffle_options": false,
+        "track_metrics": true
+      },
+      "element_id": "task",
+      "occurred_at": "2026-11-05T19:52:38.434Z",
+      "source": "frontend",
+      "task_id": "psc-basic-001",
+      "task_instance_id": "task:psc-basic-001",
+      "user_id": "local-user"
+    }
+  },
+  {
+    "index": 6,
+    "at": "2026-11-05T22:52:43.278899+03:00",
+    "type": "photo_choice_first_interaction",
+    "payload": {
+      "activity_session_id": "8890eec9-9244-4e5f-8dde-d705ce2eb53a",
+      "behavior_version": "bhv-fe7bb705f3a1",
+      "client_attempt_id": "7668db58-f09c-4324-a075-7d4de97bb282",
+      "component": "photo_single_choice",
+      "context": {
+        "page": "/learning/photo-single-choice-lab"
+      },
+      "element_id": "task",
+      "first_interaction_at": "2026-11-05T19:52:42.553Z",
+      "first_response_time_ms": 1097.8999999761581,
+      "occurred_at": "2026-11-05T19:52:42.554Z",
+      "source": "frontend",
+      "task_id": "psc-basic-001",
+      "task_instance_id": "task:psc-basic-001",
+      "user_id": "local-user"
+    }
+  },
+  {
+    "index": 7,
+    "at": "2026-11-05T22:52:43.278899+03:00",
+    "type": "photo_choice_response_submitted",
+    "payload": {
+      "activity_session_id": "8890eec9-9244-4e5f-8dde-d705ce2eb53a",
+      "answer_changes": 0,
+      "attempt_duration_ms": 1779.8000000715256,
+      "attempt_number": 2,
+      "behavior_version": "bhv-fe7bb705f3a1",
+      "client_attempt_id": "7668db58-f09c-4324-a075-7d4de97bb282",
+      "component": "photo_single_choice",
+      "context": {
+        "page": "/learning/photo-single-choice-lab"
+      },
+      "element_id": "task",
+      "focus_change_count": 0,
+      "occurred_at": "2026-11-05T19:52:43.236Z",
+      "retry_count": 1,
+      "selected_option_id": "straight",
+      "selection_sequence": [
+        "straight"
+      ],
+      "source": "frontend",
+      "submission_delay_after_first_interaction_ms": 682,
+      "submitted_at": "2026-11-05T19:52:43.235Z",
+      "task_id": "psc-basic-001",
+      "task_instance_id": "task:psc-basic-001",
+      "total_duration_ms": 9220.400000095367,
+      "user_id": "local-user"
+    }
+  },
+  {
+    "index": 8,
+    "at": "2026-11-05T22:52:46.706425+03:00",
+    "type": "photo_choice_first_interaction",
+    "payload": {
+      "activity_session_id": "8890eec9-9244-4e5f-8dde-d705ce2eb53a",
+      "behavior_version": "bhv-fe7bb705f3a1",
+      "client_attempt_id": "18c6bb29-5633-48f7-a47d-3fd3935b1e0f",
+      "component": "photo_single_choice",
+      "context": {
+        "page": "/learning/photo-single-choice-lab"
+      },
+      "element_id": "task",
+      "first_interaction_at": "2026-11-05T19:52:45.863Z",
+      "first_response_time_ms": 928.6999999284744,
+      "occurred_at": "2026-11-05T19:52:45.863Z",
+      "source": "frontend",
+      "task_id": "psc-basic-001",
+      "task_instance_id": "task:psc-basic-001",
+      "user_id": "local-user"
+    }
+  },
+  {
+    "index": 9,
+    "at": "2026-11-05T22:52:46.706425+03:00",
+    "type": "photo_choice_response_submitted",
+    "payload": {
+      "activity_session_id": "8890eec9-9244-4e5f-8dde-d705ce2eb53a",
+      "answer_changes": 0,
+      "attempt_duration_ms": 1714.5,
+      "attempt_number": 3,
+      "behavior_version": "bhv-fe7bb705f3a1",
+      "client_attempt_id": "18c6bb29-5633-48f7-a47d-3fd3935b1e0f",
+      "component": "photo_single_choice",
+      "context": {
+        "page": "/learning/photo-single-choice-lab"
+      },
+      "element_id": "task",
+      "focus_change_count": 0,
+      "occurred_at": "2026-11-05T19:52:46.649Z",
+      "retry_count": 2,
+      "selected_option_id": "pencil",
+      "selection_sequence": [
+        "pencil"
+      ],
+      "source": "frontend",
+      "submission_delay_after_first_interaction_ms": 785.8000000715256,
+      "submitted_at": "2026-11-05T19:52:46.649Z",
+      "task_id": "psc-basic-001",
+      "task_instance_id": "task:psc-basic-001",
+      "total_duration_ms": 12633.800000071526,
+      "user_id": "local-user"
+    }
+  },
+  {
+    "index": 10,
+    "at": "2026-11-05T22:52:47.348461+03:00",
+    "type": "photo_choice_behavior_applied",
+    "payload": {
+      "activity_session_id": "8890eec9-9244-4e5f-8dde-d705ce2eb53a",
+      "behavior_version": "bhv-fe7bb705f3a1",
+      "client_attempt_id": "18c6bb29-5633-48f7-a47d-3fd3935b1e0f",
+      "component": "photo_single_choice",
+      "context": {
+        "page": "/learning/photo-single-choice-lab"
+      },
+      "effective_behavior": {
+        "allow_answer_change": true,
+        "allow_hint": true,
+        "allow_retry": true,
+        "attempt_limit_reached": true,
+        "auto_submit": false,
+        "behavior_version": "bhv-fe7bb705f3a1",
+        "columns": 1,
+        "confirmation_required": false,
+        "layout": "list",
+        "max_attempts": 3,
+        "photo_height": null,
+        "selection_enabled": true,
+        "show_explanation": true,
+        "show_feedback": true,
+        "show_option_images": false,
+        "show_option_labels": true,
+        "show_photo": true,
+        "show_prompt": true,
+        "show_wrong_explanation": true,
+        "show_zoom": true,
+        "shuffle_options": false,
+        "track_metrics": true
+      },
+      "element_id": "task",
+      "occurred_at": "2026-11-05T19:52:47.018Z",
+      "source": "frontend",
+      "task_id": "psc-basic-001",
+      "task_instance_id": "task:psc-basic-001",
+      "user_id": "local-user"
+    }
+  },
+  {
+    "index": 11,
+    "at": "2026-11-05T22:52:56.217114+03:00",
+    "type": "photo_choice_rendered",
+    "payload": {
+      "activity_session_id": "8890eec9-9244-4e5f-8dde-d705ce2eb53a",
+      "behavior_version": "bhv-fcc1dc42e2d9",
+      "client_attempt_id": "7a6a2633-7eed-41b2-b589-47c1d735a9d2",
+      "component": "photo_single_choice",
+      "context": {
+        "page": "/learning/photo-single-choice-lab"
+      },
+      "element_id": "task",
+      "occurred_at": "2026-11-05T19:52:54.138Z",
+      "source": "frontend",
+      "task_id": "psc-image-options-002",
+      "task_instance_id": "task:psc-image-options-002",
+      "task_opened_at": "2026-11-05T19:52:54.126Z",
+      "user_id": "local-user"
+    }
+  },
+  {
+    "index": 12,
+    "at": "2026-11-05T22:52:56.217114+03:00",
+    "type": "photo_choice_behavior_applied",
+    "payload": {
+      "activity_session_id": "8890eec9-9244-4e5f-8dde-d705ce2eb53a",
+      "behavior_version": "bhv-fcc1dc42e2d9",
+      "client_attempt_id": "7a6a2633-7eed-41b2-b589-47c1d735a9d2",
+      "component": "photo_single_choice",
+      "context": {
+        "page": "/learning/photo-single-choice-lab"
+      },
+      "effective_behavior": {
+        "allow_answer_change": true,
+        "allow_hint": true,
+        "allow_retry": true,
+        "attempt_limit_reached": false,
+        "auto_submit": false,
+        "behavior_version": "bhv-fcc1dc42e2d9",
+        "columns": 3,
+        "confirmation_required": false,
+        "layout": "grid",
+        "max_attempts": 3,
+        "photo_height": null,
+        "selection_enabled": true,
+        "show_explanation": true,
+        "show_feedback": true,
+        "show_option_images": true,
+        "show_option_labels": true,
+        "show_photo": true,
+        "show_prompt": true,
+        "show_wrong_explanation": true,
+        "show_zoom": true,
+        "shuffle_options": true,
+        "track_metrics": true
+      },
+      "element_id": "task",
+      "occurred_at": "2026-11-05T19:52:54.138Z",
+      "source": "frontend",
+      "task_id": "psc-image-options-002",
+      "task_instance_id": "task:psc-image-options-002",
+      "user_id": "local-user"
+    }
+  },
+  {
+    "index": 13,
+    "at": "2026-11-05T22:52:56.217114+03:00",
+    "type": "photo_choice_first_interaction",
+    "payload": {
+      "activity_session_id": "8890eec9-9244-4e5f-8dde-d705ce2eb53a",
+      "behavior_version": "bhv-fcc1dc42e2d9",
+      "client_attempt_id": "7a6a2633-7eed-41b2-b589-47c1d735a9d2",
+      "component": "photo_single_choice",
+      "context": {
+        "page": "/learning/photo-single-choice-lab"
+      },
+      "element_id": "task",
+      "first_interaction_at": "2026-11-05T19:52:55.530Z",
+      "first_response_time_ms": 1404.1000000238419,
+      "occurred_at": "2026-11-05T19:52:55.530Z",
+      "source": "frontend",
+      "task_id": "psc-image-options-002",
+      "task_instance_id": "task:psc-image-options-002",
+      "user_id": "local-user"
+    }
+  },
+  {
+    "index": 14,
+    "at": "2026-11-05T22:52:56.217114+03:00",
+    "type": "photo_choice_response_submitted",
+    "payload": {
+      "activity_session_id": "8890eec9-9244-4e5f-8dde-d705ce2eb53a",
+      "answer_changes": 0,
+      "attempt_duration_ms": 2074.899999976158,
+      "attempt_number": 1,
+      "behavior_version": "bhv-fcc1dc42e2d9",
+      "client_attempt_id": "7a6a2633-7eed-41b2-b589-47c1d735a9d2",
+      "component": "photo_single_choice",
+      "context": {
+        "page": "/learning/photo-single-choice-lab"
+      },
+      "element_id": "task",
+      "focus_change_count": 0,
+      "occurred_at": "2026-11-05T19:52:56.201Z",
+      "retry_count": 0,
+      "selected_option_id": "img-a",
+      "selection_sequence": [
+        "img-a"
+      ],
+      "source": "frontend",
+      "submission_delay_after_first_interaction_ms": 670.7999999523163,
+      "submitted_at": "2026-11-05T19:52:56.201Z",
+      "task_id": "psc-image-options-002",
+      "task_instance_id": "task:psc-image-options-002",
+      "total_duration_ms": 2074.899999976158,
+      "user_id": "local-user"
+    }
+  },
+  {
+    "index": 15,
+    "at": "2026-11-05T22:52:57.36097+03:00",
+    "type": "photo_choice_behavior_applied",
+    "payload": {
+      "activity_session_id": "8890eec9-9244-4e5f-8dde-d705ce2eb53a",
+      "behavior_version": "bhv-d04d48aa0cb3",
+      "client_attempt_id": "7a6a2633-7eed-41b2-b589-47c1d735a9d2",
+      "component": "photo_single_choice",
+      "context": {
+        "page": "/learning/photo-single-choice-lab"
+      },
+      "effective_behavior": {
+        "allow_answer_change": true,
+        "allow_hint": true,
+        "allow_retry": true,
+        "attempt_limit_reached": false,
+        "auto_submit": false,
+        "behavior_version": "bhv-d04d48aa0cb3",
+        "columns": 1,
+        "confirmation_required": false,
+        "layout": "list",
+        "max_attempts": 3,
+        "photo_height": null,
+        "selection_enabled": true,
+        "show_explanation": true,
+        "show_feedback": true,
+        "show_option_images": true,
+        "show_option_labels": true,
+        "show_photo": true,
+        "show_prompt": true,
+        "show_wrong_explanation": true,
+        "show_zoom": true,
+        "shuffle_options": true,
+        "track_metrics": true
+      },
+      "element_id": "task",
+      "occurred_at": "2026-11-05T19:52:56.605Z",
+      "source": "frontend",
+      "task_id": "psc-image-options-002",
+      "task_instance_id": "task:psc-image-options-002",
+      "user_id": "local-user"
+    }
+  },
+  {
+    "index": 16,
+    "at": "2026-11-05T22:53:07.347926+03:00",
+    "type": "photo_choice_first_interaction",
+    "payload": {
+      "activity_session_id": "8890eec9-9244-4e5f-8dde-d705ce2eb53a",
+      "behavior_version": "bhv-d04d48aa0cb3",
+      "client_attempt_id": "cbe91b40-44dd-4a76-9c58-12981fd02f21",
+      "component": "photo_single_choice",
+      "context": {
+        "page": "/learning/photo-single-choice-lab"
+      },
+      "element_id": "task",
+      "first_interaction_at": "2026-11-05T19:53:06.449Z",
+      "first_response_time_ms": 1397.2999999523163,
+      "occurred_at": "2026-11-05T19:53:06.449Z",
+      "source": "frontend",
+      "task_id": "psc-image-options-002",
+      "task_instance_id": "task:psc-image-options-002",
+      "user_id": "local-user"
+    }
+  },
+  {
+    "index": 17,
+    "at": "2026-11-05T22:53:07.643692+03:00",
+    "type": "photo_choice_response_submitted",
+    "payload": {
+      "activity_session_id": "8890eec9-9244-4e5f-8dde-d705ce2eb53a",
+      "answer_changes": 0,
+      "attempt_duration_ms": 2581.5,
+      "attempt_number": 2,
+      "behavior_version": "bhv-d04d48aa0cb3",
+      "client_attempt_id": "cbe91b40-44dd-4a76-9c58-12981fd02f21",
+      "component": "photo_single_choice",
+      "context": {
+        "page": "/learning/photo-single-choice-lab"
+      },
+      "element_id": "task",
+      "focus_change_count": 0,
+      "occurred_at": "2026-11-05T19:53:07.633Z",
+      "retry_count": 1,
+      "selected_option_id": "img-b",
+      "selection_sequence": [
+        "img-b"
+      ],
+      "source": "frontend",
+      "submission_delay_after_first_interaction_ms": 1184.3000000715256,
+      "submitted_at": "2026-11-05T19:53:07.633Z",
+      "task_id": "psc-image-options-002",
+      "task_instance_id": "task:psc-image-options-002",
+      "total_duration_ms": 13506.600000023842,
+      "user_id": "local-user"
+    }
+  },
+  {
+    "index": 18,
+    "at": "2026-11-05T22:53:16.538657+03:00",
+    "type": "photo_choice_rendered",
+    "payload": {
+      "activity_session_id": "8890eec9-9244-4e5f-8dde-d705ce2eb53a",
+      "behavior_version": "bhv-2ee182f5888d",
+      "client_attempt_id": "421cfc81-a238-4c07-91ab-2b53746bd79b",
+      "component": "photo_single_choice",
+      "context": {
+        "page": "/learning/photo-single-choice-lab"
+      },
+      "element_id": "task",
+      "occurred_at": "2026-11-05T19:53:10.578Z",
+      "source": "frontend",
+      "task_id": "psc-confirm-003",
+      "task_instance_id": "task:psc-confirm-003",
+      "task_opened_at": "2026-11-05T19:53:10.573Z",
+      "user_id": "local-user"
+    }
+  },
+  {
+    "index": 19,
+    "at": "2026-11-05T22:53:16.538657+03:00",
+    "type": "photo_choice_behavior_applied",
+    "payload": {
+      "activity_session_id": "8890eec9-9244-4e5f-8dde-d705ce2eb53a",
+      "behavior_version": "bhv-2ee182f5888d",
+      "client_attempt_id": "421cfc81-a238-4c07-91ab-2b53746bd79b",
+      "component": "photo_single_choice",
+      "context": {
+        "page": "/learning/photo-single-choice-lab"
+      },
+      "effective_behavior": {
+        "allow_answer_change": false,
+        "allow_hint": true,
+        "allow_retry": true,
+        "attempt_limit_reached": false,
+        "auto_submit": false,
+        "behavior_version": "bhv-2ee182f5888d",
+        "columns": 1,
+        "confirmation_required": true,
+        "layout": "list",
+        "max_attempts": 3,
+        "photo_height": null,
+        "selection_enabled": true,
+        "show_explanation": true,
+        "show_feedback": true,
+        "show_option_images": false,
+        "show_option_labels": true,
+        "show_photo": false,
+        "show_prompt": false,
+        "show_wrong_explanation": true,
+        "show_zoom": true,
+        "shuffle_options": false,
+        "track_metrics": true
+      },
+      "element_id": "task",
+      "occurred_at": "2026-11-05T19:53:10.578Z",
+      "source": "frontend",
+      "task_id": "psc-confirm-003",
+      "task_instance_id": "task:psc-confirm-003",
+      "user_id": "local-user"
+    }
+  },
+  {
+    "index": 20,
+    "at": "2026-11-05T22:53:16.538657+03:00",
+    "type": "photo_choice_first_interaction",
+    "payload": {
+      "activity_session_id": "8890eec9-9244-4e5f-8dde-d705ce2eb53a",
+      "behavior_version": "bhv-2ee182f5888d",
+      "client_attempt_id": "421cfc81-a238-4c07-91ab-2b53746bd79b",
+      "component": "photo_single_choice",
+      "context": {
+        "page": "/learning/photo-single-choice-lab"
+      },
+      "element_id": "task",
+      "first_interaction_at": "2026-11-05T19:53:15.777Z",
+      "first_response_time_ms": 5204.600000023842,
+      "occurred_at": "2026-11-05T19:53:15.778Z",
+      "source": "frontend",
+      "task_id": "psc-confirm-003",
+      "task_instance_id": "task:psc-confirm-003",
+      "user_id": "local-user"
+    }
+  },
+  {
+    "index": 21,
+    "at": "2026-11-05T22:53:16.538657+03:00",
+    "type": "photo_choice_response_submitted",
+    "payload": {
+      "activity_session_id": "8890eec9-9244-4e5f-8dde-d705ce2eb53a",
+      "answer_changes": 0,
+      "attempt_duration_ms": 5764.199999928474,
+      "attempt_number": 1,
+      "behavior_version": "bhv-2ee182f5888d",
+      "client_attempt_id": "421cfc81-a238-4c07-91ab-2b53746bd79b",
+      "component": "photo_single_choice",
+      "context": {
+        "page": "/learning/photo-single-choice-lab"
+      },
+      "element_id": "task",
+      "focus_change_count": 0,
+      "occurred_at": "2026-11-05T19:53:16.337Z",
+      "retry_count": 0,
+      "selected_option_id": "straight",
+      "selection_sequence": [
+        "straight"
+      ],
+      "source": "frontend",
+      "submission_delay_after_first_interaction_ms": 559.5999999046326,
+      "submitted_at": "2026-11-05T19:53:16.337Z",
+      "task_id": "psc-confirm-003",
+      "task_instance_id": "task:psc-confirm-003",
+      "total_duration_ms": 5764.199999928474,
+      "user_id": "local-user"
+    }
+  },
+  {
+    "index": 22,
+    "at": "2026-11-05T22:53:21.496428+03:00",
+    "type": "photo_choice_first_interaction",
+    "payload": {
+      "activity_session_id": "8890eec9-9244-4e5f-8dde-d705ce2eb53a",
+      "behavior_version": "bhv-2ee182f5888d",
+      "client_attempt_id": "99f39143-f216-4510-a2cf-87d557aa4ad1",
+      "component": "photo_single_choice",
+      "context": {
+        "page": "/learning/photo-single-choice-lab"
+      },
+      "element_id": "task",
+      "first_interaction_at": "2026-11-05T19:53:20.613Z",
+      "first_response_time_ms": 1032,
+      "occurred_at": "2026-11-05T19:53:20.614Z",
+      "source": "frontend",
+      "task_id": "psc-confirm-003",
+      "task_instance_id": "task:psc-confirm-003",
+      "user_id": "local-user"
+    }
+  },
+  {
+    "index": 23,
+    "at": "2026-11-05T22:53:21.496428+03:00",
+    "type": "photo_choice_response_submitted",
+    "payload": {
+      "activity_session_id": "8890eec9-9244-4e5f-8dde-d705ce2eb53a",
+      "answer_changes": 0,
+      "attempt_duration_ms": 1907.5,
+      "attempt_number": 2,
+      "behavior_version": "bhv-2ee182f5888d",
+      "client_attempt_id": "99f39143-f216-4510-a2cf-87d557aa4ad1",
+      "component": "photo_single_choice",
+      "context": {
+        "page": "/learning/photo-single-choice-lab"
+      },
+      "element_id": "task",
+      "focus_change_count": 0,
+      "occurred_at": "2026-11-05T19:53:21.489Z",
+      "retry_count": 1,
+      "selected_option_id": "pencil",
+      "selection_sequence": [
+        "pencil"
+      ],
+      "source": "frontend",
+      "submission_delay_after_first_interaction_ms": 875.5,
+      "submitted_at": "2026-11-05T19:53:21.489Z",
+      "task_id": "psc-confirm-003",
+      "task_instance_id": "task:psc-confirm-003",
+      "total_duration_ms": 10916,
+      "user_id": "local-user"
+    }
+  },
+  {
+    "index": 24,
+    "at": "2026-11-05T22:53:31.932934+03:00",
+    "type": "photo_choice_rendered",
+    "payload": {
+      "activity_session_id": "8890eec9-9244-4e5f-8dde-d705ce2eb53a",
+      "behavior_version": "bhv-9f9f935c24e7",
+      "client_attempt_id": "d01243db-605b-4ce0-a520-b7873dee4525",
+      "component": "photo_single_choice",
+      "context": {
+        "page": "/learning/photo-single-choice-lab"
+      },
+      "element_id": "task",
+      "occurred_at": "2026-11-05T19:53:27.478Z",
+      "source": "frontend",
+      "task_id": "psc-feedback-004",
+      "task_instance_id": "task:psc-feedback-004",
+      "task_opened_at": "2026-11-05T19:53:27.468Z",
+      "user_id": "local-user"
+    }
+  },
+  {
+    "index": 25,
+    "at": "2026-11-05T22:53:31.932934+03:00",
+    "type": "photo_choice_behavior_applied",
+    "payload": {
+      "activity_session_id": "8890eec9-9244-4e5f-8dde-d705ce2eb53a",
+      "behavior_version": "bhv-9f9f935c24e7",
+      "client_attempt_id": "d01243db-605b-4ce0-a520-b7873dee4525",
+      "component": "photo_single_choice",
+      "context": {
+        "page": "/learning/photo-single-choice-lab"
+      },
+      "effective_behavior": {
+        "allow_answer_change": true,
+        "allow_hint": true,
+        "allow_retry": true,
+        "attempt_limit_reached": false,
+        "auto_submit": false,
+        "behavior_version": "bhv-9f9f935c24e7",
+        "columns": 2,
+        "confirmation_required": false,
+        "layout": "grid",
+        "max_attempts": 2,
+        "photo_height": null,
+        "selection_enabled": true,
+        "show_explanation": false,
+        "show_feedback": true,
+        "show_option_images": true,
+        "show_option_labels": true,
+        "show_photo": true,
+        "show_prompt": true,
+        "show_wrong_explanation": true,
+        "show_zoom": true,
+        "shuffle_options": false,
+        "track_metrics": true
+      },
+      "element_id": "task",
+      "occurred_at": "2026-11-05T19:53:27.478Z",
+      "source": "frontend",
+      "task_id": "psc-feedback-004",
+      "task_instance_id": "task:psc-feedback-004",
+      "user_id": "local-user"
+    }
+  },
+  {
+    "index": 26,
+    "at": "2026-11-05T22:53:31.932934+03:00",
+    "type": "photo_choice_first_interaction",
+    "payload": {
+      "activity_session_id": "8890eec9-9244-4e5f-8dde-d705ce2eb53a",
+      "behavior_version": "bhv-9f9f935c24e7",
+      "client_attempt_id": "d01243db-605b-4ce0-a520-b7873dee4525",
+      "component": "photo_single_choice",
+      "context": {
+        "page": "/learning/photo-single-choice-lab"
+      },
+      "element_id": "task",
+      "first_interaction_at": "2026-11-05T19:53:29.297Z",
+      "first_response_time_ms": 1829.6000000238419,
+      "occurred_at": "2026-11-05T19:53:29.297Z",
+      "source": "frontend",
+      "task_id": "psc-feedback-004",
+      "task_instance_id": "task:psc-feedback-004",
+      "user_id": "local-user"
+    }
+  },
+  {
+    "index": 27,
+    "at": "2026-11-05T22:53:31.932934+03:00",
+    "type": "photo_choice_response_submitted",
+    "payload": {
+      "activity_session_id": "8890eec9-9244-4e5f-8dde-d705ce2eb53a",
+      "answer_changes": null,
+      "attempt_duration_ms": 4453.5,
+      "attempt_number": 1,
+      "behavior_version": "bhv-9f9f935c24e7",
+      "client_attempt_id": "d01243db-605b-4ce0-a520-b7873dee4525",
+      "component": "photo_single_choice",
+      "context": {
+        "page": "/learning/photo-single-choice-lab"
+      },
+      "element_id": "task",
+      "focus_change_count": null,
+      "occurred_at": "2026-11-05T19:53:31.921Z",
+      "retry_count": 0,
+      "selected_option_id": "c",
+      "selection_sequence": [
+        "b",
+        "c"
+      ],
+      "source": "frontend",
+      "submission_delay_after_first_interaction_ms": 2623.899999976158,
+      "submitted_at": "2026-11-05T19:53:31.921Z",
+      "task_id": "psc-feedback-004",
+      "task_instance_id": "task:psc-feedback-004",
+      "total_duration_ms": 4453.5,
+      "user_id": "local-user"
+    }
+  },
+  {
+    "index": 28,
+    "at": "2026-11-05T22:53:36.76865+03:00",
+    "type": "photo_choice_behavior_applied",
+    "payload": {
+      "activity_session_id": "8890eec9-9244-4e5f-8dde-d705ce2eb53a",
+      "behavior_version": "bhv-1c64aff863ff",
+      "client_attempt_id": "d01243db-605b-4ce0-a520-b7873dee4525",
+      "component": "photo_single_choice",
+      "context": {
+        "page": "/learning/photo-single-choice-lab"
+      },
+      "effective_behavior": {
+        "allow_answer_change": true,
+        "allow_hint": true,
+        "allow_retry": true,
+        "attempt_limit_reached": false,
+        "auto_submit": false,
+        "behavior_version": "bhv-1c64aff863ff",
+        "columns": 1,
+        "confirmation_required": false,
+        "layout": "list",
+        "max_attempts": 2,
+        "photo_height": null,
+        "selection_enabled": true,
+        "show_explanation": true,
+        "show_feedback": true,
+        "show_option_images": true,
+        "show_option_labels": true,
+        "show_photo": true,
+        "show_prompt": true,
+        "show_wrong_explanation": true,
+        "show_zoom": true,
+        "shuffle_options": false,
+        "track_metrics": true
+      },
+      "element_id": "task",
+      "occurred_at": "2026-11-05T19:53:32.227Z",
+      "source": "frontend",
+      "task_id": "psc-feedback-004",
+      "task_instance_id": "task:psc-feedback-004",
+      "user_id": "local-user"
+    }
+  },
+  {
+    "index": 29,
+    "at": "2026-11-05T22:53:39.260031+03:00",
+    "type": "learning_hint_requested",
+    "payload": {
+      "activity_session_id": "8890eec9-9244-4e5f-8dde-d705ce2eb53a",
+      "clientAttemptId": "07a1b3cc-1761-46aa-8833-189fe281ba66",
+      "course_id": "photo-single-choice-lab",
+      "elementId": "task",
+      "occurred_at": "2026-11-05T19:53:39.2538368Z",
+      "runtime_event_id": "99ef809d0427113dfa5a427246c4d3e1687b057ae9ee2f2ec9e62264c69e161b",
+      "runtime_event_type": "hint_used",
+      "unit_id": "u-feedback"
+    }
+  },
+  {
+    "index": 30,
+    "at": "2026-11-05T22:53:41.927537+03:00",
+    "type": "photo_choice_first_interaction",
+    "payload": {
+      "activity_session_id": "8890eec9-9244-4e5f-8dde-d705ce2eb53a",
+      "behavior_version": "bhv-1c64aff863ff",
+      "client_attempt_id": "07a1b3cc-1761-46aa-8833-189fe281ba66",
+      "component": "photo_single_choice",
+      "context": {
+        "page": "/learning/photo-single-choice-lab"
+      },
+      "element_id": "task",
+      "first_interaction_at": "2026-11-05T19:53:40.873Z",
+      "first_response_time_ms": 3773.100000023842,
+      "occurred_at": "2026-11-05T19:53:40.873Z",
+      "source": "frontend",
+      "task_id": "psc-feedback-004",
+      "task_instance_id": "task:psc-feedback-004",
+      "user_id": "local-user"
+    }
+  },
+  {
+    "index": 31,
+    "at": "2026-11-05T22:53:41.927537+03:00",
+    "type": "photo_choice_response_submitted",
+    "payload": {
+      "activity_session_id": "8890eec9-9244-4e5f-8dde-d705ce2eb53a",
+      "answer_changes": null,
+      "attempt_duration_ms": 4759.399999976158,
+      "attempt_number": 2,
+      "behavior_version": "bhv-1c64aff863ff",
+      "client_attempt_id": "07a1b3cc-1761-46aa-8833-189fe281ba66",
+      "component": "photo_single_choice",
+      "context": {
+        "page": "/learning/photo-single-choice-lab"
+      },
+      "element_id": "task",
+      "focus_change_count": null,
+      "occurred_at": "2026-11-05T19:53:41.859Z",
+      "retry_count": 1,
+      "selected_option_id": "c",
+      "selection_sequence": [
+        "c"
+      ],
+      "source": "frontend",
+      "submission_delay_after_first_interaction_ms": 986.2999999523163,
+      "submitted_at": "2026-11-05T19:53:41.859Z",
+      "task_id": "psc-feedback-004",
+      "task_instance_id": "task:psc-feedback-004",
+      "total_duration_ms": 14391.5,
+      "user_id": "local-user"
+    }
+  },
+  {
+    "index": 32,
+    "at": "2026-11-05T22:53:46.911251+03:00",
+    "type": "photo_choice_behavior_applied",
+    "payload": {
+      "activity_session_id": "8890eec9-9244-4e5f-8dde-d705ce2eb53a",
+      "behavior_version": "bhv-1c64aff863ff",
+      "client_attempt_id": "07a1b3cc-1761-46aa-8833-189fe281ba66",
+      "component": "photo_single_choice",
+      "context": {
+        "page": "/learning/photo-single-choice-lab"
+      },
+      "effective_behavior": {
+        "allow_answer_change": true,
+        "allow_hint": true,
+        "allow_retry": true,
+        "attempt_limit_reached": true,
+        "auto_submit": false,
+        "behavior_version": "bhv-1c64aff863ff",
+        "columns": 1,
+        "confirmation_required": false,
+        "layout": "list",
+        "max_attempts": 2,
+        "photo_height": null,
+        "selection_enabled": true,
+        "show_explanation": true,
+        "show_feedback": true,
+        "show_option_images": true,
+        "show_option_labels": true,
+        "show_photo": true,
+        "show_prompt": true,
+        "show_wrong_explanation": true,
+        "show_zoom": true,
+        "shuffle_options": false,
+        "track_metrics": true
+      },
+      "element_id": "task",
+      "occurred_at": "2026-11-05T19:53:42.377Z",
+      "source": "frontend",
+      "task_id": "psc-feedback-004",
+      "task_instance_id": "task:psc-feedback-004",
+      "user_id": "local-user"
+    }
+  }
+]

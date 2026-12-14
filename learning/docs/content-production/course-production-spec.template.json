@@ -1,0 +1,130 @@
+{
+  "_meta": {
+    "schema_version": "0.1",
+    "status": "draft",
+    "description": "Проектируемый канонический формат Content Production System. Не поддерживается текущим cmd/build-course до реализации CPS-1 и CPS-3."
+  },
+  "course": {
+    "id": "course-id",
+    "version": "0.1.0",
+    "title": "Название курса",
+    "language": "ru"
+  },
+  "domain": {
+    "id": "domain-id",
+    "title": "Предметная область",
+    "purpose": "Практический результат обучения",
+    "included": [],
+    "excluded": []
+  },
+  "learning_map": {
+    "sections": [
+      {
+        "id": "section-id",
+        "title": "Раздел",
+        "skills": [
+          {
+            "id": "skill-id",
+            "title": "Название навыка",
+            "goal": "Что обучающийся должен уметь",
+            "concepts": ["concept-id"],
+            "operations": ["recognize", "differentiate"],
+            "evidence": ["Наблюдаемый признак или действие"],
+            "prerequisites": []
+          }
+        ]
+      }
+    ],
+    "relations": []
+  },
+  "curriculum": {
+    "modules": [
+      {
+        "id": "module-id",
+        "title": "Модуль",
+        "purpose": "Назначение модуля",
+        "skills": ["skill-id"],
+        "topics": [
+          {
+            "id": "topic-id",
+            "title": "Тема",
+            "educational_context": "context-id"
+          }
+        ]
+      }
+    ]
+  },
+  "educational_contexts": [
+    {
+      "id": "context-id",
+      "section": "section-id",
+      "skill": "skill-id",
+      "studied_concepts": ["concept-id"],
+      "distinctions": [
+        {
+          "id": "distinction-id",
+          "basis": "Основание различения",
+          "required_evidence": ["Признак, который должен подтвердить вывод"]
+        }
+      ],
+      "features_rules": ["Изучаемый признак или правило"],
+      "operations_allowed": ["recognize", "differentiate"],
+      "learning_goal": "Результат этого учебного блока",
+      "difficulty_policy": {
+        "initial_level": "introductory",
+        "hint_policy": "hint_on_request",
+        "unknown_evidence_policy": "allow_uncertain_answer"
+      }
+    }
+  ],
+  "lessons": [
+    {
+      "id": "lesson-id",
+      "title": "Название урока",
+      "educational_context": "context-id",
+      "materials": [
+        {
+          "id": "material-id",
+          "type": "explanation",
+          "body": "Учебное объяснение",
+          "examples": [],
+          "counterexamples": []
+        }
+      ]
+    }
+  ],
+  "exercise_bank": [
+    {
+      "id": "exercise-id",
+      "educational_context": "context-id",
+      "skill": "skill-id",
+      "operation": "differentiate",
+      "interaction_type": "single_choice",
+      "prompt": "Вопрос или инструкция",
+      "media_refs": [],
+      "options": [
+        {"id": "a", "label": "Вариант A"},
+        {"id": "b", "label": "Вариант B"}
+      ],
+      "answer_key": {"correct_option": "a"},
+      "required_evidence": ["Признак, подтверждающий правильный ответ"],
+      "feedback": {
+        "correct": "Почему ответ верен",
+        "incorrect": "Как исправить ошибку"
+      }
+    }
+  ],
+  "media_assignments": [
+    {
+      "id": "media-assignment-id",
+      "asset_ref": "existing-photo-id-or-code",
+      "target_ref": "material-id-or-exercise-id",
+      "role": "lesson"
+    }
+  ],
+  "assembly": {
+    "template": "learning/templates/course-template.json",
+    "entry": "unit-id",
+    "unit_graph": []
+  }
+}

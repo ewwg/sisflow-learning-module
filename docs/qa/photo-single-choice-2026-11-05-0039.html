@@ -1,0 +1,31 @@
+<!DOCTYPE html><html lang="ru"><head><meta charset="UTF-8"><title>PhotoSingleChoice E2E</title>
+<style>
+:root{--cream:#FBF8F5;--surface:#FFF;--powder:#F3E3E0;--plum:#5C3B46;--muted:#7A7175;--border:#EADFDC;}
+body{margin:0;background:var(--cream);font:15px/1.5 "Segoe UI",sans-serif;color:#2E292B}
+header{background:var(--surface);border-bottom:1px solid var(--border);padding:22px 32px}
+h1{font-family:Georgia,serif;font-weight:400;color:var(--plum);margin:0 0 6px}
+p{margin:0;color:var(--muted);font-size:13px}
+main{max-width:1000px;margin:0 auto;padding:22px 32px 60px}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:18px}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:14px}
+.card b{font-size:24px;color:#B77A86;font-family:Georgia,serif}
+table{width:100%;border-collapse:collapse;background:var(--surface);border:1px solid var(--border);border-radius:12px;overflow:hidden;font-size:13px}
+th{background:var(--powder);color:var(--plum);text-align:left;padding:9px 12px}
+td{padding:8px 12px;border-bottom:1px solid #F2EAE7;vertical-align:top}
+tr.pass td.st{color:#5F7A5C;font-weight:700}
+tr.fail td.st{color:#A05E5E;font-weight:700}
+tr.skip td.st{color:#8A6C3F;font-weight:700}
+tr.d td{padding:0 12px 8px}
+tr.d pre{margin:0;background:var(--cream);border-radius:8px;padding:8px;font-size:11px;white-space:pre-wrap;max-height:220px;overflow:auto}
+</style></head><body>
+<header><h1>PhotoSingleChoice — прогон</h1><p>2026-11-05 00:40 · курс dresses-topic-1-4 · узел q-dress-category</p></header>
+<main>
+<div class="cards">
+<div class="card"><b>6</b><div>PASS</div></div>
+<div class="card"><b>1</b><div>FAIL</div></div>
+<div class="card"><b>4</b><div>SKIP</div></div>
+</div>
+<table><thead><tr><th>Тест</th><th>Статус</th><th>Результат</th></tr></thead><tbody><tr class="pass"><td>1. Загрузка упражнения</td><td class="st">PASS</td><td>фото: 1, вариантов: 3, ошибок JS: 0</td></tr><tr class="d"><td colspan="3"><pre>{&quot;images&quot;: [{&quot;src&quot;: &quot;http://localhost:5173/media/clothing-described/train-00000-of-00004/017.jpg&quot;, &quot;w&quot;: 600}], &quot;errors&quot;: []}</pre></td></tr><tr class="pass"><td>2. Выбор варианта</td><td class="st">PASS</td><td>optionId=a, attemptId=355a9e56-a1c4-43ad-8472-2b902f03fb03, is-correct=1, «Правильно»=True</td></tr><tr class="d"><td colspan="3"><pre>{&quot;payload&quot;: {&quot;action&quot;: &quot;submit&quot;, &quot;clientRequestId&quot;: &quot;f88a8bbe-9d84-4ead-9f50-a52623a2b5cd&quot;, &quot;elementId&quot;: &quot;task&quot;, &quot;optionId&quot;: &quot;a&quot;}, &quot;evaluation&quot;: {&quot;attemptId&quot;: &quot;355a9e56-a1c4-43ad-8472-2b902f03fb03&quot;, &quot;submittedAt&quot;: &quot;2026-11-04T21:39:22.7542034Z&quot;, &quot;exerciseId&quot;: &quot;q-dress-category&quot;, &quot;elementId&quot;: &quot;task&quot;, &quot;operation&quot;: &quot;recognize&quot;, &quot;skill&quot;: &quot;&quot;, &quot;answer&quot;: &quot;a&quot;, &quot;correct&quot;: true, &quot;result&quot;: &quot;correct&quot;}}</pre></td></tr><tr class="pass"><td>3. Защита от двойной отправки</td><td class="st">PASS</td><td>submit-запросов: 1</td></tr><tr class="d"><td colspan="3"><pre>Ожидался 1 при повторном клике во время запроса</pre></td></tr><tr class="pass"><td>4. Ошибка сети и повторная отправка</td><td class="st">PASS</td><td>успех офлайн: False, ложный успех: False, краш: False, восстановление: True</td></tr><tr class="d"><td colspan="3"><pre></pre></td></tr><tr class="skip"><td>5. Использование подсказок</td><td class="st">SKIP</td><td>в сборке нет кнопки подсказки</td></tr><tr class="d"><td colspan="3"><pre>В DOM отсутствует контрол hint; behavior.allowHint не выводится в интерфейс</pre></td></tr><tr class="pass"><td>6. Повторная попытка</td><td class="st">PASS</td><td>ошибка показана: True, retry-запросов: 1, выбор сброшен: True</td></tr><tr class="d"><td colspan="3"><pre>[&quot;{\&quot;action\&quot;:\&quot;retry\&quot;,\&quot;clientRequestId\&quot;:\&quot;c549ea3b-643d-44dd-8b56-d6d602c593c3\&quot;,\&quot;elementId\&quot;:\&quot;task\&quot;}&quot;]</pre></td></tr><tr class="fail"><td>10. Корректность телеметрии</td><td class="st">FAIL</td><td>метрик найдено 0 из 10</td></tr><tr class="d"><td colspan="3"><pre>есть: —
+нет: first_response_time_ms, decision_time_ms, attempt_duration_ms, answer_changes, selection_sequence, focus_change_count, hint_usage_count, clientAttemptId, serverAttemptId, correctness
+пустые: —</pre></td></tr><tr class="pass"><td>11. Сохранение после перезагрузки</td><td class="st">PASS</td><td>упражнение восстановлено: True, история видна: True</td></tr><tr class="d"><td colspan="3"><pre></pre></td></tr><tr class="skip"><td>7. Изменение количества вариантов</td><td class="st">SKIP</td><td>нет API обновления конфигурации на лету</td></tr><tr class="d"><td colspan="3"><pre>Варианты приходят из course config при открытии юнита; нужен rebuild bundle или отдельный стенд</pre></td></tr><tr class="skip"><td>8. Изменение behavior на лету</td><td class="st">SKIP</td><td>нет канала доставки behavior</td></tr><tr class="d"><td colspan="3"><pre>behavior читается из конфига курса, runtime не принимает patch</pre></td></tr><tr class="skip"><td>9. Замена изображения и вариантов</td><td class="st">SKIP</td><td>см. п.7</td></tr><tr class="d"><td colspan="3"><pre>Изображение резолвится из photo slot при открытии юнита</pre></td></tr></tbody></table>
+</main></body></html>

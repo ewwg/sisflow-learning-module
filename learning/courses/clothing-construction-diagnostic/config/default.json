@@ -1,0 +1,449 @@
+{
+  "course": {
+    "id": "clothing-construction-diagnostic",
+    "version": "1.0",
+    "title": "Диагностика: конструкция, силуэт и детали одежды",
+    "entry": "d-welcome",
+    "units": [
+      {
+        "id": "d-welcome",
+        "type": "welcome",
+        "screen": "scr-welcome",
+        "content": "c-d-welcome",
+        "next": "d-silhouette",
+        "onCorrect": null,
+        "onWrong": null,
+        "exercise": null
+      },
+      {
+        "id": "d-silhouette",
+        "type": "exercise",
+        "screen": "scr-single",
+        "content": "c-d-silhouette",
+        "next": "d-length",
+        "onCorrect": null,
+        "onWrong": null,
+        "exercise": "ex-d-silhouette"
+      },
+      {
+        "id": "d-length",
+        "type": "exercise",
+        "screen": "scr-single",
+        "content": "c-d-length",
+        "next": "d-fit",
+        "onCorrect": null,
+        "onWrong": null,
+        "exercise": "ex-d-length"
+      },
+      {
+        "id": "d-fit",
+        "type": "exercise",
+        "screen": "scr-single",
+        "content": "c-d-fit",
+        "next": "d-waistline",
+        "onCorrect": null,
+        "onWrong": null,
+        "exercise": "ex-d-fit"
+      },
+      {
+        "id": "d-waistline",
+        "type": "exercise",
+        "screen": "scr-single",
+        "content": "c-d-waistline",
+        "next": "d-shoulders",
+        "onCorrect": null,
+        "onWrong": null,
+        "exercise": "ex-d-waistline"
+      },
+      {
+        "id": "d-shoulders",
+        "type": "exercise",
+        "screen": "scr-single",
+        "content": "c-d-shoulders",
+        "next": "d-summary",
+        "onCorrect": null,
+        "onWrong": null,
+        "exercise": "ex-d-shoulders"
+      },
+      {
+        "id": "d-summary",
+        "type": "summary",
+        "screen": "scr-summary",
+        "content": "c-d-summary",
+        "next": null,
+        "onCorrect": null,
+        "onWrong": null,
+        "exercise": null
+      }
+    ]
+  },
+  "screens": {
+    "scr-welcome": {
+      "id": "scr-welcome",
+      "version": "1.0",
+      "layout": {
+        "type": "stack",
+        "direction": "column",
+        "gap": "18px"
+      },
+      "elements": [
+        {
+          "id": "title",
+          "type": "heading",
+          "props": {
+            "level": 1
+          }
+        },
+        {
+          "id": "body",
+          "type": "text"
+        },
+        {
+          "id": "next",
+          "type": "button",
+          "props": {
+            "variant": "primary"
+          }
+        }
+      ],
+      "bindings": [
+        {
+          "element": "title",
+          "property": "data",
+          "source": "data.title",
+          "required": true
+        },
+        {
+          "element": "body",
+          "property": "data",
+          "source": "data.body",
+          "required": true
+        },
+        {
+          "element": "next",
+          "property": "data",
+          "source": "data.next",
+          "required": true
+        }
+      ]
+    },
+    "scr-single": {
+      "id": "scr-single",
+      "version": "1.0",
+      "layout": {
+        "type": "stack",
+        "direction": "column",
+        "gap": "18px"
+      },
+      "elements": [
+        {
+          "id": "title",
+          "type": "heading",
+          "props": {
+            "level": 2
+          }
+        },
+        {
+          "id": "task",
+          "type": "single_choice"
+        },
+        {
+          "id": "next",
+          "type": "button",
+          "props": {
+            "variant": "primary"
+          }
+        }
+      ],
+      "bindings": [
+        {
+          "element": "title",
+          "property": "data",
+          "source": "data.title",
+          "required": true
+        },
+        {
+          "element": "task",
+          "property": "data",
+          "source": "data",
+          "required": true
+        },
+        {
+          "element": "next",
+          "property": "data",
+          "source": "data.next",
+          "required": true
+        }
+      ]
+    },
+    "scr-summary": {
+      "id": "scr-summary",
+      "version": "1.0",
+      "layout": {
+        "type": "stack",
+        "direction": "column",
+        "align": "center",
+        "gap": "18px"
+      },
+      "elements": [
+        {
+          "id": "title",
+          "type": "heading",
+          "props": {
+            "level": 1
+          }
+        },
+        {
+          "id": "body",
+          "type": "text"
+        },
+        {
+          "id": "done",
+          "type": "button",
+          "props": {
+            "variant": "primary"
+          }
+        }
+      ],
+      "bindings": [
+        {
+          "element": "title",
+          "property": "data",
+          "source": "data.title",
+          "required": true
+        },
+        {
+          "element": "body",
+          "property": "data",
+          "source": "data.body",
+          "required": true
+        },
+        {
+          "element": "done",
+          "property": "data",
+          "source": "data.done",
+          "required": true
+        }
+      ]
+    }
+  },
+  "contents": {
+    "c-d-welcome": {
+      "id": "c-d-welcome",
+      "version": "1.0",
+      "data": {
+        "title": "Входная диагностика",
+        "body": "В диагностике проверяются пять навыков анализа конструкции одежды: силуэт, длина изделия, посадка, линия талии и плечи. В каждом задании выбери один ответ. После фиксации ответа переходи к следующему заданию. Подсказок и обучающих повторов в диагностическом прохождении нет.",
+        "next": {
+          "label": "Начать",
+          "action": "next"
+        }
+      }
+    },
+    "c-d-silhouette": {
+      "id": "c-d-silhouette",
+      "version": "1.0",
+      "data": {
+        "title": "2.1. Силуэт",
+        "prompt": "Как называется силуэт изделия, который постепенно расширяется от плеч или груди к нижнему краю, образуя форму буквы А?",
+        "options": [
+          {
+            "id": "a",
+            "text": "А-силуэт"
+          },
+          {
+            "id": "b",
+            "text": "Прямой силуэт"
+          },
+          {
+            "id": "c",
+            "text": "О-силуэт"
+          },
+          {
+            "id": "d",
+            "text": "Х-силуэт"
+          }
+        ],
+        "next": {
+          "label": "Продолжить",
+          "action": "next"
+        }
+      }
+    },
+    "c-d-length": {
+      "id": "c-d-length",
+      "version": "1.0",
+      "data": {
+        "title": "2.2. Длина изделия",
+        "prompt": "Подол юбки заканчивается примерно на середине икры. Как обычно называют такую длину?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Мини"
+          },
+          {
+            "id": "b",
+            "text": "До колена"
+          },
+          {
+            "id": "c",
+            "text": "Миди"
+          },
+          {
+            "id": "d",
+            "text": "Макси"
+          }
+        ],
+        "next": {
+          "label": "Продолжить",
+          "action": "next"
+        }
+      }
+    },
+    "c-d-fit": {
+      "id": "c-d-fit",
+      "version": "1.0",
+      "data": {
+        "title": "2.3. Посадка",
+        "prompt": "Изделие повторяет контуры фигуры, но не обтягивает её плотно и сохраняет небольшую свободу облегания. Какой характер посадки описан?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Плотно прилегающая"
+          },
+          {
+            "id": "b",
+            "text": "Полуприлегающая"
+          },
+          {
+            "id": "c",
+            "text": "Свободная"
+          },
+          {
+            "id": "d",
+            "text": "Оверсайз"
+          }
+        ],
+        "next": {
+          "label": "Продолжить",
+          "action": "next"
+        }
+      }
+    },
+    "c-d-waistline": {
+      "id": "c-d-waistline",
+      "version": "1.0",
+      "data": {
+        "title": "2.4. Линия талии",
+        "prompt": "У платья конструктивная линия соединения лифа и юбки расположена заметно выше естественной линии талии. Как называется такое положение?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Заниженная линия талии"
+          },
+          {
+            "id": "b",
+            "text": "Естественная линия талии"
+          },
+          {
+            "id": "c",
+            "text": "Завышенная линия талии"
+          },
+          {
+            "id": "d",
+            "text": "Линия бёдер"
+          }
+        ],
+        "next": {
+          "label": "Продолжить",
+          "action": "next"
+        }
+      }
+    },
+    "c-d-shoulders": {
+      "id": "c-d-shoulders",
+      "version": "1.0",
+      "data": {
+        "title": "2.5. Плечи",
+        "prompt": "Какой конструктивный элемент может добавить объём в области плеч и визуально сделать плечевую линию более выраженной?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Плечевые накладки"
+          },
+          {
+            "id": "b",
+            "text": "Манжеты"
+          },
+          {
+            "id": "c",
+            "text": "Пояс"
+          },
+          {
+            "id": "d",
+            "text": "Боковые разрезы"
+          }
+        ],
+        "next": {
+          "label": "Продолжить",
+          "action": "next"
+        }
+      }
+    },
+    "c-d-summary": {
+      "id": "c-d-summary",
+      "version": "1.0",
+      "data": {
+        "title": "Диагностика завершена",
+        "body": "Все задания завершены. Результаты ответов сохраняются в рамках прохождения.",
+        "done": {
+          "label": "Завершить",
+          "action": "finish_screen"
+        }
+      }
+    }
+  },
+  "exercises": {
+    "ex-d-silhouette": {
+      "id": "ex-d-silhouette",
+      "version": "1.0",
+      "type": "single_choice",
+      "operation": "classify",
+      "skill_code": "silhouette",
+      "correctAnswer": "a"
+    },
+    "ex-d-length": {
+      "id": "ex-d-length",
+      "version": "1.0",
+      "type": "single_choice",
+      "operation": "classify",
+      "skill_code": "garment_length",
+      "correctAnswer": "c"
+    },
+    "ex-d-fit": {
+      "id": "ex-d-fit",
+      "version": "1.0",
+      "type": "single_choice",
+      "operation": "classify",
+      "skill_code": "fit",
+      "correctAnswer": "b"
+    },
+    "ex-d-waistline": {
+      "id": "ex-d-waistline",
+      "version": "1.0",
+      "type": "single_choice",
+      "operation": "classify",
+      "skill_code": "waistline",
+      "correctAnswer": "c"
+    },
+    "ex-d-shoulders": {
+      "id": "ex-d-shoulders",
+      "version": "1.0",
+      "type": "single_choice",
+      "operation": "identify_construction",
+      "skill_code": "shoulders",
+      "correctAnswer": "a"
+    }
+  },
+  "photo_slots": {}
+}

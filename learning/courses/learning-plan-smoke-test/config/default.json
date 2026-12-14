@@ -1,0 +1,569 @@
+{
+  "course": {
+    "id": "learning-plan-smoke-test",
+    "version": "1.0",
+    "title": "Основы распознавания одежды",
+    "entry": "lp-start",
+    "units": [
+      {
+        "id": "lp-start",
+        "type": "welcome",
+        "title": "Начало обучения",
+        "screen": "scr-welcome",
+        "content": "c-lp-start",
+        "next": "lp-activity-tshirt-image"
+      },
+      {
+        "id": "lp-activity-tshirt-image",
+        "type": "topic",
+        "title": "Выбери футболку",
+        "screen": "scr-topic",
+        "content": "c-lp-activity-tshirt-image",
+        "next": "lp-question-tshirt-image"
+      },
+      {
+        "id": "lp-question-tshirt-image",
+        "type": "exercise",
+        "title": "Выбери футболку",
+        "screen": "scr-exercise",
+        "content": "c-lp-question-tshirt-image",
+        "next": "lp-activity-shirt-choice",
+        "exercise": "ex-tshirt-image",
+        "onCorrect": "lp-activity-shirt-choice",
+        "onWrong": "lp-retry-tshirt-image"
+      },
+      {
+        "id": "lp-retry-tshirt-image",
+        "type": "topic",
+        "title": "Разберём ответ",
+        "screen": "scr-topic",
+        "content": "c-lp-retry-tshirt-image",
+        "next": "lp-question-tshirt-image"
+      },
+      {
+        "id": "lp-activity-shirt-choice",
+        "type": "topic",
+        "title": "Определи рубашку",
+        "screen": "scr-topic",
+        "content": "c-lp-activity-shirt-choice",
+        "next": "lp-question-shirt-choice"
+      },
+      {
+        "id": "lp-question-shirt-choice",
+        "type": "exercise",
+        "title": "Определи рубашку",
+        "screen": "scr-exercise",
+        "content": "c-lp-question-shirt-choice",
+        "next": "lp-activity-describe-shirt",
+        "exercise": "ex-shirt-choice",
+        "onCorrect": "lp-activity-describe-shirt",
+        "onWrong": "lp-retry-shirt-choice"
+      },
+      {
+        "id": "lp-retry-shirt-choice",
+        "type": "topic",
+        "title": "Разберём ответ",
+        "screen": "scr-topic",
+        "content": "c-lp-retry-shirt-choice",
+        "next": "lp-question-shirt-choice"
+      },
+      {
+        "id": "lp-activity-describe-shirt",
+        "type": "topic",
+        "title": "Опиши изделие без догадок",
+        "screen": "scr-topic",
+        "content": "c-lp-activity-describe-shirt",
+        "next": "lp-question-describe-shirt"
+      },
+      {
+        "id": "lp-question-describe-shirt",
+        "type": "exercise",
+        "title": "Опиши изделие без догадок",
+        "screen": "scr-exercise",
+        "content": "c-lp-question-describe-shirt",
+        "next": "lp-summary",
+        "exercise": "ex-describe-shirt",
+        "onCorrect": "lp-summary",
+        "onWrong": "lp-retry-describe-shirt"
+      },
+      {
+        "id": "lp-retry-describe-shirt",
+        "type": "topic",
+        "title": "Разберём ответ",
+        "screen": "scr-topic",
+        "content": "c-lp-retry-describe-shirt",
+        "next": "lp-question-describe-shirt"
+      },
+      {
+        "id": "lp-summary",
+        "type": "summary",
+        "title": "Обучение завершено",
+        "screen": "scr-summary",
+        "content": "c-lp-summary",
+        "next": null
+      }
+    ]
+  },
+  "screens": {
+    "scr-welcome": {
+      "id": "scr-welcome",
+      "version": "1.0",
+      "layout": {
+        "type": "stack",
+        "direction": "column",
+        "gap": "18px"
+      },
+      "elements": [
+        {
+          "id": "title",
+          "type": "heading",
+          "props": {
+            "level": 1
+          }
+        },
+        {
+          "id": "body",
+          "type": "text"
+        },
+        {
+          "id": "next",
+          "type": "button",
+          "props": {
+            "variant": "primary"
+          }
+        }
+      ],
+      "bindings": [
+        {
+          "element": "title",
+          "property": "data",
+          "source": "data.title",
+          "required": true
+        },
+        {
+          "element": "body",
+          "property": "data",
+          "source": "data.body",
+          "required": true
+        },
+        {
+          "element": "next",
+          "property": "data",
+          "source": "data.next",
+          "required": true
+        }
+      ]
+    },
+    "scr-topic": {
+      "id": "scr-topic",
+      "version": "1.0",
+      "layout": {
+        "type": "stack",
+        "direction": "column",
+        "gap": "18px"
+      },
+      "elements": [
+        {
+          "id": "title",
+          "type": "heading",
+          "props": {
+            "level": 1
+          }
+        },
+        {
+          "id": "photo",
+          "type": "image",
+          "props": {
+            "aspect": "portrait",
+            "rounded": true
+          }
+        },
+        {
+          "id": "body",
+          "type": "text"
+        },
+        {
+          "id": "back",
+          "type": "button",
+          "props": {
+            "variant": "ghost"
+          }
+        },
+        {
+          "id": "next",
+          "type": "button",
+          "props": {
+            "variant": "primary"
+          }
+        }
+      ],
+      "bindings": [
+        {
+          "element": "title",
+          "property": "data",
+          "source": "data.title",
+          "required": true
+        },
+        {
+          "element": "photo",
+          "property": "data",
+          "source": "data.photo",
+          "required": true
+        },
+        {
+          "element": "body",
+          "property": "data",
+          "source": "data.body",
+          "required": true
+        },
+        {
+          "element": "back",
+          "property": "data",
+          "source": "data.back",
+          "required": true
+        },
+        {
+          "element": "next",
+          "property": "data",
+          "source": "data.next",
+          "required": true
+        }
+      ]
+    },
+    "scr-exercise": {
+      "id": "scr-exercise",
+      "version": "1.0",
+      "layout": {
+        "type": "stack",
+        "direction": "column",
+        "gap": "18px"
+      },
+      "elements": [
+        {
+          "id": "title",
+          "type": "heading",
+          "props": {
+            "level": 2
+          }
+        },
+        {
+          "id": "photo",
+          "type": "image",
+          "props": {
+            "aspect": "portrait",
+            "rounded": true
+          }
+        },
+        {
+          "id": "task",
+          "type": "single_choice"
+        },
+        {
+          "id": "next",
+          "type": "button",
+          "props": {
+            "variant": "primary"
+          }
+        }
+      ],
+      "bindings": [
+        {
+          "element": "title",
+          "property": "data",
+          "source": "data.title",
+          "required": true
+        },
+        {
+          "element": "photo",
+          "property": "data",
+          "source": "data.photo",
+          "required": true
+        },
+        {
+          "element": "task",
+          "property": "data",
+          "source": "data",
+          "required": true
+        },
+        {
+          "element": "next",
+          "property": "data",
+          "source": "data.next",
+          "required": true
+        }
+      ]
+    },
+    "scr-summary": {
+      "id": "scr-summary",
+      "version": "1.0",
+      "layout": {
+        "type": "stack",
+        "direction": "column",
+        "align": "center",
+        "gap": "18px"
+      },
+      "elements": [
+        {
+          "id": "title",
+          "type": "heading",
+          "props": {
+            "level": 1
+          }
+        },
+        {
+          "id": "body",
+          "type": "text"
+        },
+        {
+          "id": "done",
+          "type": "button",
+          "props": {
+            "variant": "primary"
+          }
+        }
+      ],
+      "bindings": [
+        {
+          "element": "title",
+          "property": "data",
+          "source": "data.title",
+          "required": true
+        },
+        {
+          "element": "body",
+          "property": "data",
+          "source": "data.body",
+          "required": true
+        },
+        {
+          "element": "done",
+          "property": "data",
+          "source": "data.done",
+          "required": true
+        }
+      ]
+    }
+  },
+  "contents": {
+    "c-lp-start": {
+      "id": "c-lp-start",
+      "version": "1.0",
+      "data": {
+        "title": "Научиться распознавать предметы одежды по видимым признакам",
+        "body": "В этом коротком блоке ты потренируешься определять предмет одежды по фотографии, различать признаки и формулировать точный ответ. После ошибки сначала разберём принцип, затем вернёмся к тому же вопросу.",
+        "next": "Начать"
+      }
+    },
+    "c-lp-activity-tshirt-image": {
+      "id": "c-lp-activity-tshirt-image",
+      "version": "1.0",
+      "data": {
+        "title": "Выбери футболку",
+        "body": "Сначала оцени форму изделия целиком. Для распознавания важнее конструкция и видимые детали, чем цвет фона или поза модели.",
+        "back": "Назад",
+        "next": "Продолжить",
+        "photo": "@ph-smoke-tshirt-target",
+        "examples": [
+          "Сравни форму горловины, рукава и общую конструкцию изделия.",
+          "Не делай вывод только по цвету: футболки бывают разных цветов и принтов."
+        ]
+      }
+    },
+    "c-lp-question-tshirt-image": {
+      "id": "c-lp-question-tshirt-image",
+      "version": "1.0",
+      "data": {
+        "title": "Выбери футболку",
+        "question": "На каком изображении футболка?",
+        "next": "Ответить",
+        "type": "image_choice",
+        "options": [
+          {
+            "id": "tshirt",
+            "label": "Футболка",
+            "image": "@ph-smoke-tshirt-target"
+          },
+          {
+            "id": "shirt",
+            "label": "Рубашка",
+            "image": "@ph-smoke-shirt-option"
+          },
+          {
+            "id": "sweater",
+            "label": "Свитер",
+            "image": "@ph-smoke-sweater-option"
+          }
+        ],
+        "correctAnswer": "tshirt",
+        "photo": "@ph-smoke-tshirt-target"
+      }
+    },
+    "c-lp-retry-tshirt-image": {
+      "id": "c-lp-retry-tshirt-image",
+      "version": "1.0",
+      "data": {
+        "title": "Выбери футболку",
+        "body": "У футболки обычно простая конструкция верха без передней застёжки рубашечного типа; сравнивай изделие целиком, а не один случайный признак.",
+        "back": "Назад",
+        "next": "Попробовать ещё раз",
+        "photo": "@ph-smoke-tshirt-target"
+      }
+    },
+    "c-lp-activity-shirt-choice": {
+      "id": "c-lp-activity-shirt-choice",
+      "version": "1.0",
+      "data": {
+        "title": "Определи рубашку",
+        "body": "Для рубашки характерны воротник и передняя застёжка, хотя отдельные модели могут отличаться. Смотри на сочетание признаков, а не на один элемент.",
+        "back": "Назад",
+        "next": "Продолжить",
+        "photo": "@ph-smoke-shirt-target",
+        "examples": [
+          "Воротник вместе с передней застёжкой — более убедительный признак, чем цвет.",
+          "Если ключевые детали закрыты или не попали в кадр, не утверждай лишнего."
+        ]
+      }
+    },
+    "c-lp-question-shirt-choice": {
+      "id": "c-lp-question-shirt-choice",
+      "version": "1.0",
+      "data": {
+        "title": "Определи рубашку",
+        "question": "Какой признак лучше всего помогает отличить классическую рубашку от футболки?",
+        "next": "Ответить",
+        "type": "single_choice",
+        "options": [
+          {
+            "id": "color",
+            "label": "Цвет ткани"
+          },
+          {
+            "id": "collar-placket",
+            "label": "Воротник и передняя застёжка"
+          },
+          {
+            "id": "model-pose",
+            "label": "Поза модели"
+          }
+        ],
+        "correctAnswer": "collar-placket",
+        "photo": "@ph-smoke-shirt-target"
+      }
+    },
+    "c-lp-retry-shirt-choice": {
+      "id": "c-lp-retry-shirt-choice",
+      "version": "1.0",
+      "data": {
+        "title": "Определи рубашку",
+        "body": "Воротник и передняя застёжка относятся к конструкции изделия; цвет и поза модели не определяют тип одежды.",
+        "back": "Назад",
+        "next": "Попробовать ещё раз",
+        "photo": "@ph-smoke-shirt-target"
+      }
+    },
+    "c-lp-activity-describe-shirt": {
+      "id": "c-lp-activity-describe-shirt",
+      "version": "1.0",
+      "data": {
+        "title": "Опиши изделие без догадок",
+        "body": "Точное описание состоит из установленного типа изделия и видимых признаков. Не добавляй материал, цену, назначение или качество, если изображение этого не подтверждает.",
+        "back": "Назад",
+        "next": "Продолжить",
+        "photo": "@ph-smoke-shirt-target",
+        "examples": [
+          "Подходящая структура: тип изделия + цвет + видимая конструктивная деталь.",
+          "Если длина или материал неразличимы, пропусти их вместо догадки."
+        ]
+      }
+    },
+    "c-lp-question-describe-shirt": {
+      "id": "c-lp-question-describe-shirt",
+      "version": "1.0",
+      "data": {
+        "title": "Опиши изделие без догадок",
+        "question": "Напиши название изделия и два видимых признака: рубашка, светло-голубая, с воротником и передней застёжкой.",
+        "next": "Ответить",
+        "type": "text_input",
+        "acceptedAnswers": [
+          "Светло-голубая рубашка с воротником и передней застёжкой",
+          "Светло-голубая рубашка с передней застёжкой и воротником",
+          "Рубашка светло-голубого цвета с воротником и передней застёжкой",
+          "светло-голубая рубашка с воротником и передней застёжкой",
+          "светло-голубая рубашка с передней застёжкой и воротником"
+        ],
+        "photo": "@ph-smoke-shirt-target"
+      }
+    },
+    "c-lp-retry-describe-shirt": {
+      "id": "c-lp-retry-describe-shirt",
+      "version": "1.0",
+      "data": {
+        "title": "Опиши изделие без догадок",
+        "body": "В хорошем описании названы изделие и подтверждённые детали. Допустимы небольшие различия порядка слов; не добавляй неподтверждённые свойства.",
+        "back": "Назад",
+        "next": "Попробовать ещё раз",
+        "photo": "@ph-smoke-shirt-target"
+      }
+    },
+    "c-lp-summary": {
+      "id": "c-lp-summary",
+      "version": "1.0",
+      "data": {
+        "title": "Обучение завершено",
+        "body": "Ты прошла все задания учебного плана.",
+        "done": "Завершить"
+      }
+    }
+  },
+  "exercises": {
+    "ex-tshirt-image": {
+      "id": "ex-tshirt-image",
+      "version": "1.0",
+      "type": "image_choice",
+      "operation": "recognize",
+      "correctAnswer": "tshirt"
+    },
+    "ex-shirt-choice": {
+      "id": "ex-shirt-choice",
+      "version": "1.0",
+      "type": "single_choice",
+      "operation": "differentiate",
+      "correctAnswer": "collar-placket"
+    },
+    "ex-describe-shirt": {
+      "id": "ex-describe-shirt",
+      "version": "1.0",
+      "type": "text_input",
+      "operation": "describe",
+      "acceptedAnswers": [
+        "Светло-голубая рубашка с воротником и передней застёжкой",
+        "Светло-голубая рубашка с передней застёжкой и воротником",
+        "Рубашка светло-голубого цвета с воротником и передней застёжкой",
+        "светло-голубая рубашка с воротником и передней застёжкой",
+        "светло-голубая рубашка с передней застёжкой и воротником"
+      ]
+    }
+  },
+  "photo_slots": {
+    "ph-smoke-tshirt-target": {
+      "role": "lesson",
+      "code": "smoke-tshirt-target",
+      "score_by": "person"
+    },
+    "ph-smoke-shirt-option": {
+      "role": "lesson",
+      "code": "smoke-shirt-option",
+      "score_by": "person"
+    },
+    "ph-smoke-sweater-option": {
+      "role": "lesson",
+      "code": "smoke-sweater-option",
+      "score_by": "person"
+    },
+    "ph-smoke-shirt-target": {
+      "role": "lesson",
+      "code": "smoke-shirt-target",
+      "score_by": "person"
+    }
+  }
+}

@@ -1,0 +1,210 @@
+.coach-channel {
+  color: var(--lf-ink, #20202a);
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+.coach-channel__header {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  align-items: flex-start;
+}
+.coach-channel__eyebrow,
+.coach-channel__kicker {
+  color: var(--lf-accent, #a56c88);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.coach-channel__header h2 { margin: 6px 0; font-size: 23px; }
+.coach-channel__header p {
+  margin: 0;
+  max-width: 620px;
+  color: var(--lf-muted, #777);
+  line-height: 1.5;
+}
+.coach-channel__stats {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 5px;
+  white-space: nowrap;
+  color: var(--lf-muted, #777);
+  font-size: 12px;
+}
+.coach-channel__stats strong {
+  color: var(--lf-ink, #20202a);
+  font-size: 18px;
+}
+
+.coach-channel__layout {
+  display: grid;
+  grid-template-columns: 260px 1fr;
+  gap: 18px;
+}
+@media (max-width: 760px) {
+  .coach-channel__layout { grid-template-columns: 1fr; }
+}
+
+.coach-channel__playlists {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.coach-channel__playlist {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  padding: 14px 16px;
+  border: 1px solid var(--lf-border, #e5e1e7);
+  border-radius: 12px;
+  background: var(--lf-card, #fff);
+  cursor: pointer;
+  text-align: left;
+  font-family: inherit;
+}
+.coach-channel__playlist.is-active {
+  border-color: var(--lf-accent, #a56c88);
+  background: var(--lf-soft, #f7f4f7);
+}
+.coach-channel__playlist-title {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--lf-ink, #20202a);
+}
+.coach-channel__playlist-meta {
+  font-size: 12px;
+  color: var(--lf-muted, #777);
+}
+
+.coach-channel__main {
+  border: 1px solid var(--lf-border, #e5e1e7);
+  border-radius: 16px;
+  padding: clamp(18px, 4vw, 32px);
+  background: var(--lf-card, #fff);
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+.coach-channel__playlist-name {
+  margin: 0;
+  font-size: 18px;
+}
+.coach-channel__tracks {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.coach-channel__track {
+  border: 1px solid var(--lf-border, #e5e1e7);
+  border-radius: 10px;
+  overflow: hidden;
+}
+.coach-channel__track.is-active {
+  border-color: var(--lf-accent, #a56c88);
+}
+.coach-channel__track-btn {
+  width: 100%;
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  padding: 12px 14px;
+  background: var(--lf-soft, #f7f4f7);
+  border: 0;
+  cursor: pointer;
+  text-align: left;
+  font-family: inherit;
+}
+.coach-channel__track-status {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 1px solid var(--lf-border, #e5e1e7);
+  background: var(--lf-card, #fff);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  color: var(--lf-accent, #a56c88);
+  flex-shrink: 0;
+}
+.coach-channel__track-status.is-done {
+  background: #2e7d32;
+  border-color: #2e7d32;
+  color: #fff;
+}
+.coach-channel__track-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.coach-channel__track-title {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--lf-ink, #20202a);
+}
+.coach-channel__track-meta {
+  font-size: 12px;
+  color: var(--lf-muted, #777);
+}
+
+.coach-channel__player {
+  border-top: 1px solid var(--lf-border, #e5e1e7);
+  padding-top: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.coach-channel__player-now {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.coach-channel__player-now strong {
+  font-size: 17px;
+  color: var(--lf-ink, #20202a);
+}
+.coach-channel__player-progress {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 12px;
+  color: var(--lf-muted, #777);
+}
+.coach-channel__player-progress input[type="range"] {
+  flex: 1;
+  accent-color: var(--lf-accent, #8b5877);
+}
+.coach-channel__player-controls {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+.coach-channel__play {
+  border: 0;
+  border-radius: 10px;
+  padding: 12px 24px;
+  color: #fff;
+  background: var(--lf-accent, #8b5877);
+  font-weight: 700;
+  cursor: pointer;
+}
+.coach-channel__player-hint {
+  margin: 0;
+  font-size: 12px;
+  color: var(--lf-muted, #777);
+  line-height: 1.4;
+}
+.coach-channel__empty {
+  margin: 0;
+  font-size: 14px;
+  color: var(--lf-muted, #777);
+}

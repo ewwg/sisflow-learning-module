@@ -1,0 +1,227 @@
+{
+  "photo_id": 26,
+  "file_name": "0118.jpg",
+  "viewpoint": "clothing",
+
+  "description": {
+    "scene": "Фотография модного образа.",
+
+    "items": [
+      {
+        "item_id": "26-01",
+        "type": "garment",
+        "category": "верхняя одежда",
+        "name": "пиджак-пальто",
+
+        "description": "Красный лакированный пиджак-пальто оверсайз с отложным воротником (Valentino).",
+
+        "attributes": {
+          "color": ["красный"],
+          "material": ["лакированный материал"],
+          "pattern": [],
+          "texture": ["гладкая"],
+          "finish": ["лакированная"],
+
+          "silhouette": ["оверсайз"],
+          "fit": ["свободный"],
+          "length": ["до середины бедра"],
+
+          "neckline": [],
+          "collar": ["отложной"],
+          "sleeves": [],
+          "shoulders": [],
+          "waist": [],
+          "closure": [],
+          "pockets": [],
+          "hem": [],
+
+          "style": [],
+          "aesthetic": [],
+          "occasion": [],
+
+          "brand": ["Valentino"],
+          "model": [],
+
+          "details": []
+        }
+      },
+
+      {
+        "item_id": "26-02",
+        "type": "garment",
+        "category": "топ",
+        "name": "корсет-бюстье",
+
+        "description": "Чёрный лакированный корсет-бюстье с чашками и косточками.",
+
+        "attributes": {
+          "color": ["чёрный"],
+          "material": ["лакированный материал"],
+          "pattern": [],
+          "texture": ["гладкая"],
+          "finish": ["лакированная"],
+
+          "silhouette": ["приталенный"],
+          "fit": ["плотный"],
+          "length": [],
+
+          "neckline": [],
+          "collar": [],
+          "sleeves": [],
+          "shoulders": [],
+          "waist": [],
+          "closure": [],
+          "pockets": [],
+          "hem": [],
+
+          "style": [],
+          "aesthetic": [],
+          "occasion": [],
+
+          "brand": [],
+          "model": [],
+
+          "details": [
+            "чашки",
+            "косточки"
+          ]
+        }
+      },
+
+      {
+        "item_id": "26-03",
+        "type": "garment",
+        "category": "низ",
+        "name": "широкие брюки",
+
+        "description": "Бордовые/винные лакированные широкие брюки с высокой посадкой.",
+
+        "attributes": {
+          "color": ["бордовый", "винный"],
+          "material": ["лакированный материал"],
+          "pattern": [],
+          "texture": ["гладкая"],
+          "finish": ["лакированная"],
+
+          "silhouette": ["широкий"],
+          "fit": ["свободный"],
+          "length": [],
+
+          "neckline": [],
+          "collar": [],
+          "sleeves": [],
+          "shoulders": [],
+          "waist": ["высокая посадка"],
+          "closure": [],
+          "pockets": [],
+          "hem": [],
+
+          "style": [],
+          "aesthetic": [],
+          "occasion": [],
+
+          "brand": [],
+          "model": [],
+
+          "details": []
+        }
+      },
+
+      {
+        "item_id": "26-04",
+        "type": "shoes",
+        "category": "обувь",
+        "name": "ботильоны",
+
+        "description": "Чёрные ботильоны на массивной платформе и высоком блочном каблуке.",
+
+        "attributes": {
+          "color": ["чёрный"],
+          "material": [],
+          "pattern": [],
+          "texture": [],
+          "finish": [],
+
+          "shape": [],
+          "fit": [],
+          "length": [],
+
+          "neckline": [],
+          "collar": [],
+          "sleeves": [],
+          "shoulders": [],
+          "waist": [],
+          "closure": [],
+          "pockets": [],
+          "hem": [],
+
+          "heel": {
+            "type": "блочный",
+            "height": "высокий"
+          },
+
+          "platform": "массивная",
+
+          "style": [],
+          "aesthetic": [],
+          "occasion": [],
+
+          "brand": [],
+          "model": [],
+
+          "details": []
+        }
+      },
+
+      {
+        "item_id": "26-05",
+        "type": "accessory",
+        "category": "сумка",
+        "name": "сумка-ведро",
+
+        "description": "Чёрная сумка-ведро Fendi с монограммой FF и золотой фурнитурой.",
+
+        "attributes": {
+          "color": ["чёрный"],
+          "material": [],
+          "pattern": [],
+          "texture": [],
+          "finish": [],
+
+          "shape": ["ведро"],
+
+          "brand": ["Fendi"],
+          "model": [],
+
+          "hardware": ["золотая"],
+          "details": [
+            "монограмма FF"
+          ]
+        }
+      },
+
+      {
+        "item_id": "26-06",
+        "type": "jewelry",
+        "category": "украшения",
+        "name": "браслет-цепочка",
+
+        "description": "Золотой браслет-цепочка с круглым медальоном.",
+
+        "attributes": {
+          "color": ["золотой"],
+          "material": ["металл"],
+
+          "shape": [],
+          "style": [],
+          "brand": [],
+
+          "details": [
+            "цепочка",
+            "круглый медальон"
+          ]
+        }
+      }
+    ]
+  }
+}

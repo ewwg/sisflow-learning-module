@@ -1,0 +1,305 @@
+{
+  "course": {
+    "id": "assessment-intensive",
+    "version": "1.0.0",
+    "title": "Интенсивное тестирование",
+    "description": "Курс с банком заданий, случайной выборкой и итоговым оцениванием.",
+    "entry": "u-unit-lesson",
+    "transition_graph": {
+      "version": 1,
+      "entry": "lesson-node",
+      "nodes": [
+        {
+          "id": "lesson-node",
+          "kind": "unit",
+          "unit_ref": "u-unit-lesson"
+        },
+        {
+          "id": "exercise-node",
+          "kind": "unit",
+          "unit_ref": "u-unit-exercise"
+        },
+        {
+          "id": "review-node",
+          "kind": "unit",
+          "unit_ref": "u-unit-review"
+        },
+        {
+          "id": "finished",
+          "kind": "terminal",
+          "terminal_state": "finished"
+        }
+      ],
+      "transitions": [
+        {
+          "id": "lesson-next",
+          "from": "lesson-node",
+          "to": "exercise-node",
+          "action": "continue",
+          "condition": {
+            "type": "always"
+          }
+        },
+        {
+          "id": "exercise-correct",
+          "from": "exercise-node",
+          "to": "review-node",
+          "action": "submit",
+          "condition": {
+            "type": "evaluation",
+            "outcome": "correct"
+          }
+        },
+        {
+          "id": "exercise-incorrect",
+          "from": "exercise-node",
+          "to": "lesson-node",
+          "action": "submit",
+          "condition": {
+            "type": "evaluation",
+            "outcome": "incorrect"
+          }
+        },
+        {
+          "id": "review-correct",
+          "from": "review-node",
+          "to": "finished",
+          "action": "submit",
+          "condition": {
+            "type": "evaluation",
+            "outcome": "correct"
+          }
+        },
+        {
+          "id": "review-incorrect",
+          "from": "review-node",
+          "to": "review-node",
+          "action": "submit",
+          "condition": {
+            "type": "evaluation",
+            "outcome": "incorrect"
+          }
+        }
+      ]
+    },
+    "units": [
+      {
+        "id": "u-unit-lesson",
+        "type": "topic",
+        "title": "Теория: Интенсивное тестирование",
+        "screen": "scr-topic",
+        "content": "c-unit-lesson"
+      },
+      {
+        "id": "u-unit-exercise",
+        "type": "exercise",
+        "title": "Практика: Интенсивное тестирование",
+        "screen": "scr-choice",
+        "content": "c-unit-exercise",
+        "exercise": "ex-exercise-1"
+      },
+      {
+        "id": "u-unit-review",
+        "type": "exercise",
+        "title": "Закрепление и перенос",
+        "screen": "scr-choice",
+        "content": "c-unit-review",
+        "exercise": "ex-exercise-review"
+      }
+    ]
+  },
+  "screens": {
+    "scr-topic": {
+      "id": "scr-topic",
+      "version": "1.0",
+      "layout": {
+        "type": "stack",
+        "direction": "column",
+        "gap": "18px",
+        "align": "stretch"
+      },
+      "elements": [
+        {
+          "id": "title",
+          "type": "heading",
+          "props": {
+            "level": 1
+          }
+        },
+        {
+          "id": "body",
+          "type": "text"
+        },
+        {
+          "id": "next",
+          "type": "button",
+          "props": {
+            "variant": "primary"
+          }
+        }
+      ],
+      "bindings": [
+        {
+          "element": "title",
+          "property": "data",
+          "source": "data.title",
+          "required": true
+        },
+        {
+          "element": "body",
+          "property": "data",
+          "source": "data.body",
+          "required": true
+        },
+        {
+          "element": "next",
+          "property": "data",
+          "source": "data.next",
+          "required": true
+        }
+      ]
+    },
+    "scr-choice": {
+      "id": "scr-choice",
+      "version": "1.0",
+      "layout": {
+        "type": "stack",
+        "direction": "column",
+        "gap": "18px",
+        "align": "stretch"
+      },
+      "elements": [
+        {
+          "id": "title",
+          "type": "heading",
+          "props": {
+            "level": 2
+          }
+        },
+        {
+          "id": "task",
+          "type": "single_choice"
+        },
+        {
+          "id": "next",
+          "type": "button",
+          "props": {
+            "variant": "primary"
+          }
+        }
+      ],
+      "bindings": [
+        {
+          "element": "title",
+          "property": "data",
+          "source": "data.title",
+          "required": true
+        },
+        {
+          "element": "task",
+          "property": "data",
+          "source": "data",
+          "required": true
+        },
+        {
+          "element": "next",
+          "property": "data",
+          "source": "data.next",
+          "required": true
+        }
+      ]
+    }
+  },
+  "contents": {
+    "c-unit-lesson": {
+      "id": "c-unit-lesson",
+      "version": "1.0",
+      "data": {
+        "title": "Теория: Интенсивное тестирование",
+        "body": "Банк заданий содержит альтернативные Items. Blueprint определяет правило выборки, а состав случайной выборки фиксируется в конкретной попытке оценки.",
+        "next": "Продолжить"
+      }
+    },
+    "c-unit-exercise": {
+      "id": "c-unit-exercise",
+      "version": "1.0",
+      "data": {
+        "title": "Практика: Интенсивное тестирование",
+        "type": "single_choice",
+        "prompt": "Что должен сохранять Assessment Attempt при случайной выборке Items?",
+        "options": [
+          {
+            "id": "evaluation-result",
+            "label": "Идентификаторы и версии всех выбранных Items"
+          },
+          {
+            "id": "only-item-count",
+            "label": "Только общее количество выбранных Items"
+          },
+          {
+            "id": "random-seed-only",
+            "label": "Только начальное значение генератора случайных чисел"
+          },
+          {
+            "id": "assessment-title",
+            "label": "Только название Assessment"
+          }
+        ],
+        "correctAnswer": "evaluation-result",
+        "next": {
+          "label": "Продолжить",
+          "requiresEvaluation": true
+        }
+      }
+    },
+    "c-unit-review": {
+      "id": "c-unit-review",
+      "version": "1.0",
+      "data": {
+        "title": "Закрепление и перенос",
+        "type": "single_choice",
+        "prompt": "Что должен сохранять Assessment Attempt при случайной выборке Items?",
+        "options": [
+          {
+            "id": "evaluation-result",
+            "label": "Идентификаторы и версии всех выбранных Items"
+          },
+          {
+            "id": "only-item-count",
+            "label": "Только общее количество выбранных Items"
+          },
+          {
+            "id": "random-seed-only",
+            "label": "Только начальное значение генератора случайных чисел"
+          },
+          {
+            "id": "assessment-title",
+            "label": "Только название Assessment"
+          }
+        ],
+        "correctAnswer": "evaluation-result",
+        "next": {
+          "label": "Продолжить",
+          "requiresEvaluation": true
+        }
+      }
+    }
+  },
+  "exercises": {
+    "ex-exercise-1": {
+      "id": "ex-exercise-1",
+      "version": "1.0",
+      "type": "single_choice",
+      "operation": "classify",
+      "correctAnswer": "evaluation-result"
+    },
+    "ex-exercise-review": {
+      "id": "ex-exercise-review",
+      "version": "1.0",
+      "type": "single_choice",
+      "operation": "classify",
+      "correctAnswer": "evaluation-result"
+    }
+  },
+  "photo_slots": {}
+}

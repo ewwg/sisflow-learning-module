@@ -1,0 +1,10 @@
+{
+  "mode": "practice",
+  "allowSkip": true,
+  "allowHint": true,
+  "allowRetry": true,
+  "maxAttempts": 0,
+  "showWhyWrong": true,
+  "showBasis": true,
+  "successMessage": "Молодец. Верно!"
+}

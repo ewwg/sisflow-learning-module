@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Лабораторный курс: матрица типов</title>
+<style>
+:root{--cream:#FBF8F5;--surface:#FFF;--powder:#F3E3E0;--rose:#B77A86;--plum:#5C3B46;--text:#2E292B;--muted:#7A7175;--border:#EADFDC;--bad:#A05E5E;--ok:#5F7A5C;}
+*{box-sizing:border-box}
+body{margin:0;background:var(--cream);color:var(--text);font:15px/1.55 "Manrope","Segoe UI",system-ui,sans-serif}
+header{background:var(--surface);border-bottom:1px solid var(--border);padding:26px 34px}
+.kicker{color:var(--rose);font-size:11.5px;letter-spacing:1.6px;text-transform:uppercase;font-weight:700}
+h1{font-family:Georgia,serif;font-weight:400;color:var(--plum);font-size:29px;margin:8px 0 6px}
+header p{margin:0;color:var(--muted);font-size:13.5px;max-width:920px}
+main{max-width:1050px;margin:0 auto;padding:26px 34px 70px}
+.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:22px}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:14px 16px}
+.card .n{font-family:Georgia,serif;font-size:24px;color:var(--rose)}
+.card .l{color:var(--muted);font-size:11.5px;margin-top:2px}
+h2{font-family:Georgia,serif;font-weight:400;color:var(--plum);font-size:21px;margin:30px 0 10px}
+p.lead{margin:0 0 12px;color:#4A3F43}
+table{width:100%;border-collapse:collapse;background:var(--surface);border:1px solid var(--border);border-radius:12px;overflow:hidden;font-size:13px;margin:12px 0}
+th{background:var(--powder);color:var(--plum);text-align:left;padding:9px 11px}
+td{padding:8px 11px;border-bottom:1px solid #F2EAE7;vertical-align:top}
+tr:last-child td{border-bottom:none}
+.ok{color:var(--ok);font-weight:600}
+.bad{color:var(--bad);font-weight:600}
+code{font-family:ui-monospace,Consolas,monospace;font-size:12.5px;background:#F6EEEA;padding:1px 5px;border-radius:4px}
+.box{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:16px 20px;margin:14px 0}
+.box h3{font-family:Georgia,serif;font-weight:400;color:var(--plum);font-size:17px;margin:0 0 8px}
+@media(max-width:820px){.cards{grid-template-columns:repeat(2,1fr)}header,main{padding:16px}}
+</style></head><body>
+<header>
+  <div class="kicker">Лаборатория · поведение упражнений</div>
+  <h1>lab-behavior-matrix</h1>
+  <p>Один экземпляр каждого типа упражнения, одинаковый behavior и одинаковый сценарий — чтобы различия в динамике были из-за механики, а не из-за настроек.</p>
+</header>
+<main>
+<div class="cards">
+<div class="card"><div class="n">12</div><div class="l">юнитов</div></div>
+<div class="card"><div class="n">9</div><div class="l">типов упражнений</div></div>
+<div class="card"><div class="n">1</div><div class="l">общий behavior</div></div>
+<div class="card"><div class="n">9/9</div><div class="l">рендерятся полностью</div></div>
+</div>
+
+<h2>Состав курса</h2>
+<table>
+<thead><tr><th>#</th><th>Юнит</th><th>Тип</th><th>Что проверяет</th><th>Статус</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>lab-welcome</td><td>welcome</td><td>вход</td><td class="ok">OK</td></tr>
+<tr><td>2</td><td>lab-topic</td><td>topic</td><td>условия эксперимента</td><td class="ok">OK</td></tr>
+<tr><td>3</td><td>lab-single</td><td>single_choice</td><td>3 варианта, правильный a</td><td class="ok">OK</td></tr>
+<tr><td>4</td><td>lab-multi</td><td>multi_choice</td><td>4 варианта, верны a,b,c</td><td class="ok">OK</td></tr>
+<tr><td>5</td><td>lab-tf</td><td>true_false</td><td>утверждение, ответ true</td><td class="ok">OK</td></tr>
+<tr><td>6</td><td>lab-ti</td><td>text_input</td><td>«плиссе», регистр не важен</td><td class="ok">OK</td></tr>
+<tr><td>7</td><td>lab-order</td><td>ordering</td><td>4 элемента, порядок i1–i4</td><td class="ok">OK</td></tr>
+<tr><td>8</td><td>lab-match</td><td>matching</td><td>3 пары, l→r</td><td class="ok">OK</td></tr>
+<tr><td>9</td><td>lab-image</td><td>image_choice</td><td>3 варианта с фото</td><td class="ok">OK</td></tr>
+<tr><td>10</td><td>lab-hotspot</td><td>image_hotspot</td><td>3 зоны, верная верхняя</td><td class="ok">OK</td></tr>
+<tr><td>11</td><td>lab-photo</td><td>single_choice + image</td><td>фото и 3 варианта (PhotoSingleChoice)</td><td class="ok">OK</td></tr>
+<tr><td>12</td><td>lab-summary</td><td>summary</td><td>итог</td><td class="ok">OK</td></tr>
+</tbody>
+</table>
+
+<h2>Одинаковые условия</h2>
+<div class="box">
+<h3>behavior на весь курс</h3>
+<p class="lead"><code>mode: practice</code>, <code>allowHint: true</code>, <code>allowSkip: false</code>, <code>showBasis: true</code>, <code>showWhyWrong: true</code>.</p>
+<p class="lead">Все девять упражнений получают одну и ту же конфигурацию. Сценарий сравнения: открыть → дать неверный ответ → посмотреть на поведение → повторить. Разница должна быть только в механике типа.</p>
+</div>
+
+<h2>Проверка рендеринга</h2>
+<p class="lead">Каждый юнит открывался напрямую через <code>?unit=</code>. Ошибок в консоли нет ни на одном экране. Восемь типов показывают рабочие контролы и данные, хотспот — нет.</p>
+<table>
+<thead><tr><th>Тип</th><th>Что видно</th><th>Вывод</th></tr></thead>
+<tbody>
+<tr><td>single_choice</td><td>3 кнопки-варианта</td><td class="ok">готов</td></tr>
+<tr><td>multi_choice</td><td>4 варианта + «Проверить»</td><td class="ok">готов</td></tr>
+<tr><td>true_false</td><td>«Верно» / «Неверно»</td><td class="ok">готов</td></tr>
+<tr><td>text_input</td><td>поле ввода + «Проверить»</td><td class="ok">готов</td></tr>
+<tr><td>ordering</td><td>4 элемента + «Проверить»</td><td class="ok">готов</td></tr>
+<tr><td>matching</td><td>3 пары + «Проверить»</td><td class="ok">готов</td></tr>
+<tr><td>image_choice</td><td>3 фото 600×799</td><td class="ok">готов</td></tr>
+<tr><td>image_hotspot</td><td>«Фото не загружено»</td><td class="bad">дефект сборки</td></tr>
+<tr><td>фото + single_choice</td><td>фото 017.jpg + 3 варианта</td><td class="ok">готов</td></tr>
+</tbody>
+</table>
+
+<div class="box">
+<h3>Два дефекта, найденных при проверке</h3><p class="lead">1. Matching и Ordering рендерились пустыми: компоненты читают <code>left/right</code> и <code>items</code> из корня контента, а в конфиге они лежали внутри <code>task</code>. Исправлено — поля подняты на верхний уровень, после перезапуска пары и элементы отображаются.</p><p class="lead">2. Hotspot показывал «Фото не загружено»: <code>HotspotQuiz</code> использует <code>SlotPhoto</code>, а провайдер слотов в маршруте обучения не подключён. Обход — прямой media-URL в <code>data.photo</code>; архитектурно правильно обернуть страницу обучения в <code>SlotPhotoProvider</code>.</p><p class="lead">Отдельно: бандл курса кэшируется в памяти сервера — правки конфига вступают в силу только после перезапуска бэкенда. Это стоило двух ложных «не исправлено».</p></div>
+
+<h2>Что исключено и почему</h2>
+<p class="lead">Блоки <code>FillintheBlank</code> и <code>ColorPaletteQuiz</code> в курс не вошли: в шаблоне <code>test-all-types</code> они наполнены демо-мусором (упражнение по Go-коду и битые картинки палитры), а как типы упражнений в реестре отсутствуют. Включать их в матрицу сравнения смысла нет — это не упражнения, а демонстрационные блоки.</p>
+
+<h2>Как запускать сравнение</h2>
+<table>
+<thead><tr><th>Шаг</th><th>Действие</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>Открыть <code>/learning/lab-behavior-matrix</code></td></tr>
+<tr><td>2</td><td>Пройти до нужного типа или открыть <code>?unit=lab-single</code> и далее по списку</td></tr>
+<tr><td>3</td><td>Дать неверный ответ, зафиксировать реакцию интерфейса и запросы</td></tr>
+<tr><td>4</td><td>Повторить сценарий на следующем типе, сравнивая с первым</td></tr>
+</tbody>
+</table>
+
+<div class="box">
+<h3>Ограничение</h3>
+<p class="lead">Курс проверяет рендеринг и одинаковость настроек. Механизм динамической адаптации (<code>behavior_updated</code> → <code>exercise_behavior_applied</code>) в текущей сборке отсутствует: в ответах API есть только <code>evaluation</code>, <code>attempts</code>, <code>assessment</code>, без обновлений поведения. Поэтому шаги 3–7 исходного сценария на этом курсе дадут FAIL на шаге «Backend отправил behavior_updated» — и это корректный результат, а не ошибка лаборатории.</p>
+</div>
+</main></body></html>

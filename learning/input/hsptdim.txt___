@@ -1,0 +1,1269 @@
+001.jpg
+
+{
+  "schema_version": "1.0",
+  "image": { "width": 700, "height": 935 },
+  "hotspots": [
+    {
+      "hotspot_id": "hs_001",
+      "target": "leopard_center_insert",
+      "status": "present",
+      "confidence": "high",
+      "geometry": {
+        "type": "polygon",
+        "coordinates": [[392,162],[462,158],[470,300],[468,500],[462,702],[392,705],[386,480],[384,300]]
+      }
+    },
+    {
+      "hotspot_id": "hs_002",
+      "target": "left_pink_stripe",
+      "status": "present",
+      "confidence": "high",
+      "geometry": {
+        "type": "polygon",
+        "coordinates": [[332,168],[378,164],[386,300],[384,500],[380,700],[334,702],[328,460],[326,300]]
+      }
+    },
+    {
+      "hotspot_id": "hs_003",
+      "target": "right_pink_stripe",
+      "status": "present",
+      "confidence": "high",
+      "geometry": {
+        "type": "polygon",
+        "coordinates": [[466,158],[512,162],[520,300],[518,500],[512,700],[468,702],[464,480],[462,300]]
+      }
+    },
+    {
+      "hotspot_id": "hs_004",
+      "target": "sleeve_print",
+      "status": "present",
+      "confidence": "medium",
+      "geometry": {
+        "type": "polygon",
+        "coordinates": [[296,162],[362,148],[374,180],[368,252],[340,284],[300,258]]
+      }
+    },
+    {
+      "hotspot_id": "hs_005",
+      "target": "sleeve_hem",
+      "status": "present",
+      "confidence": "medium",
+      "geometry": {
+        "type": "polygon",
+        "coordinates": [[518,244],[590,240],[588,260],[520,264]]
+      }
+    },
+    {
+      "hotspot_id": "hs_006",
+      "target": "round_neckline",
+      "status": "present",
+      "confidence": "high",
+      "geometry": {
+        "type": "polygon",
+        "coordinates": [[345,142],[415,138],[428,152],[418,178],[378,190],[348,172]]
+      }
+    }
+  ]
+}
+
+002.jpg
+
+{
+  "schema_version": "1.0",
+  "image": { "width": 700, "height": 930 },
+  "hotspots": [
+    {
+      "hotspot_id": "hs_001",
+      "target": "pocket_entry_right",
+      "status": "present",
+      "confidence": "medium",
+      "geometry": {
+        "type": "polygon",
+        "coordinates": [[390,284],[456,278],[460,304],[394,310]]
+      }
+    },
+    {
+      "hotspot_id": "hs_002",
+      "target": "pocket_entry_left",
+      "status": "present",
+      "confidence": "medium",
+      "geometry": {
+        "type": "polygon",
+        "coordinates": [[492,274],[562,280],[558,306],[496,300]]
+      }
+    },
+    {
+      "hotspot_id": "hs_003",
+      "target": "side_seam_stitch",
+      "status": "present",
+      "confidence": "medium",
+      "geometry": {
+        "type": "polygon",
+        "coordinates": [[600,300],[626,296],[692,800],[664,806]]
+      }
+    },
+    {
+      "hotspot_id": "hs_004",
+      "target": "flare_start_knee_zone",
+      "status": "present",
+      "confidence": "medium",
+      "geometry": {
+        "type": "polygon",
+        "coordinates": [[342,558],[700,550],[700,652],[338,660]]
+      }
+    },
+    {
+      "hotspot_id": "hs_005",
+      "target": "leg_hem",
+      "status": "present",
+      "confidence": "high",
+      "geometry": {
+        "type": "polygon",
+        "coordinates": [[560,828],[700,822],[700,908],[566,914]]
+      }
+    },
+    {
+      "hotspot_id": "hs_006",
+      "target": "bag_zipper",
+      "status": "present",
+      "confidence": "medium",
+      "geometry": {
+        "type": "polygon",
+        "coordinates": [[262,528],[304,524],[308,572],[266,576]]
+      }
+    }
+  ]
+}
+
+003.jpg
+
+{
+  "schema_version": "1.0",
+  "image": { "width": 700, "height": 930 },
+  "hotspots": [
+    {
+      "hotspot_id": "hs_001",
+      "target": "notched_neckline",
+      "status": "present",
+      "confidence": "high",
+      "geometry": {
+        "type": "polygon",
+        "coordinates": [[392,288],[472,285],[482,380],[438,418],[395,368]]
+      }
+    },
+    {
+      "hotspot_id": "hs_002",
+      "target": "ribbed_knit_body",
+      "status": "present",
+      "confidence": "medium",
+      "geometry": {
+        "type": "polygon",
+        "coordinates": [[312,402],[568,382],[582,592],[546,680],[352,690],[272,560]]
+      }
+    },
+    {
+      "hotspot_id": "hs_003",
+      "target": "belt_loop",
+      "status": "present",
+      "confidence": "medium",
+      "geometry": {
+        "type": "polygon",
+        "coordinates": [[412,700],[430,698],[432,742],[414,744]]
+      }
+    },
+    {
+      "hotspot_id": "hs_004",
+      "target": "waistband_button",
+      "status": "present",
+      "confidence": "high",
+      "geometry": {
+        "type": "point",
+        "coordinates": [[470,722]]
+      }
+    },
+    {
+      "hotspot_id": "hs_005",
+      "target": "frayed_hem",
+      "status": "present",
+      "confidence": "medium",
+      "geometry": {
+        "type": "polygon",
+        "coordinates": [[290,876],[614,866],[620,924],[296,929]]
+      }
+    }
+  ]
+}
+
+004.jpg
+
+{
+  "schema_version": "1.0",
+  "image": { "width": 700, "height": 930 },
+  "hotspots": [
+    {
+      "hotspot_id": "hs_001",
+      "target": "elastic_waistband",
+      "status": "present",
+      "confidence": "high",
+      "geometry": {
+        "type": "polygon",
+        "coordinates": [[305,208],[550,200],[555,258],[310,265]]
+      }
+    },
+    {
+      "hotspot_id": "hs_002",
+      "target": "skirt_tier_1",
+      "status": "present",
+      "confidence": "medium",
+      "geometry": {
+        "type": "polygon",
+        "coordinates": [[302,258],[552,252],[565,345],[298,352]]
+      }
+    },
+    {
+      "hotspot_id": "hs_003",
+      "target": "skirt_tier_2",
+      "status": "present",
+      "confidence": "medium",
+      "geometry": {
+        "type": "polygon",
+        "coordinates": [[295,352],[568,345],[590,535],[288,542]]
+      }
+    },
+    {
+      "hotspot_id": "hs_004",
+      "target": "skirt_tier_3",
+      "status": "present",
+      "confidence": "medium",
+      "geometry": {
+        "type": "polygon",
+        "coordinates": [[285,542],[595,535],[640,725],[278,732]]
+      }
+    },
+    {
+      "hotspot_id": "hs_005",
+      "target": "skirt_tier_4",
+      "status": "present",
+      "confidence": "medium",
+      "geometry": {
+        "type": "polygon",
+        "coordinates": [[275,732],[645,725],[672,880],[420,925],[300,905]]
+      }
+    },
+    {
+      "hotspot_id": "hs_006",
+      "target": "gathered_joint_1",
+      "status": "present",
+      "confidence": "medium",
+      "geometry": {
+        "type": "polygon",
+        "coordinates": [[296,340],[566,334],[570,366],[300,370]]
+      }
+    },
+    {
+      "hotspot_id": "hs_007",
+      "target": "gathered_joint_2",
+      "status": "present",
+      "confidence": "medium",
+      "geometry": {
+        "type": "polygon",
+        "coordinates": [[286,528],[594,522],[598,556],[290,560]]
+      }
+    },
+    {
+      "hotspot_id": "hs_008",
+      "target": "gathered_joint_3",
+      "status": "present",
+      "confidence": "medium",
+      "geometry": {
+        "type": "polygon",
+        "coordinates": [[276,716],[644,710],[648,746],[280,750]]
+      }
+    },
+    {
+      "hotspot_id": "hs_009",
+      "target": "hem_edge",
+      "status": "present",
+      "confidence": "medium",
+      "geometry": {
+        "type": "polygon",
+        "coordinates": [[276,858],[672,848],[678,906],[300,924]]
+      }
+    }
+  ]
+}
+
+005.jpg
+
+{
+  "schema_version": "1.0",
+  "image": { "width": 400, "height": 520 },
+  "hotspots": [
+    {
+      "hotspot_id": "hs_001",
+      "target": "dropped_shoulder_seam",
+      "status": "present",
+      "confidence": "medium",
+      "geometry": {
+        "type": "polygon",
+        "coordinates": [[172,50],[192,50],[170,112],[154,110]]
+      }
+    },
+    {
+      "hotspot_id": "hs_002",
+      "target": "ribbed_hem",
+      "status": "present",
+      "confidence": "high",
+      "geometry": {
+        "type": "polygon",
+        "coordinates": [[152,352],[300,350],[302,385],[154,388]]
+      }
+    },
+    {
+      "hotspot_id": "hs_003",
+      "target": "left_cuff",
+      "status": "present",
+      "confidence": "medium",
+      "geometry": {
+        "type": "polygon",
+        "coordinates": [[106,448],[166,445],[168,498],[108,502]]
+      }
+    },
+    {
+      "hotspot_id": "hs_004",
+      "target": "right_cuff",
+      "status": "present",
+      "confidence": "medium",
+      "geometry": {
+        "type": "polygon",
+        "coordinates": [[242,448],[300,445],[302,502],[245,505]]
+      }
+    }
+  ]
+}
+
+006.jpg
+
+{
+  "schema_version": "1.0",
+  "image": { "width": 400, "height": 520 },
+  "hotspots": [
+    {
+      "hotspot_id": "hs_001",
+      "target": "elastic_waistband",
+      "status": "present",
+      "confidence": "high",
+      "geometry": {
+        "type": "polygon",
+        "coordinates": [[80,44],[330,38],[332,85],[82,90]]
+      }
+    },
+    {
+      "hotspot_id": "hs_002",
+      "target": "patch_pocket_left",
+      "status": "present",
+      "confidence": "high",
+      "geometry": {
+        "type": "polygon",
+        "coordinates": [[110,80],[190,76],[192,158],[112,162]]
+      }
+    },
+    {
+      "hotspot_id": "hs_003",
+      "target": "patch_pocket_right",
+      "status": "present",
+      "confidence": "high",
+      "geometry": {
+        "type": "polygon",
+        "coordinates": [[200,70],[290,66],[292,148],[202,152]]
+      }
+    },
+    {
+      "hotspot_id": "hs_004",
+      "target": "ankle_zone",
+      "status": "present",
+      "confidence": "medium",
+      "geometry": {
+        "type": "polygon",
+        "coordinates": [[102,388],[294,378],[298,442],[106,450]]
+      }
+    },
+    {
+      "hotspot_id": "hs_005",
+      "target": "frayed_hem",
+      "status": "present",
+      "confidence": "medium",
+      "geometry": {
+        "type": "polygon",
+        "coordinates": [[98,444],[300,436],[304,484],[102,490]]
+      }
+    }
+  ]
+}
+
+007.jpg
+
+{
+  "schema_version": "1.0",
+  "image": { "width": 700, "height": 930 },
+  "hotspots": [
+    {
+      "hotspot_id": "hs_001",
+      "target": "raglan_seam_left",
+      "status": "present",
+      "confidence": "medium",
+      "geometry": {
+        "type": "polygon",
+        "coordinates": [[398,294],[418,288],[354,432],[334,426]]
+      }
+    },
+    {
+      "hotspot_id": "hs_002",
+      "target": "raglan_seam_right",
+      "status": "present",
+      "confidence": "medium",
+      "geometry": {
+        "type": "polygon",
+        "coordinates": [[556,290],[576,296],[620,430],[600,436]]
+      }
+    },
+    {
+      "hotspot_id": "hs_003",
+      "target": "boat_neckline",
+      "status": "present",
+      "confidence": "high",
+      "geometry": {
+        "type": "polygon",
+        "coordinates": [[425,278],[578,272],[580,298],[428,305]]
+      }
+    },
+    {
+      "hotspot_id": "hs_004",
+      "target": "waffle_knit_body",
+      "status": "present",
+      "confidence": "medium",
+      "geometry": {
+        "type": "polygon",
+        "coordinates": [[362,332],[566,322],[648,520],[606,678],[406,700],[318,522]]
+      }
+    }
+  ]
+}
+
+008.jpg
+
+{
+  "schema_version": "1.0",
+  "image": { "width": 700, "height": 930 },
+  "hotspots": [
+    {
+      "hotspot_id": "hs_001",
+      "target": "scalloped_v_neckline",
+      "status": "present",
+      "confidence": "high",
+      "geometry": {
+        "type": "polygon",
+        "coordinates": [[358,458],[532,452],[538,528],[452,578],[362,528]]
+      }
+    },
+    {
+      "hotspot_id": "hs_002",
+      "target": "scalloped_sleeve_edge",
+      "status": "present",
+      "confidence": "medium",
+      "geometry": {
+        "type": "polygon",
+        "coordinates": [[228,686],[308,712],[304,736],[224,710]]
+      }
+    },
+    {
+      "hotspot_id": "hs_003",
+      "target": "dense_hem_band",
+      "status": "present",
+      "confidence": "high",
+      "geometry": {
+        "type": "polygon",
+        "coordinates": [[330,842],[602,835],[608,892],[335,898]]
+      }
+    },
+    {
+      "hotspot_id": "hs_004",
+      "target": "openwork_knit_body",
+      "status": "present",
+      "confidence": "medium",
+      "geometry": {
+        "type": "polygon",
+        "coordinates": [[336,556],[586,540],[616,718],[566,848],[336,844],[276,654]]
+      }
+    }
+  ]
+}
+
+009.jpg
+
+{
+  "schema_version": "1.0",
+  "image": { "width": 700, "height": 930 },
+  "hotspots": [
+    {
+      "hotspot_id": "hs_001",
+      "target": "high_waistband",
+      "status": "present",
+      "confidence": "high",
+      "geometry": {
+        "type": "polygon",
+        "coordinates": [[342,238],[605,235],[608,288],[345,292]]
+      }
+    },
+    {
+      "hotspot_id": "hs_002",
+      "target": "jeans_button",
+      "status": "present",
+      "confidence": "high",
+      "geometry": {
+        "type": "point",
+        "coordinates": [[476,252]]
+      }
+    },
+    {
+      "hotspot_id": "hs_003",
+      "target": "pocket_entry_right",
+      "status": "present",
+      "confidence": "medium",
+      "geometry": {
+        "type": "polygon",
+        "coordinates": [[354,286],[430,280],[434,304],[358,310]]
+      }
+    },
+    {
+      "hotspot_id": "hs_004",
+      "target": "pocket_entry_left",
+      "status": "present",
+      "confidence": "medium",
+      "geometry": {
+        "type": "polygon",
+        "coordinates": [[498,274],[570,278],[566,302],[502,298]]
+      }
+    },
+    {
+      "hotspot_id": "hs_005",
+      "target": "leg_hem",
+      "status": "present",
+      "confidence": "high",
+      "geometry": {
+        "type": "polygon",
+        "coordinates": [[562,798],[655,792],[659,840],[566,846]]
+      }
+    }
+  ]
+}
+
+010.jpg
+
+{
+  "schema_version": "1.0",
+  "image": { "width": 400, "height": 520 },
+  "hotspots": [
+    {
+      "hotspot_id": "hs_001",
+      "target": "black_waistband",
+      "status": "present",
+      "confidence": "high",
+      "geometry": {
+        "type": "polygon",
+        "coordinates": [[90,162],[332,155],[335,205],[93,210]]
+      }
+    },
+    {
+      "hotspot_id": "hs_002",
+      "target": "gray_ribbed_waistband",
+      "status": "present",
+      "confidence": "high",
+      "geometry": {
+        "type": "polygon",
+        "coordinates": [[115,292],[335,286],[338,345],[118,350]]
+      }
+    },
+    {
+      "hotspot_id": "hs_003",
+      "target": "gather_folds_zone",
+      "status": "present",
+      "confidence": "medium",
+      "geometry": {
+        "type": "polygon",
+        "coordinates": [[118,346],[336,340],[340,380],[122,386]]
+      }
+    },
+    {
+      "hotspot_id": "hs_004",
+      "target": "rolled_cuffs",
+      "status": "present",
+      "confidence": "high",
+      "geometry": {
+        "type": "polygon",
+        "coordinates": [[115,442],[388,445],[392,496],[118,500]]
+      }
+    }
+  ]
+}
+
+011.jpg
+
+{
+  "schema_version": "1.0",
+  "image": { "width": 400, "height": 520 },
+  "hotspots": [
+    {
+      "hotspot_id": "hs_001",
+      "target": "graphic_text",
+      "status": "present",
+      "confidence": "medium",
+      "geometry": {
+        "type": "polygon",
+        "coordinates": [[144,110],[200,106],[202,128],[146,130]]
+      }
+    },
+    {
+      "hotspot_id": "hs_002",
+      "target": "neckline_binding",
+      "status": "present",
+      "confidence": "medium",
+      "geometry": {
+        "type": "polygon",
+        "coordinates": [[128,112],[216,108],[218,126],[130,130]]
+      }
+    },
+    {
+      "hotspot_id": "hs_003",
+      "target": "armhole_binding",
+      "status": "present",
+      "confidence": "medium",
+      "geometry": {
+        "type": "polygon",
+        "coordinates": [[122,118],[138,116],[148,186],[132,188]]
+      }
+    },
+    {
+      "hotspot_id": "hs_004",
+      "target": "skirt_waistband",
+      "status": "present",
+      "confidence": "medium",
+      "geometry": {
+        "type": "polygon",
+        "coordinates": [[124,228],[240,222],[242,248],[126,252]]
+      }
+    },
+    {
+      "hotspot_id": "hs_005",
+      "target": "skirt_upper_layer",
+      "status": "present",
+      "confidence": "medium",
+      "geometry": {
+        "type": "polygon",
+        "coordinates": [[128,232],[238,226],[246,286],[132,290]]
+      }
+    },
+    {
+      "hotspot_id": "hs_006",
+      "target": "skirt_lower_layer",
+      "status": "present",
+      "confidence": "medium",
+      "geometry": {
+        "type": "polygon",
+        "coordinates": [[124,294],[246,288],[248,330],[126,334]]
+      }
+    },
+    {
+      "hotspot_id": "hs_007",
+      "target": "frayed_fringe_hem",
+      "status": "present",
+      "confidence": "medium",
+      "geometry": {
+        "type": "polygon",
+        "coordinates": [[120,330],[250,324],[252,350],[122,354]]
+      }
+    }
+  ]
+}
+
+012.jpg
+
+{
+  "schema_version": "1.0",
+  "image": { "width": 700, "height": 930 },
+  "hotspots": [
+    {
+      "hotspot_id": "hs_001",
+      "target": "pocket_decorative_stitch",
+      "status": "present",
+      "confidence": "medium",
+      "geometry": {
+        "type": "polygon",
+        "coordinates": [[332,196],[422,190],[424,214],[334,220]]
+      }
+    },
+    {
+      "hotspot_id": "hs_002",
+      "target": "side_seam_contrast_stitch",
+      "status": "present",
+      "confidence": "medium",
+      "geometry": {
+        "type": "polygon",
+        "coordinates": [[304,262],[322,260],[344,690],[326,692]]
+      }
+    },
+    {
+      "hotspot_id": "hs_003",
+      "target": "right_cuffed_hem",
+      "status": "present",
+      "confidence": "high",
+      "geometry": {
+        "type": "polygon",
+        "coordinates": [[312,715],[435,708],[440,788],[318,792]]
+      }
+    },
+    {
+      "hotspot_id": "hs_004",
+      "target": "left_cuffed_hem",
+      "status": "present",
+      "confidence": "high",
+      "geometry": {
+        "type": "polygon",
+        "coordinates": [[468,695],[585,690],[588,775],[472,780]]
+      }
+    }
+  ]
+}
+
+013.jpg
+
+{
+  "schema_version": "1.0",
+  "image": { "width": 400, "height": 520 },
+  "hotspots": [
+    {
+      "hotspot_id": "hs_001",
+      "target": "shirred_waistband",
+      "status": "present",
+      "confidence": "high",
+      "geometry": {
+        "type": "polygon",
+        "coordinates": [[60,128],[270,122],[272,202],[62,208]]
+      }
+    },
+    {
+      "hotspot_id": "hs_002",
+      "target": "ruffle_tier_1",
+      "status": "present",
+      "confidence": "medium",
+      "geometry": {
+        "type": "polygon",
+        "coordinates": [[56,205],[310,198],[322,298],[58,304]]
+      }
+    },
+    {
+      "hotspot_id": "hs_003",
+      "target": "ruffle_tier_2",
+      "status": "present",
+      "confidence": "medium",
+      "geometry": {
+        "type": "polygon",
+        "coordinates": [[58,304],[322,296],[295,428],[152,442],[60,382]]
+      }
+    },
+    {
+      "hotspot_id": "hs_004",
+      "target": "tier_joint_seam",
+      "status": "present",
+      "confidence": "medium",
+      "geometry": {
+        "type": "polygon",
+        "coordinates": [[57,298],[324,290],[327,312],[60,318]]
+      }
+    }
+  ]
+}
+
+014.jpg
+
+{
+  "schema_version": "1.0",
+  "image": { "width": 700, "height": 930 },
+  "hotspots": [
+    {
+      "hotspot_id": "hs_001",
+      "target": "jeans_button",
+      "status": "present",
+      "confidence": "high",
+      "geometry": {
+        "type": "point",
+        "coordinates": [[492,194]]
+      }
+    },
+    {
+      "hotspot_id": "hs_002",
+      "target": "high_waistband",
+      "status": "present",
+      "confidence": "high",
+      "geometry": {
+        "type": "polygon",
+        "coordinates": [[328,184],[585,180],[588,238],[332,242]]
+      }
+    },
+    {
+      "hotspot_id": "hs_003",
+      "target": "ankle_zone_right",
+      "status": "present",
+      "confidence": "medium",
+      "geometry": {
+        "type": "polygon",
+        "coordinates": [[332,772],[402,766],[406,828],[336,834]]
+      }
+    },
+    {
+      "hotspot_id": "hs_004",
+      "target": "ankle_zone_left",
+      "status": "present",
+      "confidence": "medium",
+      "geometry": {
+        "type": "polygon",
+        "coordinates": [[562,776],[632,770],[636,832],[566,838]]
+      }
+    }
+  ]
+}
+
+015.jpg
+
+{
+  "schema_version": "1.0",
+  "image": { "width": 700, "height": 930 },
+  "hotspots": [
+    {
+      "hotspot_id": "hs_001",
+      "target": "high_waistband",
+      "status": "present",
+      "confidence": "high",
+      "geometry": {
+        "type": "polygon",
+        "coordinates": [[315,202],[570,198],[572,252],[318,256]]
+      }
+    },
+    {
+      "hotspot_id": "hs_002",
+      "target": "right_waist_pleats",
+      "status": "present",
+      "confidence": "medium",
+      "geometry": {
+        "type": "polygon",
+        "coordinates": [[348,212],[416,208],[422,322],[354,326]]
+      }
+    },
+    {
+      "hotspot_id": "hs_003",
+      "target": "left_waist_pleats",
+      "status": "present",
+      "confidence": "medium",
+      "geometry": {
+        "type": "polygon",
+        "coordinates": [[458,206],[528,210],[520,322],[452,318]]
+      }
+    },
+    {
+      "hotspot_id": "hs_004",
+      "target": "right_leg_crease",
+      "status": "present",
+      "confidence": "medium",
+      "geometry": {
+        "type": "polygon",
+        "coordinates": [[388,332],[412,330],[400,822],[378,824]]
+      }
+    },
+    {
+      "hotspot_id": "hs_005",
+      "target": "left_leg_crease",
+      "status": "present",
+      "confidence": "medium",
+      "geometry": {
+        "type": "polygon",
+        "coordinates": [[484,328],[508,330],[522,832],[498,834]]
+      }
+    },
+    {
+      "hotspot_id": "hs_006",
+      "target": "right_leg_hem",
+      "status": "present",
+      "confidence": "medium",
+      "geometry": {
+        "type": "polygon",
+        "coordinates": [[372,818],[472,812],[476,862],[378,866]]
+      }
+    },
+    {
+      "hotspot_id": "hs_007",
+      "target": "left_leg_hem",
+      "status": "present",
+      "confidence": "medium",
+      "geometry": {
+        "type": "polygon",
+        "coordinates": [[540,828],[630,822],[634,870],[546,874]]
+      }
+    }
+  ]
+}
+
+016.jpg
+
+{
+  "schema_version": "1.0",
+  "image": { "width": 400, "height": 520 },
+  "hotspots": [
+    {
+      "hotspot_id": "hs_001",
+      "target": "openwork_lace_body",
+      "status": "present",
+      "confidence": "medium",
+      "geometry": {
+        "type": "polygon",
+        "coordinates": [[164,150],[368,142],[394,286],[372,388],[238,396],[160,318]]
+      }
+    },
+    {
+      "hotspot_id": "hs_002",
+      "target": "dense_lace_hem_band",
+      "status": "present",
+      "confidence": "medium",
+      "geometry": {
+        "type": "polygon",
+        "coordinates": [[230,365],[370,358],[374,410],[235,414]]
+      }
+    },
+    {
+      "hotspot_id": "hs_003",
+      "target": "scalloped_sleeve_edge",
+      "status": "present",
+      "confidence": "medium",
+      "geometry": {
+        "type": "polygon",
+        "coordinates": [[200,270],[232,256],[240,288],[208,302]]
+      }
+    },
+    {
+      "hotspot_id": "hs_004",
+      "target": "shorts_patch_pocket",
+      "status": "present",
+      "confidence": "medium",
+      "geometry": {
+        "type": "polygon",
+        "coordinates": [[280,426],[354,418],[360,472],[286,478]]
+      }
+    },
+    {
+      "hotspot_id": "hs_005",
+      "target": "shorts_raw_hem",
+      "status": "present",
+      "confidence": "medium",
+      "geometry": {
+        "type": "polygon",
+        "coordinates": [[162,466],[396,458],[400,500],[166,506]]
+      }
+    }
+  ]
+}
+
+017.jpg
+
+{
+  "schema_version": "1.0",
+  "image": { "width": 700, "height": 930 },
+  "hotspots": [
+    {
+      "hotspot_id": "hs_001",
+      "target": "smocked_waistband",
+      "status": "present",
+      "confidence": "medium",
+      "geometry": {
+        "type": "polygon",
+        "coordinates": [[360,400],[546,394],[548,446],[362,452]]
+      }
+    },
+    {
+      "hotspot_id": "hs_002",
+      "target": "round_neckline",
+      "status": "present",
+      "confidence": "high",
+      "geometry": {
+        "type": "polygon",
+        "coordinates": [[440,216],[520,212],[522,244],[442,248]]
+      }
+    },
+    {
+      "hotspot_id": "hs_003",
+      "target": "right_sleeve",
+      "status": "present",
+      "confidence": "medium",
+      "geometry": {
+        "type": "polygon",
+        "coordinates": [[336,220],[395,210],[405,298],[370,330],[338,300]]
+      }
+    },
+    {
+      "hotspot_id": "hs_004",
+      "target": "left_sleeve",
+      "status": "present",
+      "confidence": "medium",
+      "geometry": {
+        "type": "polygon",
+        "coordinates": [[505,214],[556,224],[560,308],[516,324],[500,268]]
+      }
+    },
+    {
+      "hotspot_id": "hs_005",
+      "target": "floral_border_print",
+      "status": "present",
+      "confidence": "medium",
+      "geometry": {
+        "type": "polygon",
+        "coordinates": [[350,596],[554,590],[558,672],[354,678]]
+      }
+    }
+  ]
+}
+
+018.jpg
+
+{
+  "schema_version": "1.0",
+  "image": { "width": 700, "height": 930 },
+  "hotspots": [
+    {
+      "hotspot_id": "hs_001",
+      "target": "black_wide_waistband",
+      "status": "present",
+      "confidence": "high",
+      "geometry": {
+        "type": "polygon",
+        "coordinates": [[248,142],[466,136],[468,212],[250,218]]
+      }
+    },
+    {
+      "hotspot_id": "hs_002",
+      "target": "white_wide_waistband",
+      "status": "present",
+      "confidence": "high",
+      "geometry": {
+        "type": "polygon",
+        "coordinates": [[464,262],[662,255],[664,335],[466,342]]
+      }
+    },
+    {
+      "hotspot_id": "hs_003",
+      "target": "ribbed_texture",
+      "status": "present",
+      "confidence": "medium",
+      "geometry": {
+        "type": "polygon",
+        "coordinates": [[272,248],[438,236],[450,428],[288,440]]
+      }
+    },
+    {
+      "hotspot_id": "hs_004",
+      "target": "inseam_black",
+      "status": "present",
+      "confidence": "medium",
+      "geometry": {
+        "type": "polygon",
+        "coordinates": [[366,430],[390,426],[382,834],[358,838]]
+      }
+    },
+    {
+      "hotspot_id": "hs_005",
+      "target": "inseam_white",
+      "status": "present",
+      "confidence": "medium",
+      "geometry": {
+        "type": "polygon",
+        "coordinates": [[544,442],[564,438],[586,920],[566,924]]
+      }
+    },
+    {
+      "hotspot_id": "hs_006",
+      "target": "legging_hem_black",
+      "status": "present",
+      "confidence": "medium",
+      "geometry": {
+        "type": "polygon",
+        "coordinates": [[298,808],[458,802],[460,840],[302,844]]
+      }
+    },
+    {
+      "hotspot_id": "hs_007",
+      "target": "legging_hem_white",
+      "status": "present",
+      "confidence": "medium",
+      "geometry": {
+        "type": "polygon",
+        "coordinates": [[496,898],[642,892],[644,929],[500,929]]
+      }
+    }
+  ]
+}
+
+019.jpg
+
+{
+  "schema_version": "1.0",
+  "image": { "width": 700, "height": 930 },
+  "hotspots": [
+    {
+      "hotspot_id": "hs_001",
+      "target": "high_waistband",
+      "status": "present",
+      "confidence": "high",
+      "geometry": {
+        "type": "polygon",
+        "coordinates": [[336,120],[592,115],[594,172],[338,176]]
+      }
+    },
+    {
+      "hotspot_id": "hs_002",
+      "target": "through_hole_knee_right",
+      "status": "present",
+      "confidence": "high",
+      "geometry": {
+        "type": "polygon",
+        "coordinates": [[368,500],[450,492],[455,572],[372,578]]
+      }
+    },
+    {
+      "hotspot_id": "hs_003",
+      "target": "through_hole_knee_left",
+      "status": "present",
+      "confidence": "high",
+      "geometry": {
+        "type": "polygon",
+        "coordinates": [[484,490],[565,484],[570,548],[488,554]]
+      }
+    },
+    {
+      "hotspot_id": "hs_004",
+      "target": "surface_distress_thigh_right",
+      "status": "present",
+      "confidence": "medium",
+      "geometry": {
+        "type": "polygon",
+        "coordinates": [[344,382],[390,376],[394,428],[348,432]]
+      }
+    },
+    {
+      "hotspot_id": "hs_005",
+      "target": "surface_distress_thigh_left_1",
+      "status": "present",
+      "confidence": "medium",
+      "geometry": {
+        "type": "polygon",
+        "coordinates": [[528,326],[580,320],[584,378],[532,382]]
+      }
+    },
+    {
+      "hotspot_id": "hs_006",
+      "target": "surface_distress_thigh_left_2",
+      "status": "present",
+      "confidence": "medium",
+      "geometry": {
+        "type": "polygon",
+        "coordinates": [[536,416],[582,410],[586,462],[540,466]]
+      }
+    },
+    {
+      "hotspot_id": "hs_007",
+      "target": "hip_whiskers_left",
+      "status": "present",
+      "confidence": "low",
+      "geometry": {
+        "type": "polygon",
+        "coordinates": [[352,296],[424,292],[428,344],[356,348]]
+      }
+    },
+    {
+      "hotspot_id": "hs_008",
+      "target": "hip_whiskers_right",
+      "status": "present",
+      "confidence": "low",
+      "geometry": {
+        "type": "polygon",
+        "coordinates": [[496,288],[574,292],[570,344],[494,340]]
+      }
+    },
+    {
+      "hotspot_id": "hs_009",
+      "target": "knee_zone",
+      "status": "present",
+      "confidence": "medium",
+      "geometry": {
+        "type": "polygon",
+        "coordinates": [[334,466],[606,458],[610,566],[338,574]]
+      }
+    },
+    {
+      "hotspot_id": "hs_010",
+      "target": "flare_hem_right",
+      "status": "present",
+      "confidence": "medium",
+      "geometry": {
+        "type": "polygon",
+        "coordinates": [[324,700],[436,692],[440,845],[330,850]]
+      }
+    },
+    {
+      "hotspot_id": "hs_011",
+      "target": "flare_hem_left",
+      "status": "present",
+      "confidence": "medium",
+      "geometry": {
+        "type": "polygon",
+        "coordinates": [[488,680],[620,672],[624,838],[492,844]]
+      }
+    }
+  ]
+}
+
+020.jpg
+
+{
+  "schema_version": "1.0",
+  "image": { "width": 700, "height": 930 },
+  "hotspots": [
+    {
+      "hotspot_id": "hs_001",
+      "target": "bend_wrinkle_zone",
+      "status": "present",
+      "confidence": "medium",
+      "geometry": {
+        "type": "polygon",
+        "coordinates": [[250,395],[425,385],[432,505],[258,515]]
+      }
+    },
+    {
+      "hotspot_id": "hs_002",
+      "target": "standing_knee_zone",
+      "status": "present",
+      "confidence": "medium",
+      "geometry": {
+        "type": "polygon",
+        "coordinates": [[430,420],[580,410],[586,512],[436,520]]
+      }
+    },
+    {
+      "hotspot_id": "hs_003",
+      "target": "lifted_leg_flare_hem",
+      "status": "present",
+      "confidence": "medium",
+      "geometry": {
+        "type": "polygon",
+        "coordinates": [[122,505],[338,496],[342,672],[128,680]]
+      }
+    }
+  ]
+}

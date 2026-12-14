@@ -1,0 +1,39 @@
+{
+  "mode": "all",
+  "channels": ["windows", "inapp", "telegram"],
+  "rules": [
+    {
+      "id": "learning-assignment-created",
+      "enabled": true,
+      "event_types": ["learning_assignment_created"],
+      "type": "info",
+      "title": "Новое назначение",
+      "body": "Вам назначено обучение: {{.title}}"
+    },
+    {
+      "id": "dialogue-requested",
+      "enabled": true,
+      "event_types": ["dialogue_requested"],
+      "type": "info",
+      "title": "Запрос на диалог",
+      "body": "{{.initiator_type}} запросил диалог. {{.reason}}"
+    },
+    {
+      "id": "learning-reframe-support",
+      "enabled": true,
+      "event_types": ["mentoring_generated"],
+      "type": "info",
+      "conditions": [{"field": "kind", "operator": "eq", "value": "reframe"}],
+      "title": "SisFlow — сменим подход",
+      "body": "{{.message}}"
+    },
+    {
+      "id": "learning-course-completed",
+      "enabled": true,
+      "event_types": ["course_completed"],
+      "type": "info",
+      "title": "SisFlow — курс завершён",
+      "body": "Поздравляю! Учебный курс {{.courseId}} завершён."
+    }
+  ]
+}

@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Три реализации курса: сравнение</title>
+<style>
+:root{--cream:#FBF8F5;--surface:#FFF;--powder:#F3E3E0;--rose:#B77A86;--plum:#5C3B46;--text:#2E292B;--muted:#7A7175;--border:#EADFDC;}
+*{box-sizing:border-box;}
+body{margin:0;background:var(--cream);color:var(--text);font:16px/1.6 "Manrope","Segoe UI",system-ui,sans-serif;}
+header{background:var(--surface);border-bottom:1px solid var(--border);padding:30px 40px;}
+.kicker{color:var(--rose);font-size:12px;letter-spacing:1.6px;text-transform:uppercase;font-weight:700;}
+h1{font-family:Georgia,serif;font-weight:400;color:var(--plum);font-size:32px;margin:8px 0 8px;}
+header p{margin:0;color:var(--muted);font-size:14.5px;max-width:920px;}
+main{max-width:1150px;margin:0 auto;padding:30px 40px 80px;}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:6px 0 26px;}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:18px 20px;}
+.card .n{font-family:Georgia,serif;font-size:26px;color:var(--rose);line-height:1.1;}
+.card .l{color:var(--muted);font-size:13px;margin-top:4px;}
+h2{font-family:Georgia,serif;font-weight:400;color:var(--plum);font-size:24px;margin:38px 0 10px;}
+p.lead{margin:0 0 14px;color:#4A3F43;}
+.table-wrap{overflow-x:auto;background:var(--surface);border:1px solid var(--border);border-radius:14px;margin:14px 0 8px;}
+table{border-collapse:collapse;width:100%;min-width:900px;font-size:13.5px;}
+th{background:var(--powder);color:var(--plum);text-align:left;padding:11px 13px;font-weight:700;border-bottom:1px solid var(--border);vertical-align:top;}
+td{padding:11px 13px;border-bottom:1px solid #F2EAE7;vertical-align:top;}
+tr:last-child td{border-bottom:none;}
+tr:nth-child(even) td{background:#FDFAF8;}
+td:first-child{font-weight:600;color:var(--plum);white-space:nowrap;}
+code{font-family:ui-monospace,Consolas,monospace;font-size:12px;background:#F6EEEA;padding:1px 5px;border-radius:4px;}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:14px 0 4px;}
+.box{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:18px 20px;}
+.box h3{font-family:Georgia,serif;font-weight:400;color:var(--plum);font-size:18px;margin:0 0 8px;}
+.box ul{margin:6px 0 0 18px;padding:0;}
+.box li{margin:5px 0;font-size:14px;}
+.bad li::marker{color:#B77A86;}
+.note{background:var(--surface);border:1px solid var(--border);border-left:4px solid var(--rose);border-radius:14px;padding:16px 20px;margin:26px 0 0;font-size:14px;color:#4A3F43;}
+@media (max-width:820px){header,main{padding:18px;} .cards,.split{grid-template-columns:1fr;} h1{font-size:26px;}}
+</style>
+</head>
+<body>
+<header>
+  <div class="kicker">Сравнение реализаций</div>
+  <h1>Одна идея — три движка</h1>
+  <p>KOD_KURSA_v3, sisflow-learning-module-v2 и статический раннер style-lab решают одну задачу разными способами: офлайн-учебник, сервис с метриками и лёгкий проигрыватель уроков.</p>
+</header>
+<main>
+
+<div class="cards">
+  <div class="card"><div class="n">25</div><div class="l">уроков в KOD_KURSA_v3, 210 карточек, 644 вопроса</div></div>
+  <div class="card"><div class="n">14</div><div class="l">конфигов курсов в SisFlow, 606 упражнений</div></div>
+  <div class="card"><div class="n">8 / 5 / 7</div><div class="l">типов заданий: SisFlow / KOD / style-lab</div></div>
+</div>
+
+<h2>Ключевые различия</h2>
+<div class="table-wrap">
+<table>
+<thead><tr><th>Признак</th><th>KOD_KURSA_v3</th><th>sisflow v2</th><th>style-lab</th></tr></thead>
+<tbody>
+<tr><td>Доставка</td><td>один <code>kurs.html</code> + <code>data/*.js</code>, работает с диска (file://)</td><td>Go-сервер, REST, встраивается в платформу</td><td>статические файлы, открываются двойным кликом</td></tr>
+<tr><td>Единица контента</td><td>LDK-пакет: <code>packages/&lt;topic&gt;/lesson.json</code></td><td>конфиг курса: <code>course.units[]</code></td><td>урок: <code>lessons/*.json</code> с массивом упражнений</td></tr>
+<tr><td>Навигация</td><td>дерево курсов → секции → уроки; внутри урока вкладки study / quiz / exam</td><td>граф юнитов с ветвлением <code>onCorrect</code> / <code>onWrong</code></td><td>линейный список упражнений</td></tr>
+<tr><td>Типы заданий</td><td>5 фото-форматов: single, true/false, fill blank, describe по ключевым словам, match</td><td>8: плюс multi_choice, ordering, text_input, hotspot по координатам</td><td>7: распознавание, сравнение, соотнесение, сортировка, описание, верно/неверно, телесная практика</td></tr>
+<tr><td>Оценка</td><td>экзамен из пула, порог 80%, сдать дважды; ДЗ от 300 знаков</td><td>оценка ответа + события, итог собирает Assessment</td><td>баллы за первую попытку, разбор ошибок</td></tr>
+<tr><td>Прогресс</td><td>localStorage, экспорт журнала в JSON/CSV</td><td>PostgreSQL или SQLite, сессии хоста</td><td>в памяти страницы, без сохранения</td></tr>
+<tr><td>Обратная связь</td><td>правильные ответы скрыты умышленно, объяснение после</td><td>feedback + basis, настраивается поведением курса</td><td>объяснение сразу после ответа</td></tr>
+<tr><td>Расширение</td><td><code>data/engines/*.js</code> + запись в kernel_rules</td><td>движок в Go, новый тип — правка кода</td><td><code>engines/*.js</code> + имя в <code>data-engines</code></td></tr>
+<tr><td>Авторинг</td><td>LDK JSON → <code>validate_package.py</code> → <code>compile_packages.py</code></td><td>план → <code>cmd/build-course</code> → конфиг</td><td>руками, без валидатора</td></tr>
+<tr><td>Наблюдаемость</td><td>локальный отчёт, шифрованное ДЗ через RSA-2048</td><td><code>/metrics</code> и <code>/events</code>, сырые события</td><td>нет</td></tr>
+</tbody>
+</table>
+</div>
+
+<h2>Что в KOD_KURSA_v3 сделано сильно</h2>
+<div class="split">
+<div class="box">
+<h3>Педагогика</h3>
+<ul>
+<li>Полный цикл: карточки → квиз → экзамен из пула → ДЗ → гейт на следующий урок.</li>
+<li>Порог 80% и две сдачи — не «прошёл и забыл».</li>
+<li>Правильные ответы скрыты: ученик не подгоняет, а думает.</li>
+<li>Входной диагностический тест на 77 вопросов.</li>
+<li>ДЗ шифруется публичным ключом: наставница — единственная, кто прочитает.</li>
+</ul>
+</div>
+<div class="box">
+<h3>Инженерия</h3>
+<ul>
+<li>Ядро, правила и движки отделены от контента: наставник правит JSON, не код.</li>
+<li><code>validate_package.py</code> проверяет схему, пороги и наличие фото.</li>
+<li><code>compile_packages.py</code> собирает <code>urokNN.js</code> и индекс пакетов.</li>
+<li>Ноль зависимостей и сервера: работает без интернета.</li>
+</ul>
+</div>
+</div>
+
+<h2>Где расходится с реальностью</h2>
+<div class="table-wrap">
+<table>
+<thead><tr><th>Что заявлено</th><th>Что в папке</th><th>Последствие</th></tr></thead>
+<tbody>
+<tr><td>Фото лежат в <code>packages/&lt;topic&gt;/images/</code></td><td>Все 211 фото — в корневой <code>images/</code>, у пакетов папок нет</td><td>Валидатор даёт предупреждение «photo missing» на каждом уроке; <code>--all</code> завершается с кодом 1 при «25 ok, 0 fail»</td></tr>
+<tr><td>Уроки собираются в <code>data/urokNN.js</code></td><td>Там же продублированы тексты; <code>adaptive.js</code> отдельно хранит ДЗ и гейты</td><td>Три источника правды: пакет, скомпилированный урок, adaptive-конфиг</td></tr>
+<tr><td>Пример нового урока — <code>topic_3_6_urok26</code></td><td>Последний пакет — <code>topic_3_5_urok25</code></td><td>Курс не завершён: не хватает как минимум одного урока</td></tr>
+</tbody>
+</table>
+</div>
+
+<div class="note">
+<b>Вывод.</b> KOD_KURSA_v3 — самый педагогически плотный из трёх: он единственный доводит ученика до экзамена с гейтом и письменной рефлексии. SisFlow сильнее как платформа: метрики, события, встраивание, база. style-lab — самый лёгкий способ добавить новый тип упражнения.
+<br><br>
+<b>Что стоит перенести в SisFlow:</b> экзаменационный пул с порогом и повторной сдачей, скрытие правильных ответов до ответа, формат <code>photo_describe</code> с весами ключевых слов, и идею гейта по ДЗ. Обратно в KOD стоит взять валидацию путей к фото и единый источник контента, чтобы не держать три копии.
+</div>
+
+</main>
+</body>
+</html>

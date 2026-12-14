@@ -1,0 +1,520 @@
+{
+  "course": {
+    "id": "test-all-types",
+    "version": "1.0",
+    "title": "Тестовый курс — все типы",
+    "description": "Для отладки. 14 экранов: 8 интерактивных + 3 rich-компонента + welcome/topic/summary.",
+    "entry": "t-welcome",
+    "units": [
+      { "id": "t-welcome",  "type": "welcome",  "screen": "t-scr-welcome",  "content": "t-c-welcome",  "next": "t-topic" },
+      { "id": "t-topic",    "type": "topic",    "screen": "t-scr-topic",    "content": "t-c-topic",    "next": "t-single" },
+
+      { "id": "t-single",   "type": "exercise", "screen": "t-scr-single",   "content": "t-c-single",   "exercise": "t-ex-single",   "next": "t-multi",   "onCorrect": "t-multi",   "onWrong": "t-topic" },
+      { "id": "t-multi",    "type": "exercise", "screen": "t-scr-multi",    "content": "t-c-multi",    "exercise": "t-ex-multi",    "next": "t-tf",      "onCorrect": "t-tf",      "onWrong": "t-single" },
+      { "id": "t-tf",       "type": "exercise", "screen": "t-scr-tf",       "content": "t-c-tf",       "exercise": "t-ex-tf",       "next": "t-ti",      "onCorrect": "t-ti",      "onWrong": "t-multi" },
+      { "id": "t-ti",       "type": "exercise", "screen": "t-scr-ti",       "content": "t-c-ti",       "exercise": "t-ex-ti",       "next": "t-order",   "onCorrect": "t-order",   "onWrong": "t-tf" },
+      { "id": "t-order",    "type": "exercise", "screen": "t-scr-ordering", "content": "t-c-ordering", "exercise": "t-ex-ordering", "next": "t-match",   "onCorrect": "t-match",   "onWrong": "t-ti" },
+      { "id": "t-match",    "type": "exercise", "screen": "t-scr-matching", "content": "t-c-matching", "exercise": "t-ex-matching", "next": "t-image",   "onCorrect": "t-image",   "onWrong": "t-order" },
+      { "id": "t-image",    "type": "exercise", "screen": "t-scr-image",    "content": "t-c-image",    "exercise": "t-ex-image",    "next": "t-hotspot", "onCorrect": "t-hotspot", "onWrong": "t-match" },
+      { "id": "t-hotspot",  "type": "exercise", "screen": "t-scr-hotspot",  "content": "t-c-hotspot",  "exercise": "t-ex-hotspot",  "next": "t-timeline","onCorrect": "t-timeline","onWrong": "t-image" },
+
+      { "id": "t-timeline", "type": "topic",    "screen": "t-scr-timeline", "content": "t-c-timeline", "next": "t-palette" },
+      { "id": "t-palette",  "type": "topic",    "screen": "t-scr-palette",  "content": "t-c-palette",  "next": "t-blank" },
+      { "id": "t-blank",    "type": "topic",    "screen": "t-scr-blank",    "content": "t-c-blank",    "next": "t-summary" },
+
+      { "id": "t-summary",  "type": "summary",  "screen": "t-scr-summary",  "content": "t-c-summary",  "next": null }
+    ]
+  },
+
+  "screens": {
+    "t-scr-welcome": {
+      "id": "t-scr-welcome",
+      "version": "1.0",
+      "layout": { "type": "stack", "direction": "column", "gap": "18px" },
+      "elements": [
+        { "id": "title", "type": "heading", "props": { "level": 1 } },
+        { "id": "body",  "type": "text" },
+        { "id": "next",  "type": "button",  "props": { "variant": "primary" } }
+      ],
+      "bindings": [
+        { "element": "title", "property": "text",     "source": "data.title",        "required": true },
+        { "element": "body",  "property": "markdown", "source": "data.text",         "required": true },
+        { "element": "next",  "property": "label",    "source": "data.buttonLabel",  "default": "Начать" },
+        { "element": "next",  "property": "action",   "source": "data.buttonAction", "default": "next" }
+      ]
+    },
+
+    "t-scr-topic": {
+      "id": "t-scr-topic",
+      "version": "1.0",
+      "layout": { "type": "stack", "direction": "column", "gap": "18px" },
+      "elements": [
+        { "id": "title", "type": "heading", "props": { "level": 1 } },
+        { "id": "body",  "type": "text" },
+        { "id": "next",  "type": "button",  "props": { "variant": "primary" } }
+      ],
+      "bindings": [
+        { "element": "title", "property": "text",     "source": "data.title",     "required": true },
+        { "element": "body",  "property": "markdown", "source": "data.markdown",  "required": true },
+        { "element": "next",  "property": "label",    "source": "data.nextLabel", "default": "К тестам" },
+        { "element": "next",  "property": "action",   "source": "data.nextAction","default": "next" }
+      ]
+    },
+
+    "t-scr-single": {
+      "id": "t-scr-single",
+      "version": "1.0",
+      "layout": { "type": "stack", "gap": "18px" },
+      "elements": [
+        { "id": "title", "type": "heading",       "props": { "level": 2 } },
+        { "id": "task",  "type": "single_choice" },
+        { "id": "next",  "type": "button",        "props": { "variant": "primary" } }
+      ],
+      "bindings": [
+        { "element": "title", "property": "text",    "source": "data.title",       "required": true },
+        { "element": "task",  "property": "prompt",  "source": "data.prompt",      "required": true },
+        { "element": "task",  "property": "options", "source": "data.options",     "required": true },
+        { "element": "task",  "property": "hint",    "source": "data.hint" },
+        { "element": "next",  "property": "label",   "source": "data.nextLabel",   "default": "Дальше" },
+        { "element": "next",  "property": "action",  "source": "data.nextAction",  "default": "next" }
+      ]
+    },
+
+    "t-scr-multi": {
+      "id": "t-scr-multi",
+      "version": "1.0",
+      "layout": { "type": "stack", "gap": "18px" },
+      "elements": [
+        { "id": "title", "type": "heading",      "props": { "level": 2 } },
+        { "id": "task",  "type": "multi_choice" },
+        { "id": "next",  "type": "button",       "props": { "variant": "primary" } }
+      ],
+      "bindings": [
+        { "element": "title", "property": "text",          "source": "data.title",         "required": true },
+        { "element": "task",  "property": "prompt",        "source": "data.prompt",        "required": true },
+        { "element": "task",  "property": "options",       "source": "data.options",       "required": true },
+        { "element": "task",  "property": "expectedCount", "source": "data.expectedCount" },
+        { "element": "task",  "property": "hint",          "source": "data.hint" },
+        { "element": "next",  "property": "label",         "source": "data.nextLabel",     "default": "Дальше" },
+        { "element": "next",  "property": "action",        "source": "data.nextAction",    "default": "next" }
+      ]
+    },
+
+    "t-scr-tf": {
+      "id": "t-scr-tf",
+      "version": "1.0",
+      "layout": { "type": "stack", "gap": "18px" },
+      "elements": [
+        { "id": "title", "type": "heading",     "props": { "level": 2 } },
+        { "id": "task",  "type": "true_false" },
+        { "id": "next",  "type": "button",      "props": { "variant": "primary" } }
+      ],
+      "bindings": [
+        { "element": "title", "property": "text",        "source": "data.title",       "required": true },
+        { "element": "task",  "property": "prompt",      "source": "data.prompt",      "required": true },
+        { "element": "task",  "property": "trueLabel",   "source": "data.trueLabel",   "default": "Верно" },
+        { "element": "task",  "property": "falseLabel",  "source": "data.falseLabel",  "default": "Неверно" },
+        { "element": "task",  "property": "hint",        "source": "data.hint" },
+        { "element": "next",  "property": "label",       "source": "data.nextLabel",   "default": "Дальше" },
+        { "element": "next",  "property": "action",      "source": "data.nextAction",  "default": "next" }
+      ]
+    },
+
+    "t-scr-ti": {
+      "id": "t-scr-ti",
+      "version": "1.0",
+      "layout": { "type": "stack", "gap": "18px" },
+      "elements": [
+        { "id": "title", "type": "heading",     "props": { "level": 2 } },
+        { "id": "task",  "type": "text_input" },
+        { "id": "next",  "type": "button",      "props": { "variant": "primary" } }
+      ],
+      "bindings": [
+        { "element": "title", "property": "text",        "source": "data.title",       "required": true },
+        { "element": "task",  "property": "prompt",      "source": "data.prompt",      "required": true },
+        { "element": "task",  "property": "placeholder", "source": "data.placeholder" },
+        { "element": "task",  "property": "hint",        "source": "data.hint" },
+        { "element": "next",  "property": "label",       "source": "data.nextLabel",   "default": "Дальше" },
+        { "element": "next",  "property": "action",      "source": "data.nextAction",  "default": "next" }
+      ]
+    },
+
+    "t-scr-ordering": {
+      "id": "t-scr-ordering",
+      "version": "1.0",
+      "layout": { "type": "stack", "gap": "18px" },
+      "elements": [
+        { "id": "title", "type": "heading",   "props": { "level": 2 } },
+        { "id": "task",  "type": "ordering" },
+        { "id": "next",  "type": "button",    "props": { "variant": "primary" } }
+      ],
+      "bindings": [
+        { "element": "title", "property": "text",    "source": "data.title",       "required": true },
+        { "element": "task",  "property": "prompt",  "source": "data.prompt",      "required": true },
+        { "element": "task",  "property": "items",   "source": "data.items",       "required": true },
+        { "element": "task",  "property": "hint",    "source": "data.hint" },
+        { "element": "next",  "property": "label",   "source": "data.nextLabel",   "default": "Дальше" },
+        { "element": "next",  "property": "action",  "source": "data.nextAction",  "default": "next" }
+      ]
+    },
+
+    "t-scr-matching": {
+      "id": "t-scr-matching",
+      "version": "1.0",
+      "layout": { "type": "stack", "gap": "18px" },
+      "elements": [
+        { "id": "title", "type": "heading",   "props": { "level": 2 } },
+        { "id": "task",  "type": "matching" },
+        { "id": "next",  "type": "button",    "props": { "variant": "primary" } }
+      ],
+      "bindings": [
+        { "element": "title", "property": "text",    "source": "data.title",       "required": true },
+        { "element": "task",  "property": "prompt",  "source": "data.prompt",      "required": true },
+        { "element": "task",  "property": "left",    "source": "data.left",        "required": true },
+        { "element": "task",  "property": "right",   "source": "data.right",       "required": true },
+        { "element": "task",  "property": "hint",    "source": "data.hint" },
+        { "element": "next",  "property": "label",   "source": "data.nextLabel",   "default": "Дальше" },
+        { "element": "next",  "property": "action",  "source": "data.nextAction",  "default": "next" }
+      ]
+    },
+
+    "t-scr-image": {
+      "id": "t-scr-image",
+      "version": "1.0",
+      "layout": { "type": "stack", "gap": "18px" },
+      "elements": [
+        { "id": "title", "type": "heading",      "props": { "level": 2 } },
+        { "id": "task",  "type": "image_choice" },
+        { "id": "next",  "type": "button",       "props": { "variant": "primary" } }
+      ],
+      "bindings": [
+        { "element": "title", "property": "text",    "source": "data.title",       "required": true },
+        { "element": "task",  "property": "prompt",  "source": "data.prompt",      "required": true },
+        { "element": "task",  "property": "options", "source": "data.options",     "required": true },
+        { "element": "task",  "property": "hint",    "source": "data.hint" },
+        { "element": "next",  "property": "label",   "source": "data.nextLabel",   "default": "Дальше" },
+        { "element": "next",  "property": "action",  "source": "data.nextAction",  "default": "next" }
+      ]
+    },
+
+    "t-scr-hotspot": {
+      "id": "t-scr-hotspot",
+      "version": "1.0",
+      "layout": { "type": "stack", "gap": "18px" },
+      "elements": [
+        { "id": "title", "type": "heading",       "props": { "level": 2 } },
+        { "id": "task",  "type": "image_hotspot" },
+        { "id": "next",  "type": "button",        "props": { "variant": "primary" } }
+      ],
+      "bindings": [
+        { "element": "title", "property": "text",   "source": "data.title",      "required": true },
+        { "element": "task",  "property": "prompt", "source": "data.prompt",     "required": true },
+        { "element": "task",  "property": "src",    "source": "data.photo",      "required": true },
+        { "element": "task",  "property": "alt",    "source": "data.photoAlt",   "default": "" },
+        { "element": "task",  "property": "hint",   "source": "data.hint" },
+        { "element": "next",  "property": "label",  "source": "data.nextLabel",  "default": "Дальше" },
+        { "element": "next",  "property": "action", "source": "data.nextAction", "default": "next" }
+      ]
+    },
+
+    "t-scr-timeline": {
+      "id": "t-scr-timeline",
+      "version": "1.0",
+      "layout": { "type": "stack", "gap": "0px" },
+      "elements": [
+        { "id": "block", "type": "theory-timeline" }
+      ],
+      "bindings": [
+        { "element": "block", "property": "data", "source": "data", "required": true }
+      ]
+    },
+
+    "t-scr-palette": {
+      "id": "t-scr-palette",
+      "version": "1.0",
+      "layout": { "type": "stack", "gap": "0px" },
+      "elements": [
+        { "id": "block", "type": "photo-color-palette" }
+      ],
+      "bindings": [
+        { "element": "block", "property": "data", "source": "data", "required": true }
+      ]
+    },
+
+    "t-scr-blank": {
+      "id": "t-scr-blank",
+      "version": "1.0",
+      "layout": { "type": "stack", "gap": "0px" },
+      "elements": [
+        { "id": "block", "type": "fill-in-the-blank" }
+      ],
+      "bindings": [
+        { "element": "block", "property": "data", "source": "data", "required": true }
+      ]
+    },
+
+    "t-scr-summary": {
+      "id": "t-scr-summary",
+      "version": "1.0",
+      "layout": { "type": "stack", "align": "center", "gap": "18px" },
+      "elements": [
+        { "id": "title", "type": "heading", "props": { "level": 1 } },
+        { "id": "body",  "type": "text" },
+        { "id": "done",  "type": "button",  "props": { "variant": "primary" } }
+      ],
+      "bindings": [
+        { "element": "title", "property": "text",     "source": "data.title",        "required": true },
+        { "element": "body",  "property": "markdown", "source": "data.text",         "required": true },
+        { "element": "done",  "property": "label",    "source": "data.buttonLabel",  "default": "Завершить" },
+        { "element": "done",  "property": "action",   "source": "data.buttonAction", "default": "finish_screen" }
+      ]
+    }
+  },
+
+  "contents": {
+    "t-c-welcome": {
+      "id": "t-c-welcome", "version": "1.0",
+      "data": {
+        "title": "Тестовый курс",
+        "text": "Проверка всех типов упражнений и rich-компонентов:\n\n1. Single choice\n2. Multi choice\n3. True/False\n4. Text input\n5. Ordering\n6. Matching\n7. Image choice\n8. Image hotspot\n9. Theory timeline\n10. Color palette\n11. Fill in the blank",
+        "buttonLabel": "Начать"
+      }
+    },
+
+    "t-c-topic": {
+      "id": "t-c-topic", "version": "1.0",
+      "data": {
+        "title": "Контекст",
+        "markdown": "Дальше идут **11 экранов** — по одному на каждый тип.\n\nПроверь, что каждый рендерится и работает корректно.",
+        "nextLabel": "К первому упражнению"
+      }
+    },
+
+    "t-c-single": {
+      "id": "t-c-single", "version": "1.0",
+      "data": {
+        "title": "1. Single choice",
+        "prompt": "Какой вариант правильный?",
+        "options": [
+          { "id": "a", "label": "Первый (правильный)" },
+          { "id": "b", "label": "Второй" },
+          { "id": "c", "label": "Третий" }
+        ],
+        "hint": "Правильный ответ — первый.",
+        "nextLabel": "Дальше"
+      }
+    },
+
+    "t-c-multi": {
+      "id": "t-c-multi", "version": "1.0",
+      "data": {
+        "title": "2. Multi choice",
+        "prompt": "Выбери все правильные варианты (их три).",
+        "expectedCount": 3,
+        "options": [
+          { "id": "a", "label": "Первый (правильный)" },
+          { "id": "b", "label": "Второй (правильный)" },
+          { "id": "c", "label": "Третий (правильный)" },
+          { "id": "d", "label": "Четвёртый (неправильный)" }
+        ],
+        "hint": "Правильные — первые три.",
+        "nextLabel": "Дальше"
+      }
+    },
+
+    "t-c-tf": {
+      "id": "t-c-tf", "version": "1.0",
+      "data": {
+        "title": "3. True / False",
+        "prompt": "Это утверждение верное?",
+        "trueLabel": "Верно",
+        "falseLabel": "Неверно",
+        "hint": "Правильный ответ — «Верно».",
+        "nextLabel": "Дальше"
+      }
+    },
+
+    "t-c-ti": {
+      "id": "t-c-ti", "version": "1.0",
+      "data": {
+        "title": "4. Text input",
+        "prompt": "Напиши слово «плиссе» (в любом регистре).",
+        "placeholder": "Твой ответ…",
+        "hint": "Правильный ответ — «плиссе».",
+        "nextLabel": "Дальше"
+      }
+    },
+
+    "t-c-ordering": {
+      "id": "t-c-ordering", "version": "1.0",
+      "data": {
+        "title": "5. Ordering",
+        "prompt": "Расставь по порядку (стрелками): сначала первый, потом второй, третий, четвёртый.",
+        "items": [
+          { "id": "i1", "label": "Первый (правильно здесь)" },
+          { "id": "i2", "label": "Второй" },
+          { "id": "i3", "label": "Третий" },
+          { "id": "i4", "label": "Четвёртый" }
+        ],
+        "hint": "Правильный порядок — i1, i2, i3, i4.",
+        "nextLabel": "Дальше"
+      }
+    },
+
+    "t-c-matching": {
+      "id": "t-c-matching", "version": "1.0",
+      "data": {
+        "title": "6. Matching",
+        "prompt": "Соедини пары: слева термин, справа определение.",
+        "left": [
+          { "id": "l1", "label": "Деним" },
+          { "id": "l2", "label": "Джерси" },
+          { "id": "l3", "label": "Кружево" }
+        ],
+        "right": [
+          { "id": "r1", "label": "Плотный хлопок, почти не тянется" },
+          { "id": "r2", "label": "Трикотаж, тянется" },
+          { "id": "r3", "label": "Ажурное, полупрозрачное" }
+        ],
+        "hint": "l1→r1, l2→r2, l3→r3.",
+        "nextLabel": "Дальше"
+      }
+    },
+
+    "t-c-image": {
+      "id": "t-c-image", "version": "1.0",
+      "data": {
+        "title": "7. Image choice",
+        "prompt": "Какое фото — юбка? Правильный ответ — первый.",
+        "options": [
+          { "id": "a", "label": "Первый", "src": "@t-image" },
+          { "id": "b", "label": "Второй", "src": "@t-image" },
+          { "id": "c", "label": "Третий", "src": "@t-image" }
+        ],
+        "hint": "Правильный — первый.",
+        "nextLabel": "Дальше"
+      }
+    },
+
+    "t-c-hotspot": {
+      "id": "t-c-hotspot", "version": "1.0",
+      "data": {
+        "title": "8. Image hotspot",
+        "prompt": "Кликни по верхней части юбки (пояс).",
+        "photo": "@t-hotspot",
+        "photoAlt": "Юбка",
+        "hint": "Пояс — верхняя часть юбки. Правильная зона — сверху.",
+        "nextLabel": "Дальше"
+      }
+    },
+
+    "t-c-timeline": {
+      "id": "t-c-timeline", "version": "1.0",
+      "data": {
+        "category": "Хроника",
+        "title": "Эволюция силуэтов высокой моды",
+        "subtitle": "Ключевые вехи становления современного кутюра",
+        "image": "https://images.unsplash.com/photo-1490481651871-ab68de25d43d?auto=format&fit=crop&w=1000&q=80",
+        "text": [
+          "История моды — это непрерывный диалог между жесткой структурой корсета и свободой струящихся драпировок."
+        ],
+        "milestones": [
+          { "year": "1947", "title": "Рождение New Look", "desc": "Революционный возврат к гиперболизированной женственности." },
+          { "year": "1965", "title": "Пространственный футуризм", "desc": "Интеграция геометрических форм и металла." },
+          { "year": "1990", "title": "Интеллектуальный минимализм", "desc": "Отказ от избыточного декора в пользу чистых линий." }
+        ]
+      }
+    },
+
+    "t-c-palette": {
+      "id": "t-c-palette", "version": "1.0",
+      "data": {
+        "category": "Палитра",
+        "title": "Подберите вещи под палитру",
+        "subtitle": "Выберите только те изделия, которые вписываются в тёплую пудровую гамму.",
+        "items": [
+          { "id": "1", "image": "https://images.unsplash.com/photo-1490481651871-ab68de25d43d?auto=format&fit=crop&w=400&q=80", "label": "Песочное кашемировое пальто", "match": true },
+          { "id": "2", "image": "https://images.unsplash.com/photo-1509631179647-0177331693ae?auto=format&fit=crop&w=400&q=80", "label": "Кислотно-неоновый топ", "match": false },
+          { "id": "3", "image": "https://images.unsplash.com/photo-1515372039744-b8f02a3ae446?auto=format&fit=crop&w=400&q=80", "label": "Шелковое платье пыльной розы", "match": true },
+          { "id": "4", "image": "https://images.unsplash.com/photo-1539109136881-3be0616acf4b?auto=format&fit=crop&w=400&q=80", "label": "Кислотные кроссовки", "match": false }
+        ]
+      }
+    },
+
+    "t-c-blank": {
+      "id": "t-c-blank", "version": "1.0",
+      "data": {
+        "category": "Заполнение пропусков",
+        "title": "Инициализация канала",
+        "description": "Заполните пропуски в коде на Go.",
+        "codeParts": [
+          "ch := __BLANK_1__(chan int)\n\ngo worker(ch)\n\nfunc worker(c __BLANK_2__) {\n    val := <-c\n}"
+        ],
+        "blanks": {
+          "BLANK_1": { "placeholder": "функция", "answer": "make", "hint": "Функция выделения памяти для каналов" },
+          "BLANK_2": { "placeholder": "тип", "answer": "chan int", "hint": "Тип канала для целых чисел" }
+        }
+      }
+    },
+
+    "t-c-summary": {
+      "id": "t-c-summary", "version": "1.0",
+      "data": {
+        "title": "Тест пройден",
+        "text": "Ты прошёл все 11 типов.\n\nЕсли какой-то экран сломался — вернись, посмотри что не так.",
+        "buttonLabel": "Завершить"
+      }
+    }
+  },
+
+  "exercises": {
+    "t-ex-single":   { "id": "t-ex-single",   "version": "1.0", "type": "single_choice", "operation": "test-single",   "correctAnswer": "a" },
+    "t-ex-multi":    { "id": "t-ex-multi",    "version": "1.0", "type": "multi_choice",  "operation": "test-multi",    "correctAnswers": ["a", "b", "c"] },
+    "t-ex-tf":       { "id": "t-ex-tf",       "version": "1.0", "type": "true_false",    "operation": "test-tf",       "correctAnswer": "true" },
+    "t-ex-ti":       { "id": "t-ex-ti",       "version": "1.0", "type": "text_input",    "operation": "test-ti",       "acceptedAnswers": ["плиссе"], "caseSensitive": false },
+    "t-ex-ordering": { "id": "t-ex-ordering", "version": "1.0", "type": "ordering",      "operation": "test-ordering", "correctAnswers": ["i1", "i2", "i3", "i4"] },
+    "t-ex-matching": { "id": "t-ex-matching", "version": "1.0", "type": "matching",      "operation": "test-matching", "correctMatches": { "l1": "r1", "l2": "r2", "l3": "r3" } },
+    "t-ex-image":    { "id": "t-ex-image",    "version": "1.0", "type": "image_choice",  "operation": "test-image",    "correctAnswer": "a" },
+    "t-ex-hotspot": {
+      "id": "t-ex-hotspot",
+      "version": "1.0",
+      "type": "image_hotspot",
+      "operation": "test-hotspot",
+      "hotspots": [
+
+  {
+    "id": "waistband",
+    "shape": "rect",
+    "x": 0.29,
+    "y": 0.22,
+    "w": 0.42,
+    "h": 0.16,
+    "correct": true
+  },
+  {
+    "id": "middle",
+    "shape": "rect",
+    "x": 0.21,
+    "y": 0.38,
+    "w": 0.58,
+    "h": 0.23,
+    "correct": false
+  },
+  {
+    "id": "hem",
+    "shape": "rect",
+    "x": 0.18,
+    "y": 0.61,
+    "w": 0.64,
+    "h": 0.21,
+    "correct": false
+  }
+]
+    }
+  },
+
+"photo_slots": {
+  "t-image":   { "role": "lesson", "tags_all": ["type:skirt"], "score_by": "garment" },
+  "t-hotspot": { "role": "lesson", "tags_all": ["type:skirt"], "score_by": "garment" }
+}
+}

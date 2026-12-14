@@ -1,0 +1,2624 @@
+{
+  "course": {
+    "id": "womens-wardrobe-a1-section-0",
+    "version": "1.0",
+    "title": "Женская одежда — Раздел 0. Основы визуального анализа",
+    "entry": "s0-start",
+    "units": [
+      {
+        "id": "s0-start",
+        "type": "welcome",
+        "screen": "scr-welcome",
+        "content": "c-s0-start",
+        "next": "s0-map",
+        "onCorrect": null,
+        "onWrong": null,
+        "exercise": null
+      },
+      {
+        "id": "s0-map",
+        "type": "topic",
+        "screen": "scr-text",
+        "content": "c-s0-map",
+        "next": "s0-d1",
+        "onCorrect": null,
+        "onWrong": null,
+        "exercise": null
+      },
+      {
+        "id": "s0-d1",
+        "type": "exercise",
+        "screen": "scr-single",
+        "content": "c-s0-d1",
+        "next": "s0-d2",
+        "onCorrect": "s0-d2",
+        "onWrong": "r-s0-d1",
+        "exercise": "ex-s0-d1"
+      },
+      {
+        "id": "r-s0-d1",
+        "type": "topic",
+        "screen": "scr-text",
+        "content": "c-r-s0-d1",
+        "next": "s0-d2",
+        "onCorrect": null,
+        "onWrong": null,
+        "exercise": null
+      },
+      {
+        "id": "s0-d2",
+        "type": "exercise",
+        "screen": "scr-single",
+        "content": "c-s0-d2",
+        "next": "s0-d3",
+        "onCorrect": "s0-d3",
+        "onWrong": "r-s0-d2",
+        "exercise": "ex-s0-d2"
+      },
+      {
+        "id": "r-s0-d2",
+        "type": "topic",
+        "screen": "scr-text",
+        "content": "c-r-s0-d2",
+        "next": "s0-d3",
+        "onCorrect": null,
+        "onWrong": null,
+        "exercise": null
+      },
+      {
+        "id": "s0-d3",
+        "type": "exercise",
+        "screen": "scr-single",
+        "content": "c-s0-d3",
+        "next": "s0-u01",
+        "onCorrect": "s0-u01",
+        "onWrong": "r-s0-d3",
+        "exercise": "ex-s0-d3"
+      },
+      {
+        "id": "r-s0-d3",
+        "type": "topic",
+        "screen": "scr-text",
+        "content": "c-r-s0-d3",
+        "next": "s0-u01",
+        "onCorrect": null,
+        "onWrong": null,
+        "exercise": null
+      },
+      {
+        "id": "s0-u01",
+        "type": "topic",
+        "screen": "scr-text",
+        "content": "c-s0-u01",
+        "next": "s0-e01",
+        "onCorrect": null,
+        "onWrong": null,
+        "exercise": null
+      },
+      {
+        "id": "s0-e01",
+        "type": "exercise",
+        "screen": "scr-single",
+        "content": "c-s0-e01",
+        "next": "s0-e02",
+        "onCorrect": "s0-e02",
+        "onWrong": "r-s0-e01",
+        "exercise": "ex-s0-e01"
+      },
+      {
+        "id": "r-s0-e01",
+        "type": "topic",
+        "screen": "scr-text",
+        "content": "c-r-s0-e01",
+        "next": "s0-e02",
+        "onCorrect": null,
+        "onWrong": null,
+        "exercise": null
+      },
+      {
+        "id": "s0-e02",
+        "type": "exercise",
+        "screen": "scr-multi",
+        "content": "c-s0-e02",
+        "next": "s0-e03",
+        "onCorrect": "s0-e03",
+        "onWrong": "r-s0-e02",
+        "exercise": "ex-s0-e02"
+      },
+      {
+        "id": "r-s0-e02",
+        "type": "topic",
+        "screen": "scr-text",
+        "content": "c-r-s0-e02",
+        "next": "s0-e03",
+        "onCorrect": null,
+        "onWrong": null,
+        "exercise": null
+      },
+      {
+        "id": "s0-e03",
+        "type": "exercise",
+        "screen": "scr-match",
+        "content": "c-s0-e03",
+        "next": "s0-e04",
+        "onCorrect": "s0-e04",
+        "onWrong": "r-s0-e03",
+        "exercise": "ex-s0-e03"
+      },
+      {
+        "id": "r-s0-e03",
+        "type": "topic",
+        "screen": "scr-text",
+        "content": "c-r-s0-e03",
+        "next": "s0-e04",
+        "onCorrect": null,
+        "onWrong": null,
+        "exercise": null
+      },
+      {
+        "id": "s0-u02",
+        "type": "topic",
+        "screen": "scr-text",
+        "content": "c-s0-u02",
+        "next": "s0-e04",
+        "onCorrect": null,
+        "onWrong": null,
+        "exercise": null
+      },
+      {
+        "id": "s0-e04",
+        "type": "exercise",
+        "screen": "scr-single",
+        "content": "c-s0-e04",
+        "next": "s0-e05",
+        "onCorrect": "s0-e05",
+        "onWrong": "r-s0-e04",
+        "exercise": "ex-s0-e04"
+      },
+      {
+        "id": "r-s0-e04",
+        "type": "topic",
+        "screen": "scr-text",
+        "content": "c-r-s0-e04",
+        "next": "s0-e05",
+        "onCorrect": null,
+        "onWrong": null,
+        "exercise": null
+      },
+      {
+        "id": "s0-e05",
+        "type": "exercise",
+        "screen": "scr-multi",
+        "content": "c-s0-e05",
+        "next": "s0-e06",
+        "onCorrect": "s0-e06",
+        "onWrong": "r-s0-e05",
+        "exercise": "ex-s0-e05"
+      },
+      {
+        "id": "r-s0-e05",
+        "type": "topic",
+        "screen": "scr-text",
+        "content": "c-r-s0-e05",
+        "next": "s0-e06",
+        "onCorrect": null,
+        "onWrong": null,
+        "exercise": null
+      },
+      {
+        "id": "s0-e06",
+        "type": "exercise",
+        "screen": "scr-ti",
+        "content": "c-s0-e06",
+        "next": "s0-e07",
+        "onCorrect": "s0-e07",
+        "onWrong": "r-s0-e06",
+        "exercise": "ex-s0-e06"
+      },
+      {
+        "id": "r-s0-e06",
+        "type": "topic",
+        "screen": "scr-text",
+        "content": "c-r-s0-e06",
+        "next": "s0-e07",
+        "onCorrect": null,
+        "onWrong": null,
+        "exercise": null
+      },
+      {
+        "id": "s0-u03",
+        "type": "topic",
+        "screen": "scr-text",
+        "content": "c-s0-u03",
+        "next": "s0-e07",
+        "onCorrect": null,
+        "onWrong": null,
+        "exercise": null
+      },
+      {
+        "id": "s0-e07",
+        "type": "exercise",
+        "screen": "scr-single",
+        "content": "c-s0-e07",
+        "next": "s0-e08",
+        "onCorrect": "s0-e08",
+        "onWrong": "r-s0-e07",
+        "exercise": "ex-s0-e07"
+      },
+      {
+        "id": "r-s0-e07",
+        "type": "topic",
+        "screen": "scr-text",
+        "content": "c-r-s0-e07",
+        "next": "s0-e08",
+        "onCorrect": null,
+        "onWrong": null,
+        "exercise": null
+      },
+      {
+        "id": "s0-e08",
+        "type": "exercise",
+        "screen": "scr-tf",
+        "content": "c-s0-e08",
+        "next": "s0-e09",
+        "onCorrect": "s0-e09",
+        "onWrong": "r-s0-e08",
+        "exercise": "ex-s0-e08"
+      },
+      {
+        "id": "r-s0-e08",
+        "type": "topic",
+        "screen": "scr-text",
+        "content": "c-r-s0-e08",
+        "next": "s0-e09",
+        "onCorrect": null,
+        "onWrong": null,
+        "exercise": null
+      },
+      {
+        "id": "s0-e09",
+        "type": "exercise",
+        "screen": "scr-match",
+        "content": "c-s0-e09",
+        "next": "s0-e10",
+        "onCorrect": "s0-e10",
+        "onWrong": "r-s0-e09",
+        "exercise": "ex-s0-e09"
+      },
+      {
+        "id": "r-s0-e09",
+        "type": "topic",
+        "screen": "scr-text",
+        "content": "c-r-s0-e09",
+        "next": "s0-e10",
+        "onCorrect": null,
+        "onWrong": null,
+        "exercise": null
+      },
+      {
+        "id": "s0-e10",
+        "type": "exercise",
+        "screen": "scr-ti",
+        "content": "c-s0-e10",
+        "next": "s0-u04",
+        "onCorrect": "s0-u04",
+        "onWrong": "r-s0-e10",
+        "exercise": "ex-s0-e10"
+      },
+      {
+        "id": "r-s0-e10",
+        "type": "topic",
+        "screen": "scr-text",
+        "content": "c-r-s0-e10",
+        "next": "s0-u04",
+        "onCorrect": null,
+        "onWrong": null,
+        "exercise": null
+      },
+      {
+        "id": "s0-u04",
+        "type": "topic",
+        "screen": "scr-text",
+        "content": "c-s0-u04",
+        "next": "s0-e11",
+        "onCorrect": null,
+        "onWrong": null,
+        "exercise": null
+      },
+      {
+        "id": "s0-e11",
+        "type": "exercise",
+        "screen": "scr-single",
+        "content": "c-s0-e11",
+        "next": "s0-e12",
+        "onCorrect": "s0-e12",
+        "onWrong": "r-s0-e11",
+        "exercise": "ex-s0-e11"
+      },
+      {
+        "id": "r-s0-e11",
+        "type": "topic",
+        "screen": "scr-text",
+        "content": "c-r-s0-e11",
+        "next": "s0-e12",
+        "onCorrect": null,
+        "onWrong": null,
+        "exercise": null
+      },
+      {
+        "id": "s0-e12",
+        "type": "exercise",
+        "screen": "scr-multi",
+        "content": "c-s0-e12",
+        "next": "s0-e13",
+        "onCorrect": "s0-e13",
+        "onWrong": "r-s0-e12",
+        "exercise": "ex-s0-e12"
+      },
+      {
+        "id": "r-s0-e12",
+        "type": "topic",
+        "screen": "scr-text",
+        "content": "c-r-s0-e12",
+        "next": "s0-e13",
+        "onCorrect": null,
+        "onWrong": null,
+        "exercise": null
+      },
+      {
+        "id": "s0-e13",
+        "type": "exercise",
+        "screen": "scr-order",
+        "content": "c-s0-e13",
+        "next": "s0-e14",
+        "onCorrect": "s0-e14",
+        "onWrong": "r-s0-e13",
+        "exercise": "ex-s0-e13"
+      },
+      {
+        "id": "r-s0-e13",
+        "type": "topic",
+        "screen": "scr-text",
+        "content": "c-r-s0-e13",
+        "next": "s0-e14",
+        "onCorrect": null,
+        "onWrong": null,
+        "exercise": null
+      },
+      {
+        "id": "s0-e14",
+        "type": "exercise",
+        "screen": "scr-ti",
+        "content": "c-s0-e14",
+        "next": "s0-u05",
+        "onCorrect": "s0-u05",
+        "onWrong": "r-s0-e14",
+        "exercise": "ex-s0-e14"
+      },
+      {
+        "id": "r-s0-e14",
+        "type": "topic",
+        "screen": "scr-text",
+        "content": "c-r-s0-e14",
+        "next": "s0-u05",
+        "onCorrect": null,
+        "onWrong": null,
+        "exercise": null
+      },
+      {
+        "id": "s0-u05",
+        "type": "topic",
+        "screen": "scr-text",
+        "content": "c-s0-u05",
+        "next": "s0-e15",
+        "onCorrect": null,
+        "onWrong": null,
+        "exercise": null
+      },
+      {
+        "id": "s0-e15",
+        "type": "exercise",
+        "screen": "scr-single",
+        "content": "c-s0-e15",
+        "next": "s0-e16",
+        "onCorrect": "s0-e16",
+        "onWrong": "r-s0-e15",
+        "exercise": "ex-s0-e15"
+      },
+      {
+        "id": "r-s0-e15",
+        "type": "topic",
+        "screen": "scr-text",
+        "content": "c-r-s0-e15",
+        "next": "s0-e16",
+        "onCorrect": null,
+        "onWrong": null,
+        "exercise": null
+      },
+      {
+        "id": "s0-e16",
+        "type": "exercise",
+        "screen": "scr-multi",
+        "content": "c-s0-e16",
+        "next": "s0-e17",
+        "onCorrect": "s0-e17",
+        "onWrong": "r-s0-e16",
+        "exercise": "ex-s0-e16"
+      },
+      {
+        "id": "r-s0-e16",
+        "type": "topic",
+        "screen": "scr-text",
+        "content": "c-r-s0-e16",
+        "next": "s0-e17",
+        "onCorrect": null,
+        "onWrong": null,
+        "exercise": null
+      },
+      {
+        "id": "s0-e17",
+        "type": "exercise",
+        "screen": "scr-ti",
+        "content": "c-s0-e17",
+        "next": "s0-exam",
+        "onCorrect": "s0-exam",
+        "onWrong": "r-s0-e17",
+        "exercise": "ex-s0-e17"
+      },
+      {
+        "id": "r-s0-e17",
+        "type": "topic",
+        "screen": "scr-text",
+        "content": "c-r-s0-e17",
+        "next": "s0-exam",
+        "onCorrect": null,
+        "onWrong": null,
+        "exercise": null
+      },
+      {
+        "id": "s0-exam",
+        "type": "topic",
+        "screen": "scr-text",
+        "content": "c-s0-exam",
+        "next": "s0-exam-1",
+        "onCorrect": null,
+        "onWrong": null,
+        "exercise": null
+      },
+      {
+        "id": "s0-exam-1",
+        "type": "exercise",
+        "screen": "scr-multi",
+        "content": "c-s0-exam-1",
+        "next": "s0-exam-2",
+        "onCorrect": "s0-exam-2",
+        "onWrong": "r-s0-exam-1",
+        "exercise": "ex-s0-exam-1"
+      },
+      {
+        "id": "r-s0-exam-1",
+        "type": "topic",
+        "screen": "scr-text",
+        "content": "c-r-s0-exam-1",
+        "next": "s0-exam-2",
+        "onCorrect": null,
+        "onWrong": null,
+        "exercise": null
+      },
+      {
+        "id": "s0-exam-2",
+        "type": "exercise",
+        "screen": "scr-single",
+        "content": "c-s0-exam-2",
+        "next": "s0-exam-3",
+        "onCorrect": "s0-exam-3",
+        "onWrong": "r-s0-exam-2",
+        "exercise": "ex-s0-exam-2"
+      },
+      {
+        "id": "r-s0-exam-2",
+        "type": "topic",
+        "screen": "scr-text",
+        "content": "c-r-s0-exam-2",
+        "next": "s0-exam-3",
+        "onCorrect": null,
+        "onWrong": null,
+        "exercise": null
+      },
+      {
+        "id": "s0-exam-3",
+        "type": "exercise",
+        "screen": "scr-ti",
+        "content": "c-s0-exam-3",
+        "next": "s0-summary",
+        "onCorrect": "s0-summary",
+        "onWrong": "r-s0-exam-3",
+        "exercise": "ex-s0-exam-3"
+      },
+      {
+        "id": "r-s0-exam-3",
+        "type": "topic",
+        "screen": "scr-text",
+        "content": "c-r-s0-exam-3",
+        "next": "s0-summary",
+        "onCorrect": null,
+        "onWrong": null,
+        "exercise": null
+      },
+      {
+        "id": "s0-summary",
+        "type": "topic",
+        "screen": "scr-summary",
+        "content": "c-s0-summary",
+        "next": null,
+        "onCorrect": null,
+        "onWrong": null,
+        "exercise": null
+      }
+    ]
+  },
+  "screens": {
+    "scr-welcome": {
+      "id": "scr-welcome",
+      "version": "1.0",
+      "layout": {
+        "type": "stack",
+        "direction": "column",
+        "gap": "18px"
+      },
+      "elements": [
+        {
+          "id": "title",
+          "type": "heading",
+          "props": {
+            "level": 1
+          }
+        },
+        {
+          "id": "body",
+          "type": "text"
+        },
+        {
+          "id": "next",
+          "type": "button",
+          "props": {
+            "variant": "primary"
+          }
+        }
+      ],
+      "bindings": [
+        {
+          "element": "title",
+          "property": "data",
+          "source": "data.title",
+          "required": true
+        },
+        {
+          "element": "body",
+          "property": "data",
+          "source": "data.body",
+          "required": true
+        },
+        {
+          "element": "next",
+          "property": "data",
+          "source": "data.next",
+          "required": true
+        }
+      ]
+    },
+    "scr-topic": {
+      "id": "scr-topic",
+      "version": "1.0",
+      "layout": {
+        "type": "stack",
+        "direction": "column",
+        "gap": "18px"
+      },
+      "elements": [
+        {
+          "id": "title",
+          "type": "heading",
+          "props": {
+            "level": 1
+          }
+        },
+        {
+          "id": "photo",
+          "type": "image",
+          "props": {
+            "aspect": "portrait",
+            "rounded": true
+          }
+        },
+        {
+          "id": "body",
+          "type": "text"
+        },
+        {
+          "id": "back",
+          "type": "button",
+          "props": {
+            "variant": "ghost"
+          }
+        },
+        {
+          "id": "next",
+          "type": "button",
+          "props": {
+            "variant": "primary"
+          }
+        }
+      ],
+      "bindings": [
+        {
+          "element": "title",
+          "property": "data",
+          "source": "data.title",
+          "required": true
+        },
+        {
+          "element": "photo",
+          "property": "data",
+          "source": "data.photo",
+          "required": true
+        },
+        {
+          "element": "body",
+          "property": "data",
+          "source": "data.body",
+          "required": true
+        },
+        {
+          "element": "back",
+          "property": "data",
+          "source": "data.back",
+          "required": true
+        },
+        {
+          "element": "next",
+          "property": "data",
+          "source": "data.next",
+          "required": true
+        }
+      ]
+    },
+    "scr-text": {
+      "id": "scr-text",
+      "version": "1.0",
+      "layout": {
+        "type": "stack",
+        "direction": "column",
+        "gap": "18px"
+      },
+      "elements": [
+        {
+          "id": "title",
+          "type": "heading",
+          "props": {
+            "level": 1
+          }
+        },
+        {
+          "id": "body",
+          "type": "text"
+        },
+        {
+          "id": "back",
+          "type": "button",
+          "props": {
+            "variant": "ghost"
+          }
+        },
+        {
+          "id": "next",
+          "type": "button",
+          "props": {
+            "variant": "primary"
+          }
+        }
+      ],
+      "bindings": [
+        {
+          "element": "title",
+          "property": "data",
+          "source": "data.title",
+          "required": true
+        },
+        {
+          "element": "body",
+          "property": "data",
+          "source": "data.body",
+          "required": true
+        },
+        {
+          "element": "back",
+          "property": "data",
+          "source": "data.back",
+          "required": true
+        },
+        {
+          "element": "next",
+          "property": "data",
+          "source": "data.next",
+          "required": true
+        }
+      ]
+    },
+    "scr-exercise": {
+      "id": "scr-exercise",
+      "version": "1.0",
+      "layout": {
+        "type": "stack",
+        "direction": "column",
+        "gap": "18px"
+      },
+      "elements": [
+        {
+          "id": "title",
+          "type": "heading",
+          "props": {
+            "level": 2
+          }
+        },
+        {
+          "id": "photo",
+          "type": "image",
+          "props": {
+            "aspect": "portrait",
+            "rounded": true
+          }
+        },
+        {
+          "id": "task",
+          "type": "single_choice"
+        },
+        {
+          "id": "next",
+          "type": "button",
+          "props": {
+            "variant": "primary"
+          }
+        }
+      ],
+      "bindings": [
+        {
+          "element": "title",
+          "property": "data",
+          "source": "data.title",
+          "required": true
+        },
+        {
+          "element": "photo",
+          "property": "data",
+          "source": "data.photo",
+          "required": true
+        },
+        {
+          "element": "task",
+          "property": "data",
+          "source": "data",
+          "required": true
+        },
+        {
+          "element": "next",
+          "property": "data",
+          "source": "data.next",
+          "required": true
+        }
+      ]
+    },
+    "scr-single": {
+      "id": "scr-single",
+      "version": "1.0",
+      "layout": {
+        "type": "stack",
+        "direction": "column",
+        "gap": "18px"
+      },
+      "elements": [
+        {
+          "id": "title",
+          "type": "heading",
+          "props": {
+            "level": 2
+          }
+        },
+        {
+          "id": "task",
+          "type": "single_choice"
+        },
+        {
+          "id": "next",
+          "type": "button",
+          "props": {
+            "variant": "primary"
+          }
+        }
+      ],
+      "bindings": [
+        {
+          "element": "title",
+          "property": "data",
+          "source": "data.title",
+          "required": true
+        },
+        {
+          "element": "task",
+          "property": "data",
+          "source": "data",
+          "required": true
+        },
+        {
+          "element": "next",
+          "property": "data",
+          "source": "data.next",
+          "required": true
+        }
+      ]
+    },
+    "scr-multi": {
+      "id": "scr-multi",
+      "version": "1.0",
+      "layout": {
+        "type": "stack",
+        "direction": "column",
+        "gap": "18px"
+      },
+      "elements": [
+        {
+          "id": "title",
+          "type": "heading",
+          "props": {
+            "level": 2
+          }
+        },
+        {
+          "id": "task",
+          "type": "multi_choice"
+        },
+        {
+          "id": "next",
+          "type": "button",
+          "props": {
+            "variant": "primary"
+          }
+        }
+      ],
+      "bindings": [
+        {
+          "element": "title",
+          "property": "data",
+          "source": "data.title",
+          "required": true
+        },
+        {
+          "element": "task",
+          "property": "data",
+          "source": "data",
+          "required": true
+        },
+        {
+          "element": "next",
+          "property": "data",
+          "source": "data.next",
+          "required": true
+        }
+      ]
+    },
+    "scr-tf": {
+      "id": "scr-tf",
+      "version": "1.0",
+      "layout": {
+        "type": "stack",
+        "direction": "column",
+        "gap": "18px"
+      },
+      "elements": [
+        {
+          "id": "title",
+          "type": "heading",
+          "props": {
+            "level": 2
+          }
+        },
+        {
+          "id": "task",
+          "type": "true_false"
+        },
+        {
+          "id": "next",
+          "type": "button",
+          "props": {
+            "variant": "primary"
+          }
+        }
+      ],
+      "bindings": [
+        {
+          "element": "title",
+          "property": "data",
+          "source": "data.title",
+          "required": true
+        },
+        {
+          "element": "task",
+          "property": "data",
+          "source": "data",
+          "required": true
+        },
+        {
+          "element": "next",
+          "property": "data",
+          "source": "data.next",
+          "required": true
+        }
+      ]
+    },
+    "scr-ti": {
+      "id": "scr-ti",
+      "version": "1.0",
+      "layout": {
+        "type": "stack",
+        "direction": "column",
+        "gap": "18px"
+      },
+      "elements": [
+        {
+          "id": "title",
+          "type": "heading",
+          "props": {
+            "level": 2
+          }
+        },
+        {
+          "id": "task",
+          "type": "text_input"
+        },
+        {
+          "id": "next",
+          "type": "button",
+          "props": {
+            "variant": "primary"
+          }
+        }
+      ],
+      "bindings": [
+        {
+          "element": "title",
+          "property": "data",
+          "source": "data.title",
+          "required": true
+        },
+        {
+          "element": "task",
+          "property": "data",
+          "source": "data",
+          "required": true
+        },
+        {
+          "element": "next",
+          "property": "data",
+          "source": "data.next",
+          "required": true
+        }
+      ]
+    },
+    "scr-order": {
+      "id": "scr-order",
+      "version": "1.0",
+      "layout": {
+        "type": "stack",
+        "direction": "column",
+        "gap": "18px"
+      },
+      "elements": [
+        {
+          "id": "title",
+          "type": "heading",
+          "props": {
+            "level": 2
+          }
+        },
+        {
+          "id": "task",
+          "type": "ordering"
+        },
+        {
+          "id": "next",
+          "type": "button",
+          "props": {
+            "variant": "primary"
+          }
+        }
+      ],
+      "bindings": [
+        {
+          "element": "title",
+          "property": "data",
+          "source": "data.title",
+          "required": true
+        },
+        {
+          "element": "task",
+          "property": "data",
+          "source": "data",
+          "required": true
+        },
+        {
+          "element": "next",
+          "property": "data",
+          "source": "data.next",
+          "required": true
+        }
+      ]
+    },
+    "scr-match": {
+      "id": "scr-match",
+      "version": "1.0",
+      "layout": {
+        "type": "stack",
+        "direction": "column",
+        "gap": "18px"
+      },
+      "elements": [
+        {
+          "id": "title",
+          "type": "heading",
+          "props": {
+            "level": 2
+          }
+        },
+        {
+          "id": "task",
+          "type": "matching"
+        },
+        {
+          "id": "next",
+          "type": "button",
+          "props": {
+            "variant": "primary"
+          }
+        }
+      ],
+      "bindings": [
+        {
+          "element": "title",
+          "property": "data",
+          "source": "data.title",
+          "required": true
+        },
+        {
+          "element": "task",
+          "property": "data",
+          "source": "data",
+          "required": true
+        },
+        {
+          "element": "next",
+          "property": "data",
+          "source": "data.next",
+          "required": true
+        }
+      ]
+    },
+    "scr-imgchoice": {
+      "id": "scr-imgchoice",
+      "version": "1.0",
+      "layout": {
+        "type": "stack",
+        "direction": "column",
+        "gap": "18px"
+      },
+      "elements": [
+        {
+          "id": "title",
+          "type": "heading",
+          "props": {
+            "level": 2
+          }
+        },
+        {
+          "id": "task",
+          "type": "image_choice"
+        },
+        {
+          "id": "next",
+          "type": "button",
+          "props": {
+            "variant": "primary"
+          }
+        }
+      ],
+      "bindings": [
+        {
+          "element": "title",
+          "property": "data",
+          "source": "data.title",
+          "required": true
+        },
+        {
+          "element": "task",
+          "property": "data",
+          "source": "data",
+          "required": true
+        },
+        {
+          "element": "next",
+          "property": "data",
+          "source": "data.next",
+          "required": true
+        }
+      ]
+    },
+    "scr-summary": {
+      "id": "scr-summary",
+      "version": "1.0",
+      "layout": {
+        "type": "stack",
+        "direction": "column",
+        "align": "center",
+        "gap": "18px"
+      },
+      "elements": [
+        {
+          "id": "title",
+          "type": "heading",
+          "props": {
+            "level": 1
+          }
+        },
+        {
+          "id": "body",
+          "type": "text"
+        },
+        {
+          "id": "done",
+          "type": "button",
+          "props": {
+            "variant": "primary"
+          }
+        }
+      ],
+      "bindings": [
+        {
+          "element": "title",
+          "property": "data",
+          "source": "data.title",
+          "required": true
+        },
+        {
+          "element": "body",
+          "property": "data",
+          "source": "data.body",
+          "required": true
+        },
+        {
+          "element": "done",
+          "property": "data",
+          "source": "data.done",
+          "required": true
+        }
+      ]
+    },
+    "scr-compare2": {
+      "id": "scr-compare2",
+      "version": "1.0",
+      "layout": {
+        "type": "stack",
+        "direction": "column",
+        "gap": "18px"
+      },
+      "elements": [
+        {
+          "id": "title",
+          "type": "heading",
+          "props": {
+            "level": 1
+          }
+        },
+        {
+          "id": "photo1",
+          "type": "image",
+          "props": {
+            "aspect": "portrait",
+            "rounded": true
+          }
+        },
+        {
+          "id": "photo2",
+          "type": "image",
+          "props": {
+            "aspect": "portrait",
+            "rounded": true
+          }
+        },
+        {
+          "id": "body",
+          "type": "text"
+        },
+        {
+          "id": "back",
+          "type": "button",
+          "props": {
+            "variant": "ghost"
+          }
+        },
+        {
+          "id": "next",
+          "type": "button",
+          "props": {
+            "variant": "primary"
+          }
+        }
+      ],
+      "bindings": [
+        {
+          "element": "title",
+          "property": "data",
+          "source": "data.title",
+          "required": true
+        },
+        {
+          "element": "photo1",
+          "property": "data",
+          "source": "data.photo1",
+          "required": true
+        },
+        {
+          "element": "photo2",
+          "property": "data",
+          "source": "data.photo2",
+          "required": true
+        },
+        {
+          "element": "body",
+          "property": "data",
+          "source": "data.body",
+          "required": true
+        },
+        {
+          "element": "back",
+          "property": "data",
+          "source": "data.back",
+          "required": true
+        },
+        {
+          "element": "next",
+          "property": "data",
+          "source": "data.next",
+          "required": true
+        }
+      ]
+    },
+    "scr-compare3": {
+      "id": "scr-compare3",
+      "version": "1.0",
+      "layout": {
+        "type": "stack",
+        "direction": "column",
+        "gap": "18px"
+      },
+      "elements": [
+        {
+          "id": "title",
+          "type": "heading",
+          "props": {
+            "level": 1
+          }
+        },
+        {
+          "id": "photo1",
+          "type": "image",
+          "props": {
+            "aspect": "portrait",
+            "rounded": true
+          }
+        },
+        {
+          "id": "photo2",
+          "type": "image",
+          "props": {
+            "aspect": "portrait",
+            "rounded": true
+          }
+        },
+        {
+          "id": "photo3",
+          "type": "image",
+          "props": {
+            "aspect": "portrait",
+            "rounded": true
+          }
+        },
+        {
+          "id": "body",
+          "type": "text"
+        },
+        {
+          "id": "back",
+          "type": "button",
+          "props": {
+            "variant": "ghost"
+          }
+        },
+        {
+          "id": "next",
+          "type": "button",
+          "props": {
+            "variant": "primary"
+          }
+        }
+      ],
+      "bindings": [
+        {
+          "element": "title",
+          "property": "data",
+          "source": "data.title",
+          "required": true
+        },
+        {
+          "element": "photo1",
+          "property": "data",
+          "source": "data.photo1",
+          "required": true
+        },
+        {
+          "element": "photo2",
+          "property": "data",
+          "source": "data.photo2",
+          "required": true
+        },
+        {
+          "element": "photo3",
+          "property": "data",
+          "source": "data.photo3",
+          "required": true
+        },
+        {
+          "element": "body",
+          "property": "data",
+          "source": "data.body",
+          "required": true
+        },
+        {
+          "element": "back",
+          "property": "data",
+          "source": "data.back",
+          "required": true
+        },
+        {
+          "element": "next",
+          "property": "data",
+          "source": "data.next",
+          "required": true
+        }
+      ]
+    },
+    "scr-compare4": {
+      "id": "scr-compare4",
+      "version": "1.0",
+      "layout": {
+        "type": "stack",
+        "direction": "column",
+        "gap": "18px"
+      },
+      "elements": [
+        {
+          "id": "title",
+          "type": "heading",
+          "props": {
+            "level": 1
+          }
+        },
+        {
+          "id": "photo1",
+          "type": "image",
+          "props": {
+            "aspect": "portrait",
+            "rounded": true
+          }
+        },
+        {
+          "id": "photo2",
+          "type": "image",
+          "props": {
+            "aspect": "portrait",
+            "rounded": true
+          }
+        },
+        {
+          "id": "photo3",
+          "type": "image",
+          "props": {
+            "aspect": "portrait",
+            "rounded": true
+          }
+        },
+        {
+          "id": "photo4",
+          "type": "image",
+          "props": {
+            "aspect": "portrait",
+            "rounded": true
+          }
+        },
+        {
+          "id": "body",
+          "type": "text"
+        },
+        {
+          "id": "back",
+          "type": "button",
+          "props": {
+            "variant": "ghost"
+          }
+        },
+        {
+          "id": "next",
+          "type": "button",
+          "props": {
+            "variant": "primary"
+          }
+        }
+      ],
+      "bindings": [
+        {
+          "element": "title",
+          "property": "data",
+          "source": "data.title",
+          "required": true
+        },
+        {
+          "element": "photo1",
+          "property": "data",
+          "source": "data.photo1",
+          "required": true
+        },
+        {
+          "element": "photo2",
+          "property": "data",
+          "source": "data.photo2",
+          "required": true
+        },
+        {
+          "element": "photo3",
+          "property": "data",
+          "source": "data.photo3",
+          "required": true
+        },
+        {
+          "element": "photo4",
+          "property": "data",
+          "source": "data.photo4",
+          "required": true
+        },
+        {
+          "element": "body",
+          "property": "data",
+          "source": "data.body",
+          "required": true
+        },
+        {
+          "element": "back",
+          "property": "data",
+          "source": "data.back",
+          "required": true
+        },
+        {
+          "element": "next",
+          "property": "data",
+          "source": "data.next",
+          "required": true
+        }
+      ]
+    }
+  },
+  "contents": {
+    "c-s0-start": {
+      "id": "c-s0-start",
+      "version": "1.0",
+      "data": {
+        "title": "Раздел 0. Основы визуального анализа",
+        "body": "Перед изучением типов одежды научимся внимательно рассматривать изображение: отделять самостоятельные вещи от деталей, описывать видимые признаки, отличать наблюдение от предположения и выбирать обоснованный уровень точности. В начале — короткая диагностика; она нужна для выбора стартового уровня, а не для оценки.",
+        "next": "Начать"
+      }
+    },
+    "c-s0-map": {
+      "id": "c-s0-map",
+      "version": "1.0",
+      "data": {
+        "title": "Карта навыков",
+        "body": "В этом разделе пять навыков:\n1. Определять границы предметов и отличать вещь от детали.\n2. Описывать то, что действительно видно.\n3. Разделять наблюдение, обоснованный вывод и предположение.\n4. Выбирать признаки, которые помогают различить похожие вещи.\n5. Не угадывать, когда данных недостаточно.\n\nПосле диагностики SisFlow может предложить повторить отдельный навык или пройти раздел целиком.",
+        "next": "К диагностике",
+        "back": "Назад"
+      }
+    },
+    "c-s0-d1": {
+      "id": "c-s0-d1",
+      "version": "1.0",
+      "data": {
+        "title": "Диагностика: вещь или деталь?",
+        "prompt": "На изображении видны пальто, пуговицы и пояс. Что является самостоятельным предметом одежды в этом описании?",
+        "hint": "Деталь может быть частью изделия, а не отдельным предметом.",
+        "next": "Дальше",
+        "options": [
+          {
+            "id": "a",
+            "label": "Пальто"
+          },
+          {
+            "id": "b",
+            "label": "Каждая пуговица"
+          },
+          {
+            "id": "c",
+            "label": "Пояс обязательно отдельная вещь"
+          }
+        ],
+        "photo": "@p-s0-e01"
+      }
+    },
+    "c-r-s0-d1": {
+      "id": "c-r-s0-d1",
+      "version": "1.0",
+      "data": {
+        "title": "Разберём ошибку",
+        "body": "Деталь может быть частью изделия, а не отдельным предметом.",
+        "next": "Продолжить",
+        "back": "Назад"
+      }
+    },
+    "c-s0-d2": {
+      "id": "c-s0-d2",
+      "version": "1.0",
+      "data": {
+        "title": "Диагностика: наблюдение или предположение?",
+        "prompt": "«Поверхность выглядит гладкой». К какому типу утверждения это относится?",
+        "hint": "Описывай видимую поверхность; не делай из неё вывод о составе ткани.",
+        "next": "Дальше",
+        "options": [
+          {
+            "id": "a",
+            "label": "Наблюдение"
+          },
+          {
+            "id": "b",
+            "label": "Предположение о составе волокна"
+          },
+          {
+            "id": "c",
+            "label": "Вывод о цене"
+          }
+        ]
+      }
+    },
+    "c-r-s0-d2": {
+      "id": "c-r-s0-d2",
+      "version": "1.0",
+      "data": {
+        "title": "Разберём ошибку",
+        "body": "Описывай видимую поверхность; не делай из неё вывод о составе ткани.",
+        "next": "Продолжить",
+        "back": "Назад"
+      }
+    },
+    "c-s0-d3": {
+      "id": "c-s0-d3",
+      "version": "1.0",
+      "data": {
+        "title": "Диагностика: точность вывода",
+        "prompt": "Видна только верхняя часть предмета; нижняя часть обрезана кадром. Как поступить?",
+        "hint": "Не видно — не значит, что отсутствует. Сужай вывод до подтверждённых признаков.",
+        "next": "Дальше",
+        "options": [
+          {
+            "id": "a",
+            "label": "Угадать наиболее вероятный тип"
+          },
+          {
+            "id": "b",
+            "label": "Назвать только признаки, которые можно подтвердить"
+          },
+          {
+            "id": "c",
+            "label": "Считать невидимые детали отсутствующими"
+          }
+        ]
+      }
+    },
+    "c-r-s0-d3": {
+      "id": "c-r-s0-d3",
+      "version": "1.0",
+      "data": {
+        "title": "Разберём ошибку",
+        "body": "Не видно — не значит, что отсутствует. Сужай вывод до подтверждённых признаков.",
+        "next": "Продолжить",
+        "back": "Назад"
+      }
+    },
+    "c-s0-u01": {
+      "id": "c-s0-u01",
+      "version": "1.0",
+      "data": {
+        "title": "0.1. Предмет, часть и деталь",
+        "body": "Самостоятельный предмет имеет собственную функцию и границы. Деталь относится к конструкции предмета: пуговица, карман, воротник или пояс могут быть частью одежды. Несколько предметов могут перекрывать друг друга; видимая граница не всегда показывает всю вещь. При анализе отмечай: самостоятельные предметы, детали, перекрытия и участки, скрытые кадром.",
+        "next": "Дальше",
+        "back": "Назад"
+      }
+    },
+    "c-s0-e01": {
+      "id": "c-s0-e01",
+      "version": "1.0",
+      "data": {
+        "title": "Выбери самостоятельный предмет",
+        "prompt": "На пальто видны воротник, карманы и пуговицы. Что из перечисленного является самостоятельным предметом одежды?",
+        "hint": "Спроси себя, является ли объект отдельным изделием или конструктивной частью.",
+        "next": "Дальше",
+        "options": [
+          {
+            "id": "a",
+            "label": "Воротник"
+          },
+          {
+            "id": "b",
+            "label": "Пуговица"
+          },
+          {
+            "id": "c",
+            "label": "Пальто"
+          }
+        ]
+      }
+    },
+    "c-r-s0-e01": {
+      "id": "c-r-s0-e01",
+      "version": "1.0",
+      "data": {
+        "title": "Разберём ошибку",
+        "body": "Спроси себя, является ли объект отдельным изделием или конструктивной частью.",
+        "next": "Продолжить",
+        "back": "Назад"
+      }
+    },
+    "c-s0-e02": {
+      "id": "c-s0-e02",
+      "version": "1.0",
+      "data": {
+        "title": "Что можно утверждать?",
+        "prompt": "Отметь все корректные утверждения о вещи, частично закрытой другой одеждой.",
+        "hint": "Перекрытие ограничивает видимость, но не доказывает отсутствие скрытой части.",
+        "next": "Дальше",
+        "options": [
+          {
+            "id": "a",
+            "label": "Часть её контура скрыта"
+          },
+          {
+            "id": "b",
+            "label": "Скрытая часть точно отсутствует"
+          },
+          {
+            "id": "c",
+            "label": "Полные границы изделия могут быть не видны"
+          },
+          {
+            "id": "d",
+            "label": "Перекрытие означает, что перед нами одна вещь"
+          }
+        ]
+      }
+    },
+    "c-r-s0-e02": {
+      "id": "c-r-s0-e02",
+      "version": "1.0",
+      "data": {
+        "title": "Разберём ошибку",
+        "body": "Перекрытие ограничивает видимость, но не доказывает отсутствие скрытой части.",
+        "next": "Продолжить",
+        "back": "Назад"
+      }
+    },
+    "c-s0-e03": {
+      "id": "c-s0-e03",
+      "version": "1.0",
+      "data": {
+        "title": "Сопоставь объект и описание",
+        "prompt": "Соедини объект с подходящей ролью в описании.",
+        "hint": "Различай изделие, его конструктивную деталь и фрагмент, который попал в кадр.",
+        "next": "Дальше",
+        "left": [
+          {
+            "id": "l1",
+            "label": "Платье"
+          },
+          {
+            "id": "l2",
+            "label": "Пуговица на платье"
+          },
+          {
+            "id": "l3",
+            "label": "Видимая часть рукава"
+          }
+        ],
+        "right": [
+          {
+            "id": "r1",
+            "label": "Самостоятельное изделие"
+          },
+          {
+            "id": "r2",
+            "label": "Деталь изделия"
+          },
+          {
+            "id": "r3",
+            "label": "Часть, видимая не полностью"
+          }
+        ]
+      }
+    },
+    "c-r-s0-e03": {
+      "id": "c-r-s0-e03",
+      "version": "1.0",
+      "data": {
+        "title": "Разберём ошибку",
+        "body": "Различай изделие, его конструктивную деталь и фрагмент, который попал в кадр.",
+        "next": "Продолжить",
+        "back": "Назад"
+      }
+    },
+    "c-s0-u02": {
+      "id": "c-s0-u02",
+      "version": "1.0",
+      "data": {
+        "title": "0.2. Описание видимых признаков",
+        "body": "Хорошее описание сообщает наблюдаемые признаки: категорию, длину, форму, посадку, цвет, поверхность и детали — только те, которые действительно различимы. «Красивое», «дорогое» и «модное» — оценка, а не описание конструкции. Формулируй конкретно: вместо «интересная вещь» — «свободное пальто до колена с широкими лацканами». Не добавляй признаки, которых не видно.",
+        "next": "Дальше",
+        "back": "Назад"
+      }
+    },
+    "c-s0-e04": {
+      "id": "c-s0-e04",
+      "version": "1.0",
+      "data": {
+        "title": "Найди описание по признакам",
+        "prompt": "Какое описание наиболее полезно для распознавания вещи?",
+        "hint": "Полезное описание содержит наблюдаемые признаки, а не оценку или впечатление.",
+        "next": "Дальше",
+        "options": [
+          {
+            "id": "a",
+            "label": "Красивая и дорогая одежда"
+          },
+          {
+            "id": "b",
+            "label": "Свободное пальто до колена с широкими лацканами"
+          },
+          {
+            "id": "c",
+            "label": "Очень модный образ"
+          }
+        ],
+        "photo": "@p-s0-e04"
+      }
+    },
+    "c-r-s0-e04": {
+      "id": "c-r-s0-e04",
+      "version": "1.0",
+      "data": {
+        "title": "Разберём ошибку",
+        "body": "Полезное описание содержит наблюдаемые признаки, а не оценку или впечатление.",
+        "next": "Продолжить",
+        "back": "Назад"
+      }
+    },
+    "c-s0-e05": {
+      "id": "c-s0-e05",
+      "version": "1.0",
+      "data": {
+        "title": "Отметь наблюдаемые характеристики",
+        "prompt": "Какие пункты могут быть непосредственными визуальными признаками?",
+        "hint": "Цена не определяется по внешнему виду надёжно; цвет, длина и видимые детали могут наблюдаться.",
+        "next": "Дальше",
+        "options": [
+          {
+            "id": "a",
+            "label": "Красный цвет"
+          },
+          {
+            "id": "b",
+            "label": "Длина до колена"
+          },
+          {
+            "id": "c",
+            "label": "Высокая цена"
+          },
+          {
+            "id": "d",
+            "label": "Наличие накладных карманов"
+          }
+        ]
+      }
+    },
+    "c-r-s0-e05": {
+      "id": "c-r-s0-e05",
+      "version": "1.0",
+      "data": {
+        "title": "Разберём ошибку",
+        "body": "Цена не определяется по внешнему виду надёжно; цвет, длина и видимые детали могут наблюдаться.",
+        "next": "Продолжить",
+        "back": "Назад"
+      }
+    },
+    "c-s0-e06": {
+      "id": "c-s0-e06",
+      "version": "1.0",
+      "data": {
+        "title": "Составь краткое описание",
+        "prompt": "Опиши предмет в 1–2 предложениях. Укажи не менее трёх видимых признаков и не подменяй их оценкой вроде «красивый» или «стильный».",
+        "hint": "Проверка: названы ли конкретные признаки? Не добавлены ли цена, качество или состав без подтверждения?",
+        "next": "Дальше",
+        "evaluation": {
+          "mode": "rubric",
+          "criteria": [
+            "не менее трёх конкретных наблюдаемых признаков",
+            "нет оценочных слов вместо описания",
+            "нет неподтверждённых утверждений"
+          ],
+          "auto_grade": false
+        }
+      }
+    },
+    "c-r-s0-e06": {
+      "id": "c-r-s0-e06",
+      "version": "1.0",
+      "data": {
+        "title": "Разберём ошибку",
+        "body": "Проверка: названы ли конкретные признаки? Не добавлены ли цена, качество или состав без подтверждения?",
+        "next": "Продолжить",
+        "back": "Назад"
+      }
+    },
+    "c-s0-u03": {
+      "id": "c-s0-u03",
+      "version": "1.0",
+      "data": {
+        "title": "0.3. Наблюдение, вывод и предположение",
+        "body": "Наблюдение — то, что непосредственно видно: поверхность блестит, рукав длинный. Обоснованный вывод опирается на несколько признаков, но остаётся выводом. Предположение выходит за пределы доступных данных: «это точно шёлк», «вещь дорогая». По фотографии часто можно описать вид поверхности, но нельзя уверенно установить состав волокон или качество изготовления.",
+        "next": "Дальше",
+        "back": "Назад"
+      }
+    },
+    "c-s0-e07": {
+      "id": "c-s0-e07",
+      "version": "1.0",
+      "data": {
+        "title": "Различи типы утверждений",
+        "prompt": "«На поверхности заметен блеск». Что это прежде всего?",
+        "hint": "Утверждение о видимом блеске описывает поверхность, а не материал или стоимость.",
+        "next": "Дальше",
+        "options": [
+          {
+            "id": "a",
+            "label": "Наблюдение"
+          },
+          {
+            "id": "b",
+            "label": "Предположение о составе ткани"
+          },
+          {
+            "id": "c",
+            "label": "Вывод о цене"
+          }
+        ],
+        "photo": "@p-s0-e07"
+      }
+    },
+    "c-r-s0-e07": {
+      "id": "c-r-s0-e07",
+      "version": "1.0",
+      "data": {
+        "title": "Разберём ошибку",
+        "body": "Утверждение о видимом блеске описывает поверхность, а не материал или стоимость.",
+        "next": "Продолжить",
+        "back": "Назад"
+      }
+    },
+    "c-s0-e08": {
+      "id": "c-s0-e08",
+      "version": "1.0",
+      "data": {
+        "title": "Верно или неверно",
+        "prompt": "Если ткань на фотографии выглядит гладкой, можно уверенно утверждать, что она изготовлена из шёлка.",
+        "hint": "Одинаково выглядеть могут разные материалы. Внешний вид не всегда определяет состав волокон.",
+        "next": "Дальше",
+        "trueLabel": "Верно",
+        "falseLabel": "Неверно"
+      }
+    },
+    "c-r-s0-e08": {
+      "id": "c-r-s0-e08",
+      "version": "1.0",
+      "data": {
+        "title": "Разберём ошибку",
+        "body": "Одинаково выглядеть могут разные материалы. Внешний вид не всегда определяет состав волокон.",
+        "next": "Продолжить",
+        "back": "Назад"
+      }
+    },
+    "c-s0-e09": {
+      "id": "c-s0-e09",
+      "version": "1.0",
+      "data": {
+        "title": "Сопоставь утверждение с уровнем уверенности",
+        "prompt": "Соедини каждую фразу с её типом.",
+        "hint": "Проверь, что видно напрямую, что лишь следует из признаков, а что нельзя доказать по кадру.",
+        "next": "Дальше",
+        "left": [
+          {
+            "id": "l1",
+            "label": "На ткани видны складки"
+          },
+          {
+            "id": "l2",
+            "label": "Возможно, ткань мягкая и пластичная"
+          },
+          {
+            "id": "l3",
+            "label": "Это точно кашемир и стоит дорого"
+          }
+        ],
+        "right": [
+          {
+            "id": "r1",
+            "label": "Наблюдение"
+          },
+          {
+            "id": "r2",
+            "label": "Осторожный вывод"
+          },
+          {
+            "id": "r3",
+            "label": "Неподтверждённое предположение"
+          }
+        ]
+      }
+    },
+    "c-r-s0-e09": {
+      "id": "c-r-s0-e09",
+      "version": "1.0",
+      "data": {
+        "title": "Разберём ошибку",
+        "body": "Проверь, что видно напрямую, что лишь следует из признаков, а что нельзя доказать по кадру.",
+        "next": "Продолжить",
+        "back": "Назад"
+      }
+    },
+    "c-s0-e10": {
+      "id": "c-s0-e10",
+      "version": "1.0",
+      "data": {
+        "title": "Обоснуй осторожный вывод",
+        "prompt": "Предмет выглядит матовым и мягко драпируется. Запиши один осторожный вывод и одно утверждение, которое нельзя уверенно сделать только по этим признакам.",
+        "hint": "Вывод должен быть ограниченным («похоже на…»); неподтверждённое утверждение может касаться точного состава или цены.",
+        "next": "Дальше",
+        "evaluation": {
+          "mode": "rubric",
+          "criteria": [
+            "вывод связан с названными признаками",
+            "неопределённость обозначена",
+            "неподтверждённый факт не выдаётся за установленный"
+          ],
+          "auto_grade": false
+        }
+      }
+    },
+    "c-r-s0-e10": {
+      "id": "c-r-s0-e10",
+      "version": "1.0",
+      "data": {
+        "title": "Разберём ошибку",
+        "body": "Вывод должен быть ограниченным («похоже на…»); неподтверждённое утверждение может касаться точного состава или цены.",
+        "next": "Продолжить",
+        "back": "Назад"
+      }
+    },
+    "c-s0-u04": {
+      "id": "c-s0-u04",
+      "version": "1.0",
+      "data": {
+        "title": "0.4. Определяющие и второстепенные признаки",
+        "body": "Определяющий признак помогает решить конкретную задачу. Для различения юбки и брюк важнее наличие двух отдельных штанин, чем цвет. Цвет и принт могут описывать вещь, но обычно не определяют её категорию. Перед сравнением сформулируй вопрос, затем выбирай признаки, которые действительно помогают на него ответить.",
+        "next": "Дальше",
+        "back": "Назад"
+      }
+    },
+    "c-s0-e11": {
+      "id": "c-s0-e11",
+      "version": "1.0",
+      "data": {
+        "title": "Выбери решающий признак",
+        "prompt": "Нужно отличить юбку от брюк. Какой признак наиболее полезен?",
+        "hint": "Ищи конструктивный признак, который различает категории, а не случайную характеристику.",
+        "next": "Дальше",
+        "options": [
+          {
+            "id": "a",
+            "label": "Цвет ткани"
+          },
+          {
+            "id": "b",
+            "label": "Наличие двух отдельных штанин"
+          },
+          {
+            "id": "c",
+            "label": "Наличие узора в полоску"
+          }
+        ],
+        "photo": "@p-s0-e11"
+      }
+    },
+    "c-r-s0-e11": {
+      "id": "c-r-s0-e11",
+      "version": "1.0",
+      "data": {
+        "title": "Разберём ошибку",
+        "body": "Ищи конструктивный признак, который различает категории, а не случайную характеристику.",
+        "next": "Продолжить",
+        "back": "Назад"
+      }
+    },
+    "c-s0-e12": {
+      "id": "c-s0-e12",
+      "version": "1.0",
+      "data": {
+        "title": "Оцени полезность признаков",
+        "prompt": "Какие признаки могут помочь отличить рубашку от футболки?",
+        "hint": "Полезны признаки конструкции самой вещи. Цвет и фон могут отвлекать от классификации.",
+        "next": "Дальше",
+        "options": [
+          {
+            "id": "a",
+            "label": "Тип застёжки и планка с пуговицами"
+          },
+          {
+            "id": "b",
+            "label": "Только цвет изделия"
+          },
+          {
+            "id": "c",
+            "label": "Конструкция воротника и передней части"
+          },
+          {
+            "id": "d",
+            "label": "Фон фотографии"
+          }
+        ]
+      }
+    },
+    "c-r-s0-e12": {
+      "id": "c-r-s0-e12",
+      "version": "1.0",
+      "data": {
+        "title": "Разберём ошибку",
+        "body": "Полезны признаки конструкции самой вещи. Цвет и фон могут отвлекать от классификации.",
+        "next": "Продолжить",
+        "back": "Назад"
+      }
+    },
+    "c-s0-e13": {
+      "id": "c-s0-e13",
+      "version": "1.0",
+      "data": {
+        "title": "Порядок сравнения",
+        "prompt": "Расставь действия в рабочем порядке.",
+        "hint": "Сначала определи задачу, затем выбери критерий, сравни и только после этого делай вывод.",
+        "next": "Дальше",
+        "items": [
+          {
+            "id": "d3",
+            "label": "Сравнить признаки у двух предметов"
+          },
+          {
+            "id": "d1",
+            "label": "Сформулировать, что именно нужно различить"
+          },
+          {
+            "id": "d4",
+            "label": "Сделать вывод и назвать основание"
+          },
+          {
+            "id": "d2",
+            "label": "Выбрать признаки, отвечающие на вопрос"
+          }
+        ]
+      }
+    },
+    "c-r-s0-e13": {
+      "id": "c-r-s0-e13",
+      "version": "1.0",
+      "data": {
+        "title": "Разберём ошибку",
+        "body": "Сначала определи задачу, затем выбери критерий, сравни и только после этого делай вывод.",
+        "next": "Продолжить",
+        "back": "Назад"
+      }
+    },
+    "c-s0-e14": {
+      "id": "c-s0-e14",
+      "version": "1.0",
+      "data": {
+        "title": "Объясни выбор признака",
+        "prompt": "Выбери любой пример пары похожих вещей и назови два признака, которые помогут различить их. Объясни, почему эти признаки полезнее цвета или фона.",
+        "hint": "Ответ должен содержать конкретную пару, два диагностических признака и объяснение их полезности.",
+        "next": "Дальше",
+        "evaluation": {
+          "mode": "rubric",
+          "criteria": [
+            "названы два релевантных признака",
+            "признаки различают выбранную пару",
+            "объяснено, почему они решающие"
+          ],
+          "auto_grade": false
+        }
+      }
+    },
+    "c-r-s0-e14": {
+      "id": "c-r-s0-e14",
+      "version": "1.0",
+      "data": {
+        "title": "Разберём ошибку",
+        "body": "Ответ должен содержать конкретную пару, два диагностических признака и объяснение их полезности.",
+        "next": "Продолжить",
+        "back": "Назад"
+      }
+    },
+    "c-s0-u05": {
+      "id": "c-s0-u05",
+      "version": "1.0",
+      "data": {
+        "title": "0.5. Недостаточно данных и корректная неопределённость",
+        "body": "Когда часть изделия скрыта, кадр обрезан или признаки неоднозначны, выбирай наиболее конкретное название, которое действительно подтверждается. Не путай «не видно» с «этого нет». Можно указать уверенные признаки и отдельно обозначить, что определить нельзя. Точность важнее смелой догадки.",
+        "next": "Дальше",
+        "back": "Назад"
+      }
+    },
+    "c-s0-e15": {
+      "id": "c-s0-e15",
+      "version": "1.0",
+      "data": {
+        "title": "Выбери корректный вывод",
+        "prompt": "На фото видна только верхняя часть длинного изделия; нижний край находится за границей кадра. Какое описание наиболее корректно?",
+        "hint": "Обрезка кадра не доказывает форму скрытой части. Описывай видимое и отмечай ограничение.",
+        "next": "Дальше",
+        "options": [
+          {
+            "id": "a",
+            "label": "Это точно платье макси"
+          },
+          {
+            "id": "b",
+            "label": "У изделия нет нижнего края"
+          },
+          {
+            "id": "c",
+            "label": "Видна верхняя часть изделия; длину целиком определить нельзя"
+          }
+        ],
+        "photo": "@p-s0-e15"
+      }
+    },
+    "c-r-s0-e15": {
+      "id": "c-r-s0-e15",
+      "version": "1.0",
+      "data": {
+        "title": "Разберём ошибку",
+        "body": "Обрезка кадра не доказывает форму скрытой части. Описывай видимое и отмечай ограничение.",
+        "next": "Продолжить",
+        "back": "Назад"
+      }
+    },
+    "c-s0-e16": {
+      "id": "c-s0-e16",
+      "version": "1.0",
+      "data": {
+        "title": "Что известно, а что нет?",
+        "prompt": "Выбери все корректные выводы, если рукава изделия скрыты за волосами и сумкой.",
+        "hint": "Скрытая область не даёт основания утверждать ни наличие, ни отсутствие конкретной детали.",
+        "next": "Дальше",
+        "options": [
+          {
+            "id": "a",
+            "label": "Длину рукавов нельзя уверенно определить по этому кадру"
+          },
+          {
+            "id": "b",
+            "label": "У изделия точно нет рукавов"
+          },
+          {
+            "id": "c",
+            "label": "Можно описать остальные признаки, которые видны"
+          },
+          {
+            "id": "d",
+            "label": "Скрытые рукава обязательно короткие"
+          }
+        ]
+      }
+    },
+    "c-r-s0-e16": {
+      "id": "c-r-s0-e16",
+      "version": "1.0",
+      "data": {
+        "title": "Разберём ошибку",
+        "body": "Скрытая область не даёт основания утверждать ни наличие, ни отсутствие конкретной детали.",
+        "next": "Продолжить",
+        "back": "Назад"
+      }
+    },
+    "c-s0-e17": {
+      "id": "c-s0-e17",
+      "version": "1.0",
+      "data": {
+        "title": "Сформулируй осторожное описание",
+        "prompt": "Опиши частично скрытое изделие: укажи, что видно, что можно предположить с осторожностью и что определить нельзя.",
+        "hint": "Раздели ответ на три части: наблюдаемые признаки, осторожный вывод, недоступная для проверки информация.",
+        "next": "Дальше",
+        "evaluation": {
+          "mode": "rubric",
+          "criteria": [
+            "наблюдения отделены от выводов",
+            "неопределённость названа явно",
+            "нет выдуманных деталей"
+          ],
+          "auto_grade": false
+        }
+      }
+    },
+    "c-r-s0-e17": {
+      "id": "c-r-s0-e17",
+      "version": "1.0",
+      "data": {
+        "title": "Разберём ошибку",
+        "body": "Раздели ответ на три части: наблюдаемые признаки, осторожный вывод, недоступная для проверки информация.",
+        "next": "Продолжить",
+        "back": "Назад"
+      }
+    },
+    "c-s0-exam": {
+      "id": "c-s0-exam",
+      "version": "1.0",
+      "data": {
+        "title": "Итоговая проверка раздела 0",
+        "body": "Итоговая проверка объединяет пять навыков. Она должна оценивать не запоминание терминов, а умение рассмотреть объект, описать признаки, выбрать диагностический критерий и не выходить за пределы доступных данных. Свободные ответы проверяются по рубрике; при ошибке повторяется только соответствующий навык.",
+        "next": "Дальше",
+        "back": "Назад"
+      }
+    },
+    "c-s0-exam-1": {
+      "id": "c-s0-exam-1",
+      "version": "1.0",
+      "data": {
+        "title": "Итог: вещь, деталь или фрагмент",
+        "prompt": "Пуговица пришита к пальто, а часть пальто скрыта сумкой. Какое утверждение корректно?",
+        "hint": "Различай самостоятельные изделия, детали и ограничения видимости.",
+        "next": "Дальше",
+        "options": [
+          {
+            "id": "a",
+            "label": "Пуговица — деталь пальто"
+          },
+          {
+            "id": "b",
+            "label": "Скрытая часть пальто отсутствует"
+          },
+          {
+            "id": "c",
+            "label": "Контур пальто виден не полностью"
+          },
+          {
+            "id": "d",
+            "label": "Сумка и пальто обязательно являются одним предметом"
+          }
+        ]
+      }
+    },
+    "c-r-s0-exam-1": {
+      "id": "c-r-s0-exam-1",
+      "version": "1.0",
+      "data": {
+        "title": "Разберём ошибку",
+        "body": "Различай самостоятельные изделия, детали и ограничения видимости.",
+        "next": "Продолжить",
+        "back": "Назад"
+      }
+    },
+    "c-s0-exam-2": {
+      "id": "c-s0-exam-2",
+      "version": "1.0",
+      "data": {
+        "title": "Итог: наблюдение или предположение",
+        "prompt": "«На поверхности видны мелкие блестящие участки, значит это точно шёлк». В чём ошибка?",
+        "hint": "Видимый блеск можно зафиксировать, но он не доказывает точный состав материала.",
+        "next": "Дальше",
+        "options": [
+          {
+            "id": "a",
+            "label": "В описании нет цвета"
+          },
+          {
+            "id": "b",
+            "label": "Наблюдение необоснованно превращено в точное утверждение о составе"
+          },
+          {
+            "id": "c",
+            "label": "Нельзя описывать блеск"
+          }
+        ]
+      }
+    },
+    "c-r-s0-exam-2": {
+      "id": "c-r-s0-exam-2",
+      "version": "1.0",
+      "data": {
+        "title": "Разберём ошибку",
+        "body": "Видимый блеск можно зафиксировать, но он не доказывает точный состав материала.",
+        "next": "Продолжить",
+        "back": "Назад"
+      }
+    },
+    "c-s0-exam-3": {
+      "id": "c-s0-exam-3",
+      "version": "1.0",
+      "data": {
+        "title": "Итог: описание по признакам",
+        "prompt": "Составь описание незнакомого предмета по любому набору видимых признаков. Назови не менее трёх признаков, укажи один диагностический признак и отметь одно ограничение, если данных недостаточно.",
+        "hint": "Проверяются конкретность описания, уместность диагностического признака и корректная работа с неопределённостью.",
+        "next": "Дальше",
+        "evaluation": {
+          "mode": "rubric",
+          "criteria": [
+            "не менее трёх наблюдаемых признаков",
+            "назван релевантный диагностический признак",
+            "наблюдение отделено от предположения",
+            "неопределённость отмечена при необходимости"
+          ],
+          "auto_grade": false
+        }
+      }
+    },
+    "c-r-s0-exam-3": {
+      "id": "c-r-s0-exam-3",
+      "version": "1.0",
+      "data": {
+        "title": "Разберём ошибку",
+        "body": "Проверяются конкретность описания, уместность диагностического признака и корректная работа с неопределённостью.",
+        "next": "Продолжить",
+        "back": "Назад"
+      }
+    },
+    "c-s0-summary": {
+      "id": "c-s0-summary",
+      "version": "1.0",
+      "data": {
+        "title": "Раздел 0 завершён",
+        "body": "Ты готов(а) переходить к классификации одежды, если умеешь: отличать изделие от детали и фрагмента; описывать наблюдаемые признаки; разделять наблюдение, вывод и предположение; выбирать диагностические признаки; отмечать границы уверенности. Если отдельный навык пока нестабилен, маршрут должен вернуть тебя к соответствующему блоку, а не заставлять проходить весь раздел заново.",
+        "done": "Завершить раздел"
+      }
+    }
+  },
+  "exercises": {
+    "ex-s0-d1": {
+      "id": "ex-s0-d1",
+      "version": "1.0",
+      "type": "single_choice",
+      "operation": "diagnostic",
+      "correctAnswer": "a"
+    },
+    "ex-s0-d2": {
+      "id": "ex-s0-d2",
+      "version": "1.0",
+      "type": "single_choice",
+      "operation": "diagnostic",
+      "correctAnswer": "a"
+    },
+    "ex-s0-d3": {
+      "id": "ex-s0-d3",
+      "version": "1.0",
+      "type": "single_choice",
+      "operation": "diagnostic",
+      "correctAnswer": "b"
+    },
+    "ex-s0-e01": {
+      "id": "ex-s0-e01",
+      "version": "1.0",
+      "type": "single_choice",
+      "operation": "identification",
+      "correctAnswer": "c"
+    },
+    "ex-s0-e02": {
+      "id": "ex-s0-e02",
+      "version": "1.0",
+      "type": "multi_choice",
+      "operation": "discrimination",
+      "correctAnswers": [
+        "a",
+        "c"
+      ]
+    },
+    "ex-s0-e03": {
+      "id": "ex-s0-e03",
+      "version": "1.0",
+      "type": "matching",
+      "operation": "classification",
+      "correctMatches": {
+        "l1": "r1",
+        "l2": "r2",
+        "l3": "r3"
+      }
+    },
+    "ex-s0-e04": {
+      "id": "ex-s0-e04",
+      "version": "1.0",
+      "type": "single_choice",
+      "operation": "discrimination",
+      "correctAnswer": "b"
+    },
+    "ex-s0-e05": {
+      "id": "ex-s0-e05",
+      "version": "1.0",
+      "type": "multi_choice",
+      "operation": "feature_identification",
+      "correctAnswers": [
+        "a",
+        "b",
+        "d"
+      ]
+    },
+    "ex-s0-e06": {
+      "id": "ex-s0-e06",
+      "version": "1.0",
+      "type": "text_input",
+      "operation": "description"
+    },
+    "ex-s0-e07": {
+      "id": "ex-s0-e07",
+      "version": "1.0",
+      "type": "single_choice",
+      "operation": "classification",
+      "correctAnswer": "a"
+    },
+    "ex-s0-e08": {
+      "id": "ex-s0-e08",
+      "version": "1.0",
+      "type": "true_false",
+      "operation": "evaluation",
+      "correctAnswer": "false"
+    },
+    "ex-s0-e09": {
+      "id": "ex-s0-e09",
+      "version": "1.0",
+      "type": "matching",
+      "operation": "classification",
+      "correctMatches": {
+        "l1": "r1",
+        "l2": "r2",
+        "l3": "r3"
+      }
+    },
+    "ex-s0-e10": {
+      "id": "ex-s0-e10",
+      "version": "1.0",
+      "type": "text_input",
+      "operation": "justification"
+    },
+    "ex-s0-e11": {
+      "id": "ex-s0-e11",
+      "version": "1.0",
+      "type": "single_choice",
+      "operation": "diagnostic_feature",
+      "correctAnswer": "b"
+    },
+    "ex-s0-e12": {
+      "id": "ex-s0-e12",
+      "version": "1.0",
+      "type": "multi_choice",
+      "operation": "feature_selection",
+      "correctAnswers": [
+        "a",
+        "c"
+      ]
+    },
+    "ex-s0-e13": {
+      "id": "ex-s0-e13",
+      "version": "1.0",
+      "type": "ordering",
+      "operation": "sequencing",
+      "correctAnswers": [
+        "d1",
+        "d2",
+        "d3",
+        "d4"
+      ]
+    },
+    "ex-s0-e14": {
+      "id": "ex-s0-e14",
+      "version": "1.0",
+      "type": "text_input",
+      "operation": "justification"
+    },
+    "ex-s0-e15": {
+      "id": "ex-s0-e15",
+      "version": "1.0",
+      "type": "single_choice",
+      "operation": "uncertainty_management",
+      "correctAnswer": "c"
+    },
+    "ex-s0-e16": {
+      "id": "ex-s0-e16",
+      "version": "1.0",
+      "type": "multi_choice",
+      "operation": "uncertainty_management",
+      "correctAnswers": [
+        "a",
+        "c"
+      ]
+    },
+    "ex-s0-e17": {
+      "id": "ex-s0-e17",
+      "version": "1.0",
+      "type": "text_input",
+      "operation": "uncertainty_management"
+    },
+    "ex-s0-exam-1": {
+      "id": "ex-s0-exam-1",
+      "version": "1.0",
+      "type": "multi_choice",
+      "operation": "integrated_assessment",
+      "correctAnswers": [
+        "a",
+        "c"
+      ]
+    },
+    "ex-s0-exam-2": {
+      "id": "ex-s0-exam-2",
+      "version": "1.0",
+      "type": "single_choice",
+      "operation": "integrated_assessment",
+      "correctAnswer": "b"
+    },
+    "ex-s0-exam-3": {
+      "id": "ex-s0-exam-3",
+      "version": "1.0",
+      "type": "text_input",
+      "operation": "integrated_assessment"
+    }
+  },
+  "photo_slots": {
+    "p-s0-e01": {
+      "role": "exercise",
+      "tags_all": [],
+      "score_by": "garment"
+    },
+    "p-s0-e04": {
+      "role": "exercise",
+      "tags_all": [],
+      "score_by": "garment"
+    },
+    "p-s0-e07": {
+      "role": "exercise",
+      "tags_all": [],
+      "score_by": "garment"
+    },
+    "p-s0-e11": {
+      "role": "exercise",
+      "tags_all": [],
+      "score_by": "garment"
+    },
+    "p-s0-e15": {
+      "role": "exercise",
+      "tags_all": [],
+      "score_by": "garment"
+    }
+  }
+}

@@ -1,0 +1,428 @@
+[
+  {
+    "exercise_id": "26-001",
+    "photo_id": 26,
+    "viewpoint": "clothing",
+    "type": "recognition",
+    "operation": "identify_item",
+    "target": {
+      "item_id": "26-05",
+      "attribute": "name",
+      "value": "сумка-ведро"
+    },
+    "question": "Что изображено на фотографии?",
+    "options": [
+      "широкие брюки",
+      "пиджак-пальто",
+      "сумка-ведро",
+      "браслет-цепочка"
+    ],
+    "correct_answer": "сумка-ведро",
+    "difficulty": 1
+  },
+  {
+    "exercise_id": "26-002",
+    "photo_id": 26,
+    "viewpoint": "clothing",
+    "type": "recognition",
+    "operation": "identify_item",
+    "target": {
+      "item_id": "26-06",
+      "attribute": "name",
+      "value": "браслет-цепочка"
+    },
+    "question": "Что изображено на фотографии?",
+    "options": [
+      "пиджак-пальто",
+      "браслет-цепочка",
+      "корсет-бюстье",
+      "сумка-ведро"
+    ],
+    "correct_answer": "браслет-цепочка",
+    "difficulty": 1
+  },
+  {
+    "exercise_id": "26-003",
+    "photo_id": 26,
+    "viewpoint": "clothing",
+    "type": "recognition",
+    "operation": "identify_category",
+    "target": {
+      "item_id": "26-01",
+      "attribute": "category",
+      "value": "верхняя одежда"
+    },
+    "question": "К какой категории относится пиджак-пальто?",
+    "options": [
+      "низ",
+      "украшения",
+      "верхняя одежда",
+      "обувь"
+    ],
+    "correct_answer": "верхняя одежда",
+    "difficulty": 1
+  },
+  {
+    "exercise_id": "26-004",
+    "photo_id": 26,
+    "viewpoint": "clothing",
+    "type": "attribute",
+    "operation": "identify_color",
+    "target": {
+      "item_id": "26-05",
+      "attribute": "color",
+      "value": "чёрный"
+    },
+    "question": "Какого цвета сумка-ведро?",
+    "options": [
+      "чёрный",
+      "винный",
+      "бордовый",
+      "золотой"
+    ],
+    "correct_answer": "чёрный",
+    "difficulty": 1
+  },
+  {
+    "exercise_id": "26-005",
+    "photo_id": 26,
+    "viewpoint": "clothing",
+    "type": "attribute",
+    "operation": "identify_color",
+    "target": {
+      "item_id": "26-05",
+      "attribute": "color",
+      "value": "чёрный"
+    },
+    "question": "Какого цвета сумка-ведро?",
+    "options": [
+      "золотой",
+      "винный",
+      "красный",
+      "чёрный"
+    ],
+    "correct_answer": "чёрный",
+    "difficulty": 1
+  },
+  {
+    "exercise_id": "26-006",
+    "photo_id": 26,
+    "viewpoint": "clothing",
+    "type": "attribute",
+    "operation": "identify_material",
+    "target": {
+      "item_id": "26-03",
+      "attribute": "material",
+      "value": "лакированный материал"
+    },
+    "question": "Из какого материала выполнен широкие брюки?",
+    "options": [
+      "металл",
+      "лакированный материал"
+    ],
+    "correct_answer": "лакированный материал",
+    "difficulty": 1
+  },
+  {
+    "exercise_id": "26-007",
+    "photo_id": 26,
+    "viewpoint": "clothing",
+    "type": "attribute",
+    "operation": "identify_material",
+    "target": {
+      "item_id": "26-02",
+      "attribute": "material",
+      "value": "лакированный материал"
+    },
+    "question": "Из какого материала выполнен корсет-бюстье?",
+    "options": [
+      "металл",
+      "лакированный материал"
+    ],
+    "correct_answer": "лакированный материал",
+    "difficulty": 1
+  },
+  {
+    "exercise_id": "26-008",
+    "photo_id": 26,
+    "viewpoint": "clothing",
+    "type": "attribute",
+    "operation": "identify_silhouette",
+    "target": {
+      "item_id": "26-02",
+      "attribute": "silhouette",
+      "value": "приталенный"
+    },
+    "question": "Какой силуэт имеет корсет-бюстье?",
+    "options": [
+      "приталенный",
+      "широкий",
+      "оверсайз"
+    ],
+    "correct_answer": "приталенный",
+    "difficulty": 1
+  },
+  {
+    "exercise_id": "26-009",
+    "photo_id": 26,
+    "viewpoint": "clothing",
+    "type": "attribute",
+    "operation": "identify_fit",
+    "target": {
+      "item_id": "26-01",
+      "attribute": "fit",
+      "value": "свободный"
+    },
+    "question": "Какая посадка указана для пиджак-пальто?",
+    "options": [
+      "свободный",
+      "плотный"
+    ],
+    "correct_answer": "свободный",
+    "difficulty": 2
+  },
+  {
+    "exercise_id": "26-010",
+    "photo_id": 26,
+    "viewpoint": "clothing",
+    "type": "details",
+    "operation": "identify_detail",
+    "target": {
+      "item_id": "26-05",
+      "attribute": "details",
+      "value": "монограмма FF"
+    },
+    "question": "Какая деталь указана у сумка-ведро?",
+    "options": [
+      "чашки",
+      "цепочка",
+      "круглый медальон",
+      "монограмма FF"
+    ],
+    "correct_answer": "монограмма FF",
+    "difficulty": 2
+  },
+  {
+    "exercise_id": "26-011",
+    "photo_id": 26,
+    "viewpoint": "clothing",
+    "type": "details",
+    "operation": "identify_detail",
+    "target": {
+      "item_id": "26-06",
+      "attribute": "details",
+      "value": "цепочка"
+    },
+    "question": "Какая деталь указана у браслет-цепочка?",
+    "options": [
+      "круглый медальон",
+      "цепочка",
+      "монограмма FF",
+      "чашки"
+    ],
+    "correct_answer": "цепочка",
+    "difficulty": 2
+  },
+  {
+    "exercise_id": "26-012",
+    "photo_id": 26,
+    "viewpoint": "clothing",
+    "type": "identity",
+    "operation": "identify_brand",
+    "target": {
+      "item_id": "26-05",
+      "attribute": "brand",
+      "value": "Fendi"
+    },
+    "question": "Какой бренд указан для сумка-ведро?",
+    "options": [
+      "Valentino",
+      "Fendi"
+    ],
+    "correct_answer": "Fendi",
+    "difficulty": 2
+  },
+  {
+    "exercise_id": "26-013",
+    "photo_id": 26,
+    "viewpoint": "clothing",
+    "type": "comparison",
+    "operation": "compare_attribute",
+    "target": {
+      "item_ids": [
+        "26-04",
+        "26-05"
+      ],
+      "attribute": "color"
+    },
+    "question": "Чем отличаются ботильоны и сумка-ведро по признаку «color»?",
+    "options": [
+      "ботильоны: чёрный; сумка-ведро: чёрный",
+      "корсет-бюстье: чёрный; сумка-ведро: чёрный",
+      "широкие брюки: бордовый; сумка-ведро: чёрный",
+      "корсет-бюстье: чёрный; браслет-цепочка: золотой"
+    ],
+    "correct_answer": "ботильоны: чёрный; сумка-ведро: чёрный",
+    "difficulty": 2
+  },
+  {
+    "exercise_id": "26-014",
+    "photo_id": 26,
+    "viewpoint": "clothing",
+    "type": "comparison",
+    "operation": "find_difference",
+    "target": {
+      "item_ids": [
+        "26-01",
+        "26-02"
+      ],
+      "attribute": "silhouette"
+    },
+    "question": "Какое различие между пиджак-пальто и корсет-бюстье указано в описании?",
+    "options": [
+      "fit: свободный vs плотный",
+      "silhouette: оверсайз vs приталенный",
+      "texture: гладкая vs гладкая",
+      "material: лакированный материал vs лакированный материал"
+    ],
+    "correct_answer": "silhouette: оверсайз vs приталенный",
+    "difficulty": 2
+  },
+  {
+    "exercise_id": "26-015",
+    "photo_id": 26,
+    "viewpoint": "clothing",
+    "type": "combination",
+    "operation": "find_item_by_attributes",
+    "target": {
+      "item_id": "26-06",
+      "attributes": {
+        "color": "золотой",
+        "material": "металл"
+      }
+    },
+    "question": "Какой предмет соответствует следующим признакам?\n• color: золотой\n• material: металл",
+    "options": [
+      "браслет-цепочка",
+      "сумка-ведро",
+      "широкие брюки",
+      "корсет-бюстье"
+    ],
+    "correct_answer": "браслет-цепочка",
+    "difficulty": 3
+  },
+  {
+    "exercise_id": "26-016",
+    "photo_id": 26,
+    "viewpoint": "clothing",
+    "type": "combination",
+    "operation": "find_item_by_attributes",
+    "target": {
+      "item_id": "26-05",
+      "attributes": {
+        "color": "чёрный",
+        "shape": "ведро",
+        "brand": "Fendi"
+      }
+    },
+    "question": "Какой предмет соответствует следующим признакам?\n• color: чёрный\n• shape: ведро\n• brand: Fendi",
+    "options": [
+      "широкие брюки",
+      "ботильоны",
+      "сумка-ведро",
+      "корсет-бюстье"
+    ],
+    "correct_answer": "сумка-ведро",
+    "difficulty": 3
+  },
+  {
+    "exercise_id": "26-017",
+    "photo_id": 26,
+    "viewpoint": "clothing",
+    "type": "combination",
+    "operation": "identify_complete_description",
+    "target": {
+      "item_id": "26-02",
+      "attributes": {
+        "color": "чёрный",
+        "material": "лакированный материал",
+        "texture": "гладкая"
+      }
+    },
+    "question": "Какое описание соответствует этому предмету?",
+    "options": [
+      "ботильоны: чёрный",
+      "корсет-бюстье: чёрный, лакированный материал, гладкая",
+      "широкие брюки: бордовый, лакированный материал, гладкая",
+      "браслет-цепочка: золотой, металл"
+    ],
+    "correct_answer": "корсет-бюстье: чёрный, лакированный материал, гладкая",
+    "difficulty": 3
+  },
+  {
+    "exercise_id": "26-018",
+    "photo_id": 26,
+    "viewpoint": "clothing",
+    "type": "combination",
+    "operation": "identify_complete_description",
+    "target": {
+      "item_id": "26-06",
+      "attributes": {
+        "color": "золотой",
+        "material": "металл"
+      }
+    },
+    "question": "Какое описание соответствует этому предмету?",
+    "options": [
+      "пиджак-пальто: красный, лакированный материал",
+      "браслет-цепочка: золотой, металл",
+      "ботильоны: чёрный",
+      "сумка-ведро: чёрный"
+    ],
+    "correct_answer": "браслет-цепочка: золотой, металл",
+    "difficulty": 3
+  },
+  {
+    "exercise_id": "26-019",
+    "photo_id": 26,
+    "viewpoint": "clothing",
+    "type": "combination",
+    "operation": "find_item_by_attributes",
+    "target": {
+      "item_id": "26-05",
+      "attributes": {
+        "color": "чёрный",
+        "shape": "ведро",
+        "brand": "Fendi"
+      }
+    },
+    "question": "Какой предмет соответствует следующим признакам?\n• color: чёрный\n• shape: ведро\n• brand: Fendi",
+    "options": [
+      "ботильоны",
+      "широкие брюки",
+      "пиджак-пальто",
+      "сумка-ведро"
+    ],
+    "correct_answer": "сумка-ведро",
+    "difficulty": 4
+  },
+  {
+    "exercise_id": "26-020",
+    "photo_id": 26,
+    "viewpoint": "clothing",
+    "type": "attribute",
+    "operation": "identify_fit",
+    "target": {
+      "item_id": "26-01",
+      "attribute": "fit",
+      "value": "свободный"
+    },
+    "question": "Какая посадка указана для пиджак-пальто?",
+    "options": [
+      "плотный",
+      "свободный"
+    ],
+    "correct_answer": "свободный",
+    "difficulty": 4
+  }
+]

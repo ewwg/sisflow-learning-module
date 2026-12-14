@@ -1,0 +1,2616 @@
+{   "_meta": {
+    "title": "Курс «Купальники»",
+    "description": "Спецификация про купальники."
+  },
+  "course": {
+    "id": "womens-swimwear",
+    "version": "1.0",
+    "title": "Купальники"
+  },
+  "lessons": [
+    {
+      "id": "body_orientation",
+      "prefix": "or",
+      "title": "body_orientation",
+      "concept": "body_orientation",
+      "intro_title": "body_orientation",
+      "intro_text": "TODO: короткое описание урока.",
+      "quiz_title": "Определите",
+      "quiz_prompt": "Что на фото?",
+      "values": [
+        {
+          "key": "back to camera",
+          "label": "back to camera",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "facing camera",
+          "label": "facing camera",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "front to camera",
+          "label": "front to camera",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "front",
+          "label": "front",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "back to camera with head turn",
+          "label": "back to camera with head turn",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "side to camera",
+          "label": "side to camera",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "back to camera with head turned",
+          "label": "back to camera with head turned",
+          "markdown": "TODO: описание значения."
+        }
+      ]
+    },
+    {
+      "id": "body_position",
+      "prefix": "po",
+      "title": "body_position",
+      "concept": "body_position",
+      "intro_title": "body_position",
+      "intro_text": "TODO: короткое описание урока.",
+      "quiz_title": "Определите",
+      "quiz_prompt": "Что на фото?",
+      "values": [
+        {
+          "key": "standing",
+          "label": "standing",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "walking",
+          "label": "walking",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "seated",
+          "label": "seated",
+          "markdown": "TODO: описание значения."
+        }
+      ]
+    },
+    {
+      "id": "body_stability",
+      "prefix": "st",
+      "title": "body_stability",
+      "concept": "body_stability",
+      "intro_title": "body_stability",
+      "intro_text": "TODO: короткое описание урока.",
+      "quiz_title": "Определите",
+      "quiz_prompt": "Что на фото?",
+      "values": [
+        {
+          "key": "stable",
+          "label": "stable",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "dynamic",
+          "label": "dynamic",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "balanced",
+          "label": "balanced",
+          "markdown": "TODO: описание значения."
+        }
+      ]
+    },
+    {
+      "id": "body_zone",
+      "prefix": "zo",
+      "title": "body_zone",
+      "concept": "body_zone",
+      "intro_title": "body_zone",
+      "intro_text": "TODO: короткое описание урока.",
+      "quiz_title": "Определите",
+      "quiz_prompt": "Что на фото?",
+      "values": [
+        {
+          "key": "shoulders",
+          "label": "shoulders",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "abdomen",
+          "label": "abdomen",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "chest",
+          "label": "chest",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "waist",
+          "label": "waist",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "hips",
+          "label": "hips",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "legs",
+          "label": "legs",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "arms",
+          "label": "arms",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "torso",
+          "label": "torso",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "face",
+          "label": "face",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "feet",
+          "label": "feet",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "head",
+          "label": "head",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "hair",
+          "label": "hair",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "neck",
+          "label": "neck",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "hands",
+          "label": "hands",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "back",
+          "label": "back",
+          "markdown": "TODO: описание значения."
+        }
+      ]
+    },
+    {
+      "id": "body_zone_hidden",
+      "prefix": "zo",
+      "title": "body_zone_hidden",
+      "concept": "body_zone_hidden",
+      "intro_title": "body_zone_hidden",
+      "intro_text": "TODO: короткое описание урока.",
+      "quiz_title": "Определите",
+      "quiz_prompt": "Что на фото?",
+      "values": [
+        {
+          "key": "chest",
+          "label": "chest",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "abdomen",
+          "label": "abdomen",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "feet",
+          "label": "feet",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "face",
+          "label": "face",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "head",
+          "label": "head",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "hips",
+          "label": "hips",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "waist",
+          "label": "waist",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "hair",
+          "label": "hair",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "neck",
+          "label": "neck",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "legs",
+          "label": "legs",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "shoulders",
+          "label": "shoulders",
+          "markdown": "TODO: описание значения."
+        }
+      ]
+    },
+    {
+      "id": "body_zone_visible",
+      "prefix": "zo",
+      "title": "body_zone_visible",
+      "concept": "body_zone_visible",
+      "intro_title": "body_zone_visible",
+      "intro_text": "TODO: короткое описание урока.",
+      "quiz_title": "Определите",
+      "quiz_prompt": "Что на фото?",
+      "values": [
+        {
+          "key": "arms",
+          "label": "arms",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "shoulders",
+          "label": "shoulders",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "hips",
+          "label": "hips",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "torso",
+          "label": "torso",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "hands",
+          "label": "hands",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "waist",
+          "label": "waist",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "hair",
+          "label": "hair",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "neck",
+          "label": "neck",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "legs",
+          "label": "legs",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "feet",
+          "label": "feet",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "abdomen",
+          "label": "abdomen",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "chest",
+          "label": "chest",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "head",
+          "label": "head",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "back",
+          "label": "back",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "face",
+          "label": "face",
+          "markdown": "TODO: описание значения."
+        }
+      ]
+    },
+    {
+      "id": "color_coding",
+      "prefix": "co",
+      "title": "color_coding",
+      "concept": "color_coding",
+      "intro_title": "color_coding",
+      "intro_text": "TODO: короткое описание урока.",
+      "quiz_title": "Определите",
+      "quiz_prompt": "Что на фото?",
+      "values": [
+        {
+          "key": "light_tones",
+          "label": "light_tones",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "monochrome_dark",
+          "label": "monochrome_dark",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "neutral_palette",
+          "label": "neutral_palette",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "earth_tones",
+          "label": "earth_tones",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "greyscale",
+          "label": "greyscale",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "high_contrast",
+          "label": "high_contrast",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "high_chroma",
+          "label": "high_chroma",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "dark_palette",
+          "label": "dark_palette",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "soft_palette",
+          "label": "soft_palette",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "pastel",
+          "label": "pastel",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "bright_primary",
+          "label": "bright_primary",
+          "markdown": "TODO: описание значения."
+        }
+      ]
+    },
+    {
+      "id": "color_contrast_role",
+      "prefix": "co",
+      "title": "color_contrast_role",
+      "concept": "color_contrast_role",
+      "intro_title": "color_contrast_role",
+      "intro_text": "TODO: короткое описание урока.",
+      "quiz_title": "Определите",
+      "quiz_prompt": "Что на фото?",
+      "values": [
+        {
+          "key": "base",
+          "label": "base",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "accent",
+          "label": "accent",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "neutral",
+          "label": "neutral",
+          "markdown": "TODO: описание значения."
+        }
+      ]
+    },
+    {
+      "id": "color_depth",
+      "prefix": "co",
+      "title": "color_depth",
+      "concept": "color_depth",
+      "intro_title": "color_depth",
+      "intro_text": "TODO: короткое описание урока.",
+      "quiz_title": "Определите",
+      "quiz_prompt": "Что на фото?",
+      "values": [
+        {
+          "key": "light",
+          "label": "light",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "medium",
+          "label": "medium",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "dark",
+          "label": "dark",
+          "markdown": "TODO: описание значения."
+        }
+      ]
+    },
+    {
+      "id": "color_saturation",
+      "prefix": "co",
+      "title": "color_saturation",
+      "concept": "color_saturation",
+      "intro_title": "color_saturation",
+      "intro_text": "TODO: короткое описание урока.",
+      "quiz_title": "Определите",
+      "quiz_prompt": "Что на фото?",
+      "values": [
+        {
+          "key": "muted",
+          "label": "muted",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "saturated",
+          "label": "saturated",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "vivid",
+          "label": "vivid",
+          "markdown": "TODO: описание значения."
+        }
+      ]
+    },
+    {
+      "id": "color_temperature",
+      "prefix": "co",
+      "title": "color_temperature",
+      "concept": "color_temperature",
+      "intro_title": "color_temperature",
+      "intro_text": "TODO: короткое описание урока.",
+      "quiz_title": "Определите",
+      "quiz_prompt": "Что на фото?",
+      "values": [
+        {
+          "key": "neutral",
+          "label": "neutral",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "cool",
+          "label": "cool",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "warm",
+          "label": "warm",
+          "markdown": "TODO: описание значения."
+        }
+      ]
+    },
+    {
+      "id": "construction_detail",
+      "prefix": "de",
+      "title": "construction_detail",
+      "concept": "construction_detail",
+      "intro_title": "construction_detail",
+      "intro_text": "TODO: короткое описание урока.",
+      "quiz_title": "Определите",
+      "quiz_prompt": "Что на фото?",
+      "values": [
+        {
+          "key": "seams",
+          "label": "seams",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "pockets",
+          "label": "pockets",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "buttons",
+          "label": "buttons",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "ribbing",
+          "label": "ribbing",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "frayed_hem",
+          "label": "frayed_hem",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "ruffles",
+          "label": "ruffles",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "layered_tiers",
+          "label": "layered_tiers",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "openwork_knit",
+          "label": "openwork_knit",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "smocking",
+          "label": "smocking",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "high_waistband",
+          "label": "high_waistband",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "pleats",
+          "label": "pleats",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "cargo_pockets",
+          "label": "cargo_pockets",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "drawstring_waist",
+          "label": "drawstring_waist",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "lace_trim",
+          "label": "lace_trim",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "asymmetrical_hem",
+          "label": "asymmetrical_hem",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "distressed_denim",
+          "label": "distressed_denim",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "zippers",
+          "label": "zippers",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "cropped_hem",
+          "label": "cropped_hem",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "lapels",
+          "label": "lapels",
+          "markdown": "TODO: описание значения."
+        }
+      ]
+    },
+    {
+      "id": "construction_hem",
+      "prefix": "he",
+      "title": "construction_hem",
+      "concept": "construction_hem",
+      "intro_title": "construction_hem",
+      "intro_text": "TODO: короткое описание урока.",
+      "quiz_title": "Определите",
+      "quiz_prompt": "Что на фото?",
+      "values": [
+        {
+          "key": "straight",
+          "label": "straight",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "wide",
+          "label": "wide",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "raw",
+          "label": "raw",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "ribbed",
+          "label": "ribbed",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "curved",
+          "label": "curved",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "asymmetric",
+          "label": "asymmetric",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "scalloped",
+          "label": "scalloped",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "cropped",
+          "label": "cropped",
+          "markdown": "TODO: описание значения."
+        }
+      ]
+    },
+    {
+      "id": "construction_neckline",
+      "prefix": "ne",
+      "title": "construction_neckline",
+      "concept": "construction_neckline",
+      "intro_title": "construction_neckline",
+      "intro_text": "TODO: короткое описание урока.",
+      "quiz_title": "Определите",
+      "quiz_prompt": "Что на фото?",
+      "values": [
+        {
+          "key": "v_neck",
+          "label": "v_neck",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "crew",
+          "label": "crew",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "round",
+          "label": "round",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "scoop",
+          "label": "scoop",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "collared",
+          "label": "collared",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "halter",
+          "label": "halter",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "strapless",
+          "label": "strapless",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "square",
+          "label": "square",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "hooded",
+          "label": "hooded",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "boat",
+          "label": "boat",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "one_shoulder",
+          "label": "one_shoulder",
+          "markdown": "TODO: описание значения."
+        }
+      ]
+    },
+    {
+      "id": "construction_sleeves",
+      "prefix": "sl",
+      "title": "construction_sleeves",
+      "concept": "construction_sleeves",
+      "intro_title": "construction_sleeves",
+      "intro_text": "TODO: короткое описание урока.",
+      "quiz_title": "Определите",
+      "quiz_prompt": "Что на фото?",
+      "values": [
+        {
+          "key": "sleeveless",
+          "label": "sleeveless",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "long",
+          "label": "long",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "short",
+          "label": "short",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "flutter",
+          "label": "flutter",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "balloon",
+          "label": "balloon",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "three_quarter",
+          "label": "three_quarter",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "puff",
+          "label": "puff",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "cap",
+          "label": "cap",
+          "markdown": "TODO: описание значения."
+        }
+      ]
+    },
+    {
+      "id": "construction_waist_design",
+      "prefix": "wa",
+      "title": "construction_waist_design",
+      "concept": "construction_waist_design",
+      "intro_title": "construction_waist_design",
+      "intro_text": "TODO: короткое описание урока.",
+      "quiz_title": "Определите",
+      "quiz_prompt": "Что на фото?",
+      "values": [
+        {
+          "key": "high",
+          "label": "high",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "belted",
+          "label": "belted",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "elastic",
+          "label": "elastic",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "smocked",
+          "label": "smocked",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "seamed",
+          "label": "seamed",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "drawstring",
+          "label": "drawstring",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "mid",
+          "label": "mid",
+          "markdown": "TODO: описание значения."
+        }
+      ]
+    },
+    {
+      "id": "covered_zone",
+      "prefix": "co",
+      "title": "covered_zone",
+      "concept": "covered_zone",
+      "intro_title": "covered_zone",
+      "intro_text": "TODO: короткое описание урока.",
+      "quiz_title": "Определите",
+      "quiz_prompt": "Что на фото?",
+      "values": [
+        {
+          "key": "torso",
+          "label": "torso",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "hips",
+          "label": "hips",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "waist",
+          "label": "waist",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "legs_full",
+          "label": "legs_full",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "chest",
+          "label": "chest",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "arms_full",
+          "label": "arms_full",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "arms_upper",
+          "label": "arms_upper",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "legs_upper",
+          "label": "legs_upper",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "shoulders",
+          "label": "shoulders",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "back",
+          "label": "back",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "neck",
+          "label": "neck",
+          "markdown": "TODO: описание значения."
+        }
+      ]
+    },
+    {
+      "id": "cut_coding",
+      "prefix": "cu",
+      "title": "cut_coding",
+      "concept": "cut_coding",
+      "intro_title": "cut_coding",
+      "intro_text": "TODO: короткое описание урока.",
+      "quiz_title": "Определите",
+      "quiz_prompt": "Что на фото?",
+      "values": [
+        {
+          "key": "straight_cut",
+          "label": "straight_cut",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "crop_top",
+          "label": "crop_top",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "high_waistband",
+          "label": "high_waistband",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "a_line",
+          "label": "a_line",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "mini",
+          "label": "mini",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "crew_neck",
+          "label": "crew_neck",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "straight_jeans",
+          "label": "straight_jeans",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "midi",
+          "label": "midi",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "oversized",
+          "label": "oversized",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "v_neckline",
+          "label": "v_neckline",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "maxi",
+          "label": "maxi",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "sneakers",
+          "label": "sneakers",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "collared",
+          "label": "collared",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "joggers",
+          "label": "joggers",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "halter",
+          "label": "halter",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "crew_tshirt",
+          "label": "crew_tshirt",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "cargo",
+          "label": "cargo",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "button_down",
+          "label": "button_down",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "hoodie",
+          "label": "hoodie",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "open_front",
+          "label": "open_front",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "boxy",
+          "label": "boxy",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "fit_and_flare",
+          "label": "fit_and_flare",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "scoop_neckline",
+          "label": "scoop_neckline",
+          "markdown": "TODO: описание значения."
+        }
+      ]
+    },
+    {
+      "id": "detail_coding",
+      "prefix": "de",
+      "title": "detail_coding",
+      "concept": "detail_coding",
+      "intro_title": "detail_coding",
+      "intro_text": "TODO: короткое описание урока.",
+      "quiz_title": "Определите",
+      "quiz_prompt": "Что на фото?",
+      "values": [
+        {
+          "key": "delicate_jewelry",
+          "label": "delicate_jewelry",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "pockets",
+          "label": "pockets",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "seams",
+          "label": "seams",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "buttons",
+          "label": "buttons",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "floral_pattern",
+          "label": "floral_pattern",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "frayed_hem",
+          "label": "frayed_hem",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "ruffles",
+          "label": "ruffles",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "distressed_denim",
+          "label": "distressed_denim",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "openwork_knit",
+          "label": "openwork_knit",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "layered_tiers",
+          "label": "layered_tiers",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "high_waistband",
+          "label": "high_waistband",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "pleats",
+          "label": "pleats",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "faded_wash",
+          "label": "faded_wash",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "cargo_pockets",
+          "label": "cargo_pockets",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "buckles",
+          "label": "buckles",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "metal_hardware",
+          "label": "metal_hardware",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "smocked",
+          "label": "smocked",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "ribbing",
+          "label": "ribbing",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "drawstring_waist",
+          "label": "drawstring_waist",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "thin_straps",
+          "label": "thin_straps",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "smocking",
+          "label": "smocking",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "hoop_earrings",
+          "label": "hoop_earrings",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "lace",
+          "label": "lace",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "strappy",
+          "label": "strappy",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "fly_visible",
+          "label": "fly_visible",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "heavy_stitching",
+          "label": "heavy_stitching",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "open_toe",
+          "label": "open_toe",
+          "markdown": "TODO: описание значения."
+        }
+      ]
+    },
+    {
+      "id": "exposed_zone",
+      "prefix": "ex",
+      "title": "exposed_zone",
+      "concept": "exposed_zone",
+      "intro_title": "exposed_zone",
+      "intro_text": "TODO: короткое описание урока.",
+      "quiz_title": "Определите",
+      "quiz_prompt": "Что на фото?",
+      "values": [
+        {
+          "key": "midriff",
+          "label": "midriff",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "legs_upper",
+          "label": "legs_upper",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "arms_lower",
+          "label": "arms_lower",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "ankles",
+          "label": "ankles",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "arms_full",
+          "label": "arms_full",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "neck",
+          "label": "neck",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "arms_upper",
+          "label": "arms_upper",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "back_upper",
+          "label": "back_upper",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "back_lower",
+          "label": "back_lower",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "shoulders",
+          "label": "shoulders",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "legs_lower",
+          "label": "legs_lower",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "feet",
+          "label": "feet",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "chest_upper",
+          "label": "chest_upper",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "legs_full",
+          "label": "legs_full",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "knees",
+          "label": "knees",
+          "markdown": "TODO: описание значения."
+        }
+      ]
+    },
+    {
+      "id": "fit",
+      "prefix": "fi",
+      "title": "fit",
+      "concept": "fit",
+      "intro_title": "fit",
+      "intro_text": "TODO: короткое описание урока.",
+      "quiz_title": "Определите",
+      "quiz_prompt": "Что на фото?",
+      "values": [
+        {
+          "key": "fitted",
+          "label": "fitted",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "relaxed",
+          "label": "relaxed",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "bodycon",
+          "label": "bodycon",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "oversized",
+          "label": "oversized",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "loose",
+          "label": "loose",
+          "markdown": "TODO: описание значения."
+        }
+      ]
+    },
+    {
+      "id": "formality",
+      "prefix": "fo",
+      "title": "formality",
+      "concept": "formality",
+      "intro_title": "formality",
+      "intro_text": "TODO: короткое описание урока.",
+      "quiz_title": "Определите",
+      "quiz_prompt": "Что на фото?",
+      "values": [
+        {
+          "key": "casual",
+          "label": "casual",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "smart_casual",
+          "label": "smart_casual",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "very_casual",
+          "label": "very_casual",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "business_casual",
+          "label": "business_casual",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "evening",
+          "label": "evening",
+          "markdown": "TODO: описание значения."
+        }
+      ]
+    },
+    {
+      "id": "garment_category",
+      "prefix": "ga",
+      "title": "garment_category",
+      "concept": "garment_category",
+      "intro_title": "garment_category",
+      "intro_text": "TODO: короткое описание урока.",
+      "quiz_title": "Определите",
+      "quiz_prompt": "Что на фото?",
+      "values": [
+        {
+          "key": "bottom",
+          "label": "bottom",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "top",
+          "label": "top",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "dress",
+          "label": "dress",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "outerwear",
+          "label": "outerwear",
+          "markdown": "TODO: описание значения."
+        }
+      ]
+    },
+    {
+      "id": "garment_type",
+      "prefix": "ga",
+      "title": "garment_type",
+      "concept": "garment_type",
+      "intro_title": "garment_type",
+      "intro_text": "TODO: короткое описание урока.",
+      "quiz_title": "Определите",
+      "quiz_prompt": "Что на фото?",
+      "values": [
+        {
+          "key": "crop top",
+          "label": "crop top",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "jeans",
+          "label": "jeans",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "denim shorts",
+          "label": "denim shorts",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "mini dress",
+          "label": "mini dress",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "midi dress",
+          "label": "midi dress",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "crop top (partially visible)",
+          "label": "crop top (partially visible)",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "flared jeans",
+          "label": "flared jeans",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "top",
+          "label": "top",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "skinny jeans",
+          "label": "skinny jeans",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "blouse",
+          "label": "blouse",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "knit sweater",
+          "label": "knit sweater",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "t-shirt",
+          "label": "t-shirt",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "denim cutoff shorts",
+          "label": "denim cutoff shorts",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "jumpsuit",
+          "label": "jumpsuit",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "trousers",
+          "label": "trousers",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "long sleeve top",
+          "label": "long sleeve top",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "long sleeve crop top",
+          "label": "long sleeve crop top",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "wide-leg jeans",
+          "label": "wide-leg jeans",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "sweatshirt",
+          "label": "sweatshirt",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "shorts",
+          "label": "shorts",
+          "markdown": "TODO: описание значения."
+        }
+      ]
+    },
+    {
+      "id": "line_character",
+      "prefix": "li",
+      "title": "line_character",
+      "concept": "line_character",
+      "intro_title": "line_character",
+      "intro_text": "TODO: короткое описание урока.",
+      "quiz_title": "Определите",
+      "quiz_prompt": "Что на фото?",
+      "values": [
+        {
+          "key": "calm",
+          "label": "calm",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "soft",
+          "label": "soft",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "dynamic",
+          "label": "dynamic",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "rhythmic",
+          "label": "rhythmic",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "smooth",
+          "label": "smooth",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "sharp",
+          "label": "sharp",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "structured",
+          "label": "structured",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "playful",
+          "label": "playful",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "rigid",
+          "label": "rigid",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "delicate",
+          "label": "delicate",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "organic",
+          "label": "organic",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "chaotic",
+          "label": "chaotic",
+          "markdown": "TODO: описание значения."
+        }
+      ]
+    },
+    {
+      "id": "line_direction",
+      "prefix": "li",
+      "title": "line_direction",
+      "concept": "line_direction",
+      "intro_title": "line_direction",
+      "intro_text": "TODO: короткое описание урока.",
+      "quiz_title": "Определите",
+      "quiz_prompt": "Что на фото?",
+      "values": [
+        {
+          "key": "vertical",
+          "label": "vertical",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "horizontal",
+          "label": "horizontal",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "diagonal",
+          "label": "diagonal",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "mixed",
+          "label": "mixed",
+          "markdown": "TODO: описание значения."
+        }
+      ]
+    },
+    {
+      "id": "line_rhythm",
+      "prefix": "li",
+      "title": "line_rhythm",
+      "concept": "line_rhythm",
+      "intro_title": "line_rhythm",
+      "intro_text": "TODO: короткое описание урока.",
+      "quiz_title": "Определите",
+      "quiz_prompt": "Что на фото?",
+      "values": [
+        {
+          "key": "none",
+          "label": "none",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "regular",
+          "label": "regular",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "irregular",
+          "label": "irregular",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "sparse",
+          "label": "sparse",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "dense",
+          "label": "dense",
+          "markdown": "TODO: описание значения."
+        }
+      ]
+    },
+    {
+      "id": "line_source",
+      "prefix": "li",
+      "title": "line_source",
+      "concept": "line_source",
+      "intro_title": "line_source",
+      "intro_text": "TODO: короткое описание урока.",
+      "quiz_title": "Определите",
+      "quiz_prompt": "Что на фото?",
+      "values": [
+        {
+          "key": "construction",
+          "label": "construction",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "contour",
+          "label": "contour",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "print",
+          "label": "print",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "decorative",
+          "label": "decorative",
+          "markdown": "TODO: описание значения."
+        }
+      ]
+    },
+    {
+      "id": "material",
+      "prefix": "ma",
+      "title": "material",
+      "concept": "material",
+      "intro_title": "material",
+      "intro_text": "TODO: короткое описание урока.",
+      "quiz_title": "Определите",
+      "quiz_prompt": "Что на фото?",
+      "values": [
+        {
+          "key": "knit",
+          "label": "knit",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "denim",
+          "label": "denim",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "woven",
+          "label": "woven",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "cotton",
+          "label": "cotton",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "jersey",
+          "label": "jersey",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "fleece",
+          "label": "fleece",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "wool",
+          "label": "wool",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "synthetic",
+          "label": "synthetic",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "gauze",
+          "label": "gauze",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "crochet",
+          "label": "crochet",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "satin",
+          "label": "satin",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "leather",
+          "label": "leather",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "lace",
+          "label": "lace",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "linen",
+          "label": "linen",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "chiffon",
+          "label": "chiffon",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "metallic",
+          "label": "metallic",
+          "markdown": "TODO: описание значения."
+        }
+      ]
+    },
+    {
+      "id": "material_coding",
+      "prefix": "ma",
+      "title": "material_coding",
+      "concept": "material_coding",
+      "intro_title": "material_coding",
+      "intro_text": "TODO: короткое описание урока.",
+      "quiz_title": "Определите",
+      "quiz_prompt": "Что на фото?",
+      "values": [
+        {
+          "key": "cotton",
+          "label": "cotton",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "denim",
+          "label": "denim",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "knit",
+          "label": "knit",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "metal",
+          "label": "metal",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "leather",
+          "label": "leather",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "straw",
+          "label": "straw",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "jersey",
+          "label": "jersey",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "nylon",
+          "label": "nylon",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "crochet",
+          "label": "crochet",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "wool",
+          "label": "wool",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "linen",
+          "label": "linen",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "satin",
+          "label": "satin",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "lace",
+          "label": "lace",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "synthetic_blend",
+          "label": "synthetic_blend",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "canvas",
+          "label": "canvas",
+          "markdown": "TODO: описание значения."
+        }
+      ]
+    },
+    {
+      "id": "outfit_formula",
+      "prefix": "ou",
+      "title": "outfit_formula",
+      "concept": "outfit_formula",
+      "intro_title": "outfit_formula",
+      "intro_text": "TODO: короткое описание урока.",
+      "quiz_title": "Определите",
+      "quiz_prompt": "Что на фото?",
+      "values": [
+        {
+          "key": "top + bottom + footwear",
+          "label": "top + bottom + footwear",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "top + bottom + accessory",
+          "label": "top + bottom + accessory",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "top + bottom",
+          "label": "top + bottom",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "bottom",
+          "label": "bottom",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "dress + accessory",
+          "label": "dress + accessory",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "top + bottom + footwear + accessory",
+          "label": "top + bottom + footwear + accessory",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "top",
+          "label": "top",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "top + bottom + bag + accessory",
+          "label": "top + bottom + bag + accessory",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "dress + footwear + accessory",
+          "label": "dress + footwear + accessory",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "dress",
+          "label": "dress",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "dress + bag + accessory",
+          "label": "dress + bag + accessory",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "top + bottom + bag + footwear",
+          "label": "top + bottom + bag + footwear",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "dress + footwear + bag + accessory",
+          "label": "dress + footwear + bag + accessory",
+          "markdown": "TODO: описание значения."
+        }
+      ]
+    },
+    {
+      "id": "pose_language",
+      "prefix": "po",
+      "title": "pose_language",
+      "concept": "pose_language",
+      "intro_title": "pose_language",
+      "intro_text": "TODO: короткое описание урока.",
+      "quiz_title": "Определите",
+      "quiz_prompt": "Что на фото?",
+      "values": [
+        {
+          "key": "front_presentation",
+          "label": "front_presentation",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "rear_presentation",
+          "label": "rear_presentation",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "structured_pose",
+          "label": "structured_pose",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "soft_pose",
+          "label": "soft_pose",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "relaxed_stance",
+          "label": "relaxed_stance",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "motion_pose",
+          "label": "motion_pose",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "fashion_pose",
+          "label": "fashion_pose",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "waist_emphasis",
+          "label": "waist_emphasis",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "flowing_stance",
+          "label": "flowing_stance",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "side_presentation",
+          "label": "side_presentation",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "grounded_stance",
+          "label": "grounded_stance",
+          "markdown": "TODO: описание значения."
+        }
+      ]
+    },
+    {
+      "id": "principle",
+      "prefix": "pr",
+      "title": "principle",
+      "concept": "principle",
+      "intro_title": "principle",
+      "intro_text": "TODO: короткое описание урока.",
+      "quiz_title": "Определите",
+      "quiz_prompt": "Что на фото?",
+      "values": [
+        {
+          "key": "proportion_balance",
+          "label": "proportion_balance",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "statement_piece",
+          "label": "statement_piece",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "exposed_skin_zone",
+          "label": "exposed_skin_zone",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "layered_volume",
+          "label": "layered_volume",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "high_waist_elongation",
+          "label": "high_waist_elongation",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "waist_emphasis",
+          "label": "waist_emphasis",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "structural_minimalism",
+          "label": "structural_minimalism",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "monochrome_base",
+          "label": "monochrome_base",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "texture_contrast",
+          "label": "texture_contrast",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "romantic_detail",
+          "label": "romantic_detail",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "vertical_line_emphasis",
+          "label": "vertical_line_emphasis",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "handmade_texture",
+          "label": "handmade_texture",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "color_blocking",
+          "label": "color_blocking",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "neutral_base_statement_top",
+          "label": "neutral_base_statement_top",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "horizontal_line_emphasis",
+          "label": "horizontal_line_emphasis",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "asymmetry",
+          "label": "asymmetry",
+          "markdown": "TODO: описание значения."
+        }
+      ]
+    },
+    {
+      "id": "season",
+      "prefix": "se",
+      "title": "season",
+      "concept": "season",
+      "intro_title": "season",
+      "intro_text": "TODO: короткое описание урока.",
+      "quiz_title": "Определите",
+      "quiz_prompt": "Что на фото?",
+      "values": [
+        {
+          "key": "summer",
+          "label": "summer",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "spring",
+          "label": "spring",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "autumn",
+          "label": "autumn",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "transitional",
+          "label": "transitional",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "all_season",
+          "label": "all_season",
+          "markdown": "TODO: описание значения."
+        }
+      ]
+    },
+    {
+      "id": "sheen",
+      "prefix": "sh",
+      "title": "sheen",
+      "concept": "sheen",
+      "intro_title": "sheen",
+      "intro_text": "TODO: короткое описание урока.",
+      "quiz_title": "Определите",
+      "quiz_prompt": "Что на фото?",
+      "values": [
+        {
+          "key": "matte",
+          "label": "matte",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "satin",
+          "label": "satin",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "metallic",
+          "label": "metallic",
+          "markdown": "TODO: описание значения."
+        }
+      ]
+    },
+    {
+      "id": "silhouette_emphasis",
+      "prefix": "em",
+      "title": "silhouette_emphasis",
+      "concept": "silhouette_emphasis",
+      "intro_title": "silhouette_emphasis",
+      "intro_text": "TODO: короткое описание урока.",
+      "quiz_title": "Определите",
+      "quiz_prompt": "Что на фото?",
+      "values": [
+        {
+          "key": "waist",
+          "label": "waist",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "hips",
+          "label": "hips",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "legs",
+          "label": "legs",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "defined_glutes",
+          "label": "defined_glutes",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "chest",
+          "label": "chest",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "shoulders",
+          "label": "shoulders",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "back",
+          "label": "back",
+          "markdown": "TODO: описание значения."
+        }
+      ]
+    },
+    {
+      "id": "silhouette_shape",
+      "prefix": "sh",
+      "title": "silhouette_shape",
+      "concept": "silhouette_shape",
+      "intro_title": "silhouette_shape",
+      "intro_text": "TODO: короткое описание урока.",
+      "quiz_title": "Определите",
+      "quiz_prompt": "Что на фото?",
+      "values": [
+        {
+          "key": "hourglass",
+          "label": "hourglass",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "rectangle",
+          "label": "rectangle",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "a_line",
+          "label": "a_line",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "column",
+          "label": "column",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "trapezoid",
+          "label": "trapezoid",
+          "markdown": "TODO: описание значения."
+        }
+      ]
+    },
+    {
+      "id": "smoothness",
+      "prefix": "sm",
+      "title": "smoothness",
+      "concept": "smoothness",
+      "intro_title": "smoothness",
+      "intro_text": "TODO: короткое описание урока.",
+      "quiz_title": "Определите",
+      "quiz_prompt": "Что на фото?",
+      "values": [
+        {
+          "key": "textured",
+          "label": "textured",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "smooth",
+          "label": "smooth",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "rough",
+          "label": "rough",
+          "markdown": "TODO: описание значения."
+        }
+      ]
+    },
+    {
+      "id": "style_category",
+      "prefix": "st",
+      "title": "style_category",
+      "concept": "style_category",
+      "intro_title": "style_category",
+      "intro_text": "TODO: короткое описание урока.",
+      "quiz_title": "Определите",
+      "quiz_prompt": "Что на фото?",
+      "values": [
+        {
+          "key": "casual",
+          "label": "casual",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "streetwear",
+          "label": "streetwear",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "boho",
+          "label": "boho",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "romantic",
+          "label": "romantic",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "minimalist",
+          "label": "minimalist",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "smart_casual",
+          "label": "smart_casual",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "athleisure",
+          "label": "athleisure",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "evening",
+          "label": "evening",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "resort",
+          "label": "resort",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "preppy",
+          "label": "preppy",
+          "markdown": "TODO: описание значения."
+        }
+      ]
+    },
+    {
+      "id": "style_tag",
+      "prefix": "st",
+      "title": "style_tag",
+      "concept": "style_tag",
+      "intro_title": "style_tag",
+      "intro_text": "TODO: короткое описание урока.",
+      "quiz_title": "Определите",
+      "quiz_prompt": "Что на фото?",
+      "values": [
+        {
+          "key": "feminine",
+          "label": "feminine",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "relaxed",
+          "label": "relaxed",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "summer",
+          "label": "summer",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "fitted",
+          "label": "fitted",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "romantic_detail",
+          "label": "romantic_detail",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "casual",
+          "label": "casual",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "edgy",
+          "label": "edgy",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "neutral_palette",
+          "label": "neutral_palette",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "polished",
+          "label": "polished",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "colorful",
+          "label": "colorful",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "minimal",
+          "label": "minimal",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "textured",
+          "label": "textured",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "print_mix",
+          "label": "print_mix",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "monochrome",
+          "label": "monochrome",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "flowy",
+          "label": "flowy",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "oversized",
+          "label": "oversized",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "handmade_look",
+          "label": "handmade_look",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "retro",
+          "label": "retro",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "earthy",
+          "label": "earthy",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "layered",
+          "label": "layered",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "structured",
+          "label": "structured",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "sporty",
+          "label": "sporty",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "minimalist",
+          "label": "minimalist",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "resort",
+          "label": "resort",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "street",
+          "label": "street",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "casual_summer",
+          "label": "casual_summer",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "playful",
+          "label": "playful",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "pastel",
+          "label": "pastel",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "utility",
+          "label": "utility",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "statement_piece",
+          "label": "statement_piece",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "distressed",
+          "label": "distressed",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "high_contrast",
+          "label": "high_contrast",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "transitional",
+          "label": "transitional",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "spring",
+          "label": "spring",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "autumn",
+          "label": "autumn",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "vintage",
+          "label": "vintage",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "cozy",
+          "label": "cozy",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "evening",
+          "label": "evening",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "lounge",
+          "label": "lounge",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "boho",
+          "label": "boho",
+          "markdown": "TODO: описание значения."
+        }
+      ]
+    },
+    {
+      "id": "texture_type",
+      "prefix": "te",
+      "title": "texture_type",
+      "concept": "texture_type",
+      "intro_title": "texture_type",
+      "intro_text": "TODO: короткое описание урока.",
+      "quiz_title": "Определите",
+      "quiz_prompt": "Что на фото?",
+      "values": [
+        {
+          "key": "knit",
+          "label": "knit",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "woven",
+          "label": "woven",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "denim",
+          "label": "denim",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "ribbed_knit",
+          "label": "ribbed_knit",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "openwork_knit",
+          "label": "openwork_knit",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "smooth",
+          "label": "smooth",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "other",
+          "label": "other",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "pleated",
+          "label": "pleated",
+          "markdown": "TODO: описание значения."
+        }
+      ]
+    },
+    {
+      "id": "transparency",
+      "prefix": "tr",
+      "title": "transparency",
+      "concept": "transparency",
+      "intro_title": "transparency",
+      "intro_text": "TODO: короткое описание урока.",
+      "quiz_title": "Определите",
+      "quiz_prompt": "Что на фото?",
+      "values": [
+        {
+          "key": "opaque",
+          "label": "opaque",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "semi_sheer",
+          "label": "semi_sheer",
+          "markdown": "TODO: описание значения."
+        },
+        {
+          "key": "sheer",
+          "label": "sheer",
+          "markdown": "TODO: описание значения."
+        }
+      ]
+    }
+  ]
+}

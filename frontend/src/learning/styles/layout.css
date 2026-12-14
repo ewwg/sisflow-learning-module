@@ -1,0 +1,162 @@
+.learning-card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 24px;
+    padding: 40px;
+    box-shadow: var(--shadow-card);
+    animation: lp-card-in 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@media (max-width: 640px) {
+    .learning-card {
+        padding: 24px 20px;
+        border-radius: 20px;
+    }
+}
+
+@keyframes lp-card-in {
+    from { opacity: 0; transform: translateY(8px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+
+.learning-layout { display: flex; gap: 24px; }
+.learning-layout--stack { flex-direction: column; }
+.learning-layout--stack.learning-layout--row { flex-direction: row; flex-wrap: wrap; }
+.learning-layout--grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
+.learning-layout--split { display: grid; grid-template-columns: 1fr 1fr; }
+@media (max-width: 640px) {
+    .learning-layout--split { grid-template-columns: 1fr; }
+}
+.learning-layout--align-center { align-items: center; }
+.learning-layout--align-start { align-items: flex-start; }
+.learning-layout--align-end { align-items: flex-end; }
+.learning-layout--justify-center { justify-content: center; }
+.learning-layout--justify-between { justify-content: space-between; }
+
+.learning-finished {
+    max-width: 480px;
+    margin: 60px auto;
+    padding: 48px 40px;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 24px;
+    box-shadow: var(--shadow-card);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+    text-align: center;
+    animation: lp-card-in 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.learning-finished__mark {
+    width: 68px;
+    height: 68px;
+    border-radius: 50%;
+    background: var(--accent-soft);
+    border: 2px solid var(--accent);
+    color: var(--accent);
+    display: grid;
+    place-items: center;
+    font-size: 30px;
+    font-weight: 700;
+    margin-bottom: 8px;
+}
+
+.learning-finished h1 {
+    margin: 0;
+    font-family: var(--font-serif);
+    font-size: 28px;
+    font-weight: 600;
+    color: var(--ink);
+}
+
+.learning-finished p {
+    margin: 0 0 12px;
+    color: var(--sub);
+    font-size: 15px;
+    line-height: 1.55;
+    max-width: 340px;
+}
+/* Даём воздух снизу, чтобы последняя кнопка не прилипала к краю */
+.app__content {
+    padding-bottom: 96px;
+}
+
+/* Картинки внутри learning-карточки не должны занимать весь экран */
+.learning-card .learning-image__img,
+.learning-card .learning-hotspot__img {
+    max-height: 60vh;
+    object-fit: cover;
+    width: 100%;
+}
+
+/* Сам learning-card немного ужимаем по вертикали */
+.learning-card {
+    padding: 32px 40px;
+}
+
+@media (max-width: 640px) {
+    .app__content { padding-bottom: 64px; }
+    .learning-card { padding: 24px 20px; }
+}
+
+
+/* ─── media-split: фото слева, текст справа ─────── */
+
+.learning-media-split {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+    gap: 40px;
+    align-items: start;
+}
+
+.learning-media-split__media {
+    /* Картинка не «прыгает» по высоте */
+    min-width: 0;
+}
+
+.learning-media-split__content {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    min-width: 0;
+}
+
+/* Чтобы фото в левой колонке не вылезало за экран */
+.learning-media-split__media .learning-image__img {
+    max-height: 72vh;
+    width: 100%;
+    height: auto;
+    object-fit: contain;
+}
+
+.learning-media-split__media .learning-image {
+    width: 100%;
+}
+
+/* Заголовок в правой колонке — компактнее */
+.learning-media-split__content .learning-heading--1 {
+    font-size: 32px;
+}
+
+/* Планшет */
+@media (max-width: 900px) {
+    .learning-media-split {
+        grid-template-columns: 1fr;
+        gap: 24px;
+    }
+    .learning-media-split__media .learning-image__img {
+        max-height: 52vh;
+    }
+}
+
+/* Мобильный */
+@media (max-width: 640px) {
+    .learning-media-split__media .learning-image__img {
+        max-height: 40vh;
+    }
+    .learning-media-split__content .learning-heading--1 {
+        font-size: 24px;
+    }
+}

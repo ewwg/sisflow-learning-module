@@ -1,0 +1,81 @@
+.learning-list {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    max-width: 900px;
+}
+
+.learning-list__loading,
+.learning-list__empty {
+    max-width: 480px;
+    margin: 80px auto;
+    padding: 24px;
+    text-align: center;
+    color: var(--sub);
+    font-size: 15px;
+}
+
+.learning-list__head { max-width: 640px; }
+
+.learning-list__title {
+    margin: 0 0 6px;
+    font-family: var(--font-serif);
+    font-size: 32px;
+    font-weight: 600;
+    color: var(--ink);
+}
+
+.learning-list__sub {
+    margin: 0;
+    color: var(--sub);
+    font-size: 14px;
+}
+
+.learning-list__grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 16px;
+}
+
+.learning-list__card {
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: 20px;
+    padding: 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    box-shadow: 0 8px 22px rgba(199, 163, 153, 0.06);
+}
+
+.learning-list__card-title {
+    margin: 0;
+    font-family: var(--font-serif);
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--ink);
+}
+
+.learning-list__card-desc {
+    margin: 0;
+    font-size: 14px;
+    line-height: 1.55;
+    color: var(--sub);
+    flex: 1;
+}
+
+.learning-list__card-btn {
+    display: inline-block;
+    align-self: flex-start;
+    padding: 10px 18px;
+    border-radius: 12px;
+    background: linear-gradient(135deg, var(--accent) 0%, var(--accent-dark) 100%);
+    color: #fff;
+    font-size: 13px;
+    font-weight: 700;
+    text-decoration: none;
+    box-shadow: 0 6px 14px rgba(194, 125, 110, 0.25);
+    transition: transform 0.15s;
+}
+
+.learning-list__card-btn:hover { transform: translateY(-1px); }

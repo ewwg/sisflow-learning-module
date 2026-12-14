@@ -1,0 +1,52 @@
+{
+  "id": "assessment-final",
+  "version": "1.0.0",
+  "selection_count": 2,
+  "items": [
+    {
+      "ref": {
+        "id": "item-1",
+        "version": "1.0.0"
+      },
+      "answer_key": "evaluation-result",
+      "weight": 0.5
+    },
+    {
+      "ref": {
+        "id": "item-2",
+        "version": "1.0.0"
+      },
+      "answer_key": "evaluation-result",
+      "weight": 0.5
+    },
+    {
+      "ref": {
+        "id": "item-3",
+        "version": "1.0.0"
+      },
+      "answer_key": "evaluation-result",
+      "weight": 0.5
+    }
+  ],
+  "pass_rule": "all_required_correct",
+  "pass_score": 1.0,
+  "max_score": 1.0,
+  "source_refs": {
+    "blueprint": {
+      "id": "blueprint-final-check",
+      "version": "1.0.0"
+    },
+    "scoring_policy": {
+      "id": "score-sum",
+      "version": "1.0.0"
+    },
+    "result_criteria": {
+      "id": "pass-all",
+      "version": "1.0.0"
+    },
+    "item_bank": {
+      "id": "bank-core",
+      "version": "1.0.0"
+    }
+  }
+}

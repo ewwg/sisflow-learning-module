@@ -1,0 +1,40 @@
+.learning-image-choice {
+    display: grid;
+    gap: 12px;
+}
+
+.learning-image-choice__item {
+    display: flex;
+    flex-direction: column;
+    padding: 0;
+    background: var(--lp-card);
+    border: 2px solid var(--lp-border);
+    border-radius: 12px;
+    overflow: hidden;
+    cursor: pointer;
+    transition: border-color 0.15s;
+}
+.learning-image-choice__item img {
+    width: 100%;
+    aspect-ratio: 3/4;
+    object-fit: cover;
+    display: block;
+}
+.learning-image-choice__item span {
+    padding: 10px 12px;
+    font-size: 14px;
+    font-weight: 600;
+    text-align: left;
+}
+.learning-image-choice__item:hover:not(:disabled) {
+    border-color: var(--lp-accent);
+}
+.learning-image-choice__item.is-correct {
+    border-color: var(--lp-success);
+}
+.learning-image-choice__item.is-wrong {
+    border-color: var(--lp-error);
+}
+.learning-image-choice__item:disabled {
+    cursor: default;
+}

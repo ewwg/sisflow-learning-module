@@ -1,0 +1,464 @@
+{
+  "contract_version": 1,
+  "graph_id": "sisflow-ai-governance-policy",
+  "version": 3,
+  "rules": [
+    {
+      "id": "owner-can-governance-role-command",
+      "subject_role": "owner",
+      "command": "governance.role.command",
+      "resource": "*",
+      "effect": "allow",
+      "priority": 100,
+      "target_kind": "agent"
+    },
+    {
+      "id": "owner-can-issue-directives",
+      "subject_role": "owner",
+      "command": "directive.issue",
+      "resource": "directive.*",
+      "effect": "allow",
+      "priority": 100
+    },
+    {
+      "id": "owner-can-assign-ai-roles",
+      "subject_role": "owner",
+      "command": "assignment.create",
+      "resource": "assignment.*",
+      "effect": "allow",
+      "priority": 100,
+      "target_kind": "agent"
+    },
+    {
+      "id": "owner-can-assign-learner",
+      "subject_role": "owner",
+      "command": "assignment.create",
+      "resource": "assignment.*",
+      "effect": "allow",
+      "priority": 100,
+      "target_role": "learner"
+    },
+    {
+      "id": "owner-cannot-assign-self",
+      "subject_role": "owner",
+      "command": "assignment.create",
+      "resource": "assignment.*",
+      "effect": "deny",
+      "priority": 200,
+      "target_role": "owner"
+    },
+    {
+      "id": "owner-can-governance-message-send",
+      "subject_role": "owner",
+      "command": "governance.message.send",
+      "resource": "*",
+      "effect": "allow",
+      "priority": 100,
+      "target_kind": "agent"
+    },
+    {
+      "id": "owner-can-governance-report-submit",
+      "subject_role": "owner",
+      "command": "governance.report.submit",
+      "resource": "*",
+      "effect": "allow",
+      "priority": 100,
+      "target_kind": "agent"
+    },
+    {
+      "id": "owner-can-governance-request-send",
+      "subject_role": "owner",
+      "command": "governance.request.send",
+      "resource": "*",
+      "effect": "allow",
+      "priority": 100,
+      "target_kind": "agent"
+    },
+    {
+      "id": "owner-can-governance-recommendation-send",
+      "subject_role": "owner",
+      "command": "governance.recommendation.send",
+      "resource": "*",
+      "effect": "allow",
+      "priority": 100,
+      "target_kind": "agent"
+    },
+    {
+      "id": "owner-can-governance-consultation-open",
+      "subject_role": "owner",
+      "command": "governance.consultation.open",
+      "resource": "*",
+      "effect": "allow",
+      "priority": 100,
+      "target_kind": "agent"
+    },
+    {
+      "id": "curator-can-issue-directives",
+      "subject_role": "curator",
+      "command": "directive.issue",
+      "resource": "directive.*",
+      "effect": "allow",
+      "priority": 100
+    },
+    {
+      "id": "curator-can-assign-ai-roles",
+      "subject_role": "curator",
+      "command": "assignment.create",
+      "resource": "assignment.*",
+      "effect": "allow",
+      "priority": 100,
+      "target_kind": "agent"
+    },
+    {
+      "id": "curator-can-assign-learner",
+      "subject_role": "curator",
+      "command": "assignment.create",
+      "resource": "assignment.*",
+      "effect": "allow",
+      "priority": 100,
+      "target_role": "learner"
+    },
+    {
+      "id": "curator-cannot-assign-owner",
+      "subject_role": "curator",
+      "command": "assignment.create",
+      "resource": "assignment.*",
+      "effect": "deny",
+      "priority": 200,
+      "target_role": "owner"
+    },
+    {
+      "id": "curator-can-governance-message-send",
+      "subject_role": "curator",
+      "command": "governance.message.send",
+      "resource": "*",
+      "effect": "allow",
+      "priority": 100,
+      "target_kind": "agent"
+    },
+    {
+      "id": "curator-can-governance-report-submit",
+      "subject_role": "curator",
+      "command": "governance.report.submit",
+      "resource": "*",
+      "effect": "allow",
+      "priority": 100,
+      "target_kind": "agent"
+    },
+    {
+      "id": "curator-can-governance-request-send",
+      "subject_role": "curator",
+      "command": "governance.request.send",
+      "resource": "*",
+      "effect": "allow",
+      "priority": 100,
+      "target_kind": "agent"
+    },
+    {
+      "id": "curator-can-governance-recommendation-send",
+      "subject_role": "curator",
+      "command": "governance.recommendation.send",
+      "resource": "*",
+      "effect": "allow",
+      "priority": 100,
+      "target_kind": "agent"
+    },
+    {
+      "id": "curator-can-governance-consultation-open",
+      "subject_role": "curator",
+      "command": "governance.consultation.open",
+      "resource": "*",
+      "effect": "allow",
+      "priority": 100,
+      "target_kind": "agent"
+    },
+    {
+      "id": "trainer-can-issue-directives",
+      "subject_role": "trainer",
+      "command": "directive.issue",
+      "resource": "directive.*",
+      "effect": "allow",
+      "priority": 100
+    },
+    {
+      "id": "trainer-can-assign-ai-roles",
+      "subject_role": "trainer",
+      "command": "assignment.create",
+      "resource": "assignment.*",
+      "effect": "allow",
+      "priority": 100,
+      "target_kind": "agent"
+    },
+    {
+      "id": "trainer-can-assign-learner",
+      "subject_role": "trainer",
+      "command": "assignment.create",
+      "resource": "assignment.*",
+      "effect": "allow",
+      "priority": 100,
+      "target_role": "learner"
+    },
+    {
+      "id": "trainer-cannot-assign-owner",
+      "subject_role": "trainer",
+      "command": "assignment.create",
+      "resource": "assignment.*",
+      "effect": "deny",
+      "priority": 200,
+      "target_role": "owner"
+    },
+    {
+      "id": "trainer-can-governance-message-send",
+      "subject_role": "trainer",
+      "command": "governance.message.send",
+      "resource": "*",
+      "effect": "allow",
+      "priority": 100,
+      "target_kind": "agent"
+    },
+    {
+      "id": "trainer-can-governance-report-submit",
+      "subject_role": "trainer",
+      "command": "governance.report.submit",
+      "resource": "*",
+      "effect": "allow",
+      "priority": 100,
+      "target_kind": "agent"
+    },
+    {
+      "id": "trainer-can-governance-request-send",
+      "subject_role": "trainer",
+      "command": "governance.request.send",
+      "resource": "*",
+      "effect": "allow",
+      "priority": 100,
+      "target_kind": "agent"
+    },
+    {
+      "id": "trainer-can-governance-recommendation-send",
+      "subject_role": "trainer",
+      "command": "governance.recommendation.send",
+      "resource": "*",
+      "effect": "allow",
+      "priority": 100,
+      "target_kind": "agent"
+    },
+    {
+      "id": "trainer-can-governance-consultation-open",
+      "subject_role": "trainer",
+      "command": "governance.consultation.open",
+      "resource": "*",
+      "effect": "allow",
+      "priority": 100,
+      "target_kind": "agent"
+    },
+    {
+      "id": "psychologist-can-issue-directives",
+      "subject_role": "psychologist",
+      "command": "directive.issue",
+      "resource": "directive.*",
+      "effect": "allow",
+      "priority": 100
+    },
+    {
+      "id": "psychologist-can-assign-ai-roles",
+      "subject_role": "psychologist",
+      "command": "assignment.create",
+      "resource": "assignment.*",
+      "effect": "allow",
+      "priority": 100,
+      "target_kind": "agent"
+    },
+    {
+      "id": "psychologist-can-assign-learner",
+      "subject_role": "psychologist",
+      "command": "assignment.create",
+      "resource": "assignment.*",
+      "effect": "allow",
+      "priority": 100,
+      "target_role": "learner"
+    },
+    {
+      "id": "psychologist-cannot-assign-owner",
+      "subject_role": "psychologist",
+      "command": "assignment.create",
+      "resource": "assignment.*",
+      "effect": "deny",
+      "priority": 200,
+      "target_role": "owner"
+    },
+    {
+      "id": "psychologist-can-governance-message-send",
+      "subject_role": "psychologist",
+      "command": "governance.message.send",
+      "resource": "*",
+      "effect": "allow",
+      "priority": 100,
+      "target_kind": "agent"
+    },
+    {
+      "id": "psychologist-can-governance-report-submit",
+      "subject_role": "psychologist",
+      "command": "governance.report.submit",
+      "resource": "*",
+      "effect": "allow",
+      "priority": 100,
+      "target_kind": "agent"
+    },
+    {
+      "id": "psychologist-can-governance-request-send",
+      "subject_role": "psychologist",
+      "command": "governance.request.send",
+      "resource": "*",
+      "effect": "allow",
+      "priority": 100,
+      "target_kind": "agent"
+    },
+    {
+      "id": "psychologist-can-governance-recommendation-send",
+      "subject_role": "psychologist",
+      "command": "governance.recommendation.send",
+      "resource": "*",
+      "effect": "allow",
+      "priority": 100,
+      "target_kind": "agent"
+    },
+    {
+      "id": "psychologist-can-governance-consultation-open",
+      "subject_role": "psychologist",
+      "command": "governance.consultation.open",
+      "resource": "*",
+      "effect": "allow",
+      "priority": 100,
+      "target_kind": "agent"
+    },
+    {
+      "id": "content_provider-can-issue-directives",
+      "subject_role": "content_provider",
+      "command": "directive.issue",
+      "resource": "directive.*",
+      "effect": "allow",
+      "priority": 100
+    },
+    {
+      "id": "content_provider-can-assign-ai-roles",
+      "subject_role": "content_provider",
+      "command": "assignment.create",
+      "resource": "assignment.*",
+      "effect": "allow",
+      "priority": 100,
+      "target_kind": "agent"
+    },
+    {
+      "id": "content_provider-can-assign-learner",
+      "subject_role": "content_provider",
+      "command": "assignment.create",
+      "resource": "assignment.*",
+      "effect": "allow",
+      "priority": 100,
+      "target_role": "learner"
+    },
+    {
+      "id": "content_provider-cannot-assign-owner",
+      "subject_role": "content_provider",
+      "command": "assignment.create",
+      "resource": "assignment.*",
+      "effect": "deny",
+      "priority": 200,
+      "target_role": "owner"
+    },
+    {
+      "id": "content_provider-can-governance-message-send",
+      "subject_role": "content_provider",
+      "command": "governance.message.send",
+      "resource": "*",
+      "effect": "allow",
+      "priority": 100,
+      "target_kind": "agent"
+    },
+    {
+      "id": "content_provider-can-governance-report-submit",
+      "subject_role": "content_provider",
+      "command": "governance.report.submit",
+      "resource": "*",
+      "effect": "allow",
+      "priority": 100,
+      "target_kind": "agent"
+    },
+    {
+      "id": "content_provider-can-governance-request-send",
+      "subject_role": "content_provider",
+      "command": "governance.request.send",
+      "resource": "*",
+      "effect": "allow",
+      "priority": 100,
+      "target_kind": "agent"
+    },
+    {
+      "id": "content_provider-can-governance-recommendation-send",
+      "subject_role": "content_provider",
+      "command": "governance.recommendation.send",
+      "resource": "*",
+      "effect": "allow",
+      "priority": 100,
+      "target_kind": "agent"
+    },
+    {
+      "id": "content_provider-can-governance-consultation-open",
+      "subject_role": "content_provider",
+      "command": "governance.consultation.open",
+      "resource": "*",
+      "effect": "allow",
+      "priority": 100,
+      "target_kind": "agent"
+    },
+    {
+      "id": "learner-can-acknowledge",
+      "subject_role": "learner",
+      "command": "assignment.acknowledge",
+      "resource": "assignment.*",
+      "effect": "allow",
+      "priority": 100
+    },
+    {
+      "id": "learner-can-start",
+      "subject_role": "learner",
+      "command": "assignment.start",
+      "resource": "assignment.*",
+      "effect": "allow",
+      "priority": 100
+    },
+    {
+      "id": "learner-can-submit-result",
+      "subject_role": "learner",
+      "command": "assignment.submit_result",
+      "resource": "assignment.*",
+      "effect": "allow",
+      "priority": 100
+    },
+    {
+      "id": "learner-can-report-blocked",
+      "subject_role": "learner",
+      "command": "assignment.report_blocked",
+      "resource": "assignment.*",
+      "effect": "allow",
+      "priority": 100
+    },
+    {
+      "id": "learner-can-request-clarification",
+      "subject_role": "learner",
+      "command": "assignment.request_clarification",
+      "resource": "assignment.*",
+      "effect": "allow",
+      "priority": 100
+    },
+    {
+      "id": "learner-cannot-create-assignments",
+      "subject_role": "learner",
+      "command": "assignment.create",
+      "resource": "assignment.*",
+      "effect": "deny",
+      "priority": 200
+    }
+  ]
+}

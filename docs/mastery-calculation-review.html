@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Анализ расчёта освоения навыков</title>
+<style>
+:root{--cream:#FBF8F5;--surface:#FFF;--powder:#F3E3E0;--rose:#B77A86;--plum:#5C3B46;--text:#2E292B;--muted:#7A7175;--border:#EADFDC;--bad:#A05E5E;--ok:#5F7A5C;}
+*{box-sizing:border-box}
+body{margin:0;background:var(--cream);color:var(--text);font:15px/1.55 "Manrope","Segoe UI",system-ui,sans-serif}
+header{background:var(--surface);border-bottom:1px solid var(--border);padding:26px 34px}
+.kicker{color:var(--rose);font-size:11.5px;letter-spacing:1.6px;text-transform:uppercase;font-weight:700}
+h1{font-family:Georgia,serif;font-weight:400;color:var(--plum);font-size:29px;margin:8px 0 6px}
+header p{margin:0;color:var(--muted);font-size:13.5px;max-width:900px}
+main{max-width:1050px;margin:0 auto;padding:26px 34px 70px}
+.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:22px}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:14px 16px}
+.card .n{font-family:Georgia,serif;font-size:24px;color:var(--rose)}
+.card .l{color:var(--muted);font-size:11.5px;margin-top:2px}
+h2{font-family:Georgia,serif;font-weight:400;color:var(--plum);font-size:21px;margin:32px 0 10px}
+p.lead{margin:0 0 12px;color:#4A3F43}
+table{width:100%;border-collapse:collapse;background:var(--surface);border:1px solid var(--border);border-radius:12px;overflow:hidden;font-size:13px;margin:12px 0}
+th{background:var(--powder);color:var(--plum);text-align:left;padding:9px 11px}
+td{padding:8px 11px;border-bottom:1px solid #F2EAE7;vertical-align:top}
+tr:last-child td{border-bottom:none}
+.ok{color:var(--ok);font-weight:600}
+.bad{color:var(--bad);font-weight:600}
+.box{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:16px 20px;margin:12px 0}
+.box h3{font-family:Georgia,serif;font-weight:400;color:var(--plum);font-size:17px;margin:0 0 8px}
+code{font-family:ui-monospace,Consolas,monospace;font-size:12.5px;background:#F6EEEA;padding:1px 5px;border-radius:4px}
+.formula{background:var(--cream);border:1px dashed var(--border);border-radius:10px;padding:10px 14px;font-family:ui-monospace,Consolas,monospace;font-size:12.5px;margin:8px 0}
+ul{margin:6px 0 0 18px;padding:0} li{margin:5px 0}
+@media(max-width:820px){.cards{grid-template-columns:repeat(2,1fr)}header,main{padding:16px}}
+</style></head><body>
+<header>
+  <div class="kicker">Методика · разбор расчёта</div>
+  <h1>Степень освоения: что считается верно, а что даст смещение</h1>
+  <p>Архитектура расчёта правильная: от операции к навыку, от навыка к теме. Ошибки — в статистике: базовая вероятность угадывания, размер выборки и порядок усреднения.</p>
+</header>
+<main>
+<div class="cards">
+<div class="card"><div class="n">583</div><div class="l">пар «навык + операция» в реестре</div></div>
+<div class="card"><div class="n">1 749</div><div class="l">заданий при норме 3 на пару (583×3)</div></div>
+<div class="card"><div class="n">33%</div><div class="l">шанс угадать при трёх вариантах</div></div>
+<div class="card"><div class="n">±52 п.п.</div><div class="l">95% интервал при n = 3 и p = 0,7</div></div>
+</div>
+
+<h2>Что в методике верно</h2>
+<table>
+<thead><tr><th>Решение</th><th>Почему правильно</th></tr></thead>
+<tbody>
+<tr><td>Измерять операцию, а не навык</td><td>Навык — латентная способность, операция наблюдаема. Это единственная точка, где есть данные.</td></tr>
+<tr><td>Требовать минимум заданий по каждой операции</td><td>Защищает от «среднее высокое, а объяснять не умеет». Это сильнее, чем просто порог по среднему.</td></tr>
+<tr><td>Взвешенное среднее <code>Σ(s·w)/Σ(w)</code></td><td>Формула корректна как взвешенное среднее. Вопрос только в том, что считать весом.</td></tr>
+<tr><td>Забывание и разные материалы</td><td>Оба пункта обязательны, иначе оценка растёт от повторения одного и того же фото.</td></tr>
+<tr><td>Начинать с простой модели</td><td>Верно: BKT и IRT без калибровки дают ложную точность.</td></tr>
+</tbody>
+</table>
+
+<h2>Пять ошибок, которые смещают результат</h2>
+
+<div class="box">
+<h3>1. Не учтён шанс угадать</h3>
+<p class="lead">При трёх вариантах случайный ответ даёт 33%. Порог «освоен» 70% сырых превращается в 55% исправленных, а «не освоен» 40% — в 10%.</p>
+<div class="formula">s' = max(0, (s − c) / (1 − c)),  где c = 1/k (k — число вариантов), c = 0 для открытых и рубричных заданий</div>
+<p class="lead">Без этого задания с выбором и задания с рубрикой несопоставимы: 0,7 в тесте и 0,7 в описании значат разное.</p>
+</div>
+
+<div class="box">
+<h3>2. Выборка 3–5 заданий слишком мала для порогов</h3>
+<p class="lead">Стандартная ошибка доли при p = 0,7: n = 3 → 0,265; n = 5 → 0,205; n = 10 → 0,145. То есть при трёх заданиях «70%» — это интервал roughly 20–95%.</p>
+<table>
+<thead><tr><th>n заданий</th><th>SE при p=0,7</th><th>95% интервал</th><th>Что можно утверждать</th></tr></thead>
+<tbody>
+<tr><td>3</td><td>0,265</td><td>0,18–0,96</td><td>ничего, кроме «попробовала»</td></tr>
+<tr><td>5</td><td>0,205</td><td>0,30–0,94</td><td>грубо «выше/ниже середины»</td></tr>
+<tr><td>10</td><td>0,145</td><td>0,42–0,90</td><td>можно отличать 50% от 70%</td></tr>
+<tr><td>20</td><td>0,102</td><td>0,50–0,86</td><td>уверенно различать уровни</td></tr>
+</tbody>
+</table>
+<p class="lead">Практический вывод: порог 70% имеет смысл только при нижней границе интервала ≥ 60%, то есть n ≈ 10–12 на операцию. Иначе статус будет скакать от одного ответа.</p>
+</div>
+
+<div class="box">
+<h3>3. Двойной учёт свежести</h3>
+<p class="lead">«Берём последние 3–5» и «свежие весят больше» — это одно и то же, применённое дважды. Либо окно, либо экспоненциальный вес, но не оба.</p>
+<div class="formula">w_i = 0,5^(Δt / T½),  T½ = 45–60 дней; окно не ограничивать, но обрезать вес снизу (например, 0,05)</div>
+</div>
+
+<div class="box">
+<h3>4. Среднее по операциям скрывает провал</h3>
+<p class="lead">В примере: 67, 67, 70, 50 → среднее 63,5%. Методически это некорректно, потому что операция «Объяснить» измерена одним заданием. Её нельзя ставить в один ряд с тремя.</p>
+<p class="lead">Правильнее — не среднее, а правило слабого звена: навык освоен, если <b>минимум</b> по операциям (их нижние границы) не ниже порога. Иначе одна сильная операция компенсирует неумение объяснять.</p>
+</div>
+
+<div class="box">
+<h3>5. Веса и приоритеты нигде не заданы</h3>
+<p class="lead">«Ключевые навыки весят больше», «сложные задания весят больше», «подсказка снижает на 25%» — всё это числа, которых нет в реестре. В таблицах <code>skills</code>, <code>module_skill_operations</code>, <code>operations</code> нет ни важности, ни сложности, ни штрафа за подсказку.</p>
+<p class="lead">Пока их нет, формула не воспроизводима: два человека посчитают по-разному.</p>
+</div>
+
+<h2>Исправленная схема расчёта</h2>
+<div class="formula">
+1) Оценка задания:  s' = max(0, (s − 1/k) / (1 − 1/k))<br>
+2) Вес попытки:     w = 0,5^(дни / 60) × (1 − 0,25·hints) × d,  d = 1 для базовых, 1,25 для сложных<br>
+3) Операция:        M = (Σ s'·w + α) / (Σ w + α + β),  α = β = 1  (сглаживание)<br>
+4) Нижняя граница:  L = M − 1,96·√(M(1−M)/(n_eff + α + β))<br>
+5) Навык освоен:    min(L по операциям) ≥ 0,60  И  n_eff ≥ 8 на каждую операцию<br>
+6) Тема засчитана:  все ключевые навыки ≥ 0,70 по L, остальные ≥ 0,50, и у каждого есть доказательства
+</div>
+<p class="lead">Сглаживание важно: при n = 1 формула не даёт 100% и не даёт 0%, а тянет к середине — это честнее, чем среднее по одному ответу.</p>
+
+<h2>Что добавить в данные</h2>
+<table>
+<thead><tr><th>Поле</th><th>Где</th><th>Зачем</th></tr></thead>
+<tbody>
+<tr><td><code>importance</code> (0–1)</td><td>skills</td><td>вес навыка в теме и модуле</td></tr>
+<tr><td><code>difficulty</code></td><td>задание / операция</td><td>вес задания; позже заменить эмпирической p-долей</td></tr>
+<tr><td><code>rubric</code> (3–5 критериев)</td><td>задание</td><td>перевод описаний в 0–1, а не «верно/неверно»</td></tr>
+<tr><td><code>material_id</code></td><td>задание</td><td>запрет трёх заданий на одном фото</td></tr>
+<tr><td><code>hints_used</code></td><td>попытка</td><td>штраф за подсказку</td></tr>
+<tr><td><code>scored_at</code>, <code>score</code>, <code>n_eff</code></td><td>агрегат по операции</td><td>пересчёт без хранения всех попыток</td></tr>
+</tbody>
+</table>
+
+<h2>Оценка объёма</h2>
+<p class="lead">583 пары × 3 задания = 1 749 заданий — арифметика верна, но это только первое предъявление. Для порогов с интервалом нужно 8–12 заданий на операцию, то есть 4 700–7 000 предъявлений на одного ученика. Это нереалистично.</p>
+<p class="lead">Поэтому: либо задания должны покрывать несколько операций сразу (один разбор образа даёт 3–4 наблюдения), либо реестр надо сократить до 3–5 ключевых операций на навык. Второе реалистичнее: из 26 операций реально измеримых и осмысленных — около 12.</p>
+
+<div class="box">
+<h3>Вывод</h3>
+<p class="lead">Каркас верный, но в текущем виде расчёт даст нестабильные и завышенные оценки: угадывание не вычтено, выборка мала для порогов, свежесть учтена дважды, а веса не заданы. Минимальные правки: поправка на угадывание, нижняя граница вместо среднего, минимум 8 заданий на операцию, правило слабого звена и явные веса в реестре. После этого шкала 40/70/90 станет осмысленной, а не декоративной.</p>
+</div>
+</main></body></html>

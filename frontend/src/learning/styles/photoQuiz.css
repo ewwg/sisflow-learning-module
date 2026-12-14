@@ -1,0 +1,454 @@
+/* 
+ * photoQuiz.css — светлая тема SisFlow для курса "Искусство быть леди"
+ */
+
+/* Привязываем переменные к палитре платформы */
+:root {
+  --lf-accent: var(--accent, #c27d6e);
+  --lf-accent-soft: var(--accent-soft, #f7ebe8);
+  --lf-bg: transparent;
+  --lf-card: var(--card, #ffffff);
+  --lf-card-2: var(--soft, #faf6ee);
+  --lf-ink: var(--ink, #3d2f2a);
+  --lf-muted: var(--sub, #7a6a63);
+  --lf-ok: #4e7a5a;
+  --lf-ok-soft: rgba(110, 161, 122, 0.12);
+  --lf-warn: #c98a2d;
+  --lf-warn-soft: rgba(201, 138, 45, 0.16);
+  --lf-bad: #a85c5c;
+  --lf-bad-soft: rgba(217, 150, 150, 0.12);
+  --lf-radius: 16px;
+}
+
+/* ---------- общие ---------- */
+
+.lf-describe, .lf-flashcards {
+  background: var(--lf-bg);
+  color: var(--lf-ink);
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.lf-meta {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.lf-badge {
+  display: inline-block;
+  padding: 4px 12px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--lf-accent);
+  background: var(--lf-accent-soft);
+  border: 1px solid var(--accent-border, #e2bfb6);
+}
+
+.lf-level { color: var(--lf-muted); font-size: 13px; font-weight: 500; }
+
+.lf-prompt {
+  margin: 0;
+  font-family: var(--font-serif, Georgia, serif);
+  font-size: 20px;
+  line-height: 1.4;
+  font-weight: 600;
+  color: var(--lf-ink);
+}
+
+.lf-hint { margin: 0; color: var(--lf-muted); font-size: 14px; line-height: 1.45; }
+
+/* ---------- фото слота ---------- */
+
+.lf-photo {
+  display: block;
+  width: 100%;
+  border-radius: var(--lf-radius);
+  border: 1px solid var(--line, #f2ead8);
+  background: var(--lf-card-2);
+  object-fit: contain; /* Не обрезаем фото */
+}
+
+.lf-photo--describe {
+  max-height: 450px;
+  margin: 0 auto;
+}
+
+.lf-photo-empty {
+  aspect-ratio: 3 / 4;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  text-align: center;
+  padding: 20px;
+  background: var(--lf-card-2);
+  color: var(--lf-muted);
+  font-size: 14px;
+}
+.lf-photo-empty small { opacity: 0.7; font-size: 12px; max-width: 34ch; }
+
+/* ---------- F1: описание ---------- */
+
+.lf-textarea {
+  width: 100%;
+  box-sizing: border-box;
+  min-height: 120px;
+  resize: vertical;
+  border-radius: 12px;
+  border: 1px solid var(--line, #f2ead8);
+  background: var(--lf-card);
+  color: var(--lf-ink);
+  padding: 14px;
+  font: inherit;
+  line-height: 1.5;
+}
+.lf-textarea:focus { outline: 2px solid var(--lf-accent); outline-offset: -1px; }
+.lf-textarea:disabled { opacity: 0.75; background: var(--lf-card-2); }
+
+.lf-textarea-foot {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.lf-count { color: var(--lf-muted); font-size: 12px; }
+.lf-count--warn { color: var(--lf-warn); }
+
+.lf-result { display: flex; flex-direction: column; gap: 12px; margin-top: 12px; }
+.lf-score { margin: 0; color: var(--lf-muted); font-size: 13px; }
+
+.lf-banner {
+  border-radius: 12px;
+  padding: 14px 16px;
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1.5;
+  border: 1px solid transparent;
+}
+.lf-banner--ok   { background: var(--lf-ok-soft);   border-color: rgba(63, 157, 99, 0.3); color: #3f6748; }
+.lf-banner--warn { background: var(--lf-warn-soft); border-color: rgba(201, 138, 45, 0.3); color: #8a5e1a; }
+.lf-banner--bad  { background: var(--lf-bad-soft);  border-color: rgba(184, 86, 79, 0.3); color: #8a4444; }
+
+.lf-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.lf-chip {
+  display: inline-block;
+  padding: 6px 12px;
+  border-radius: 999px;
+  font-size: 13px;
+  line-height: 1.35;
+  border: 1px solid transparent;
+}
+.lf-chip--found {
+  background: var(--lf-ok-soft);
+  border-color: rgba(63, 157, 99, 0.3);
+  color: #3f6748;
+}
+.lf-chip--missing {
+  background: transparent;
+  border-color: rgba(184, 86, 79, 0.4);
+  color: var(--lf-bad);
+}
+
+.lf-ref { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }
+.lf-link {
+  align-self: flex-start;
+  background: none;
+  border: none;
+  padding: 0;
+  color: var(--lf-accent);
+  cursor: pointer;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.lf-explanation {
+  margin: 0;
+  padding: 16px;
+  border-left: 3px solid var(--lf-accent);
+  background: var(--lf-accent-soft);
+  border-radius: 0 12px 12px 0;
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--lf-ink);
+}
+
+/* ---------- кнопки ---------- */
+
+.lf-btn {
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  padding: 12px 20px;
+  border-radius: 12px;
+  border: 1px solid var(--line, #f2ead8);
+  background: var(--lf-card-2);
+  color: var(--lf-ink);
+  cursor: pointer;
+  transition: transform 0.06s ease, background 0.15s ease;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.lf-btn:hover:not(:disabled) { background: var(--lf-accent-soft); }
+.lf-btn:active:not(:disabled) { transform: translateY(1px); }
+.lf-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+.lf-btn--primary {
+  background: linear-gradient(135deg, var(--lf-accent) 0%, var(--accent-dark, #a36052) 100%);
+  border-color: transparent;
+  color: #fff;
+  box-shadow: 0 4px 12px rgba(194, 125, 110, 0.25);
+}
+.lf-btn--primary:hover:not(:disabled) { 
+  transform: translateY(-1px);
+  box-shadow: 0 6px 16px rgba(194, 125, 110, 0.35);
+}
+.lf-btn--ghost { 
+  background: transparent; 
+  border: 1px solid var(--line, #f2ead8);
+}
+.lf-btn--ghost:hover:not(:disabled) {
+  background: var(--lf-card);
+}
+
+/* ---------- F6: флешкарты ---------- */
+
+.lf-fc-progress {
+  height: 6px;
+  border-radius: 999px;
+  background: var(--line, #f2ead8);
+  overflow: hidden;
+}
+.lf-fc-progress__bar {
+  height: 100%;
+  background: var(--lf-accent);
+  transition: width 0.25s ease;
+}
+
+.lf-fc-card {
+  all: unset;
+  display: block;
+  perspective: 1400px;
+  cursor: pointer;
+  border-radius: var(--lf-radius);
+}
+.lf-fc-card:focus-visible { outline: 2px solid var(--lf-accent); outline-offset: 3px; }
+
+.lf-fc-inner {
+  position: relative;
+  width: 100%;
+  height: 520px; /* Фиксированная высота */
+  transform-style: preserve-3d;
+  transition: transform 0.55s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.lf-fc-card--flipped .lf-fc-inner { transform: rotateY(180deg); }
+
+.lf-fc-face {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 20px;
+  border-radius: var(--lf-radius);
+  background: var(--lf-card);
+  border: 1px solid var(--line, #f2ead8);
+  box-shadow: 0 8px 24px rgba(194, 125, 110, 0.08);
+  overflow-y: auto;
+  box-sizing: border-box;
+}
+.lf-fc-face--back {
+  transform: rotateY(180deg);
+  justify-content: center;
+  background: var(--lf-card-2);
+}
+
+.lf-fc-card--done .lf-fc-face--front { 
+  border-color: var(--lf-ok); 
+}
+
+.lf-fc-title { 
+  font-family: var(--font-serif, Georgia, serif);
+  font-size: 20px; 
+  font-weight: 600; 
+  line-height: 1.35; 
+  text-align: center;
+  color: var(--lf-ink);
+}
+
+.lf-fc-flipnote {
+  margin-top: auto;
+  color: var(--lf-muted);
+  font-size: 12px;
+  text-align: center;
+}
+
+.lf-fc-row { display: flex; flex-direction: column; gap: 4px; font-size: 15px; line-height: 1.5; }
+.lf-fc-k {
+  color: var(--lf-accent);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+.lf-fc-tip {
+  padding: 14px 16px;
+  border-radius: 12px;
+  background: var(--lf-accent-soft);
+  border-left: 3px solid var(--lf-accent);
+  font-size: 14px;
+  line-height: 1.55;
+  margin-top: 8px;
+}
+
+.lf-fc-controls {
+  display: flex;
+  gap: 12px;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
+  margin-top: 16px;
+}
+.lf-fc-controls .lf-btn:first-child,
+.lf-fc-controls .lf-btn:last-child {
+  min-width: 50px;
+  padding: 12px;
+  font-size: 18px;
+  line-height: 1;
+}
+
+/* Картинка внутри карточки */
+.lf-fc-face .lf-photo {
+  width: 100%;
+  height: 320px; /* Фиксируем высоту фото */
+  object-fit: contain; /* Не обрезаем */
+  border-radius: 12px;
+  border: none;
+  background: #fff;
+}
+
+/* ---------- адаптив и доступность ---------- */
+
+@media (max-width: 480px) {
+  .lf-fc-inner { height: 480px; }
+  .lf-fc-face { padding: 16px; }
+  .lf-prompt { font-size: 18px; }
+  .lf-fc-face .lf-photo { height: 260px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lf-fc-inner { transition: none; }
+  .lf-fc-progress__bar { transition: none; }
+  .lf-btn { transition: none; }
+}
+/* PhotoSingleChoice v9: laptop-first responsive stimulus with configurable sizing and an optional full-size viewer. */
+.learning-photo-single-choice__photo {
+  margin: 0 0 8px;
+  width: 100%;
+}
+.learning-photo-single-choice__zoom {
+  position: relative;
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: 12px;
+  background: var(--lp-card);
+  cursor: zoom-in;
+  overflow: hidden;
+}
+.learning-photo-single-choice__zoom img {
+  display: block;
+  width: 100%;
+  height: clamp(260px, 48vh, 440px);
+  border-radius: 12px;
+  background: var(--lp-card);
+}
+.learning-photo-single-choice__zoom-label {
+  position: absolute;
+  right: 10px;
+  bottom: 10px;
+  padding: 5px 9px;
+  border-radius: 999px;
+  color: #fff;
+  background: rgba(20, 20, 24, 0.68);
+  font-size: 12px;
+  line-height: 1.2;
+}
+.learning-photo-single-choice__zoom:focus-visible,
+.learning-photo-single-choice__lightbox-close:focus-visible {
+  outline: 3px solid var(--lp-accent);
+  outline-offset: 3px;
+}
+.learning-photo-single-choice__lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 10000;
+  display: grid;
+  place-items: center;
+  padding: 5vh 5vw;
+  background: rgba(12, 12, 16, 0.92);
+  cursor: zoom-out;
+}
+.learning-photo-single-choice__lightbox img {
+  display: block;
+  max-width: 90vw;
+  max-height: 90vh;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  border-radius: 8px;
+  box-shadow: 0 16px 56px rgba(0, 0, 0, 0.35);
+}
+.learning-photo-single-choice__lightbox-close {
+  position: absolute;
+  top: 18px;
+  right: 22px;
+  width: 44px;
+  height: 44px;
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  border-radius: 50%;
+  color: #fff;
+  background: rgba(0, 0, 0, 0.35);
+  font-size: 30px;
+  line-height: 1;
+  cursor: pointer;
+}
+.learning-photo-single-choice__attempt-limit {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 12px 15px;
+  border: 1px solid var(--lp-error-border, #e6b8b8);
+  border-left: 4px solid var(--lp-error, #a94442);
+  border-radius: 10px;
+  color: var(--lp-text);
+  background: var(--lp-error-soft, #fff5f5);
+  font-size: 14px;
+  line-height: 1.45;
+}
+.learning-photo-single-choice__attempt-limit strong { font-size: 15px; }
+@media (max-height: 700px) {
+  .learning-photo-single-choice__zoom img,
+  .learning-photo-single-choice__static-photo { height: clamp(220px, 40vh, 340px); }
+}
+.learning-photo-single-choice__static-photo {
+  display: block;
+  width: 100%;
+  height: clamp(260px, 48vh, 440px);
+  border-radius: 12px;
+  background: var(--lp-card);
+}

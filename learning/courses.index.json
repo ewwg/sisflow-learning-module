@@ -1,0 +1,92 @@
+{
+  "courses": {
+    "assessment-intensive": {
+      "path": "./learning/courses/assessment-intensive/config",
+      "active": true
+    },
+    "branching-learning": {
+      "path": "./learning/courses/branching-learning/config",
+      "active": true
+    },
+    "clothing-construction-diagnostic": {
+      "path": "./learning/courses/clothing-construction-diagnostic/config",
+      "active": true
+    },
+    "dresses-topic-1-4": {
+      "path": "./learning/courses/dresses-topic-1-4/config",
+      "active": true
+    },
+    "dresses-topic-1-4_NEW": {
+      "path": "./learning/courses/dresses-topic-1-4_NEW/config",
+      "active": true
+    },
+    "garment-category-basics": {
+      "path": "./learning/courses/garment-category-basics/config",
+      "active": true
+    },
+    "hotspot-001-020": {
+      "path": "./learning/courses/hotspot-001-020/config",
+      "active": true
+    },
+    "lab-behavior-matrix": {
+      "path": "./learning/courses/lab-behavior-matrix/config",
+      "active": true
+    },
+    "learning-plan-smoke-test": {
+      "path": "./learning/courses/learning-plan-smoke-test/config",
+      "active": true
+    },
+    "osnovy-sissifikatsii": {
+      "path": "data/course-authoring/releases/osnovy-sissifikatsii/6ad9613a455798d6/config",
+      "active": true
+    },
+    "photo-single-choice-lab": {
+      "path": "./learning/courses/photo-single-choice-lab/config",
+      "active": true
+    },
+    "skirt-silhouette-mvp": {
+      "path": "./learning/courses/skirt-silhouette-mvp/config",
+      "active": true
+    },
+    "steps-smoke-test": {
+      "path": "./learning/courses/steps-smoke-test/config",
+      "active": true
+    },
+    "test-all-types": {
+      "path": "./learning/courses/test-all-types/config",
+      "active": true
+    },
+    "womens-clothing": {
+      "path": "./learning/courses/womens-clothing/config",
+      "active": true
+    },
+    "womens-fashion-construction": {
+      "path": "./learning/courses/womens-fashion-construction/config",
+      "active": true
+    },
+    "womens-fashion-inside": {
+      "path": "./learning/courses/womens-fashion-inside/config",
+      "active": true
+    },
+    "womens-swimwear": {
+      "path": "./learning/courses/womens-swimwear/config",
+      "active": true
+    },
+    "womens-wardrobe-a1": {
+      "path": "./learning/courses/womens-wardrobe-a1/config",
+      "active": true
+    },
+    "womens-wardrobe-a1-section-0": {
+      "path": "./learning/courses/womens-wardrobe-a1-section-0/config",
+      "active": true
+    },
+    "womens-wardrobe-a1-section-1": {
+      "path": "./learning/courses/womens-wardrobe-a1-section-1/config",
+      "active": true
+    },
+    "womens-wardrobe-a2": {
+      "path": "./learning/courses/womens-wardrobe-a2/config",
+      "active": true
+    }
+  }
+}

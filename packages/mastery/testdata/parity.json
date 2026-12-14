@@ -1,0 +1,357 @@
+{
+  "policy": {
+    "window": 4,
+    "min_successes": 3
+  },
+  "rolling_cases": [
+    {
+      "name": "failure-occupies-window",
+      "levels": [
+        2,
+        2,
+        2,
+        0
+      ],
+      "target_level": 2,
+      "sufficient": true,
+      "result_level": 2
+    },
+    {
+      "name": "failure-evicts-success",
+      "levels": [
+        2,
+        2,
+        0,
+        0
+      ],
+      "target_level": 2,
+      "sufficient": false,
+      "result_level": 0
+    },
+    {
+      "name": "higher-level-is-cumulative",
+      "levels": [
+        4,
+        4,
+        4,
+        4
+      ],
+      "target_level": 4,
+      "sufficient": true,
+      "result_level": 4
+    },
+    {
+      "name": "mixed-levels",
+      "levels": [
+        3,
+        3,
+        1,
+        3
+      ],
+      "target_level": 3,
+      "sufficient": true,
+      "result_level": 3
+    }
+  ],
+  "stability_cases": [
+    {
+      "name": "independent-full-window",
+      "variants": [
+        "a",
+        "b"
+      ],
+      "levels": [
+        2,
+        2
+      ],
+      "level": 2,
+      "window": 2,
+      "stable": true
+    },
+    {
+      "name": "duplicate-does-not-fill-window",
+      "variants": [
+        "a",
+        "a"
+      ],
+      "levels": [
+        2,
+        2
+      ],
+      "level": 2,
+      "window": 2,
+      "stable": false
+    },
+    {
+      "name": "low-observation-blocks-stability",
+      "variants": [
+        "a",
+        "b"
+      ],
+      "levels": [
+        2,
+        0
+      ],
+      "level": 2,
+      "window": 2,
+      "stable": false
+    },
+    {
+      "name": "needs-full-window",
+      "variants": [
+        "a"
+      ],
+      "levels": [
+        2
+      ],
+      "level": 2,
+      "window": 2,
+      "stable": false
+    }
+  ],
+  "concept_level_cases": [
+    {
+      "name": "minimum-of-verified-required",
+      "states": {
+        "a": {
+          "level": 4,
+          "status": "verified"
+        },
+        "b": {
+          "level": 2,
+          "status": "verified"
+        }
+      },
+      "required": [
+        "a",
+        "b"
+      ],
+      "level": 2
+    },
+    {
+      "name": "unverified-required-resets-level",
+      "states": {
+        "a": {
+          "level": 4,
+          "status": "verified"
+        },
+        "b": {
+          "level": 2,
+          "status": "unverified"
+        }
+      },
+      "required": [
+        "a",
+        "b"
+      ],
+      "level": 0
+    },
+    {
+      "name": "missing-required-resets-level",
+      "states": {
+        "a": {
+          "level": 4,
+          "status": "verified"
+        }
+      },
+      "required": [
+        "a",
+        "b"
+      ],
+      "level": 0
+    },
+    {
+      "name": "empty-required-set",
+      "states": {},
+      "required": [],
+      "level": 0
+    }
+  ],
+  "coverage_cases": [
+    {
+      "attempts": 0,
+      "minimum": 3,
+      "status": "UNCOVERED"
+    },
+    {
+      "attempts": 2,
+      "minimum": 3,
+      "status": "DEVELOPING"
+    },
+    {
+      "attempts": 3,
+      "minimum": 3,
+      "status": "COVERED"
+    },
+    {
+      "attempts": 0,
+      "minimum": 0,
+      "status": "COVERED"
+    }
+  ],
+  "progression_cases": [
+    {
+      "current": 2,
+      "mode": "REINFORCE",
+      "stable": false,
+      "target": 2,
+      "allowed": true
+    },
+    {
+      "current": 2,
+      "mode": "ADVANCE",
+      "stable": false,
+      "target": 3,
+      "allowed": true
+    },
+    {
+      "current": 2,
+      "mode": "CHALLENGE",
+      "stable": false,
+      "target": 4,
+      "allowed": false,
+      "reason": "CHALLENGE_REQUIRES_STABILITY"
+    },
+    {
+      "current": 2,
+      "mode": "CHALLENGE",
+      "stable": true,
+      "target": 4,
+      "allowed": true
+    },
+    {
+      "current": 5,
+      "mode": "ADVANCE",
+      "stable": true,
+      "target": 5,
+      "allowed": true
+    },
+    {
+      "current": 4,
+      "mode": "CHALLENGE",
+      "stable": true,
+      "target": 5,
+      "allowed": true
+    }
+  ],
+  "closure_cases": [
+    {
+      "name": "all-gates-pass",
+      "evidence_status": "verified",
+      "evidence_level": 2,
+      "stability_levels": [
+        2,
+        2
+      ],
+      "mechanic_attempts": 3,
+      "transfer_satisfied": true,
+      "closed": true,
+      "blockers": []
+    },
+    {
+      "name": "mechanic-and-transfer-blocked",
+      "evidence_status": "verified",
+      "evidence_level": 2,
+      "stability_levels": [
+        2,
+        2
+      ],
+      "mechanic_attempts": 2,
+      "transfer_satisfied": false,
+      "closed": false,
+      "blockers": [
+        "MECHANIC_COVERAGE_INSUFFICIENT:visual-flash",
+        "TRANSFER_NOT_SATISFIED"
+      ]
+    },
+    {
+      "name": "stability-blocked",
+      "evidence_status": "verified",
+      "evidence_level": 2,
+      "stability_levels": [
+        2,
+        0
+      ],
+      "mechanic_attempts": 3,
+      "transfer_satisfied": true,
+      "closed": false,
+      "blockers": [
+        "EVIDENCE_STABILITY_INSUFFICIENT:recognition"
+      ]
+    },
+    {
+      "name": "unverified-evidence",
+      "evidence_status": "unverified",
+      "evidence_level": 2,
+      "stability_levels": [
+        2,
+        2
+      ],
+      "mechanic_attempts": 3,
+      "transfer_satisfied": true,
+      "closed": false,
+      "blockers": [
+        "EVIDENCE_UNVERIFIED:recognition"
+      ]
+    }
+  ],
+  "lifecycle": {
+    "concept_id": "concept-parity",
+    "evidence_id": "recognition",
+    "stability_window": 2,
+    "observations": [
+      {
+        "id": "o1",
+        "variant_id": "v1",
+        "success": true,
+        "observed_level": 1,
+        "minute": 1
+      },
+      {
+        "id": "o2",
+        "variant_id": "v2",
+        "success": true,
+        "observed_level": 1,
+        "minute": 2
+      },
+      {
+        "id": "o3",
+        "variant_id": "v3",
+        "success": true,
+        "observed_level": 1,
+        "minute": 3
+      },
+      {
+        "id": "o4",
+        "variant_id": "v4",
+        "success": false,
+        "observed_level": 0,
+        "minute": 4
+      },
+      {
+        "id": "o5",
+        "variant_id": "v5",
+        "success": false,
+        "observed_level": 0,
+        "minute": 5
+      }
+    ],
+    "after_verification": {
+      "status": "verified",
+      "level": 1,
+      "active_observations": 3
+    },
+    "after_failures": {
+      "status": "verified",
+      "level": 0,
+      "active_observations": 5
+    },
+    "after_reopen": {
+      "status": "unverified",
+      "level": 0,
+      "active_observations": 0,
+      "archived_observations": 5,
+      "stability_observations": 0
+    }
+  }
+}

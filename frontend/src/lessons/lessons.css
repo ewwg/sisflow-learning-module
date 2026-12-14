@@ -1,0 +1,145 @@
+.lessons {
+    display: flex;
+    flex-direction: column;
+    gap: 32px;
+    max-width: 1200px;
+}
+
+.lessons__head { max-width: 640px; }
+
+.lessons__head-title {
+    margin: 0 0 8px;
+    font-family: var(--font-serif);
+    font-size: 32px;
+    font-weight: 600;
+    color: var(--ink);
+    letter-spacing: 0.01em;
+}
+
+.lessons__head-sub {
+    margin: 0;
+    color: var(--sub);
+    font-size: 15px;
+    line-height: 1.55;
+}
+
+.lessons__grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 20px;
+}
+
+/* ─── Карточка ─────────────────────────────────── */
+
+.lessons__card {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 26px 26px 20px;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 24px;
+    text-decoration: none;
+    color: inherit;
+    box-shadow: 0 10px 30px rgba(199, 163, 153, .06);
+    transition: border-color .15s, transform .15s, box-shadow .15s;
+}
+
+.lessons__card:hover {
+    border-color: var(--accent);
+    transform: translateY(-2px);
+    box-shadow: 0 16px 36px rgba(199, 163, 153, .14);
+}
+
+.lessons__card-pill {
+    align-self: flex-start;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1.2px;
+    text-transform: uppercase;
+    color: var(--accent);
+    background: var(--accent-soft);
+    border: 1px solid var(--accent-soft-2);
+    padding: 4px 12px;
+    border-radius: 999px;
+}
+
+.lessons__card-title {
+    margin: 4px 0 0;
+    font-family: var(--font-serif);
+    font-size: 20px;
+    font-weight: 600;
+    color: var(--ink);
+    line-height: 1.25;
+    word-break: break-word;
+}
+
+.lessons__card-sub {
+    margin: 0;
+    font-size: 14px;
+    line-height: 1.55;
+    color: var(--sub);
+    flex: 1;
+}
+
+.lessons__card-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: 8px;
+    padding-top: 14px;
+    border-top: 1px solid var(--line);
+    flex-wrap: wrap;
+}
+
+.lessons__card-meta {
+    font-size: 11px;
+    color: var(--sub-2);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+/* ─── Статусы ──────────────────────────────────── */
+
+.lessons__card-status {
+    font-size: 12px;
+    font-weight: 600;
+    padding: 4px 10px;
+    border-radius: 999px;
+    flex-shrink: 0;
+}
+
+.lessons__card-status.is-done        { color: #4e7a5a; background: rgba(110, 161, 122, .12); }
+.lessons__card-status.is-in_progress { color: var(--accent); background: var(--accent-soft); }
+.lessons__card-status.is-available   { color: var(--sub);  background: var(--soft); }
+.lessons__card-status.is-locked      { color: var(--sub-2); background: var(--soft); }
+
+/* ─── Утилиты ──────────────────────────────────── */
+
+.lessons__loading,
+.lessons__error,
+.lessons__empty {
+    max-width: 480px;
+    margin: 80px auto;
+    padding: 24px;
+    text-align: center;
+    color: var(--sub);
+    font-size: 15px;
+}
+
+.lessons__error {
+    color: #a85c5c;
+    background: rgba(217, 150, 150, .12);
+    border: 1px solid #d99696;
+    border-radius: 16px;
+}
+
+/* ─── Мобильный ────────────────────────────────── */
+
+@media (max-width: 640px) {
+    .lessons__head-title { font-size: 24px; }
+    .lessons__grid { grid-template-columns: 1fr; gap: 16px; }
+    .lessons__card { padding: 22px 20px 18px; border-radius: 20px; }
+    .lessons__card-foot { gap: 8px; }
+}

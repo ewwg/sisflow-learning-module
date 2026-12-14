@@ -1,0 +1,73 @@
+/* ── Full learning journey report ── */
+.learning-report {
+    max-width: 900px;
+    margin: 18px auto;
+    padding: 0 24px;
+}
+.learning-report__body {
+    margin-top: 14px;
+    padding: 22px;
+    border: 1px solid var(--lp-border);
+    border-radius: 14px;
+    background: var(--lp-card);
+}
+.learning-report__body h2 { margin: 0 0 14px; font-size: 20px; }
+.learning-report__summary {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 18px;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--lp-border);
+    font-size: 14px;
+}
+.learning-report__diagnostics {
+    margin: 14px 0;
+    padding: 12px;
+    border-left: 3px solid var(--lp-border-strong);
+    background: var(--lp-bg);
+    font-size: 14px;
+}
+.learning-report__diagnostics p { margin: 6px 0 0; }
+.learning-report__timeline { margin: 16px 0; padding-left: 24px; }
+.learning-report__timeline li { margin: 0 0 14px; padding-left: 4px; }
+.learning-report__timeline li > * { display: block; }
+.learning-report__timeline time { color: var(--lp-muted); font-size: 12px; }
+.learning-report__timeline strong { margin-top: 2px; font-size: 14px; }
+.learning-report__timeline span { color: var(--lp-muted); font-size: 13px; overflow-wrap: anywhere; }
+.learning-report__raw { border-top: 1px solid var(--lp-border); padding-top: 12px; }
+.learning-report__raw summary { cursor: pointer; font-weight: 600; }
+.learning-report__raw pre { max-height: 520px; overflow: auto; padding: 12px; background: var(--lp-bg); border-radius: 8px; font-size: 11px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.learning-report__error { color: var(--lp-error); font-size: 14px; }
+@media (max-width: 640px) {
+    .learning-report { padding: 0 16px; }
+    .learning-report__body { padding: 16px; }
+}
+
+
+.learning-report__component-telemetry { margin: 18px 0; padding-top: 14px; border-top: 1px solid var(--lp-border); }
+.learning-report__component-telemetry > p { color: var(--lp-muted); font-size: 13px; }
+.learning-report__component-telemetry ul { margin: 10px 0; padding-left: 20px; }
+.learning-report__component-telemetry li { margin: 6px 0; }
+.learning-report__component-telemetry li time, .learning-report__component-telemetry li strong, .learning-report__component-telemetry li span { display: block; }
+.learning-report__component-telemetry li time { color: var(--lp-muted); font-size: 12px; }
+.learning-report__component-telemetry li span { color: var(--lp-muted); font-size: 12px; }
+.learning-report__component-telemetry pre { max-height: 420px; overflow: auto; padding: 12px; background: var(--lp-bg); border-radius: 8px; font-size: 11px; white-space: pre-wrap; overflow-wrap: anywhere; }
+
+.learning-report__task-lifecycle { margin: 18px 0; padding-top: 14px; border-top: 1px solid var(--lp-border); }
+.learning-report__task-lifecycle h3 { margin: 0 0 6px; font-size: 17px; }
+.learning-report__task-lifecycle > p { color: var(--lp-muted); font-size: 13px; }
+.learning-report__task-stages { display: flex; flex-wrap: wrap; gap: 8px 16px; margin: 12px 0; font-size: 13px; }
+.learning-report__task-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 10px; }
+.learning-report__task-list article { min-width: 0; padding: 12px; border: 1px solid var(--lp-border); border-radius: 9px; background: var(--lp-bg); }
+.learning-report__task-list article > * { display: block; overflow-wrap: anywhere; }
+.learning-report__task-list article > strong { font-size: 13px; }
+.learning-report__task-list small { margin-top: 5px; color: var(--lp-muted); font-size: 11px; }
+.learning-report__task-status { margin-top: 6px; font-size: 12px; font-weight: 600; }
+
+.learning-report__integrity { margin: 18px 0; padding: 14px 0; border-top: 1px solid var(--lp-border); border-bottom: 1px solid var(--lp-border); }
+.learning-report__integrity h3 { margin: 0 0 10px; font-size: 17px; }
+.learning-report__integrity h4 { margin: 12px 0 8px; font-size: 14px; }
+.learning-report__integrity-summary { display: flex; flex-wrap: wrap; gap: 8px 18px; font-size: 13px; }
+.learning-report__integrity ul { margin: 8px 0; padding-left: 20px; font-size: 12px; color: var(--lp-muted); }
+.learning-report__visibility { margin-top: 12px; padding-top: 10px; border-top: 1px dashed var(--lp-border); }
+.learning-report__visibility p { margin: 8px 0 0; color: var(--lp-muted); font-size: 12px; }

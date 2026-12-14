@@ -1,0 +1,4766 @@
+{
+  "course": {
+    "id": "womens-wardrobe-a1",
+    "version": "1.1",
+    "title": "Карта женского гардероба",
+    "entry": "u01",
+    "units": [
+      {
+        "id": "u01",
+        "type": "welcome",
+        "screen": "scr-welcome",
+        "content": "c-u01",
+        "next": "u02",
+        "onCorrect": null,
+        "onWrong": null,
+        "exercise": null
+      },
+      {
+        "id": "u02",
+        "type": "topic",
+        "screen": "scr-compare4",
+        "content": "c-u02",
+        "next": "u03p1",
+        "onCorrect": null,
+        "onWrong": null,
+        "exercise": null
+      },
+      {
+        "id": "u03p1",
+        "type": "topic",
+        "screen": "scr-topic",
+        "content": "c-u03p1",
+        "next": "u03p2",
+        "onCorrect": null,
+        "onWrong": null,
+        "exercise": null
+      },
+      {
+        "id": "u03p2",
+        "type": "topic",
+        "screen": "scr-topic",
+        "content": "c-u03p2",
+        "next": "u03p3",
+        "onCorrect": null,
+        "onWrong": null,
+        "exercise": null
+      },
+      {
+        "id": "u03p3",
+        "type": "topic",
+        "screen": "scr-topic",
+        "content": "c-u03p3",
+        "next": "u03p4",
+        "onCorrect": null,
+        "onWrong": null,
+        "exercise": null
+      },
+      {
+        "id": "u03p4",
+        "type": "topic",
+        "screen": "scr-topic",
+        "content": "c-u03p4",
+        "next": "u03p5",
+        "onCorrect": null,
+        "onWrong": null,
+        "exercise": null
+      },
+      {
+        "id": "u03p5",
+        "type": "topic",
+        "screen": "scr-topic",
+        "content": "c-u03p5",
+        "next": "u03",
+        "onCorrect": null,
+        "onWrong": null,
+        "exercise": null
+      },
+      {
+        "id": "u03",
+        "type": "exercise",
+        "screen": "scr-match",
+        "content": "c-u03",
+        "next": "u04",
+        "onCorrect": "u04",
+        "onWrong": "r03",
+        "exercise": "ex-u03"
+      },
+      {
+        "id": "r03",
+        "type": "topic",
+        "screen": "scr-text",
+        "content": "c-r03",
+        "next": "u04",
+        "onCorrect": null,
+        "onWrong": null,
+        "exercise": null
+      },
+      {
+        "id": "u04",
+        "type": "exercise",
+        "screen": "scr-exercise",
+        "content": "c-u04",
+        "next": "u05",
+        "onCorrect": "u05",
+        "onWrong": "r04",
+        "exercise": "ex-u04"
+      },
+      {
+        "id": "r04",
+        "type": "topic",
+        "screen": "scr-text",
+        "content": "c-r04",
+        "next": "u05",
+        "onCorrect": null,
+        "onWrong": null,
+        "exercise": null
+      },
+      {
+        "id": "u05",
+        "type": "topic",
+        "screen": "scr-topic",
+        "content": "c-u05",
+        "next": "u06p1",
+        "onCorrect": null,
+        "onWrong": null,
+        "exercise": null
+      },
+      {
+        "id": "u06p1",
+        "type": "topic",
+        "screen": "scr-topic",
+        "content": "c-u06p1",
+        "next": "u06p2",
+        "onCorrect": null,
+        "onWrong": null,
+        "exercise": null
+      },
+      {
+        "id": "u06p2",
+        "type": "topic",
+        "screen": "scr-topic",
+        "content": "c-u06p2",
+        "next": "u06p3",
+        "onCorrect": null,
+        "onWrong": null,
+        "exercise": null
+      },
+      {
+        "id": "u06p3",
+        "type": "topic",
+        "screen": "scr-topic",
+        "content": "c-u06p3",
+        "next": "u06p4",
+        "onCorrect": null,
+        "onWrong": null,
+        "exercise": null
+      },
+      {
+        "id": "u06p4",
+        "type": "topic",
+        "screen": "scr-topic",
+        "content": "c-u06p4",
+        "next": "u06",
+        "onCorrect": null,
+        "onWrong": null,
+        "exercise": null
+      },
+      {
+        "id": "u06",
+        "type": "topic",
+        "screen": "scr-compare4",
+        "content": "c-u06",
+        "next": "u07",
+        "onCorrect": null,
+        "onWrong": null,
+        "exercise": null
+      },
+      {
+        "id": "u07",
+        "type": "topic",
+        "screen": "scr-text",
+        "content": "c-u07",
+        "next": "u08",
+        "onCorrect": null,
+        "onWrong": null,
+        "exercise": null
+      },
+      {
+        "id": "u08",
+        "type": "exercise",
+        "screen": "scr-imgchoice",
+        "content": "c-u08",
+        "next": "u09",
+        "onCorrect": "u09",
+        "onWrong": "r08",
+        "exercise": "ex-u08"
+      },
+      {
+        "id": "r08",
+        "type": "topic",
+        "screen": "scr-text",
+        "content": "c-r08",
+        "next": "u09",
+        "onCorrect": null,
+        "onWrong": null,
+        "exercise": null
+      },
+      {
+        "id": "u09",
+        "type": "exercise",
+        "screen": "scr-exercise",
+        "content": "c-u09",
+        "next": "u10",
+        "onCorrect": "u10",
+        "onWrong": "r09",
+        "exercise": "ex-u09"
+      },
+      {
+        "id": "r09",
+        "type": "topic",
+        "screen": "scr-text",
+        "content": "c-r09",
+        "next": "u10",
+        "onCorrect": null,
+        "onWrong": null,
+        "exercise": null
+      },
+      {
+        "id": "u10",
+        "type": "exercise",
+        "screen": "scr-tf",
+        "content": "c-u10",
+        "next": "u10a",
+        "onCorrect": "u10a",
+        "onWrong": "r10",
+        "exercise": "ex-u10"
+      },
+      {
+        "id": "r10",
+        "type": "topic",
+        "screen": "scr-text",
+        "content": "c-r10",
+        "next": "u10a",
+        "onCorrect": null,
+        "onWrong": null,
+        "exercise": null
+      },
+      {
+        "id": "u10a",
+        "type": "exercise",
+        "screen": "scr-exercise",
+        "content": "c-u10a",
+        "next": "u11",
+        "onCorrect": "u11",
+        "onWrong": "r10a",
+        "exercise": "ex-u10a"
+      },
+      {
+        "id": "r10a",
+        "type": "topic",
+        "screen": "scr-text",
+        "content": "c-r10a",
+        "next": "u11",
+        "onCorrect": null,
+        "onWrong": null,
+        "exercise": null
+      },
+      {
+        "id": "u11",
+        "type": "exercise",
+        "screen": "scr-exercise",
+        "content": "c-u11",
+        "next": "u12",
+        "onCorrect": "u12",
+        "onWrong": "r11",
+        "exercise": "ex-u11"
+      },
+      {
+        "id": "r11",
+        "type": "topic",
+        "screen": "scr-text",
+        "content": "c-r11",
+        "next": "u12",
+        "onCorrect": null,
+        "onWrong": null,
+        "exercise": null
+      },
+      {
+        "id": "u12",
+        "type": "exercise",
+        "screen": "scr-imgchoice",
+        "content": "c-u12",
+        "next": "u12a",
+        "onCorrect": "u12a",
+        "onWrong": "r12",
+        "exercise": "ex-u12"
+      },
+      {
+        "id": "r12",
+        "type": "topic",
+        "screen": "scr-text",
+        "content": "c-r12",
+        "next": "u12a",
+        "onCorrect": null,
+        "onWrong": null,
+        "exercise": null
+      },
+      {
+        "id": "u12a",
+        "type": "exercise",
+        "screen": "scr-exercise",
+        "content": "c-u12a",
+        "next": "u12b",
+        "onCorrect": "u12b",
+        "onWrong": "r12a",
+        "exercise": "ex-u12a"
+      },
+      {
+        "id": "r12a",
+        "type": "topic",
+        "screen": "scr-text",
+        "content": "c-r12a",
+        "next": "u12b",
+        "onCorrect": null,
+        "onWrong": null,
+        "exercise": null
+      },
+      {
+        "id": "u12b",
+        "type": "exercise",
+        "screen": "scr-exercise",
+        "content": "c-u12b",
+        "next": "u13",
+        "onCorrect": "u13",
+        "onWrong": "r12b",
+        "exercise": "ex-u12b"
+      },
+      {
+        "id": "r12b",
+        "type": "topic",
+        "screen": "scr-text",
+        "content": "c-r12b",
+        "next": "u13",
+        "onCorrect": null,
+        "onWrong": null,
+        "exercise": null
+      },
+      {
+        "id": "u13",
+        "type": "exercise",
+        "screen": "scr-multi",
+        "content": "c-u13",
+        "next": "u14",
+        "onCorrect": "u14",
+        "onWrong": "r13",
+        "exercise": "ex-u13"
+      },
+      {
+        "id": "r13",
+        "type": "topic",
+        "screen": "scr-text",
+        "content": "c-r13",
+        "next": "u14",
+        "onCorrect": null,
+        "onWrong": null,
+        "exercise": null
+      },
+      {
+        "id": "u14",
+        "type": "exercise",
+        "screen": "scr-order",
+        "content": "c-u14",
+        "next": "u15p1",
+        "onCorrect": "u15p1",
+        "onWrong": "u15p1",
+        "exercise": "ex-u14"
+      },
+      {
+        "id": "u15p1",
+        "type": "topic",
+        "screen": "scr-topic",
+        "content": "c-u15p1",
+        "next": "u15p2",
+        "onCorrect": null,
+        "onWrong": null,
+        "exercise": null
+      },
+      {
+        "id": "u15p2",
+        "type": "topic",
+        "screen": "scr-topic",
+        "content": "c-u15p2",
+        "next": "u15p3",
+        "onCorrect": null,
+        "onWrong": null,
+        "exercise": null
+      },
+      {
+        "id": "u15p3",
+        "type": "topic",
+        "screen": "scr-topic",
+        "content": "c-u15p3",
+        "next": "u15p4",
+        "onCorrect": null,
+        "onWrong": null,
+        "exercise": null
+      },
+      {
+        "id": "u15p4",
+        "type": "topic",
+        "screen": "scr-topic",
+        "content": "c-u15p4",
+        "next": "u15p5",
+        "onCorrect": null,
+        "onWrong": null,
+        "exercise": null
+      },
+      {
+        "id": "u15p5",
+        "type": "topic",
+        "screen": "scr-topic",
+        "content": "c-u15p5",
+        "next": "u15p6",
+        "onCorrect": null,
+        "onWrong": null,
+        "exercise": null
+      },
+      {
+        "id": "u15p6",
+        "type": "topic",
+        "screen": "scr-topic",
+        "content": "c-u15p6",
+        "next": "u15",
+        "onCorrect": null,
+        "onWrong": null,
+        "exercise": null
+      },
+      {
+        "id": "u15",
+        "type": "topic",
+        "screen": "scr-compare4",
+        "content": "c-u15",
+        "next": "u16",
+        "onCorrect": null,
+        "onWrong": null,
+        "exercise": null
+      },
+      {
+        "id": "u16",
+        "type": "exercise",
+        "screen": "scr-match",
+        "content": "c-u16",
+        "next": "u17",
+        "onCorrect": "u17",
+        "onWrong": "r16",
+        "exercise": "ex-u16"
+      },
+      {
+        "id": "r16",
+        "type": "topic",
+        "screen": "scr-text",
+        "content": "c-r16",
+        "next": "u17",
+        "onCorrect": null,
+        "onWrong": null,
+        "exercise": null
+      },
+      {
+        "id": "u17",
+        "type": "exercise",
+        "screen": "scr-single",
+        "content": "c-u17",
+        "next": "u17a",
+        "onCorrect": "u17a",
+        "onWrong": "r17",
+        "exercise": "ex-u17"
+      },
+      {
+        "id": "r17",
+        "type": "topic",
+        "screen": "scr-text",
+        "content": "c-r17",
+        "next": "u17a",
+        "onCorrect": null,
+        "onWrong": null,
+        "exercise": null
+      },
+      {
+        "id": "u17a",
+        "type": "exercise",
+        "screen": "scr-imgchoice",
+        "content": "c-u17a",
+        "next": "u17b",
+        "onCorrect": "u17b",
+        "onWrong": "r17a",
+        "exercise": "ex-u17a"
+      },
+      {
+        "id": "r17a",
+        "type": "topic",
+        "screen": "scr-text",
+        "content": "c-r17a",
+        "next": "u17b",
+        "onCorrect": null,
+        "onWrong": null,
+        "exercise": null
+      },
+      {
+        "id": "u17b",
+        "type": "exercise",
+        "screen": "scr-exercise",
+        "content": "c-u17b",
+        "next": "u17c",
+        "onCorrect": "u17c",
+        "onWrong": "r17b",
+        "exercise": "ex-u17b"
+      },
+      {
+        "id": "r17b",
+        "type": "topic",
+        "screen": "scr-text",
+        "content": "c-r17b",
+        "next": "u17c",
+        "onCorrect": null,
+        "onWrong": null,
+        "exercise": null
+      },
+      {
+        "id": "u17c",
+        "type": "exercise",
+        "screen": "scr-exercise",
+        "content": "c-u17c",
+        "next": "u18",
+        "onCorrect": "u18",
+        "onWrong": "r17c",
+        "exercise": "ex-u17c"
+      },
+      {
+        "id": "r17c",
+        "type": "topic",
+        "screen": "scr-text",
+        "content": "c-r17c",
+        "next": "u18",
+        "onCorrect": null,
+        "onWrong": null,
+        "exercise": null
+      },
+      {
+        "id": "u18",
+        "type": "exercise",
+        "screen": "scr-tf",
+        "content": "c-u18",
+        "next": "u19",
+        "onCorrect": "u19",
+        "onWrong": "r18",
+        "exercise": "ex-u18"
+      },
+      {
+        "id": "r18",
+        "type": "topic",
+        "screen": "scr-text",
+        "content": "c-r18",
+        "next": "u19",
+        "onCorrect": null,
+        "onWrong": null,
+        "exercise": null
+      },
+      {
+        "id": "u19",
+        "type": "exercise",
+        "screen": "scr-single",
+        "content": "c-u19",
+        "next": "u20p1",
+        "onCorrect": "u20p1",
+        "onWrong": "r18",
+        "exercise": "ex-u19"
+      },
+      {
+        "id": "u20p1",
+        "type": "topic",
+        "screen": "scr-topic",
+        "content": "c-u20p1",
+        "next": "u20p2",
+        "onCorrect": null,
+        "onWrong": null,
+        "exercise": null
+      },
+      {
+        "id": "u20p2",
+        "type": "topic",
+        "screen": "scr-topic",
+        "content": "c-u20p2",
+        "next": "u20p3",
+        "onCorrect": null,
+        "onWrong": null,
+        "exercise": null
+      },
+      {
+        "id": "u20p3",
+        "type": "topic",
+        "screen": "scr-topic",
+        "content": "c-u20p3",
+        "next": "u20p4",
+        "onCorrect": null,
+        "onWrong": null,
+        "exercise": null
+      },
+      {
+        "id": "u20p4",
+        "type": "topic",
+        "screen": "scr-topic",
+        "content": "c-u20p4",
+        "next": "u20",
+        "onCorrect": null,
+        "onWrong": null,
+        "exercise": null
+      },
+      {
+        "id": "u20",
+        "type": "topic",
+        "screen": "scr-compare4",
+        "content": "c-u20",
+        "next": "u21",
+        "onCorrect": null,
+        "onWrong": null,
+        "exercise": null
+      },
+      {
+        "id": "u21",
+        "type": "exercise",
+        "screen": "scr-match",
+        "content": "c-u21",
+        "next": "u22",
+        "onCorrect": "u22",
+        "onWrong": "r21",
+        "exercise": "ex-u21"
+      },
+      {
+        "id": "r21",
+        "type": "topic",
+        "screen": "scr-text",
+        "content": "c-r21",
+        "next": "u22",
+        "onCorrect": null,
+        "onWrong": null,
+        "exercise": null
+      },
+      {
+        "id": "u22",
+        "type": "exercise",
+        "screen": "scr-single",
+        "content": "c-u22",
+        "next": "u22a",
+        "onCorrect": "u22a",
+        "onWrong": "u22a",
+        "exercise": "ex-u22"
+      },
+      {
+        "id": "u22a",
+        "type": "exercise",
+        "screen": "scr-exercise",
+        "content": "c-u22a",
+        "next": "u22b",
+        "onCorrect": "u22b",
+        "onWrong": "r22a",
+        "exercise": "ex-u22a"
+      },
+      {
+        "id": "r22a",
+        "type": "topic",
+        "screen": "scr-text",
+        "content": "c-r22a",
+        "next": "u22b",
+        "onCorrect": null,
+        "onWrong": null,
+        "exercise": null
+      },
+      {
+        "id": "u22b",
+        "type": "exercise",
+        "screen": "scr-imgchoice",
+        "content": "c-u22b",
+        "next": "u23",
+        "onCorrect": "u23",
+        "onWrong": "r22b",
+        "exercise": "ex-u22b"
+      },
+      {
+        "id": "r22b",
+        "type": "topic",
+        "screen": "scr-text",
+        "content": "c-r22b",
+        "next": "u23",
+        "onCorrect": null,
+        "onWrong": null,
+        "exercise": null
+      },
+      {
+        "id": "u23",
+        "type": "exercise",
+        "screen": "scr-single",
+        "content": "c-u23",
+        "next": "u23a",
+        "onCorrect": "u23a",
+        "onWrong": "r23",
+        "exercise": "ex-u23"
+      },
+      {
+        "id": "r23",
+        "type": "topic",
+        "screen": "scr-text",
+        "content": "c-r23",
+        "next": "u23a",
+        "onCorrect": null,
+        "onWrong": null,
+        "exercise": null
+      },
+      {
+        "id": "u23a",
+        "type": "exercise",
+        "screen": "scr-imgchoice",
+        "content": "c-u23a",
+        "next": "u23b",
+        "onCorrect": "u23b",
+        "onWrong": "r23a",
+        "exercise": "ex-u23a"
+      },
+      {
+        "id": "r23a",
+        "type": "topic",
+        "screen": "scr-text",
+        "content": "c-r23a",
+        "next": "u23b",
+        "onCorrect": null,
+        "onWrong": null,
+        "exercise": null
+      },
+      {
+        "id": "u23b",
+        "type": "exercise",
+        "screen": "scr-exercise",
+        "content": "c-u23b",
+        "next": "u24p1",
+        "onCorrect": "u24p1",
+        "onWrong": "r23b",
+        "exercise": "ex-u23b"
+      },
+      {
+        "id": "r23b",
+        "type": "topic",
+        "screen": "scr-text",
+        "content": "c-r23b",
+        "next": "u24p1",
+        "onCorrect": null,
+        "onWrong": null,
+        "exercise": null
+      },
+      {
+        "id": "u24p1",
+        "type": "topic",
+        "screen": "scr-topic",
+        "content": "c-u24p1",
+        "next": "u24p2",
+        "onCorrect": null,
+        "onWrong": null,
+        "exercise": null
+      },
+      {
+        "id": "u24p2",
+        "type": "topic",
+        "screen": "scr-topic",
+        "content": "c-u24p2",
+        "next": "u24",
+        "onCorrect": null,
+        "onWrong": null,
+        "exercise": null
+      },
+      {
+        "id": "u24",
+        "type": "topic",
+        "screen": "scr-compare2",
+        "content": "c-u24",
+        "next": "u25",
+        "onCorrect": null,
+        "onWrong": null,
+        "exercise": null
+      },
+      {
+        "id": "u25",
+        "type": "exercise",
+        "screen": "scr-single",
+        "content": "c-u25",
+        "next": "u25a",
+        "onCorrect": "u25a",
+        "onWrong": "r25",
+        "exercise": "ex-u25"
+      },
+      {
+        "id": "r25",
+        "type": "topic",
+        "screen": "scr-text",
+        "content": "c-r25",
+        "next": "u25a",
+        "onCorrect": null,
+        "onWrong": null,
+        "exercise": null
+      },
+      {
+        "id": "u25a",
+        "type": "exercise",
+        "screen": "scr-imgchoice",
+        "content": "c-u25a",
+        "next": "u25b",
+        "onCorrect": "u25b",
+        "onWrong": "r25a",
+        "exercise": "ex-u25a"
+      },
+      {
+        "id": "r25a",
+        "type": "topic",
+        "screen": "scr-text",
+        "content": "c-r25a",
+        "next": "u25b",
+        "onCorrect": null,
+        "onWrong": null,
+        "exercise": null
+      },
+      {
+        "id": "u25b",
+        "type": "exercise",
+        "screen": "scr-imgchoice",
+        "content": "c-u25b",
+        "next": "u26",
+        "onCorrect": "u26",
+        "onWrong": "r25b",
+        "exercise": "ex-u25b"
+      },
+      {
+        "id": "r25b",
+        "type": "topic",
+        "screen": "scr-text",
+        "content": "c-r25b",
+        "next": "u26",
+        "onCorrect": null,
+        "onWrong": null,
+        "exercise": null
+      },
+      {
+        "id": "u26",
+        "type": "exercise",
+        "screen": "scr-tf",
+        "content": "c-u26",
+        "next": "u27p1",
+        "onCorrect": "u27p1",
+        "onWrong": "u27p1",
+        "exercise": "ex-u26"
+      },
+      {
+        "id": "u27p1",
+        "type": "topic",
+        "screen": "scr-topic",
+        "content": "c-u27p1",
+        "next": "u27p2",
+        "onCorrect": null,
+        "onWrong": null,
+        "exercise": null
+      },
+      {
+        "id": "u27p2",
+        "type": "topic",
+        "screen": "scr-topic",
+        "content": "c-u27p2",
+        "next": "u27p3",
+        "onCorrect": null,
+        "onWrong": null,
+        "exercise": null
+      },
+      {
+        "id": "u27p3",
+        "type": "topic",
+        "screen": "scr-topic",
+        "content": "c-u27p3",
+        "next": "u27",
+        "onCorrect": null,
+        "onWrong": null,
+        "exercise": null
+      },
+      {
+        "id": "u27",
+        "type": "topic",
+        "screen": "scr-text",
+        "content": "c-u27",
+        "next": "u28",
+        "onCorrect": null,
+        "onWrong": null,
+        "exercise": null
+      },
+      {
+        "id": "u28",
+        "type": "exercise",
+        "screen": "scr-single",
+        "content": "c-u28",
+        "next": "u29",
+        "onCorrect": "u29",
+        "onWrong": "r28",
+        "exercise": "ex-u28"
+      },
+      {
+        "id": "r28",
+        "type": "topic",
+        "screen": "scr-text",
+        "content": "c-r28",
+        "next": "u29",
+        "onCorrect": null,
+        "onWrong": null,
+        "exercise": null
+      },
+      {
+        "id": "u29",
+        "type": "exercise",
+        "screen": "scr-tf",
+        "content": "c-u29",
+        "next": "u30p1",
+        "onCorrect": "u30p1",
+        "onWrong": "u30p1",
+        "exercise": "ex-u29"
+      },
+      {
+        "id": "u30p1",
+        "type": "topic",
+        "screen": "scr-topic",
+        "content": "c-u30p1",
+        "next": "u30p2",
+        "onCorrect": null,
+        "onWrong": null,
+        "exercise": null
+      },
+      {
+        "id": "u30p2",
+        "type": "topic",
+        "screen": "scr-topic",
+        "content": "c-u30p2",
+        "next": "u30",
+        "onCorrect": null,
+        "onWrong": null,
+        "exercise": null
+      },
+      {
+        "id": "u30",
+        "type": "topic",
+        "screen": "scr-compare2",
+        "content": "c-u30",
+        "next": "u31",
+        "onCorrect": null,
+        "onWrong": null,
+        "exercise": null
+      },
+      {
+        "id": "u31",
+        "type": "exercise",
+        "screen": "scr-single",
+        "content": "c-u31",
+        "next": "u32",
+        "onCorrect": "u32",
+        "onWrong": "r31",
+        "exercise": "ex-u31"
+      },
+      {
+        "id": "r31",
+        "type": "topic",
+        "screen": "scr-text",
+        "content": "c-r31",
+        "next": "u32",
+        "onCorrect": null,
+        "onWrong": null,
+        "exercise": null
+      },
+      {
+        "id": "u32",
+        "type": "exercise",
+        "screen": "scr-multi",
+        "content": "c-u32",
+        "next": "u33",
+        "onCorrect": "u33",
+        "onWrong": "u33",
+        "exercise": "ex-u32"
+      },
+      {
+        "id": "u33",
+        "type": "topic",
+        "screen": "scr-text",
+        "content": "c-u33",
+        "next": "u34",
+        "onCorrect": null,
+        "onWrong": null,
+        "exercise": null
+      },
+      {
+        "id": "u34",
+        "type": "exercise",
+        "screen": "scr-order",
+        "content": "c-u34",
+        "next": "u35",
+        "onCorrect": "u35",
+        "onWrong": "u35",
+        "exercise": "ex-u34"
+      },
+      {
+        "id": "u35",
+        "type": "exercise",
+        "screen": "scr-exercise",
+        "content": "c-u35",
+        "next": "u36",
+        "onCorrect": "u36",
+        "onWrong": "r35",
+        "exercise": "ex-u35"
+      },
+      {
+        "id": "r35",
+        "type": "topic",
+        "screen": "scr-text",
+        "content": "c-r35",
+        "next": "u36",
+        "onCorrect": null,
+        "onWrong": null,
+        "exercise": null
+      },
+      {
+        "id": "u36",
+        "type": "exercise",
+        "screen": "scr-exercise",
+        "content": "c-u36",
+        "next": "u37",
+        "onCorrect": "u37",
+        "onWrong": "r36",
+        "exercise": "ex-u36"
+      },
+      {
+        "id": "r36",
+        "type": "topic",
+        "screen": "scr-text",
+        "content": "c-r36",
+        "next": "u37",
+        "onCorrect": null,
+        "onWrong": null,
+        "exercise": null
+      },
+      {
+        "id": "u37",
+        "type": "exercise",
+        "screen": "scr-match",
+        "content": "c-u37",
+        "next": "u38",
+        "onCorrect": "u38",
+        "onWrong": "r37",
+        "exercise": "ex-u37"
+      },
+      {
+        "id": "r37",
+        "type": "topic",
+        "screen": "scr-text",
+        "content": "c-r37",
+        "next": "u38",
+        "onCorrect": null,
+        "onWrong": null,
+        "exercise": null
+      },
+      {
+        "id": "u38",
+        "type": "exercise",
+        "screen": "scr-exercise",
+        "content": "c-u38",
+        "next": "u39",
+        "onCorrect": "u39",
+        "onWrong": "u39",
+        "exercise": "ex-u38"
+      },
+      {
+        "id": "u39",
+        "type": "topic",
+        "screen": "scr-text",
+        "content": "c-u39",
+        "next": "u40",
+        "onCorrect": null,
+        "onWrong": null,
+        "exercise": null
+      },
+      {
+        "id": "u40",
+        "type": "summary",
+        "screen": "scr-summary",
+        "content": "c-u40",
+        "next": null,
+        "onCorrect": null,
+        "onWrong": null,
+        "exercise": null
+      }
+    ]
+  },
+  "screens": {
+    "scr-welcome": {
+      "id": "scr-welcome",
+      "version": "1.0",
+      "layout": {
+        "type": "stack",
+        "direction": "column",
+        "gap": "18px"
+      },
+      "elements": [
+        {
+          "id": "title",
+          "type": "heading",
+          "props": {
+            "level": 1
+          }
+        },
+        {
+          "id": "body",
+          "type": "text"
+        },
+        {
+          "id": "next",
+          "type": "button",
+          "props": {
+            "variant": "primary"
+          }
+        }
+      ],
+      "bindings": [
+        {
+          "element": "title",
+          "property": "data",
+          "source": "data.title",
+          "required": true
+        },
+        {
+          "element": "body",
+          "property": "data",
+          "source": "data.body",
+          "required": true
+        },
+        {
+          "element": "next",
+          "property": "data",
+          "source": "data.next",
+          "required": true
+        }
+      ]
+    },
+    "scr-topic": {
+      "id": "scr-topic",
+      "version": "1.0",
+      "layout": {
+        "type": "stack",
+        "direction": "column",
+        "gap": "18px"
+      },
+      "elements": [
+        {
+          "id": "title",
+          "type": "heading",
+          "props": {
+            "level": 1
+          }
+        },
+        {
+          "id": "photo",
+          "type": "image",
+          "props": {
+            "aspect": "portrait",
+            "rounded": true
+          }
+        },
+        {
+          "id": "body",
+          "type": "text"
+        },
+        {
+          "id": "back",
+          "type": "button",
+          "props": {
+            "variant": "ghost"
+          }
+        },
+        {
+          "id": "next",
+          "type": "button",
+          "props": {
+            "variant": "primary"
+          }
+        }
+      ],
+      "bindings": [
+        {
+          "element": "title",
+          "property": "data",
+          "source": "data.title",
+          "required": true
+        },
+        {
+          "element": "photo",
+          "property": "data",
+          "source": "data.photo",
+          "required": true
+        },
+        {
+          "element": "body",
+          "property": "data",
+          "source": "data.body",
+          "required": true
+        },
+        {
+          "element": "back",
+          "property": "data",
+          "source": "data.back",
+          "required": true
+        },
+        {
+          "element": "next",
+          "property": "data",
+          "source": "data.next",
+          "required": true
+        }
+      ]
+    },
+    "scr-text": {
+      "id": "scr-text",
+      "version": "1.0",
+      "layout": {
+        "type": "stack",
+        "direction": "column",
+        "gap": "18px"
+      },
+      "elements": [
+        {
+          "id": "title",
+          "type": "heading",
+          "props": {
+            "level": 1
+          }
+        },
+        {
+          "id": "body",
+          "type": "text"
+        },
+        {
+          "id": "back",
+          "type": "button",
+          "props": {
+            "variant": "ghost"
+          }
+        },
+        {
+          "id": "next",
+          "type": "button",
+          "props": {
+            "variant": "primary"
+          }
+        }
+      ],
+      "bindings": [
+        {
+          "element": "title",
+          "property": "data",
+          "source": "data.title",
+          "required": true
+        },
+        {
+          "element": "body",
+          "property": "data",
+          "source": "data.body",
+          "required": true
+        },
+        {
+          "element": "back",
+          "property": "data",
+          "source": "data.back",
+          "required": true
+        },
+        {
+          "element": "next",
+          "property": "data",
+          "source": "data.next",
+          "required": true
+        }
+      ]
+    },
+    "scr-exercise": {
+      "id": "scr-exercise",
+      "version": "1.0",
+      "layout": {
+        "type": "stack",
+        "direction": "column",
+        "gap": "18px"
+      },
+      "elements": [
+        {
+          "id": "title",
+          "type": "heading",
+          "props": {
+            "level": 2
+          }
+        },
+        {
+          "id": "photo",
+          "type": "image",
+          "props": {
+            "aspect": "portrait",
+            "rounded": true
+          }
+        },
+        {
+          "id": "task",
+          "type": "single_choice"
+        },
+        {
+          "id": "next",
+          "type": "button",
+          "props": {
+            "variant": "primary"
+          }
+        }
+      ],
+      "bindings": [
+        {
+          "element": "title",
+          "property": "data",
+          "source": "data.title",
+          "required": true
+        },
+        {
+          "element": "photo",
+          "property": "data",
+          "source": "data.photo",
+          "required": true
+        },
+        {
+          "element": "task",
+          "property": "data",
+          "source": "data",
+          "required": true
+        },
+        {
+          "element": "next",
+          "property": "data",
+          "source": "data.next",
+          "required": true
+        }
+      ]
+    },
+    "scr-single": {
+      "id": "scr-single",
+      "version": "1.0",
+      "layout": {
+        "type": "stack",
+        "direction": "column",
+        "gap": "18px"
+      },
+      "elements": [
+        {
+          "id": "title",
+          "type": "heading",
+          "props": {
+            "level": 2
+          }
+        },
+        {
+          "id": "task",
+          "type": "single_choice"
+        },
+        {
+          "id": "next",
+          "type": "button",
+          "props": {
+            "variant": "primary"
+          }
+        }
+      ],
+      "bindings": [
+        {
+          "element": "title",
+          "property": "data",
+          "source": "data.title",
+          "required": true
+        },
+        {
+          "element": "task",
+          "property": "data",
+          "source": "data",
+          "required": true
+        },
+        {
+          "element": "next",
+          "property": "data",
+          "source": "data.next",
+          "required": true
+        }
+      ]
+    },
+    "scr-multi": {
+      "id": "scr-multi",
+      "version": "1.0",
+      "layout": {
+        "type": "stack",
+        "direction": "column",
+        "gap": "18px"
+      },
+      "elements": [
+        {
+          "id": "title",
+          "type": "heading",
+          "props": {
+            "level": 2
+          }
+        },
+        {
+          "id": "task",
+          "type": "multi_choice"
+        },
+        {
+          "id": "next",
+          "type": "button",
+          "props": {
+            "variant": "primary"
+          }
+        }
+      ],
+      "bindings": [
+        {
+          "element": "title",
+          "property": "data",
+          "source": "data.title",
+          "required": true
+        },
+        {
+          "element": "task",
+          "property": "data",
+          "source": "data",
+          "required": true
+        },
+        {
+          "element": "next",
+          "property": "data",
+          "source": "data.next",
+          "required": true
+        }
+      ]
+    },
+    "scr-tf": {
+      "id": "scr-tf",
+      "version": "1.0",
+      "layout": {
+        "type": "stack",
+        "direction": "column",
+        "gap": "18px"
+      },
+      "elements": [
+        {
+          "id": "title",
+          "type": "heading",
+          "props": {
+            "level": 2
+          }
+        },
+        {
+          "id": "task",
+          "type": "true_false"
+        },
+        {
+          "id": "next",
+          "type": "button",
+          "props": {
+            "variant": "primary"
+          }
+        }
+      ],
+      "bindings": [
+        {
+          "element": "title",
+          "property": "data",
+          "source": "data.title",
+          "required": true
+        },
+        {
+          "element": "task",
+          "property": "data",
+          "source": "data",
+          "required": true
+        },
+        {
+          "element": "next",
+          "property": "data",
+          "source": "data.next",
+          "required": true
+        }
+      ]
+    },
+    "scr-ti": {
+      "id": "scr-ti",
+      "version": "1.0",
+      "layout": {
+        "type": "stack",
+        "direction": "column",
+        "gap": "18px"
+      },
+      "elements": [
+        {
+          "id": "title",
+          "type": "heading",
+          "props": {
+            "level": 2
+          }
+        },
+        {
+          "id": "task",
+          "type": "text_input"
+        },
+        {
+          "id": "next",
+          "type": "button",
+          "props": {
+            "variant": "primary"
+          }
+        }
+      ],
+      "bindings": [
+        {
+          "element": "title",
+          "property": "data",
+          "source": "data.title",
+          "required": true
+        },
+        {
+          "element": "task",
+          "property": "data",
+          "source": "data",
+          "required": true
+        },
+        {
+          "element": "next",
+          "property": "data",
+          "source": "data.next",
+          "required": true
+        }
+      ]
+    },
+    "scr-order": {
+      "id": "scr-order",
+      "version": "1.0",
+      "layout": {
+        "type": "stack",
+        "direction": "column",
+        "gap": "18px"
+      },
+      "elements": [
+        {
+          "id": "title",
+          "type": "heading",
+          "props": {
+            "level": 2
+          }
+        },
+        {
+          "id": "task",
+          "type": "ordering"
+        },
+        {
+          "id": "next",
+          "type": "button",
+          "props": {
+            "variant": "primary"
+          }
+        }
+      ],
+      "bindings": [
+        {
+          "element": "title",
+          "property": "data",
+          "source": "data.title",
+          "required": true
+        },
+        {
+          "element": "task",
+          "property": "data",
+          "source": "data",
+          "required": true
+        },
+        {
+          "element": "next",
+          "property": "data",
+          "source": "data.next",
+          "required": true
+        }
+      ]
+    },
+    "scr-match": {
+      "id": "scr-match",
+      "version": "1.0",
+      "layout": {
+        "type": "stack",
+        "direction": "column",
+        "gap": "18px"
+      },
+      "elements": [
+        {
+          "id": "title",
+          "type": "heading",
+          "props": {
+            "level": 2
+          }
+        },
+        {
+          "id": "task",
+          "type": "matching"
+        },
+        {
+          "id": "next",
+          "type": "button",
+          "props": {
+            "variant": "primary"
+          }
+        }
+      ],
+      "bindings": [
+        {
+          "element": "title",
+          "property": "data",
+          "source": "data.title",
+          "required": true
+        },
+        {
+          "element": "task",
+          "property": "data",
+          "source": "data",
+          "required": true
+        },
+        {
+          "element": "next",
+          "property": "data",
+          "source": "data.next",
+          "required": true
+        }
+      ]
+    },
+    "scr-imgchoice": {
+      "id": "scr-imgchoice",
+      "version": "1.0",
+      "layout": {
+        "type": "stack",
+        "direction": "column",
+        "gap": "18px"
+      },
+      "elements": [
+        {
+          "id": "title",
+          "type": "heading",
+          "props": {
+            "level": 2
+          }
+        },
+        {
+          "id": "task",
+          "type": "image_choice"
+        },
+        {
+          "id": "next",
+          "type": "button",
+          "props": {
+            "variant": "primary"
+          }
+        }
+      ],
+      "bindings": [
+        {
+          "element": "title",
+          "property": "data",
+          "source": "data.title",
+          "required": true
+        },
+        {
+          "element": "task",
+          "property": "data",
+          "source": "data",
+          "required": true
+        },
+        {
+          "element": "next",
+          "property": "data",
+          "source": "data.next",
+          "required": true
+        }
+      ]
+    },
+    "scr-summary": {
+      "id": "scr-summary",
+      "version": "1.0",
+      "layout": {
+        "type": "stack",
+        "direction": "column",
+        "align": "center",
+        "gap": "18px"
+      },
+      "elements": [
+        {
+          "id": "title",
+          "type": "heading",
+          "props": {
+            "level": 1
+          }
+        },
+        {
+          "id": "body",
+          "type": "text"
+        },
+        {
+          "id": "done",
+          "type": "button",
+          "props": {
+            "variant": "primary"
+          }
+        }
+      ],
+      "bindings": [
+        {
+          "element": "title",
+          "property": "data",
+          "source": "data.title",
+          "required": true
+        },
+        {
+          "element": "body",
+          "property": "data",
+          "source": "data.body",
+          "required": true
+        },
+        {
+          "element": "done",
+          "property": "data",
+          "source": "data.done",
+          "required": true
+        }
+      ]
+    },
+    "scr-compare2": {
+      "id": "scr-compare2",
+      "version": "1.0",
+      "layout": {
+        "type": "stack",
+        "direction": "column",
+        "gap": "18px"
+      },
+      "elements": [
+        {
+          "id": "title",
+          "type": "heading",
+          "props": {
+            "level": 1
+          }
+        },
+        {
+          "id": "photo1",
+          "type": "image",
+          "props": {
+            "aspect": "portrait",
+            "rounded": true
+          }
+        },
+        {
+          "id": "photo2",
+          "type": "image",
+          "props": {
+            "aspect": "portrait",
+            "rounded": true
+          }
+        },
+        {
+          "id": "body",
+          "type": "text"
+        },
+        {
+          "id": "back",
+          "type": "button",
+          "props": {
+            "variant": "ghost"
+          }
+        },
+        {
+          "id": "next",
+          "type": "button",
+          "props": {
+            "variant": "primary"
+          }
+        }
+      ],
+      "bindings": [
+        {
+          "element": "title",
+          "property": "data",
+          "source": "data.title",
+          "required": true
+        },
+        {
+          "element": "photo1",
+          "property": "data",
+          "source": "data.photo1",
+          "required": true
+        },
+        {
+          "element": "photo2",
+          "property": "data",
+          "source": "data.photo2",
+          "required": true
+        },
+        {
+          "element": "body",
+          "property": "data",
+          "source": "data.body",
+          "required": true
+        },
+        {
+          "element": "back",
+          "property": "data",
+          "source": "data.back",
+          "required": true
+        },
+        {
+          "element": "next",
+          "property": "data",
+          "source": "data.next",
+          "required": true
+        }
+      ]
+    },
+    "scr-compare3": {
+      "id": "scr-compare3",
+      "version": "1.0",
+      "layout": {
+        "type": "stack",
+        "direction": "column",
+        "gap": "18px"
+      },
+      "elements": [
+        {
+          "id": "title",
+          "type": "heading",
+          "props": {
+            "level": 1
+          }
+        },
+        {
+          "id": "photo1",
+          "type": "image",
+          "props": {
+            "aspect": "portrait",
+            "rounded": true
+          }
+        },
+        {
+          "id": "photo2",
+          "type": "image",
+          "props": {
+            "aspect": "portrait",
+            "rounded": true
+          }
+        },
+        {
+          "id": "photo3",
+          "type": "image",
+          "props": {
+            "aspect": "portrait",
+            "rounded": true
+          }
+        },
+        {
+          "id": "body",
+          "type": "text"
+        },
+        {
+          "id": "back",
+          "type": "button",
+          "props": {
+            "variant": "ghost"
+          }
+        },
+        {
+          "id": "next",
+          "type": "button",
+          "props": {
+            "variant": "primary"
+          }
+        }
+      ],
+      "bindings": [
+        {
+          "element": "title",
+          "property": "data",
+          "source": "data.title",
+          "required": true
+        },
+        {
+          "element": "photo1",
+          "property": "data",
+          "source": "data.photo1",
+          "required": true
+        },
+        {
+          "element": "photo2",
+          "property": "data",
+          "source": "data.photo2",
+          "required": true
+        },
+        {
+          "element": "photo3",
+          "property": "data",
+          "source": "data.photo3",
+          "required": true
+        },
+        {
+          "element": "body",
+          "property": "data",
+          "source": "data.body",
+          "required": true
+        },
+        {
+          "element": "back",
+          "property": "data",
+          "source": "data.back",
+          "required": true
+        },
+        {
+          "element": "next",
+          "property": "data",
+          "source": "data.next",
+          "required": true
+        }
+      ]
+    },
+    "scr-compare4": {
+      "id": "scr-compare4",
+      "version": "1.0",
+      "layout": {
+        "type": "stack",
+        "direction": "column",
+        "gap": "18px"
+      },
+      "elements": [
+        {
+          "id": "title",
+          "type": "heading",
+          "props": {
+            "level": 1
+          }
+        },
+        {
+          "id": "photo1",
+          "type": "image",
+          "props": {
+            "aspect": "portrait",
+            "rounded": true
+          }
+        },
+        {
+          "id": "photo2",
+          "type": "image",
+          "props": {
+            "aspect": "portrait",
+            "rounded": true
+          }
+        },
+        {
+          "id": "photo3",
+          "type": "image",
+          "props": {
+            "aspect": "portrait",
+            "rounded": true
+          }
+        },
+        {
+          "id": "photo4",
+          "type": "image",
+          "props": {
+            "aspect": "portrait",
+            "rounded": true
+          }
+        },
+        {
+          "id": "body",
+          "type": "text"
+        },
+        {
+          "id": "back",
+          "type": "button",
+          "props": {
+            "variant": "ghost"
+          }
+        },
+        {
+          "id": "next",
+          "type": "button",
+          "props": {
+            "variant": "primary"
+          }
+        }
+      ],
+      "bindings": [
+        {
+          "element": "title",
+          "property": "data",
+          "source": "data.title",
+          "required": true
+        },
+        {
+          "element": "photo1",
+          "property": "data",
+          "source": "data.photo1",
+          "required": true
+        },
+        {
+          "element": "photo2",
+          "property": "data",
+          "source": "data.photo2",
+          "required": true
+        },
+        {
+          "element": "photo3",
+          "property": "data",
+          "source": "data.photo3",
+          "required": true
+        },
+        {
+          "element": "photo4",
+          "property": "data",
+          "source": "data.photo4",
+          "required": true
+        },
+        {
+          "element": "body",
+          "property": "data",
+          "source": "data.body",
+          "required": true
+        },
+        {
+          "element": "back",
+          "property": "data",
+          "source": "data.back",
+          "required": true
+        },
+        {
+          "element": "next",
+          "property": "data",
+          "source": "data.next",
+          "required": true
+        }
+      ]
+    }
+  },
+  "contents": {
+    "c-u01": {
+      "id": "c-u01",
+      "version": "1.0",
+      "data": {
+        "title": "Карта женского гардероба",
+        "body": "Курс учит распознавать женскую одежду по видимым признакам — не по цвету, модности или впечатлению от образа. Мы будем двигаться от общей группы к конкретному типу, затем разбирать материал, посадку и детали.\n\nГлавный принцип: **сначала наблюдаем конструкцию, потом называем вещь**. Проверяем, какую часть тела она закрывает, есть ли штанины, где начинается изделие, как оно застёгивается и какие детали действительно отличают его от похожих вещей.\n\nЕсли название неочевидно, это не ошибка: сначала составьте точное описание видимых признаков. Название — вывод из наблюдений, а не догадка по одному внешнему впечатлению.",
+        "next": "Начать"
+      }
+    },
+    "c-u02": {
+      "id": "c-u02",
+      "version": "1.0",
+      "data": {
+        "title": "Пять групп гардероба",
+        "body": "Гардероб удобно разбирать по пяти группам. Это рабочая карта для первого шага, а не исчерпывающая классификация всех возможных изделий.\n\n**Верх** закрывает грудь и плечи и обычно заканчивается у талии или бёдер: блузка, рубашка, футболка, топ, свитер. **Низ** начинается у талии или бёдер и закрывает нижнюю часть тела: юбка, брюки, шорты. **Цельная вещь** объединяет верх и низ в одном изделии: платье или комбинезон. **Второй слой** надевают поверх основной одежды: кардиган, жакет, пиджак, куртка, пальто. **Аксессуары** дополняют одежду или выполняют отдельную функцию: сумка, ремень, шарф, украшения; обувь рассматриваем рядом как отдельную группу дополнений.\n\nСначала определите группу по конструкции и способу ношения. Длина, цвет, принт и стиль помогают описать вещь, но сами по себе не определяют её категорию.",
+        "back": "Назад",
+        "next": "К практике",
+        "photo1": "@p-u03p1",
+        "photo2": "@p-u03p2",
+        "photo3": "@p-u03p3",
+        "photo4": "@p-u03p4"
+      }
+    },
+    "c-u03": {
+      "id": "c-u03",
+      "version": "1.0",
+      "data": {
+        "title": "Вещь и группа",
+        "prompt": "Соедините вещь с группой гардероба.",
+        "left": [
+          {
+            "id": "l1",
+            "label": "Топ"
+          },
+          {
+            "id": "l2",
+            "label": "Брюки"
+          },
+          {
+            "id": "l3",
+            "label": "Платье"
+          },
+          {
+            "id": "l4",
+            "label": "Пальто"
+          },
+          {
+            "id": "l5",
+            "label": "Сумка"
+          }
+        ],
+        "right": [
+          {
+            "id": "r3",
+            "label": "Цельная вещь"
+          },
+          {
+            "id": "r5",
+            "label": "Аксессуар"
+          },
+          {
+            "id": "r1",
+            "label": "Верх"
+          },
+          {
+            "id": "r4",
+            "label": "Второй слой"
+          },
+          {
+            "id": "r2",
+            "label": "Низ"
+          }
+        ],
+        "hint": "Подумайте, какую зону тела закрывает вещь.",
+        "next": "Дальше",
+        "correctMatches": {
+          "l1": "r1",
+          "l2": "r2",
+          "l3": "r3",
+          "l4": "r4",
+          "l5": "r5"
+        }
+      }
+    },
+    "c-r03": {
+      "id": "c-r03",
+      "version": "1.0",
+      "data": {
+        "title": "Разбор: группа по зоне тела",
+        "body": "Группу определяют по двум вопросам: **какую зону закрывает изделие и как его носят**. Верх закрывает грудь и плечи; низ начинается у талии или бёдер; цельная вещь объединяет верх и низ; второй слой надевают поверх другой одежды.\n\nНе делайте вывод только по длине: длинная вещь не обязательно пальто, а короткая — не обязательно куртка. Смотрите на конструкцию и роль изделия в комплекте. Если вещь сочетает признаки нескольких групп, опишите каждый признак и отметьте пограничный случай.",
+        "back": "Назад",
+        "next": "Дальше"
+      }
+    },
+    "c-u04": {
+      "id": "c-u04",
+      "version": "1.0",
+      "data": {
+        "title": "К какой группе относится вещь",
+        "prompt": "К какой группе гардероба относится вещь?",
+        "options": [
+          {
+            "id": "a",
+            "label": "Верх"
+          },
+          {
+            "id": "b",
+            "label": "Низ"
+          },
+          {
+            "id": "c",
+            "label": "Цельная вещь"
+          }
+        ],
+        "hint": "Какую зону тела она закрывает?",
+        "next": "Дальше",
+        "photo": "@p-u04"
+      }
+    },
+    "c-r04": {
+      "id": "c-r04",
+      "version": "1.0",
+      "data": {
+        "title": "Разбор: верх закрывает грудь и плечи",
+        "body": "К группе «верх» обычно относятся изделия, которые закрывают грудь и плечи, но не продолжаются вниз как единое изделие до подола платья. Они могут иметь длинные, короткие рукава или не иметь рукавов.\n\nПроверяйте верхний и нижний края изделия: вещь, начинающаяся у талии и закрывающая только нижнюю часть тела, относится к низу. Если верхняя часть соединена с юбочной частью в одном изделии, перед вами цельная вещь. Длина, свободный крой и наличие декора эту логику не меняют.",
+        "back": "Назад",
+        "next": "Дальше"
+      }
+    },
+    "c-u05": {
+      "id": "c-u05",
+      "version": "1.0",
+      "data": {
+        "title": "Платье: верх и низ в одной вещи",
+        "photo": "@p-u05",
+        "body": "**Платье** — цельное изделие, которое закрывает верх и продолжается вниз юбочной частью. Между ногами нет двух отдельных штанин. Верх и низ могут визуально различаться по цвету, материалу, шву или поясу, но это не делает платье комплектом из двух вещей.\n\nПроверка: можно ли разделить верх и низ на самостоятельные предметы одежды без расстёгивания шва или разрушения изделия? Если они конструктивно соединены, это одна вещь. Не путайте платье с комбинезоном: у комбинезона нижняя часть разделена на две штанины.",
+        "back": "Назад",
+        "next": "Дальше"
+      }
+    },
+    "c-u06": {
+      "id": "c-u06",
+      "version": "1.0",
+      "data": {
+        "title": "Юбка, брюки, комбинезон",
+        "body": "Эти четыре категории различаются прежде всего устройством нижней части. **Юбка** начинается у талии или бёдер и продолжается единым полотном; **брюки** имеют две штанины; **шорты** тоже имеют две штанины, обычно более короткие; **комбинезон** соединяет верх с нижней частью, разделённой на штанины.\n\nДлина и ширина могут вводить в заблуждение: широкие брюки издалека похожи на юбку, а юбка-шорты выглядит как юбка снаружи. Если сомневаетесь, ищите разделение на штанины и проверяйте, есть ли верх, соединённый с низом.",
+        "back": "Назад",
+        "next": "Дальше",
+        "photo1": "@p-u06p1",
+        "photo2": "@p-u06p2",
+        "photo3": "@p-u06p3",
+        "photo4": "@p-u06p4"
+      }
+    },
+    "c-u07": {
+      "id": "c-u07",
+      "version": "1.0",
+      "data": {
+        "title": "Три вопроса для определения",
+        "body": "Определяйте категорию последовательно, не пытаясь угадать её по общему силуэту.\n\n**1. Нижняя часть разделена на две штанины?** Да — это брюки или шорты, если отдельного верха нет; если верх тоже соединён с низом, это комбинезон. Нет — переходите дальше. **2. Изделие закрывает грудь и плечи и продолжается до подола?** Да — вероятнее всего платье. Нет, оно начинается у талии или бёдер — вероятнее всего юбка.\n\nЭто базовый алгоритм для основных категорий курса. Для многослойных, трансформируемых и пограничных моделей сначала описывайте конструкцию, а затем выбирайте наиболее точное название.",
+        "back": "Назад",
+        "next": "К практике"
+      }
+    },
+    "c-u08": {
+      "id": "c-u08",
+      "version": "1.0",
+      "data": {
+        "title": "Где платье?",
+        "prompt": "Выберите вещь, которая закрывает и верх, и низ фигуры одним изделием.",
+        "options": [
+          {
+            "id": "a",
+            "label": "Вещь 1",
+            "src": "@p-u08-a"
+          },
+          {
+            "id": "b",
+            "label": "Вещь 2",
+            "src": "@p-u08-b"
+          },
+          {
+            "id": "c",
+            "label": "Вещь 3",
+            "src": "@p-u08-c"
+          }
+        ],
+        "hint": "Платье не делится на верх и низ.",
+        "next": "Дальше"
+      }
+    },
+    "c-r08": {
+      "id": "c-r08",
+      "version": "1.0",
+      "data": {
+        "title": "Разбор: платье не делится на части",
+        "body": "Платье узнают не по нарядности, длине или поясу, а по конструкции: оно закрывает верх и продолжается вниз в одном изделии, без двух отдельных штанин. Если предмет начинается у талии и закрывает только нижнюю часть тела, это низ — например юбка.\n\nПри осмотре мысленно проследите изделие от плеч или груди до подола. Если верхняя часть и нижняя соединены конструктивно, перед вами цельная вещь; если верх и низ — отдельные предметы, это комплект.",
+        "back": "Назад",
+        "next": "Дальше"
+      }
+    },
+    "c-u09": {
+      "id": "c-u09",
+      "version": "1.0",
+      "data": {
+        "title": "Что это и почему",
+        "prompt": "Что это за вещь и по какому признаку это видно?",
+        "options": [
+          {
+            "id": "a",
+            "label": "Юбка: у вещи нет верха"
+          },
+          {
+            "id": "b",
+            "label": "Комбинезон: у вещи есть штанины"
+          },
+          {
+            "id": "c",
+            "label": "Брюки: две штанины и нет верха"
+          }
+        ],
+        "hint": "Посмотрите, разделена ли нижняя часть.",
+        "next": "Дальше",
+        "photo": "@p-u09"
+      }
+    },
+    "c-r09": {
+      "id": "c-r09",
+      "version": "1.0",
+      "data": {
+        "title": "Разбор: штанины и верх",
+        "body": "Сочетайте два наблюдения: **есть ли штанины** и **соединён ли верх с низом**. Две штанины без соединённого верха — брюки или шорты; две штанины вместе с верхом — комбинезон. Нижняя часть единым полотном без верха — юбка; верх и нижняя часть единым изделием — платье.\n\nДлина помогает уточнить тип (например, брюки или шорты), но не заменяет проверку конструкции. Если вещь скрывает внутреннее устройство, не утверждайте то, чего нельзя увидеть: укажите, что признак неразличим на изображении.",
+        "back": "Назад",
+        "next": "Дальше"
+      }
+    },
+    "c-u10": {
+      "id": "c-u10",
+      "version": "1.0",
+      "data": {
+        "title": "Верно или неверно",
+        "prompt": "Если у вещи есть штанины и верх, закрывающий грудь, это комбинезон, а не платье.",
+        "trueLabel": "Верно",
+        "falseLabel": "Неверно",
+        "hint": "Что отличает платье от комбинезона?",
+        "next": "Дальше"
+      }
+    },
+    "c-r10": {
+      "id": "c-r10",
+      "version": "1.0",
+      "data": {
+        "title": "Разбор: платье или комбинезон",
+        "body": "Платье и комбинезон — цельные вещи: обе категории могут закрывать верх и низ тела. Решающий видимый признак — устройство нижней части. У платья она продолжается единым полотном; у комбинезона разделена на две штанины.\n\nНе опирайтесь на внешний эффект: очень широкие штанины могут выглядеть как юбка, а юбочная деталь поверх брюк не отменяет наличия штанин. При недостаточном ракурсе описывайте неопределённость вместо уверенного угадывания.",
+        "back": "Назад",
+        "next": "Дальше"
+      }
+    },
+    "c-u10a": {
+      "id": "c-u10a",
+      "version": "1.0",
+      "data": {
+        "title": "Платье с поясом",
+        "prompt": "На вещи есть пояс на талии. Что это за вещь?",
+        "options": [
+          {
+            "id": "a",
+            "label": "Платье: пояс не делит вещь, верх и низ остаются одним изделием"
+          },
+          {
+            "id": "b",
+            "label": "Юбка с топом: пояс делит вещь на две части"
+          },
+          {
+            "id": "c",
+            "label": "Комбинезон: на талии пояс"
+          }
+        ],
+        "hint": "Можно ли разделить верх и низ?",
+        "next": "Дальше",
+        "photo": "@p-u10a"
+      }
+    },
+    "c-r10a": {
+      "id": "c-r10a",
+      "version": "1.0",
+      "data": {
+        "title": "Разбор: пояс это деталь",
+        "body": "Пояс не делит платье на две вещи. Если верх и низ сшиты в **одно изделие**, это платье, даже с поясом.\n\nКомплект из двух вещей можно разделить, платье нельзя.",
+        "back": "Назад",
+        "next": "Дальше"
+      }
+    },
+    "c-u11": {
+      "id": "c-u11",
+      "version": "1.0",
+      "data": {
+        "title": "Шорты, юбка или платье",
+        "prompt": "Что на изображении? Обратите внимание на нижнюю часть.",
+        "options": [
+          {
+            "id": "a",
+            "label": "Шорты: штанины есть, но короткие"
+          },
+          {
+            "id": "b",
+            "label": "Юбка: штанин нет"
+          },
+          {
+            "id": "c",
+            "label": "Платье: есть верх"
+          }
+        ],
+        "hint": "Нижняя часть разделена на две части или нет?",
+        "next": "Дальше",
+        "photo": "@p-u11"
+      }
+    },
+    "c-r11": {
+      "id": "c-r11",
+      "version": "1.0",
+      "data": {
+        "title": "Разбор: шорты это короткие штанины",
+        "body": "Шорты отличаются от юбки не только длиной, а устройством нижней части: у шорт две штанины, у юбки — единое полотнище. Широкие шорты могут выглядеть как юбка, особенно на неподвижном фото, поэтому проверяйте промежность и внутреннее разделение, если они видны.\n\nДлина помогает отличить шорты от длинных брюк, но граница зависит от фасона и принятой терминологии. Для базовой классификации курса ориентируйтесь на короткие штанины и явно отмечайте случаи, где длина не позволяет уверенно выбрать название.",
+        "back": "Назад",
+        "next": "Дальше"
+      }
+    },
+    "c-u12": {
+      "id": "c-u12",
+      "version": "1.0",
+      "data": {
+        "title": "Где юбка?",
+        "prompt": "Выберите юбку. Проверьте, разделена ли нижняя часть на штанины.",
+        "options": [
+          {
+            "id": "a",
+            "label": "Вещь 1",
+            "src": "@p-u12-a"
+          },
+          {
+            "id": "b",
+            "label": "Вещь 2",
+            "src": "@p-u12-b"
+          },
+          {
+            "id": "c",
+            "label": "Вещь 3",
+            "src": "@p-u12-c"
+          }
+        ],
+        "hint": "У юбки нет штанин.",
+        "next": "Дальше"
+      }
+    },
+    "c-r12": {
+      "id": "c-r12",
+      "version": "1.0",
+      "data": {
+        "title": "Разбор: юбка без штанин",
+        "body": "У юбки нижняя часть **единым полотном**: между ногами нет разделения. Шорты и брюки разделены на две штанины, даже если выглядят широкими.",
+        "back": "Назад",
+        "next": "Дальше"
+      }
+    },
+    "c-u12a": {
+      "id": "c-u12a",
+      "version": "1.0",
+      "data": {
+        "title": "Платье или комбинезон",
+        "prompt": "Что это за вещь и по какому признаку это видно?",
+        "options": [
+          {
+            "id": "a",
+            "label": "Платье: нижняя часть единым полотном"
+          },
+          {
+            "id": "b",
+            "label": "Комбинезон: верх и штанины в одной вещи"
+          },
+          {
+            "id": "c",
+            "label": "Брюки: верха нет"
+          }
+        ],
+        "hint": "Есть ли штанины и верх одновременно?",
+        "next": "Дальше",
+        "photo": "@p-u12a"
+      }
+    },
+    "c-r12a": {
+      "id": "c-r12a",
+      "version": "1.0",
+      "data": {
+        "title": "Разбор: комбинезон и платье",
+        "body": "И платье, и комбинезон закрывают верх и низ. Разница одна: у **комбинезона** нижняя часть разделена на штанины, у платья она единым полотном.",
+        "back": "Назад",
+        "next": "Дальше"
+      }
+    },
+    "c-u12b": {
+      "id": "c-u12b",
+      "version": "1.0",
+      "data": {
+        "title": "Длинная, но юбка",
+        "prompt": "Вещь очень длинная, до щиколоток. Что это за вещь?",
+        "options": [
+          {
+            "id": "a",
+            "label": "Платье: она длинная"
+          },
+          {
+            "id": "b",
+            "label": "Брюки: она доходит до щиколоток"
+          },
+          {
+            "id": "c",
+            "label": "Юбка: начинается на талии, штанин и верха нет"
+          }
+        ],
+        "hint": "Длина категорию не определяет.",
+        "next": "Дальше",
+        "photo": "@p-u12b"
+      }
+    },
+    "c-r12b": {
+      "id": "c-r12b",
+      "version": "1.0",
+      "data": {
+        "title": "Разбор: длина не решает",
+        "body": "Длинная юбка остаётся юбкой: она начинается на талии, у неё нет верха и штанин. Платье закрывает грудь и плечи, брюки разделены на штанины.",
+        "back": "Назад",
+        "next": "Дальше"
+      }
+    },
+    "c-u13": {
+      "id": "c-u13",
+      "version": "1.0",
+      "data": {
+        "title": "Какие признаки решают",
+        "prompt": "Отметьте два признака, которые определяют, платье, юбка, брюки или комбинезон перед вами.",
+        "expectedCount": 2,
+        "options": [
+          {
+            "id": "a",
+            "label": "Есть ли штанины"
+          },
+          {
+            "id": "b",
+            "label": "Цвет ткани"
+          },
+          {
+            "id": "c",
+            "label": "Закрывает ли вещь грудь и плечи"
+          },
+          {
+            "id": "d",
+            "label": "Длина изделия"
+          },
+          {
+            "id": "e",
+            "label": "Есть ли карманы"
+          }
+        ],
+        "hint": "Нужны признаки конструкции.",
+        "next": "Дальше"
+      }
+    },
+    "c-r13": {
+      "id": "c-r13",
+      "version": "1.0",
+      "data": {
+        "title": "Разбор: конструкция против внешнего вида",
+        "body": "Для определения базовой категории используйте признаки конструкции: где начинается изделие, закрывает ли оно верх тела и разделена ли нижняя часть на штанины. Цвет, принт, декор, длина и посадка встречаются в разных категориях, поэтому это **вторичные признаки**, а не надёжное основание для названия.\n\nПосле определения категории можно описать остальные свойства отдельно: например, «чёрные широкие брюки из матовой ткани с высокой посадкой». Так описание сохраняет точность и не смешивает тип вещи с её внешним характером.",
+        "back": "Назад",
+        "next": "Дальше"
+      }
+    },
+    "c-u14": {
+      "id": "c-u14",
+      "version": "1.0",
+      "data": {
+        "title": "Алгоритм определения",
+        "prompt": "Расставьте шаги определения категории в правильном порядке.",
+        "items": [
+          {
+            "id": "s3",
+            "label": "Решить, одна это вещь или две"
+          },
+          {
+            "id": "s1",
+            "label": "Проверить, есть ли штанины"
+          },
+          {
+            "id": "s4",
+            "label": "Назвать категорию"
+          },
+          {
+            "id": "s2",
+            "label": "Проверить, закрывает ли вещь грудь и плечи"
+          }
+        ],
+        "hint": "Начните с самого простого признака.",
+        "next": "Дальше",
+        "options": [
+          {
+            "id": "s3",
+            "label": "Решить, одна это вещь или две"
+          },
+          {
+            "id": "s1",
+            "label": "Проверить, есть ли штанины"
+          },
+          {
+            "id": "s4",
+            "label": "Назвать категорию"
+          },
+          {
+            "id": "s2",
+            "label": "Проверить, закрывает ли вещь грудь и плечи"
+          }
+        ]
+      }
+    },
+    "c-u15": {
+      "id": "c-u15",
+      "version": "1.0",
+      "data": {
+        "title": "Блузка, рубашка, топ, корсет",
+        "body": "Блузка, рубашка, топ и корсет относятся к верхней одежде, но различаются не одним универсальным признаком, а сочетанием конструкции и деталей.\n\n**Рубашка:** часто имеет воротник, центральную застёжку-планку и манжеты; отдельные детали могут отсутствовать у упрощённых моделей. **Блузка:** категория с большим разнообразием кроя — возможны воротник и застёжка, рукава, сборки, драпировка или декор; лёгкая ткань не обязательна. **Топ:** общее название для многих моделей верха, часто без рукавов, но не обязательно простого или облегающего кроя. **Корсет:** его определяет поддерживающая/формообразующая конструкция — например, косточки, усиленные панели, шнуровка или специальная застёжка; одно облегание не делает вещь корсетом.\n\nИщите совокупность признаков. Не используйте «женственность», цену или цвет как критерий классификации.",
+        "back": "Назад",
+        "next": "К практике",
+        "photo1": "@p-u15p1",
+        "photo2": "@p-u15p2",
+        "photo3": "@p-u15p3",
+        "photo4": "@p-u15p6"
+      }
+    },
+    "c-u16": {
+      "id": "c-u16",
+      "version": "1.0",
+      "data": {
+        "title": "Вещь и решающий признак",
+        "prompt": "Соедините вещь верха с признаком, который её определяет.",
+        "left": [
+          {
+            "id": "l1",
+            "label": "Рубашка"
+          },
+          {
+            "id": "l2",
+            "label": "Блузка"
+          },
+          {
+            "id": "l3",
+            "label": "Топ"
+          },
+          {
+            "id": "l4",
+            "label": "Корсет"
+          }
+        ],
+        "right": [
+          {
+            "id": "r4",
+            "label": "Жёсткий каркас и шнуровка"
+          },
+          {
+            "id": "r1",
+            "label": "Воротник со стойкой, планка, манжеты"
+          },
+          {
+            "id": "r3",
+            "label": "Простая вещь без рукавов или с короткими"
+          },
+          {
+            "id": "r2",
+            "label": "Мягкий крой, лёгкая ткань, декор"
+          }
+        ],
+        "hint": "Каждый тип имеет свой главный признак.",
+        "next": "Дальше",
+        "correctMatches": {
+          "l1": "r1",
+          "l2": "r2",
+          "l3": "r3",
+          "l4": "r4"
+        }
+      }
+    },
+    "c-r16": {
+      "id": "c-r16",
+      "version": "1.0",
+      "data": {
+        "title": "Разбор: один признак на вещь",
+        "body": "Выбирайте признак, который действительно помогает различить вещи. Для рубашки полезны воротник, планка застёжки и манжеты; для корсета — конструктивное усиление и формообразующая функция; для топа — то, что это широкая категория верхнего изделия, а не обязательное отсутствие деталей.\n\nБлузку нельзя надёжно определить только как «лёгкую и декорированную»: она может быть строгой, плотной, минималистичной или иметь рубашечные детали. Если признаки пересекаются, используйте название модели (например, блузка-рубашка) или описывайте конструкцию точнее.",
+        "back": "Назад",
+        "next": "Дальше"
+      }
+    },
+    "c-u17": {
+      "id": "c-u17",
+      "version": "1.0",
+      "data": {
+        "title": "Что это за вещь",
+        "prompt": "У вещи воротник со стойкой, планка по центру и манжеты. Как она называется?",
+        "options": [
+          {
+            "id": "a",
+            "label": "Блузка"
+          },
+          {
+            "id": "b",
+            "label": "Рубашка"
+          },
+          {
+            "id": "c",
+            "label": "Топ"
+          }
+        ],
+        "hint": "Воротник, планка и манжеты вместе.",
+        "next": "Дальше"
+      }
+    },
+    "c-r17": {
+      "id": "c-r17",
+      "version": "1.0",
+      "data": {
+        "title": "Разбор: рубашка по деталям",
+        "body": "Воротник со стойкой, планка по центру и манжеты вместе дают **рубашку**. У блузки такие детали не обязательны, топ их почти не имеет.",
+        "back": "Назад",
+        "next": "Дальше"
+      }
+    },
+    "c-u17a": {
+      "id": "c-u17a",
+      "version": "1.0",
+      "data": {
+        "title": "Где рубашка?",
+        "prompt": "Выберите рубашку: ищите воротник со стойкой, планку и манжеты.",
+        "options": [
+          {
+            "id": "a",
+            "label": "Вещь 1",
+            "src": "@p-u17a-a"
+          },
+          {
+            "id": "b",
+            "label": "Вещь 2",
+            "src": "@p-u17a-b"
+          },
+          {
+            "id": "c",
+            "label": "Вещь 3",
+            "src": "@p-u17a-c"
+          }
+        ],
+        "hint": "Рубашка плотнее футболки и застёгивается по центру.",
+        "next": "Дальше"
+      }
+    },
+    "c-r17a": {
+      "id": "c-r17a",
+      "version": "1.0",
+      "data": {
+        "title": "Разбор: рубашка по деталям",
+        "body": "У рубашки есть **воротник, планка по центру и манжеты**. У футболки и свитера этих деталей нет: они надеваются через голову и не застёгиваются по всей длине.",
+        "back": "Назад",
+        "next": "Дальше"
+      }
+    },
+    "c-u17b": {
+      "id": "c-u17b",
+      "version": "1.0",
+      "data": {
+        "title": "Блузка, топ или корсет",
+        "prompt": "Какая это вещь? Обратите внимание на крой и ткань.",
+        "options": [
+          {
+            "id": "a",
+            "label": "Топ: простая вещь без сложных деталей"
+          },
+          {
+            "id": "b",
+            "label": "Корсет: жёсткий каркас и шнуровка"
+          },
+          {
+            "id": "c",
+            "label": "Блузка: мягкий крой, лёгкая ткань, декор"
+          }
+        ],
+        "hint": "Есть ли жёсткий каркас?",
+        "next": "Дальше",
+        "photo": "@p-u17b"
+      }
+    },
+    "c-r17b": {
+      "id": "c-r17b",
+      "version": "1.0",
+      "data": {
+        "title": "Разбор: блузка",
+        "body": "**Блузка** — не просто лёгкая или украшенная вещь, а широкая категория изделий верха с разнообразным кроем. У неё могут быть рукава, воротник, застёжка, манжеты, сборки или драпировка, но ни одна из этих деталей не обязательна для всех блузок. Материал бывает как тонким, так и плотным.\n\nОт рубашки блузку часто отличает не одна деталь, а общее сочетание конструкции и оформления; граница между ними бывает размытой. От топа её также нельзя всегда отличить по рукавам. В спорном случае называйте видимые признаки, а не приписывайте вещи свойства, которых на фото не видно.",
+        "back": "Назад",
+        "next": "Дальше"
+      }
+    },
+    "c-u17c": {
+      "id": "c-u17c",
+      "version": "1.0",
+      "data": {
+        "title": "Корсет или топ",
+        "prompt": "Что это за вещь? Обратите внимание на конструкцию.",
+        "options": [
+          {
+            "id": "a",
+            "label": "Корсет: жёсткий каркас и шнуровка, формирует фигуру"
+          },
+          {
+            "id": "b",
+            "label": "Топ: облегает за счёт растяжения ткани"
+          },
+          {
+            "id": "c",
+            "label": "Блузка: мягкий крой с рукавами"
+          }
+        ],
+        "hint": "Есть ли жёсткий каркас?",
+        "next": "Дальше",
+        "photo": "@p-u17c"
+      }
+    },
+    "c-r17c": {
+      "id": "c-r17c",
+      "version": "1.0",
+      "data": {
+        "title": "Разбор: корсет и каркас",
+        "body": "Корсет отличает формообразующая конструкция: изделие может иметь косточки, жёсткие или усиленные панели, шнуровку либо специальную застёжку, которые поддерживают и меняют форму посадки. Не каждый корсет имеет шнуровку, и не всякая плотная вещь является корсетом.\n\nОблегающий топ обычно держится за счёт кроя, эластичности или бретелей и не имеет выраженной корсетной конструкции. Поэтому решающий вопрос — не «насколько плотно сидит», а «есть ли конструктивные элементы, предназначенные для поддержки и формообразования».",
+        "back": "Назад",
+        "next": "Дальше"
+      }
+    },
+    "c-u18": {
+      "id": "c-u18",
+      "version": "1.0",
+      "data": {
+        "title": "Верно или неверно",
+        "prompt": "Корсет — это просто облегающий топ.",
+        "trueLabel": "Верно",
+        "falseLabel": "Неверно",
+        "hint": "Что формирует фигуру?",
+        "next": "Дальше"
+      }
+    },
+    "c-r18": {
+      "id": "c-r18",
+      "version": "1.0",
+      "data": {
+        "title": "Разбор: каркас корсета",
+        "body": "Топ облегает фигуру благодаря растяжению ткани. **Корсет** формирует её жёстким каркасом и шнуровкой.\n\nОблегающий покрой сам по себе корсетом вещь не делает.",
+        "back": "Назад",
+        "next": "Дальше"
+      }
+    },
+    "c-u19": {
+      "id": "c-u19",
+      "version": "1.0",
+      "data": {
+        "title": "Почему это корсет",
+        "prompt": "Вещь из плотной ткани со шнуровкой и косточками. Почему это корсет, а не топ?",
+        "options": [
+          {
+            "id": "a",
+            "label": "Потому что она короткая"
+          },
+          {
+            "id": "b",
+            "label": "Потому что у неё жёсткий каркас, который формирует фигуру"
+          },
+          {
+            "id": "c",
+            "label": "Потому что она чёрная"
+          }
+        ],
+        "hint": "Длина и цвет не решают.",
+        "next": "Дальше"
+      }
+    },
+    "c-u20": {
+      "id": "c-u20",
+      "version": "1.0",
+      "data": {
+        "title": "Второй слой",
+        "body": "Второй слой надевают поверх основной одежды. В эту группу входят разные конструкции, поэтому длина или материал по отдельности не дают точного названия.\n\n**Кардиган** обычно связан или выполнен из трикотажа, имеет открытый перед либо застёжку и часто не имеет лацканов. **Пиджак** обычно построен по более структурированной конструкции с лацканами и формой плеч. **Жакет** — близкая категория, часто более компактная или адаптированная по крою; граница с пиджаком зависит от модели и терминологии. **Куртка** — верхний слой, часто рассчитанный на защиту от погоды; бывает и короткой, и длинной. **Пальто** обычно длиннее и рассчитано на ношение поверх комплекта, но существуют укороченные модели.\n\nСначала смотрите на конструкцию, застёжку, воротник/лацканы и назначение; длину используйте как дополнительную подсказку.",
+        "back": "Назад",
+        "next": "К практике",
+        "photo1": "@p-u20p1",
+        "photo2": "@p-u20p2",
+        "photo3": "@p-u20p3",
+        "photo4": "@p-u20p4"
+      }
+    },
+    "c-u21": {
+      "id": "c-u21",
+      "version": "1.0",
+      "data": {
+        "title": "Вещь и её признак",
+        "prompt": "Соедините вещь второго слоя с её признаком.",
+        "left": [
+          {
+            "id": "l1",
+            "label": "Кардиган"
+          },
+          {
+            "id": "l2",
+            "label": "Жакет"
+          },
+          {
+            "id": "l3",
+            "label": "Пиджак"
+          },
+          {
+            "id": "l4",
+            "label": "Куртка"
+          },
+          {
+            "id": "l5",
+            "label": "Пальто"
+          }
+        ],
+        "right": [
+          {
+            "id": "r5",
+            "label": "Длиннее бёдер, плотная ткань"
+          },
+          {
+            "id": "r3",
+            "label": "Строгий крой с лацканами"
+          },
+          {
+            "id": "r1",
+            "label": "Трикотаж и застёжка спереди"
+          },
+          {
+            "id": "r4",
+            "label": "Короткая, плотная, защищает от погоды"
+          },
+          {
+            "id": "r2",
+            "label": "Приталенный женский крой"
+          }
+        ],
+        "hint": "Подумайте о ткани, крое и длине.",
+        "next": "Дальше",
+        "correctMatches": {
+          "l1": "r1",
+          "l2": "r2",
+          "l3": "r3",
+          "l4": "r4",
+          "l5": "r5"
+        }
+      }
+    },
+    "c-r21": {
+      "id": "c-r21",
+      "version": "1.0",
+      "data": {
+        "title": "Разбор: ткань, крой и длина",
+        "body": "Для различения вещей второго слоя используйте несколько признаков одновременно. **Конструкция:** у пиджака часто есть лацканы и структурированная линия плеч; у кардигана — трикотажное полотно и более мягкая форма. **Материал:** вязаное полотно характерно для многих кардиганов, но не для всех; пиджаки и жакеты чаще шьют из тканых материалов. **Назначение и длина:** куртка часто рассчитана на погоду, пальто обычно закрывает большую часть комплекта.\n\nЭто типичные ориентиры, а не абсолютные правила: существуют длинные кардиганы, короткие пальто, мягкие пиджаки и куртки без выраженной плотности. Если признаки расходятся, опишите их и не решайте по одной длине.",
+        "back": "Назад",
+        "next": "Дальше"
+      }
+    },
+    "c-u22": {
+      "id": "c-u22",
+      "version": "1.0",
+      "data": {
+        "title": "Что это за вещь",
+        "prompt": "Вещь из трикотажа, застёгивается на пуговицы спереди, лацканов нет. Что это?",
+        "options": [
+          {
+            "id": "a",
+            "label": "Пиджак"
+          },
+          {
+            "id": "b",
+            "label": "Жакет"
+          },
+          {
+            "id": "c",
+            "label": "Кардиган"
+          }
+        ],
+        "hint": "Трикотаж и мягкий крой.",
+        "next": "Дальше"
+      }
+    },
+    "c-u22a": {
+      "id": "c-u22a",
+      "version": "1.0",
+      "data": {
+        "title": "Определите вещь",
+        "prompt": "Какая это вещь второго слоя?",
+        "options": [
+          {
+            "id": "a",
+            "label": "Кардиган: вязаная вещь, застёжка спереди"
+          },
+          {
+            "id": "b",
+            "label": "Пальто: плотная ткань, длиннее бёдер"
+          },
+          {
+            "id": "c",
+            "label": "Пиджак: строгий крой с лацканами"
+          }
+        ],
+        "hint": "Смотрите на ткань и крой.",
+        "next": "Дальше",
+        "photo": "@p-u22a"
+      }
+    },
+    "c-r22a": {
+      "id": "c-r22a",
+      "version": "1.0",
+      "data": {
+        "title": "Разбор: кардиган",
+        "body": "Кардиган чаще всего выполнен из трикотажа или вязаного полотна, имеет мягкую конструкцию и открытый перед либо застёжку. Лацканы обычно отсутствуют. Он может быть коротким или длинным, тонким или объёмным.\n\nНе путайте определение с единственным фасоном: длина до бёдер не обязательна, а пуговицы сами по себе не делают вещь кардиганом. Сопоставьте материал, конструкцию переда и общий тип изделия.",
+        "back": "Назад",
+        "next": "Дальше"
+      }
+    },
+    "c-u22b": {
+      "id": "c-u22b",
+      "version": "1.0",
+      "data": {
+        "title": "Где второй слой?",
+        "prompt": "Выберите вещь, которую надевают поверх другой одежды.",
+        "options": [
+          {
+            "id": "a",
+            "label": "Вещь 1",
+            "src": "@p-u22b-a"
+          },
+          {
+            "id": "b",
+            "label": "Вещь 2",
+            "src": "@p-u22b-b"
+          },
+          {
+            "id": "c",
+            "label": "Вещь 3",
+            "src": "@p-u22b-c"
+          }
+        ],
+        "hint": "Вещь второго слоя носят поверх другой одежды.",
+        "next": "Дальше"
+      }
+    },
+    "c-r22b": {
+      "id": "c-r22b",
+      "version": "1.0",
+      "data": {
+        "title": "Разбор: второй слой",
+        "body": "**Второй слой** надевается поверх другой одежды: кардиган, жакет, пиджак, куртка, пальто. Платье и брюки носят как основную вещь, а не поверх других.",
+        "back": "Назад",
+        "next": "Дальше"
+      }
+    },
+    "c-u23": {
+      "id": "c-u23",
+      "version": "1.0",
+      "data": {
+        "title": "Куртка или пальто",
+        "prompt": "Чем куртка отличается от пальто?",
+        "options": [
+          {
+            "id": "a",
+            "label": "Цветом: куртки всегда яркие"
+          },
+          {
+            "id": "b",
+            "label": "Длиной и назначением: куртка короче и плотнее, пальто длиннее бёдер"
+          },
+          {
+            "id": "c",
+            "label": "Куртку носят только летом"
+          }
+        ],
+        "hint": "Смотрите на длину и плотность.",
+        "next": "Дальше"
+      }
+    },
+    "c-r23": {
+      "id": "c-r23",
+      "version": "1.0",
+      "data": {
+        "title": "Разбор: куртка и пальто",
+        "body": "Куртка и пальто — оба вида верхнего слоя для улицы, и их граница не определяется одной длиной. Куртки часто короче и имеют конструкцию для защиты от ветра или осадков; пальто обычно длиннее и рассчитано на ношение поверх основного комплекта. Однако встречаются удлинённые куртки и короткие пальто.\n\nУчитывайте силуэт, материал, застёжку, воротник и назначение вместе. Если на фотографии видна только часть вещи, не делайте вывод о категории по длине, которую невозможно оценить.",
+        "back": "Назад",
+        "next": "Дальше"
+      }
+    },
+    "c-u23a": {
+      "id": "c-u23a",
+      "version": "1.0",
+      "data": {
+        "title": "Где пальто?",
+        "prompt": "Выберите пальто: оно длиннее бёдер и сшито из плотной ткани.",
+        "options": [
+          {
+            "id": "a",
+            "label": "Вещь 1",
+            "src": "@p-u23a-a"
+          },
+          {
+            "id": "b",
+            "label": "Вещь 2",
+            "src": "@p-u23a-b"
+          },
+          {
+            "id": "c",
+            "label": "Вещь 3",
+            "src": "@p-u23a-c"
+          }
+        ],
+        "hint": "Сравните длину вещей.",
+        "next": "Дальше"
+      }
+    },
+    "c-r23a": {
+      "id": "c-r23a",
+      "version": "1.0",
+      "data": {
+        "title": "Разбор: пальто по длине",
+        "body": "**Пальто** длиннее бёдер и плотнее куртки. Куртка короткая, кардиган вязаный и мягкий.",
+        "back": "Назад",
+        "next": "Дальше"
+      }
+    },
+    "c-u23b": {
+      "id": "c-u23b",
+      "version": "1.0",
+      "data": {
+        "title": "Пиджак",
+        "prompt": "Какая это вещь? Обратите внимание на крой и воротник.",
+        "options": [
+          {
+            "id": "a",
+            "label": "Кардиган: трикотаж, мягкий крой"
+          },
+          {
+            "id": "b",
+            "label": "Куртка: короткая, плотная, для защиты от погоды"
+          },
+          {
+            "id": "c",
+            "label": "Пиджак: строгий крой с лацканами"
+          }
+        ],
+        "hint": "Ищите лацканы.",
+        "next": "Дальше",
+        "photo": "@p-u23b"
+      }
+    },
+    "c-r23b": {
+      "id": "c-r23b",
+      "version": "1.0",
+      "data": {
+        "title": "Разбор: пиджак и лацканы",
+        "body": "**Пиджак** узнают по строгому крою и лацканам. У кардигана нет лацканов, у куртки крой проще и ткань плотнее.",
+        "back": "Назад",
+        "next": "Дальше"
+      }
+    },
+    "c-u24": {
+      "id": "c-u24",
+      "version": "1.0",
+      "data": {
+        "title": "Одна вещь: разный характер",
+        "body": "Одна и та же категория и даже один фасон могут выглядеть по-разному из-за материала, фактуры, блеска и посадки. Эти свойства меняют визуальное впечатление, но не обязательно меняют тип изделия.\n\n**Материал** — из чего сделана вещь; **фактура** — как выглядит или ощущается поверхность (гладкая, ворсистая, зернистая, рельефная); **блеск** — насколько поверхность отражает свет; **драпируемость** — как ткань образует складки и свисает; **посадка** — насколько вещь прилегает к телу. Хлопок не всегда матовый и плотный, атлас не всегда тонкий: это зависит от конкретного состава и переплетения.\n\nОписывайте то, что видно, и отделяйте наблюдение от предположения о составе ткани.",
+        "back": "Назад",
+        "next": "К практике",
+        "photo1": "@p-u24p1",
+        "photo2": "@p-u24p2"
+      }
+    },
+    "c-u25": {
+      "id": "c-u25",
+      "version": "1.0",
+      "data": {
+        "title": "Материал меняет характер",
+        "prompt": "Две блузки одного кроя: одна из плотного хлопка, другая из блестящего атласа. Что изменится?",
+        "options": [
+          {
+            "id": "a",
+            "label": "Характер вещи: хлопок выглядит проще, атлас нарядно"
+          },
+          {
+            "id": "b",
+            "label": "Категория: из блузки получится платье"
+          },
+          {
+            "id": "c",
+            "label": "Число пуговиц"
+          }
+        ],
+        "hint": "Меняется ли конструкция?",
+        "next": "Дальше"
+      }
+    },
+    "c-r25": {
+      "id": "c-r25",
+      "version": "1.0",
+      "data": {
+        "title": "Разбор: характер, а не категория",
+        "body": "Материал и посадка меняют **впечатление** от вещи: простую, нарядную, строгую, расслабленную. Конструкция при этом остаётся прежней, поэтому категория не меняется.",
+        "back": "Назад",
+        "next": "Дальше"
+      }
+    },
+    "c-u25a": {
+      "id": "c-u25a",
+      "version": "1.0",
+      "data": {
+        "title": "Тот же фасон, другой материал",
+        "prompt": "Выберите блузку, которая выглядит наряднее остальных.",
+        "options": [
+          {
+            "id": "a",
+            "label": "Блузка 1",
+            "src": "@p-u25a-a"
+          },
+          {
+            "id": "b",
+            "label": "Блузка 2",
+            "src": "@p-u25a-b"
+          },
+          {
+            "id": "c",
+            "label": "Блузка 3",
+            "src": "@p-u25a-c"
+          }
+        ],
+        "hint": "Подумайте о блеске и мягкой драпировке.",
+        "next": "Дальше"
+      }
+    },
+    "c-r25a": {
+      "id": "c-r25a",
+      "version": "1.0",
+      "data": {
+        "title": "Разбор: блеск и драпировка",
+        "body": "Гладкая блестящая поверхность и мягкие текучие складки часто создают более нарядное впечатление; матовая поверхность и устойчивый силуэт могут выглядеть повседневнее. Но это не жёсткое правило: хлопок бывает сатиновым и блестящим, а атлас — разной плотности и состава.\n\nРазделяйте три уровня: что видно (блеск, складки, плотность), что можно предположить (тип ткани) и какое впечатление создаётся (нарядное, строгое, расслабленное). Не выводите точный состав материала только по фотографии.",
+        "back": "Назад",
+        "next": "Дальше"
+      }
+    },
+    "c-u25b": {
+      "id": "c-u25b",
+      "version": "1.0",
+      "data": {
+        "title": "Посадка",
+        "prompt": "Выберите вещь со свободной, объёмной посадкой.",
+        "options": [
+          {
+            "id": "a",
+            "label": "Вещь 1",
+            "src": "@p-u25b-a"
+          },
+          {
+            "id": "b",
+            "label": "Вещь 2",
+            "src": "@p-u25b-b"
+          },
+          {
+            "id": "c",
+            "label": "Вещь 3",
+            "src": "@p-u25b-c"
+          }
+        ],
+        "hint": "Свободная вещь не облегает фигуру.",
+        "next": "Дальше"
+      }
+    },
+    "c-r25b": {
+      "id": "c-r25b",
+      "version": "1.0",
+      "data": {
+        "title": "Разбор: свободная посадка",
+        "body": "**Свободная посадка** оставляет пространство между телом и одеждой; **прилегающая** повторяет контуры тела; **облегающая** плотно прилегает на значительной части изделия. Между ними есть промежуточные варианты, а разные зоны одной вещи могут сидеть по-разному.\n\nПосадку оценивают по складкам, натяжению ткани, объёму и силуэту, учитывая позу человека и ракурс. Свободный крой не означает автоматически больший размер, а облегающий вид не сообщает точный размер изделия. Категория вещи при этом обычно остаётся прежней.",
+        "back": "Назад",
+        "next": "Дальше"
+      }
+    },
+    "c-u26": {
+      "id": "c-u26",
+      "version": "1.0",
+      "data": {
+        "title": "Верно или неверно",
+        "prompt": "Если сменить материал вещи, она перестаёт быть той же категорией.",
+        "trueLabel": "Верно",
+        "falseLabel": "Неверно",
+        "hint": "Что определяет категорию?",
+        "next": "Дальше"
+      }
+    },
+    "c-u27": {
+      "id": "c-u27",
+      "version": "1.0",
+      "data": {
+        "title": "Роль аксессуара в образе",
+        "body": "Аксессуар может выполнять практическую функцию, создавать акцент или визуально завершать комплект. Эти роли могут сочетаться — это не взаимоисключающие классы.\n\n**Функция:** сумка вмещает вещи, ремень поддерживает или фиксирует одежду, шарф может согревать. **Акцент:** аксессуар выделяется контрастом цвета, масштаба, блеска или формы. **Завершение:** деталь связывает элементы комплекта и делает его визуально цельным.\n\nОпределяйте роль в конкретном образе, а не по предмету навсегда: сумка может быть и практичной, и главным цветовым акцентом.",
+        "back": "Назад",
+        "next": "К практике"
+      }
+    },
+    "c-u28": {
+      "id": "c-u28",
+      "version": "1.0",
+      "data": {
+        "title": "Какую роль играет аксессуар",
+        "prompt": "Образ из серых и чёрных вещей, к нему красные туфли. Какую роль они играют?",
+        "options": [
+          {
+            "id": "a",
+            "label": "Функция"
+          },
+          {
+            "id": "b",
+            "label": "Завершение"
+          },
+          {
+            "id": "c",
+            "label": "Акцент"
+          }
+        ],
+        "hint": "Они выделяются на фоне остального образа.",
+        "next": "Дальше"
+      }
+    },
+    "c-r28": {
+      "id": "c-r28",
+      "version": "1.0",
+      "data": {
+        "title": "Разбор: акцент выделяется",
+        "body": "**Акцент** привлекает внимание за счёт контраста с остальным образом: яркий цвет на нейтральном фоне или необычная форма. Если аксессуар нужен для дела, это функция, если он делает образ законченным, это завершение.",
+        "back": "Назад",
+        "next": "Дальше"
+      }
+    },
+    "c-u29": {
+      "id": "c-u29",
+      "version": "1.0",
+      "data": {
+        "title": "Верно или неверно",
+        "prompt": "Аксессуар всегда должен привлекать внимание.",
+        "trueLabel": "Верно",
+        "falseLabel": "Неверно",
+        "hint": "Подумайте о функции и завершении.",
+        "next": "Дальше"
+      }
+    },
+    "c-u30": {
+      "id": "c-u30",
+      "version": "1.0",
+      "data": {
+        "title": "Вещи на границе категорий",
+        "body": "Некоторые изделия намеренно сочетают признаки разных категорий. Например, **платье-рубашка** имеет детали рубашки, но закрывает верх и продолжается до подола как одно изделие; **юбка-шорты** снаружи может выглядеть как юбка, но её нижняя часть разделена на штанины.\n\nНе пытайтесь свести каждую модель к одному внешнему впечатлению. Назовите основную конструкцию и дополнительные признаки: «платье с рубашечным воротником», «юбка-шорты с двумя штанинами». Если конструкцию не видно, прямо укажите ограничение изображения.",
+        "back": "Назад",
+        "next": "К практике",
+        "photo1": "@p-u30p1",
+        "photo2": "@p-u30p2"
+      }
+    },
+    "c-u31": {
+      "id": "c-u31",
+      "version": "1.0",
+      "data": {
+        "title": "Юбка или шорты",
+        "prompt": "Вещь выглядит как юбка, но внутри у неё две штанины. Как её определить?",
+        "options": [
+          {
+            "id": "a",
+            "label": "Пограничная вещь (юбка-шорты): снаружи юбка, по конструкции шорты"
+          },
+          {
+            "id": "b",
+            "label": "Юбка: так выглядит со стороны"
+          },
+          {
+            "id": "c",
+            "label": "Платье: она длинная"
+          }
+        ],
+        "hint": "Назовите признаки обеих категорий.",
+        "next": "Дальше"
+      }
+    },
+    "c-r31": {
+      "id": "c-r31",
+      "version": "1.0",
+      "data": {
+        "title": "Разбор: назвать признаки обеих категорий",
+        "body": "Не нужно спорить, юбка это или шорты. Опишите: снаружи **юбка**, но внутри разделённые штанины, значит по конструкции ближе к **шортам**. Такая вещь честно называется пограничной.",
+        "back": "Назад",
+        "next": "Дальше"
+      }
+    },
+    "c-u32": {
+      "id": "c-u32",
+      "version": "1.0",
+      "data": {
+        "title": "Платье-рубашка",
+        "prompt": "Платье-рубашка. Отметьте два верных утверждения.",
+        "expectedCount": 2,
+        "options": [
+          {
+            "id": "a",
+            "label": "У него есть воротник и планка, как у рубашки"
+          },
+          {
+            "id": "b",
+            "label": "Оно состоит из двух отдельных вещей"
+          },
+          {
+            "id": "c",
+            "label": "Оно остаётся платьем, потому что верх и низ одна вещь"
+          },
+          {
+            "id": "d",
+            "label": "Оно становится блузкой"
+          }
+        ],
+        "hint": "Конструкция против деталей.",
+        "next": "Дальше"
+      }
+    },
+    "c-u33": {
+      "id": "c-u33",
+      "version": "1.0",
+      "data": {
+        "title": "Описать вещь, не называя её",
+        "body": "Если название незнакомо, составьте описание в устойчивом порядке. **1. Группа и зона:** что закрывает вещь и как её носят. **2. Конструкция:** цельное изделие или комплект, есть ли штанины, рукава, воротник, застёжка. **3. Силуэт и посадка:** прямой, расклёшенный, свободный, прилегающий — только если это действительно видно. **4. Материал и поверхность:** матовая или блестящая, гладкая или фактурная; точный состав не угадывайте. **5. Цвет, принт и заметные детали.**\n\nСначала фиксируйте наблюдаемые факты, затем формулируйте название. Полезное описание позволяет другому человеку представить вещь даже без фотографии.",
+        "back": "Назад",
+        "next": "К практике"
+      }
+    },
+    "c-u34": {
+      "id": "c-u34",
+      "version": "1.0",
+      "data": {
+        "title": "Порядок описания",
+        "prompt": "Расставьте шаги описания незнакомой вещи в правильном порядке.",
+        "items": [
+          {
+            "id": "d3",
+            "label": "Из какого материала вещь и какая у неё поверхность"
+          },
+          {
+            "id": "d5",
+            "label": "Назвать категорию"
+          },
+          {
+            "id": "d1",
+            "label": "Какую зону тела закрывает вещь"
+          },
+          {
+            "id": "d4",
+            "label": "Какие есть детали"
+          },
+          {
+            "id": "d2",
+            "label": "Из каких частей она состоит"
+          }
+        ],
+        "hint": "Название идёт последним.",
+        "next": "Дальше",
+        "options": [
+          {
+            "id": "d3",
+            "label": "Из какого материала вещь и какая у неё поверхность"
+          },
+          {
+            "id": "d5",
+            "label": "Назвать категорию"
+          },
+          {
+            "id": "d1",
+            "label": "Какую зону тела закрывает вещь"
+          },
+          {
+            "id": "d4",
+            "label": "Какие есть детали"
+          },
+          {
+            "id": "d2",
+            "label": "Из каких частей она состоит"
+          }
+        ]
+      }
+    },
+    "c-u35": {
+      "id": "c-u35",
+      "version": "1.0",
+      "data": {
+        "title": "Описание без названия",
+        "prompt": "Выберите описание вещи, не называющее её.",
+        "options": [
+          {
+            "id": "a",
+            "label": "Начинается на талии, разделена на две штанины, верха нет"
+          },
+          {
+            "id": "b",
+            "label": "Начинается на плечах, нижняя часть без разделения"
+          },
+          {
+            "id": "c",
+            "label": "Начинается на талии, нижняя часть единым полотном"
+          }
+        ],
+        "hint": "Сверьте с конструкцией вещи.",
+        "next": "Дальше",
+        "photo": "@p-u35"
+      }
+    },
+    "c-r35": {
+      "id": "c-r35",
+      "version": "1.0",
+      "data": {
+        "title": "Разбор: опишите конструкцию",
+        "body": "Начните с проверяемых признаков, а не с догадки. Например: «изделие начинается у талии, нижняя часть разделена на две штанины, отдельного верха нет». Это описание конструкции; по нему можно предположить брюки или шорты, а длина поможет уточнить тип.\n\nНе добавляйте невидимые свойства: состав ткани, точный способ застёжки или внутреннюю конструкцию нельзя утверждать, если фото их не показывает. Если важный признак закрыт, отметьте это.",
+        "back": "Назад",
+        "next": "Дальше"
+      }
+    },
+    "c-u36": {
+      "id": "c-u36",
+      "version": "1.0",
+      "data": {
+        "title": "Описание без названия",
+        "prompt": "Выберите описание вещи, не называющее её.",
+        "options": [
+          {
+            "id": "a",
+            "label": "Две штанины и верх вместе"
+          },
+          {
+            "id": "b",
+            "label": "Начинается на талии, нижняя часть единым полотном, верха нет"
+          },
+          {
+            "id": "c",
+            "label": "Закрывает плечи и грудь, продолжается вниз единым полотном, без штанин"
+          }
+        ],
+        "hint": "Что закрывает вещь и есть ли штанины?",
+        "next": "Дальше",
+        "photo": "@p-u36"
+      }
+    },
+    "c-r36": {
+      "id": "c-r36",
+      "version": "1.0",
+      "data": {
+        "title": "Разбор: платье по конструкции",
+        "body": "Платье описывается так: закрывает плечи и грудь, продолжается вниз без разделения на штанины. Если вещь начинается только на талии, это уже низ.",
+        "back": "Назад",
+        "next": "Дальше"
+      }
+    },
+    "c-u37": {
+      "id": "c-u37",
+      "version": "1.0",
+      "data": {
+        "title": "Описание и категория",
+        "prompt": "Соедините описание конструкции с категорией.",
+        "left": [
+          {
+            "id": "l1",
+            "label": "Закрывает плечи и грудь, нижняя часть единым полотном"
+          },
+          {
+            "id": "l2",
+            "label": "Две штанины, верха нет"
+          },
+          {
+            "id": "l3",
+            "label": "Начинается на талии, штанин нет, верха нет"
+          },
+          {
+            "id": "l4",
+            "label": "Верх и штанины в одной вещи"
+          }
+        ],
+        "right": [
+          {
+            "id": "r3",
+            "label": "Юбка"
+          },
+          {
+            "id": "r1",
+            "label": "Платье"
+          },
+          {
+            "id": "r4",
+            "label": "Комбинезон"
+          },
+          {
+            "id": "r2",
+            "label": "Брюки"
+          }
+        ],
+        "hint": "Проверьте штанины и верх.",
+        "next": "Дальше",
+        "correctMatches": {
+          "l1": "r1",
+          "l2": "r2",
+          "l3": "r3",
+          "l4": "r4"
+        }
+      }
+    },
+    "c-r37": {
+      "id": "c-r37",
+      "version": "1.0",
+      "data": {
+        "title": "Разбор: два вопроса",
+        "body": "Для базовой классификации задайте два вопроса: **есть ли две штанины** и **соединён ли верх с нижней частью в одном изделии**. Две штанины без цельного верха — брюки или шорты; две штанины с цельным верхом — комбинезон. Нижняя часть без штанин, начинающаяся у талии, — юбка; верх и низ в одном изделии без штанин — платье.\n\nЭто схема для основных категорий, а не универсальный закон для любой сложной одежды. Для юбки-шорт, многослойных вещей и моделей с закрытой конструкцией сначала опишите то, что видно, затем укажите вероятную категорию и степень уверенности.",
+        "back": "Назад",
+        "next": "Дальше"
+      }
+    },
+    "c-u38": {
+      "id": "c-u38",
+      "version": "1.0",
+      "data": {
+        "title": "Новая вещь",
+        "prompt": "Что это за вещь и почему?",
+        "options": [
+          {
+            "id": "a",
+            "label": "Комбинезон: есть штанины"
+          },
+          {
+            "id": "b",
+            "label": "Платье: верх и низ одной вещью, штанин нет"
+          },
+          {
+            "id": "c",
+            "label": "Юбка: верха нет"
+          }
+        ],
+        "hint": "Задайте два вопроса: штанины и верх.",
+        "next": "Дальше",
+        "photo": "@p-u38"
+      }
+    },
+    "c-u39": {
+      "id": "c-u39",
+      "version": "1.0",
+      "data": {
+        "title": "Как переносить знание",
+        "body": "Проверьте навык на вещах вне учебных примеров: на фотографии, в магазине, на вешалке или в собственном шкафу. Каждый раз идите от наблюдения к выводу: группа → конструкция → тип → дополнительные признаки.\n\nСначала назовите два решающих признака. Затем добавьте описание материала, фактуры, посадки, цвета и деталей. Если вещь пограничная или ракурс не позволяет увидеть важную часть, это нужно обозначить — точное описание неопределённости лучше уверенного, но неверного названия.",
+        "back": "Назад",
+        "next": "Завершить курс"
+      }
+    },
+    "c-u40": {
+      "id": "c-u40",
+      "version": "1.0",
+      "data": {
+        "title": "Курс пройден",
+        "body": "Теперь у вас есть базовый способ разбирать женскую одежду: определять группу изделия, различать основные категории по конструкции, замечать детали верха и второго слоя, описывать материал и посадку и аккуратно работать с пограничными моделями.\n\nГлавный результат — не запомнить один признак на каждое название, а научиться объяснять решение: **что именно я вижу и почему этот признак важен?** В новых случаях сначала описывайте конструкцию, затем выбирайте название. Неизвестный или скрытый признак лучше отметить как неопределённый, чем додумывать.",
+        "done": "Завершить"
+      }
+    },
+    "c-u03p1": {
+      "id": "c-u03p1",
+      "version": "1.0",
+      "data": {
+        "title": "Группа «Верх»",
+        "photo": "@p-u03p1",
+        "body": "**Верх** закрывает грудь и плечи и заканчивается примерно на талии или бёдрах. Сюда входят блузки, рубашки, топы, футболки, свитеры. Рукава могут быть любой длины, а могут отсутствовать.",
+        "back": "Назад",
+        "next": "Дальше"
+      }
+    },
+    "c-u03p2": {
+      "id": "c-u03p2",
+      "version": "1.0",
+      "data": {
+        "title": "Группа «Низ»",
+        "photo": "@p-u03p2",
+        "body": "**Низ** начинается на талии или бёдрах и идёт вниз. Сюда входят юбки, брюки, джинсы, шорты. Длина и форма у них разные, но верхний край всегда на талии или бёдрах.",
+        "back": "Назад",
+        "next": "Дальше"
+      }
+    },
+    "c-u03p3": {
+      "id": "c-u03p3",
+      "version": "1.0",
+      "data": {
+        "title": "Группа «Цельные вещи»",
+        "photo": "@p-u03p3",
+        "body": "**Цельные вещи** закрывают верх и низ сразу. Сюда входят платья и комбинезоны. Верхняя и нижняя части сшиты в одну вещь.",
+        "back": "Назад",
+        "next": "Дальше"
+      }
+    },
+    "c-u03p4": {
+      "id": "c-u03p4",
+      "version": "1.0",
+      "data": {
+        "title": "Группа «Второй слой»",
+        "photo": "@p-u03p4",
+        "body": "**Второй слой** надевают поверх другой одежды: кардиганы, жакеты, пиджаки, куртки, пальто. Они бывают короткими и длинными, тонкими и плотными.",
+        "back": "Назад",
+        "next": "Дальше"
+      }
+    },
+    "c-u03p5": {
+      "id": "c-u03p5",
+      "version": "1.0",
+      "data": {
+        "title": "Группа «Аксессуары»",
+        "photo": "@p-u03p5",
+        "body": "**Аксессуары** дополняют образ, но одеждой не являются: сумки, ремни, шарфы, украшения, обувь. У каждого из них своя роль в образе, об этом дальше в курсе.",
+        "back": "Назад",
+        "next": "Дальше"
+      }
+    },
+    "c-u06p1": {
+      "id": "c-u06p1",
+      "version": "1.0",
+      "data": {
+        "title": "Юбка на примере",
+        "photo": "@p-u06p1",
+        "body": "**Юбка** начинается на талии или бёдрах и идёт вниз единым полотном. Штанин и верха нет. Юбки бывают мини, миди, макси, прямые, расклёшенные, плиссированные: их формы мы разберём в следующем курсе. Сейчас важна только категория.",
+        "back": "Назад",
+        "next": "Дальше"
+      }
+    },
+    "c-u06p2": {
+      "id": "c-u06p2",
+      "version": "1.0",
+      "data": {
+        "title": "Брюки на примере",
+        "photo": "@p-u06p2",
+        "body": "**Брюки** начинаются на талии и разделены на две штанины. Верха нет. Они бывают узкими, прямыми, широкими, укороченными, но штанины есть всегда.",
+        "back": "Назад",
+        "next": "Дальше"
+      }
+    },
+    "c-u06p3": {
+      "id": "c-u06p3",
+      "version": "1.0",
+      "data": {
+        "title": "Шорты на примере",
+        "photo": "@p-u06p3",
+        "body": "**Шорты** это брюки с короткими штанинами. Две штанины есть, но они заканчиваются выше колена. Часто шорты принимают за юбку, поэтому проверяйте, разделена ли нижняя часть.",
+        "back": "Назад",
+        "next": "Дальше"
+      }
+    },
+    "c-u06p4": {
+      "id": "c-u06p4",
+      "version": "1.0",
+      "data": {
+        "title": "Комбинезон на примере",
+        "photo": "@p-u06p4",
+        "body": "**Комбинезон** объединяет верх и штанины в одной вещи. Он закрывает грудь и плечи или держится на бретелях, а низ разделён на штанины. Так он отличается от платья.",
+        "back": "Назад",
+        "next": "Дальше"
+      }
+    },
+    "c-u15p1": {
+      "id": "c-u15p1",
+      "version": "1.0",
+      "data": {
+        "title": "Блузка",
+        "photo": "@p-u15p1",
+        "body": "**Блузка** — широкая категория изделий верха с разнообразным кроем. У неё могут быть рукава, воротник, застёжка, манжеты, сборки или драпировка; ни лёгкая ткань, ни декор не обязательны. Блузка может выглядеть строгой, простой или нарядной.\n\nЧтобы отличить её от рубашки, смотрите на сочетание конструкции и деталей, а не на один признак. На границе категорий допустимо уточнение «блузка рубашечного типа».",
+        "back": "Назад",
+        "next": "Дальше"
+      }
+    },
+    "c-u15p2": {
+      "id": "c-u15p2",
+      "version": "1.0",
+      "data": {
+        "title": "Рубашка",
+        "photo": "@p-u15p2",
+        "body": "**Рубашка** часто имеет воротник, центральную планку застёжки и манжеты. Эти детали образуют узнаваемую конструкцию, но не каждая модель обязана иметь их все: бывают рубашки без классического воротника или с укороченными рукавами.\n\nТкань не обязательно плотная, а крой не всегда строгий. Сначала проверяйте конструкцию переда и воротника, затем используйте манжеты и общий крой как дополнительные признаки.",
+        "back": "Назад",
+        "next": "Дальше"
+      }
+    },
+    "c-u15p3": {
+      "id": "c-u15p3",
+      "version": "1.0",
+      "data": {
+        "title": "Топ",
+        "photo": "@p-u15p3",
+        "body": "**Топ** — общее название для многих изделий верха. Он часто не имеет рукавов или имеет короткие рукава, но встречаются и другие варианты. Топ может быть облегающим, свободным, простым или сложным по конструкции.\n\nПоэтому отсутствие рукавов само по себе не доказывает, что перед вами топ: это могут быть блузка, корсет или другая модель. Уточняйте название по конструкции и назначению, если одного общего признака недостаточно.",
+        "back": "Назад",
+        "next": "Дальше"
+      }
+    },
+    "c-u15p4": {
+      "id": "c-u15p4",
+      "version": "1.0",
+      "data": {
+        "title": "Футболка",
+        "photo": "@p-u15p4",
+        "body": "**Футболка** это трикотажная вещь с короткими рукавами, которую надевают через голову. Воротника с планкой нет, ткань мягкая и тянется.",
+        "back": "Назад",
+        "next": "Дальше"
+      }
+    },
+    "c-u15p5": {
+      "id": "c-u15p5",
+      "version": "1.0",
+      "data": {
+        "title": "Свитер",
+        "photo": "@p-u15p5",
+        "body": "**Свитер** связан из пряжи: толстое вязаное полотно, чаще с длинными рукавами, без застёжки. Он тёплый и объёмный.",
+        "back": "Назад",
+        "next": "Дальше"
+      }
+    },
+    "c-u15p6": {
+      "id": "c-u15p6",
+      "version": "1.0",
+      "data": {
+        "title": "Корсет",
+        "photo": "@p-u15p6",
+        "body": "**Корсет** отличается формообразующей конструкцией: косточками, усиленными панелями, шнуровкой или специальной застёжкой. Конкретный набор деталей зависит от модели; шнуровка есть не у каждого корсета.\n\nОблегающий топ может повторять фигуру за счёт эластичной ткани, но без поддерживающих элементов он не становится корсетом. Решающий признак — конструкция, а не степень прилегания.",
+        "back": "Назад",
+        "next": "Дальше"
+      }
+    },
+    "c-u20p1": {
+      "id": "c-u20p1",
+      "version": "1.0",
+      "data": {
+        "title": "Кардиган",
+        "photo": "@p-u20p1",
+        "body": "**Кардиган** связан из трикотажа, мягкий, застёгивается спереди или носится нараспашку. Лацканов у него нет.",
+        "back": "Назад",
+        "next": "Дальше"
+      }
+    },
+    "c-u20p2": {
+      "id": "c-u20p2",
+      "version": "1.0",
+      "data": {
+        "title": "Пиджак и жакет",
+        "photo": "@p-u20p2",
+        "body": "**Пиджак** часто имеет лацканы, структурированную линию плеч и более формальную конструкцию. **Жакет** — близкая категория, название которой часто используют для более компактных или адаптированных моделей. В современной одежде граница между словами может зависеть от бренда и фасона.\n\nОписывайте конкретные признаки — лацканы, плечи, застёжку, длину и посадку — и не считайте приталенность обязательным признаком жакета.",
+        "back": "Назад",
+        "next": "Дальше"
+      }
+    },
+    "c-u20p3": {
+      "id": "c-u20p3",
+      "version": "1.0",
+      "data": {
+        "title": "Куртка",
+        "photo": "@p-u20p3",
+        "body": "**Куртка** — верхняя одежда, часто рассчитанная на защиту от ветра, холода или осадков. Она бывает короткой и удлинённой, тонкой и утеплённой, мягкой и структурированной.\n\nДлина до бёдер типична для многих курток, но не обязательна. Смотрите на конструкцию, материал, застёжку, воротник и назначение в совокупности.",
+        "back": "Назад",
+        "next": "Дальше"
+      }
+    },
+    "c-u20p4": {
+      "id": "c-u20p4",
+      "version": "1.0",
+      "data": {
+        "title": "Пальто",
+        "photo": "@p-u20p4",
+        "body": "**Пальто** обычно представляет собой верхнюю одежду, которую надевают поверх комплекта; многие модели закрывают бёдра и часть ног. Оно может быть из шерстяной ткани, смесового материала или других полотен.\n\nПальто не всегда длинное, а куртка не всегда короткая. Для классификации учитывайте общий тип конструкции и назначение, а длину используйте как вспомогательный признак.",
+        "back": "Назад",
+        "next": "Дальше"
+      }
+    },
+    "c-u24p1": {
+      "id": "c-u24p1",
+      "version": "1.0",
+      "data": {
+        "title": "Блузка из хлопка",
+        "photo": "@p-u24p1",
+        "body": "Хлопковая блузка плотнее и проще: ткань матовая и мягкая, держит форму лучше, поэтому вещь выглядит **повседневно**.",
+        "back": "Назад",
+        "next": "Дальше"
+      }
+    },
+    "c-u24p2": {
+      "id": "c-u24p2",
+      "version": "1.0",
+      "data": {
+        "title": "Та же блузка из атласа",
+        "photo": "@p-u24p2",
+        "body": "Атласная блузка блестит и мягко стекает, поэтому такая же по фасону вещь выглядит **нарядно**. Категория не изменилась, изменился характер.",
+        "back": "Назад",
+        "next": "Дальше"
+      }
+    },
+    "c-u27p1": {
+      "id": "c-u27p1",
+      "version": "1.0",
+      "data": {
+        "title": "Функция: сумка",
+        "photo": "@p-u27p1",
+        "body": "Аксессуар в роли **функции** нужен для дела. Сумка вмещает вещи, ремень удерживает одежду, шарф греет.",
+        "back": "Назад",
+        "next": "Дальше"
+      }
+    },
+    "c-u27p2": {
+      "id": "c-u27p2",
+      "version": "1.0",
+      "data": {
+        "title": "Акцент: яркая обувь",
+        "photo": "@p-u27p2",
+        "body": "Аксессуар в роли **акцента** привлекает внимание. Красные туфли к спокойному образу сразу становятся центром.",
+        "back": "Назад",
+        "next": "Дальше"
+      }
+    },
+    "c-u27p3": {
+      "id": "c-u27p3",
+      "version": "1.0",
+      "data": {
+        "title": "Завершение: серьги",
+        "photo": "@p-u27p3",
+        "body": "Аксессуар в роли **завершения** делает образ законченным. Серьги, часы, тонкая цепочка незаметны сами по себе, но без них образ кажется неполным.",
+        "back": "Назад",
+        "next": "Дальше"
+      }
+    },
+    "c-u30p1": {
+      "id": "c-u30p1",
+      "version": "1.0",
+      "data": {
+        "title": "Платье-рубашка",
+        "photo": "@p-u30p1",
+        "body": "**Платье-рубашка** выглядит как рубашка, но продолжается вниз до подола. Это платье с деталями рубашки (воротник, планка). Верх и низ в одной вещи, значит платье.",
+        "back": "Назад",
+        "next": "Дальше"
+      }
+    },
+    "c-u30p2": {
+      "id": "c-u30p2",
+      "version": "1.0",
+      "data": {
+        "title": "Юбка-шорты",
+        "photo": "@p-u30p2",
+        "body": "**Юбка-шорты** снаружи выглядит как юбка, а внутри разделена на штанины. Пограничная вещь: опишите признаки обеих категорий.",
+        "back": "Назад",
+        "next": "Дальше"
+      }
+    }
+  },
+  "exercises": {
+    "ex-u03": {
+      "id": "ex-u03",
+      "version": "1.0",
+      "type": "matching",
+      "operation": "classification",
+      "correctMatches": {
+        "l1": "r1",
+        "l2": "r2",
+        "l3": "r3",
+        "l4": "r4",
+        "l5": "r5"
+      }
+    },
+    "ex-u04": {
+      "id": "ex-u04",
+      "version": "1.0",
+      "type": "single_choice",
+      "operation": "identification",
+      "correctAnswer": "a"
+    },
+    "ex-u08": {
+      "id": "ex-u08",
+      "version": "1.0",
+      "type": "image_choice",
+      "operation": "recognition",
+      "correctAnswer": "c"
+    },
+    "ex-u09": {
+      "id": "ex-u09",
+      "version": "1.0",
+      "type": "single_choice",
+      "operation": "discrimination",
+      "correctAnswer": "c"
+    },
+    "ex-u10": {
+      "id": "ex-u10",
+      "version": "1.0",
+      "type": "true_false",
+      "operation": "evaluation",
+      "correctAnswer": "true"
+    },
+    "ex-u10a": {
+      "id": "ex-u10a",
+      "version": "1.0",
+      "type": "single_choice",
+      "operation": "evaluation",
+      "correctAnswer": "a"
+    },
+    "ex-u11": {
+      "id": "ex-u11",
+      "version": "1.0",
+      "type": "single_choice",
+      "operation": "discrimination",
+      "correctAnswer": "a"
+    },
+    "ex-u12": {
+      "id": "ex-u12",
+      "version": "1.0",
+      "type": "image_choice",
+      "operation": "discrimination",
+      "correctAnswer": "b"
+    },
+    "ex-u12a": {
+      "id": "ex-u12a",
+      "version": "1.0",
+      "type": "single_choice",
+      "operation": "discrimination",
+      "correctAnswer": "b"
+    },
+    "ex-u12b": {
+      "id": "ex-u12b",
+      "version": "1.0",
+      "type": "single_choice",
+      "operation": "discrimination",
+      "correctAnswer": "c"
+    },
+    "ex-u13": {
+      "id": "ex-u13",
+      "version": "1.0",
+      "type": "multi_choice",
+      "operation": "feature-identification",
+      "correctAnswers": [
+        "a",
+        "c"
+      ]
+    },
+    "ex-u14": {
+      "id": "ex-u14",
+      "version": "1.0",
+      "type": "ordering",
+      "operation": "sequencing",
+      "correctAnswers": [
+        "s1",
+        "s2",
+        "s3",
+        "s4"
+      ]
+    },
+    "ex-u16": {
+      "id": "ex-u16",
+      "version": "1.0",
+      "type": "matching",
+      "operation": "discrimination",
+      "correctMatches": {
+        "l1": "r1",
+        "l2": "r2",
+        "l3": "r3",
+        "l4": "r4"
+      }
+    },
+    "ex-u17": {
+      "id": "ex-u17",
+      "version": "1.0",
+      "type": "single_choice",
+      "operation": "discrimination",
+      "correctAnswer": "b"
+    },
+    "ex-u17a": {
+      "id": "ex-u17a",
+      "version": "1.0",
+      "type": "image_choice",
+      "operation": "recognition",
+      "correctAnswer": "a"
+    },
+    "ex-u17b": {
+      "id": "ex-u17b",
+      "version": "1.0",
+      "type": "single_choice",
+      "operation": "discrimination",
+      "correctAnswer": "c"
+    },
+    "ex-u17c": {
+      "id": "ex-u17c",
+      "version": "1.0",
+      "type": "single_choice",
+      "operation": "discrimination",
+      "correctAnswer": "a"
+    },
+    "ex-u18": {
+      "id": "ex-u18",
+      "version": "1.0",
+      "type": "true_false",
+      "operation": "evaluation",
+      "correctAnswer": "false"
+    },
+    "ex-u19": {
+      "id": "ex-u19",
+      "version": "1.0",
+      "type": "single_choice",
+      "operation": "explanation",
+      "correctAnswer": "b"
+    },
+    "ex-u21": {
+      "id": "ex-u21",
+      "version": "1.0",
+      "type": "matching",
+      "operation": "classification",
+      "correctMatches": {
+        "l1": "r1",
+        "l2": "r2",
+        "l3": "r3",
+        "l4": "r4",
+        "l5": "r5"
+      }
+    },
+    "ex-u22": {
+      "id": "ex-u22",
+      "version": "1.0",
+      "type": "single_choice",
+      "operation": "identification",
+      "correctAnswer": "c"
+    },
+    "ex-u22a": {
+      "id": "ex-u22a",
+      "version": "1.0",
+      "type": "single_choice",
+      "operation": "identification",
+      "correctAnswer": "a"
+    },
+    "ex-u22b": {
+      "id": "ex-u22b",
+      "version": "1.0",
+      "type": "image_choice",
+      "operation": "recognition",
+      "correctAnswer": "b"
+    },
+    "ex-u23": {
+      "id": "ex-u23",
+      "version": "1.0",
+      "type": "single_choice",
+      "operation": "discrimination",
+      "correctAnswer": "b"
+    },
+    "ex-u23a": {
+      "id": "ex-u23a",
+      "version": "1.0",
+      "type": "image_choice",
+      "operation": "discrimination",
+      "correctAnswer": "b"
+    },
+    "ex-u23b": {
+      "id": "ex-u23b",
+      "version": "1.0",
+      "type": "single_choice",
+      "operation": "discrimination",
+      "correctAnswer": "c"
+    },
+    "ex-u25": {
+      "id": "ex-u25",
+      "version": "1.0",
+      "type": "single_choice",
+      "operation": "comparison",
+      "correctAnswer": "a"
+    },
+    "ex-u25a": {
+      "id": "ex-u25a",
+      "version": "1.0",
+      "type": "image_choice",
+      "operation": "comparison",
+      "correctAnswer": "c"
+    },
+    "ex-u25b": {
+      "id": "ex-u25b",
+      "version": "1.0",
+      "type": "image_choice",
+      "operation": "comparison",
+      "correctAnswer": "a"
+    },
+    "ex-u26": {
+      "id": "ex-u26",
+      "version": "1.0",
+      "type": "true_false",
+      "operation": "evaluation",
+      "correctAnswer": "false"
+    },
+    "ex-u28": {
+      "id": "ex-u28",
+      "version": "1.0",
+      "type": "single_choice",
+      "operation": "classification",
+      "correctAnswer": "c"
+    },
+    "ex-u29": {
+      "id": "ex-u29",
+      "version": "1.0",
+      "type": "true_false",
+      "operation": "evaluation",
+      "correctAnswer": "false"
+    },
+    "ex-u31": {
+      "id": "ex-u31",
+      "version": "1.0",
+      "type": "single_choice",
+      "operation": "decision",
+      "correctAnswer": "a"
+    },
+    "ex-u32": {
+      "id": "ex-u32",
+      "version": "1.0",
+      "type": "multi_choice",
+      "operation": "evaluation",
+      "correctAnswers": [
+        "a",
+        "c"
+      ]
+    },
+    "ex-u34": {
+      "id": "ex-u34",
+      "version": "1.0",
+      "type": "ordering",
+      "operation": "sequencing",
+      "correctAnswers": [
+        "d1",
+        "d2",
+        "d3",
+        "d4",
+        "d5"
+      ]
+    },
+    "ex-u35": {
+      "id": "ex-u35",
+      "version": "1.0",
+      "type": "single_choice",
+      "operation": "application",
+      "correctAnswer": "a"
+    },
+    "ex-u36": {
+      "id": "ex-u36",
+      "version": "1.0",
+      "type": "single_choice",
+      "operation": "application",
+      "correctAnswer": "c"
+    },
+    "ex-u37": {
+      "id": "ex-u37",
+      "version": "1.0",
+      "type": "matching",
+      "operation": "classification",
+      "correctMatches": {
+        "l1": "r1",
+        "l2": "r2",
+        "l3": "r3",
+        "l4": "r4"
+      }
+    },
+    "ex-u38": {
+      "id": "ex-u38",
+      "version": "1.0",
+      "type": "single_choice",
+      "operation": "transfer",
+      "correctAnswer": "b"
+    }
+  },
+  "photo_slots": {
+    "p-u04": {
+      "role": "exercise",
+      "tags_all": [
+        "cat:top"
+      ],
+      "score_by": "garment",
+      "strict": true
+    },
+    "p-u05": {
+      "role": "lesson",
+      "tags_all": [
+        "cat:dress"
+      ],
+      "score_by": "garment",
+      "strict": true
+    },
+    "p-u08-a": {
+      "role": "exercise",
+      "tags_all": [
+        "cat:bottom"
+      ],
+      "score_by": "garment",
+      "strict": true
+    },
+    "p-u08-b": {
+      "role": "exercise",
+      "tags_all": [
+        "cat:top"
+      ],
+      "score_by": "garment",
+      "strict": true
+    },
+    "p-u08-c": {
+      "role": "exercise",
+      "tags_all": [
+        "cat:dress"
+      ],
+      "score_by": "garment",
+      "strict": true
+    },
+    "p-u09": {
+      "role": "exercise",
+      "tags_all": [
+        "type:trousers"
+      ],
+      "score_by": "garment",
+      "strict": true
+    },
+    "p-u10a": {
+      "role": "exercise",
+      "tags_all": [
+        "type:dress",
+        "waist_design:belted"
+      ],
+      "score_by": "garment",
+      "strict": true
+    },
+    "p-u11": {
+      "role": "exercise",
+      "tags_all": [
+        "type:shorts"
+      ],
+      "strict": true,
+      "score_by": "garment"
+    },
+    "p-u12-a": {
+      "role": "exercise",
+      "tags_all": [
+        "type:shorts"
+      ],
+      "score_by": "garment",
+      "strict": true
+    },
+    "p-u12-b": {
+      "role": "exercise",
+      "tags_all": [
+        "type:skirt"
+      ],
+      "score_by": "garment",
+      "strict": true
+    },
+    "p-u12-c": {
+      "role": "exercise",
+      "tags_all": [
+        "type:trousers"
+      ],
+      "score_by": "garment",
+      "strict": true
+    },
+    "p-u12a": {
+      "role": "exercise",
+      "tags_all": [
+        "type:jumpsuit"
+      ],
+      "score_by": "garment",
+      "strict": true
+    },
+    "p-u12b": {
+      "role": "exercise",
+      "tags_all": [
+        "type:skirt",
+        "length:maxi"
+      ],
+      "score_by": "garment",
+      "strict": true
+    },
+    "p-u17a-a": {
+      "role": "exercise",
+      "tags_all": [
+        "type:shirt"
+      ],
+      "score_by": "garment",
+      "strict": true
+    },
+    "p-u17a-b": {
+      "role": "exercise",
+      "tags_all": [
+        "type:tshirt"
+      ],
+      "score_by": "garment",
+      "strict": true
+    },
+    "p-u17a-c": {
+      "role": "exercise",
+      "tags_all": [
+        "type:sweater"
+      ],
+      "score_by": "garment",
+      "strict": true
+    },
+    "p-u17b": {
+      "role": "exercise",
+      "tags_all": [
+        "type:blouse"
+      ],
+      "score_by": "garment",
+      "strict": true
+    },
+    "p-u17c": {
+      "role": "exercise",
+      "strict": true,
+      "tags_all": [
+        "cat:top"
+      ],
+      "tags_like_any": [
+        "subtype:%corset%"
+      ]
+    },
+    "p-u22a": {
+      "role": "exercise",
+      "tags_all": [
+        "type:cardigan"
+      ],
+      "score_by": "garment",
+      "strict": true
+    },
+    "p-u22b-a": {
+      "role": "exercise",
+      "tags_all": [
+        "cat:dress"
+      ],
+      "score_by": "garment",
+      "strict": true
+    },
+    "p-u22b-b": {
+      "role": "exercise",
+      "tags_all": [
+        "cat:outerwear"
+      ],
+      "score_by": "garment",
+      "strict": true
+    },
+    "p-u22b-c": {
+      "role": "exercise",
+      "tags_all": [
+        "cat:bottom"
+      ],
+      "score_by": "garment",
+      "strict": true
+    },
+    "p-u23a-a": {
+      "role": "exercise",
+      "strict": true,
+      "tags_all": [
+        "cat:outerwear"
+      ],
+      "tags_like_any": [
+        "subtype:%jacket%"
+      ]
+    },
+    "p-u23a-b": {
+      "role": "exercise",
+      "strict": true,
+      "tags_all": [
+        "cat:outerwear"
+      ],
+      "tags_like_any": [
+        "subtype:%coat%"
+      ]
+    },
+    "p-u23a-c": {
+      "role": "exercise",
+      "tags_all": [
+        "type:cardigan"
+      ],
+      "score_by": "garment",
+      "strict": true
+    },
+    "p-u23b": {
+      "role": "exercise",
+      "strict": true,
+      "tags_all": [
+        "cat:outerwear"
+      ],
+      "tags_like_any": [
+        "subtype:%blazer%"
+      ]
+    },
+    "p-u25a-a": {
+      "role": "exercise",
+      "tags_all": [
+        "type:blouse",
+        "material:cotton"
+      ],
+      "score_by": "garment",
+      "strict": true
+    },
+    "p-u25a-b": {
+      "role": "exercise",
+      "tags_all": [
+        "type:blouse",
+        "material:denim"
+      ],
+      "score_by": "garment",
+      "strict": true
+    },
+    "p-u25a-c": {
+      "role": "exercise",
+      "tags_all": [
+        "type:blouse",
+        "material:satin"
+      ],
+      "score_by": "garment",
+      "strict": true
+    },
+    "p-u25b-a": {
+      "role": "exercise",
+      "tags_all": [
+        "type:top",
+        "fit:oversized"
+      ],
+      "score_by": "garment",
+      "strict": true
+    },
+    "p-u25b-b": {
+      "role": "exercise",
+      "tags_all": [
+        "type:top",
+        "fit:bodycon"
+      ],
+      "score_by": "garment",
+      "strict": true
+    },
+    "p-u25b-c": {
+      "role": "exercise",
+      "tags_all": [
+        "type:top",
+        "fit:fitted"
+      ],
+      "score_by": "garment",
+      "strict": true
+    },
+    "p-u35": {
+      "role": "exercise",
+      "tags_all": [
+        "type:trousers"
+      ],
+      "score_by": "garment",
+      "strict": true
+    },
+    "p-u36": {
+      "role": "exercise",
+      "tags_all": [
+        "type:dress"
+      ],
+      "score_by": "garment",
+      "strict": true
+    },
+    "p-u38": {
+      "role": "exercise",
+      "tags_all": [
+        "cat:dress"
+      ],
+      "score_by": "garment",
+      "strict": true
+    },
+    "p-u03p1": {
+      "role": "lesson",
+      "tags_all": [
+        "cat:top"
+      ],
+      "score_by": "garment",
+      "strict": true
+    },
+    "p-u03p2": {
+      "role": "lesson",
+      "tags_all": [
+        "cat:bottom"
+      ],
+      "score_by": "garment",
+      "strict": true
+    },
+    "p-u03p3": {
+      "role": "lesson",
+      "tags_all": [
+        "cat:dress"
+      ],
+      "score_by": "garment",
+      "strict": true
+    },
+    "p-u03p4": {
+      "role": "lesson",
+      "tags_all": [
+        "cat:outerwear"
+      ],
+      "score_by": "garment",
+      "strict": true
+    },
+    "p-u03p5": {
+      "role": "lesson",
+      "strict": true,
+      "tags_all": [
+        "cat:accessory"
+      ]
+    },
+    "p-u06p1": {
+      "role": "lesson",
+      "tags_all": [
+        "type:skirt"
+      ],
+      "score_by": "garment",
+      "strict": true
+    },
+    "p-u06p2": {
+      "role": "lesson",
+      "tags_all": [
+        "type:trousers"
+      ],
+      "score_by": "garment",
+      "strict": true
+    },
+    "p-u06p3": {
+      "role": "lesson",
+      "tags_all": [
+        "type:shorts"
+      ],
+      "score_by": "garment",
+      "strict": true
+    },
+    "p-u06p4": {
+      "role": "lesson",
+      "tags_all": [
+        "type:jumpsuit"
+      ],
+      "score_by": "garment",
+      "strict": true
+    },
+    "p-u15p1": {
+      "role": "lesson",
+      "tags_all": [
+        "type:blouse"
+      ],
+      "score_by": "garment",
+      "strict": true
+    },
+    "p-u15p2": {
+      "role": "lesson",
+      "tags_all": [
+        "type:shirt"
+      ],
+      "score_by": "garment",
+      "strict": true
+    },
+    "p-u15p3": {
+      "role": "lesson",
+      "tags_all": [
+        "type:top"
+      ],
+      "score_by": "garment",
+      "strict": true
+    },
+    "p-u15p4": {
+      "role": "lesson",
+      "tags_all": [
+        "type:tshirt"
+      ],
+      "score_by": "garment",
+      "strict": true
+    },
+    "p-u15p5": {
+      "role": "lesson",
+      "tags_all": [
+        "type:sweater"
+      ],
+      "score_by": "garment",
+      "strict": true
+    },
+    "p-u15p6": {
+      "role": "lesson",
+      "strict": true,
+      "tags_all": [
+        "cat:top"
+      ],
+      "tags_like_any": [
+        "subtype:%corset%"
+      ]
+    },
+    "p-u20p1": {
+      "role": "lesson",
+      "tags_all": [
+        "type:cardigan"
+      ],
+      "score_by": "garment",
+      "strict": true
+    },
+    "p-u20p2": {
+      "role": "lesson",
+      "strict": true,
+      "tags_all": [
+        "cat:outerwear"
+      ],
+      "tags_like_any": [
+        "subtype:%blazer%"
+      ]
+    },
+    "p-u20p3": {
+      "role": "lesson",
+      "strict": true,
+      "tags_all": [
+        "cat:outerwear"
+      ],
+      "tags_like_any": [
+        "subtype:%jacket%"
+      ]
+    },
+    "p-u20p4": {
+      "role": "lesson",
+      "strict": true,
+      "tags_all": [
+        "cat:outerwear"
+      ],
+      "tags_like_any": [
+        "subtype:%coat%"
+      ]
+    },
+    "p-u24p1": {
+      "role": "lesson",
+      "tags_all": [
+        "type:blouse",
+        "material:cotton"
+      ],
+      "score_by": "garment",
+      "strict": true
+    },
+    "p-u24p2": {
+      "role": "lesson",
+      "tags_all": [
+        "type:blouse",
+        "material:satin"
+      ],
+      "score_by": "garment",
+      "strict": true
+    },
+    "p-u27p1": {
+      "role": "lesson",
+      "score_by": "garment",
+      "strict": true,
+      "tags_all": [
+        "cat:accessory"
+      ],
+      "tags_like_any": [
+        "subtype:shoulder_bag",
+        "subtype:handbag",
+        "subtype:clutch",
+        "subtype:crossbody_bag",
+        "subtype:tote_bag"
+      ]
+    },
+    "p-u27p2": {
+      "role": "lesson",
+      "tags_all": [
+        "type:shoes",
+        "color:red"
+      ],
+      "score_by": "garment",
+      "strict": true
+    },
+    "p-u27p3": {
+      "role": "lesson",
+      "strict": true,
+      "tags_all": [
+        "cat:accessory"
+      ],
+      "tags_like_any": [
+        "subtype:%earring%"
+      ]
+    },
+    "p-u30p1": {
+      "role": "lesson",
+      "strict": true,
+      "tags_all": [
+        "cat:dress"
+      ],
+      "tags_like_any": [
+        "subtype:%shirt_dress%",
+        "subtype:%shirtdress%"
+      ]
+    },
+    "p-u30p2": {
+      "role": "lesson",
+      "strict": true,
+      "tags_all": [
+        "cat:bottom"
+      ],
+      "tags_like_any": [
+        "subtype:%skort%"
+      ]
+    }
+  }
+}

@@ -1,0 +1,21 @@
+SisFlow — исправление разделения Chat / Governance prompt contexts
+
+Распаковать архив в корень проекта с заменой файлов.
+
+Ключевое исправление:
+- PromptStore.Role() сохраняет legacy-контракт Owner и всегда добавляет неизменяемые embedded Governance-инструкции после runtime override.
+- PromptStore.ChatRole() загружает только пользовательские chat-инструкции.
+- ChatRoleContext() не включает GovernanceInstructions.
+- GovernanceRoleContext() добавляет неизменяемый owner_governance.md для Owner после runtime Governance-инструкций, если полный канонический текст ещё не присутствует.
+- AI chat handler использует ChatRole(), чтобы обязательные Governance-инструкции не попадали в пользовательский чат.
+- Добавлены тесты на сохранение обязательного Owner Governance-контракта, защиту от runtime override и отсутствие leakage в Chat.
+
+Проверка:
+  go test ./internal/ai ./internal/httpapi ./cmd/server
+
+В текущей среде тесты не были выполнены: доступна Go 1.23.2, проект требует Go 1.26.0; загрузка toolchain/dependencies заблокирована сетевой недоступностью.
+
+
+Correction v2 (2026-12-14): restored the AIChatHandler dependency fields wired by cmd/server/main.go (RoleResolver, ConnectorResolver, ConnectorHandlers). Restored DB-backed dynamic role resolution and role connector assignment/handler wiring in chat; role-specific chat prompts are composed through ChatRoleContext. This avoids falling back to the fixed built-in role engine when a catalog resolver is configured.
+
+Also preserves input.Role in the no-conversation path before catalog resolution.

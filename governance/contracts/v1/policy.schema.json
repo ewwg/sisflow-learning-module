@@ -1,0 +1,11 @@
+{
+  "$schema":"https://json-schema.org/draft/2020-12/schema",
+  "$id":"https://sisflow.local/schemas/governance/policy-v1.json",
+  "title":"SisFlow Governance Policy Graph v1",
+  "type":"object","additionalProperties":false,
+  "required":["contract_version","graph_id","version","rules"],
+  "properties":{
+    "contract_version":{"const":1},"graph_id":{"type":"string","pattern":"^[a-z][a-z0-9._-]{0,95}$"},"version":{"type":"integer","minimum":1},
+    "rules":{"type":"array","minItems":1,"items":{"type":"object","additionalProperties":false,"required":["id","subject_role","command","resource","effect","priority"],"properties":{"id":{"type":"string"},"subject_role":{"type":"string"},"command":{"type":"string"},"resource":{"type":"string"},"effect":{"enum":["allow","deny"]},"priority":{"type":"integer"},"target_role":{"type":"string","pattern":"^[a-z][a-z0-9._-]{0,95}$"},"target_kind":{"enum":["human","agent","service"]},"conditions":{"type":"array","items":{"type":"object","additionalProperties":false,"required":["path","operator"],"properties":{"path":{"type":"string"},"operator":{"enum":["equals","not_equals","exists"]},"value":{}}}}}}}
+  }
+}

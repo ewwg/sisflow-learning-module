@@ -1,0 +1,177 @@
+.regression-detector {
+  color: var(--lf-ink, #20202a);
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+.regression-detector__header {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  align-items: flex-start;
+}
+.regression-detector__eyebrow,
+.regression-detector__kicker {
+  color: var(--lf-accent, #a56c88);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.regression-detector__header h2 { margin: 6px 0; font-size: 23px; }
+.regression-detector__header p {
+  margin: 0;
+  max-width: 620px;
+  color: var(--lf-muted, #777);
+  line-height: 1.5;
+}
+
+.regression-detector__panel {
+  border: 1px solid var(--lf-border, #e5e1e7);
+  border-radius: 16px;
+  padding: clamp(18px, 4vw, 32px);
+  background: var(--lf-card, #fff);
+}
+.regression-detector__panel h3 { margin: 6px 0 14px; font-size: 20px; }
+.regression-detector__hint {
+  color: var(--lf-muted, #777);
+  font-size: 13px;
+  line-height: 1.55;
+  margin: 0 0 18px;
+}
+.regression-detector__button {
+  border: 0;
+  border-radius: 10px;
+  padding: 12px 22px;
+  color: #fff;
+  background: var(--lf-accent, #8b5877);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+/* ── Сводка ──────────────────────────────────────────────────────────── */
+.regression-detector__summary {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 16px;
+  border-radius: 12px;
+  background: var(--lf-soft, #f7f4f7);
+  flex-wrap: wrap;
+}
+.regression-detector__status {
+  font-size: 15px;
+  font-weight: 700;
+}
+.regression-detector__status.is-ok { color: #2e7d32; }
+.regression-detector__status.is-medium { color: #c7772e; }
+.regression-detector__status.is-high { color: #c0473a; }
+.regression-detector__counts {
+  display: flex;
+  gap: 14px;
+  font-size: 13px;
+  color: var(--lf-muted, #777);
+}
+.regression-detector__counts strong {
+  color: var(--lf-ink, #20202a);
+  font-size: 16px;
+}
+
+.regression-detector__ok h3 { color: #2e7d32; }
+
+/* ── Алерты ──────────────────────────────────────────────────────────── */
+.regression-detector__alerts {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.regression-detector__alert {
+  border: 1px solid var(--lf-border, #e5e1e7);
+  border-left: 4px solid var(--lf-accent, #a56c88);
+  border-radius: 12px;
+  padding: 16px 18px;
+  background: var(--lf-card, #fff);
+}
+.regression-detector__alert.is-high { border-left-color: #c0473a; }
+.regression-detector__alert.is-medium { border-left-color: #c7772e; }
+.regression-detector__alert-head {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  margin-bottom: 8px;
+}
+.regression-detector__alert-head h4 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 700;
+}
+.regression-detector__severity {
+  font-size: 10px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  padding: 3px 8px;
+  border-radius: 999px;
+}
+.regression-detector__severity.severity-high {
+  background: #fee2e2;
+  color: #b91c1c;
+}
+.regression-detector__severity.severity-medium {
+  background: #fef3e2;
+  color: #b45a3c;
+}
+.regression-detector__alert-detail {
+  margin: 0 0 10px;
+  font-size: 14px;
+  line-height: 1.5;
+}
+.regression-detector__alert-rec {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: var(--lf-soft, #f7f4f7);
+  font-size: 13px;
+  line-height: 1.5;
+}
+.regression-detector__alert-rec span {
+  color: var(--lf-accent, #a56c88);
+  font-weight: 700;
+  display: block;
+  margin-bottom: 2px;
+}
+
+/* ── Источники ────────────────────────────────────────────────────────── */
+.regression-detector__sources {
+  padding: 14px 16px;
+  border-radius: 12px;
+  background: var(--lf-soft, #f7f4f7);
+}
+.regression-detector__source-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 10px;
+  margin-top: 8px;
+}
+.regression-detector__source-grid > div {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: var(--lf-card, #fff);
+}
+.regression-detector__source-grid span {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--lf-muted, #777);
+}
+.regression-detector__source-grid strong {
+  font-size: 20px;
+  font-weight: 800;
+}

@@ -1,0 +1,436 @@
+{
+  "concepts": [
+    {
+      "id": "dress_recognition_and_description",
+      "title": "Распознавание и описание платьев",
+      "definition": {
+        "version": "1.0.0",
+        "description": "Распознавание платья как категории и шести фасонов по наблюдаемым конструктивным признакам. Текущий курс проверяет базовый уровень; более высокие уровни требуют дополнительных вариантов заданий.",
+        "evidence": [
+          {
+            "id": "recognize_dress_as_garment",
+            "title": "Распознать платье как цельное изделие",
+            "description": "Определить платье как единое изделие, объединяющее верхнюю и нижнюю части тела.",
+            "levels": [
+              {
+                "level": 1,
+                "title": "Базовое распознавание",
+                "description": "Определяет очевидный пример по основному признаку."
+              },
+              {
+                "level": 2,
+                "title": "Распознавание вариаций",
+                "description": "Распознаёт признак при умеренных вариациях модели."
+              },
+              {
+                "level": 3,
+                "title": "Выделение решающего признака",
+                "description": "Опирается на решающий конструктивный признак, а не на второстепенные детали."
+              },
+              {
+                "level": 4,
+                "title": "Различение похожих моделей",
+                "description": "Отличает целевой тип от визуально близких альтернатив."
+              },
+              {
+                "level": 5,
+                "title": "Устойчивое распознавание",
+                "description": "Устойчиво распознаёт тип на разнообразных моделях, ракурсах и изображениях."
+              }
+            ],
+            "sufficiency": {
+              "window": 2,
+              "min_successes": 1
+            }
+          },
+          {
+            "id": "identify_shirt_dress",
+            "title": "Распознать платье-рубашку",
+            "description": "Выделить рубашечные конструктивные признаки: воротник и планку.",
+            "levels": [
+              {
+                "level": 1,
+                "title": "Базовое распознавание",
+                "description": "Определяет очевидный пример по основному признаку."
+              },
+              {
+                "level": 2,
+                "title": "Распознавание вариаций",
+                "description": "Распознаёт признак при умеренных вариациях модели."
+              },
+              {
+                "level": 3,
+                "title": "Выделение решающего признака",
+                "description": "Опирается на решающий конструктивный признак, а не на второстепенные детали."
+              },
+              {
+                "level": 4,
+                "title": "Различение похожих моделей",
+                "description": "Отличает целевой тип от визуально близких альтернатив."
+              },
+              {
+                "level": 5,
+                "title": "Устойчивое распознавание",
+                "description": "Устойчиво распознаёт тип на разнообразных моделях, ракурсах и изображениях."
+              }
+            ],
+            "sufficiency": {
+              "window": 2,
+              "min_successes": 1
+            }
+          },
+          {
+            "id": "identify_little_black_dress",
+            "title": "Распознать маленькое чёрное платье (LBD)",
+            "description": "Распознать LBD по лаконичности и чёрному цвету, не сводя категорию к одному фасону.",
+            "levels": [
+              {
+                "level": 1,
+                "title": "Базовое распознавание",
+                "description": "Определяет очевидный пример по основному признаку."
+              },
+              {
+                "level": 2,
+                "title": "Распознавание вариаций",
+                "description": "Распознаёт признак при умеренных вариациях модели."
+              },
+              {
+                "level": 3,
+                "title": "Выделение решающего признака",
+                "description": "Опирается на решающий конструктивный признак, а не на второстепенные детали."
+              },
+              {
+                "level": 4,
+                "title": "Различение похожих моделей",
+                "description": "Отличает целевой тип от визуально близких альтернатив."
+              },
+              {
+                "level": 5,
+                "title": "Устойчивое распознавание",
+                "description": "Устойчиво распознаёт тип на разнообразных моделях, ракурсах и изображениях."
+              }
+            ],
+            "sufficiency": {
+              "window": 2,
+              "min_successes": 1
+            }
+          },
+          {
+            "id": "identify_sheath_dress",
+            "title": "Распознать платье-футляр",
+            "description": "Определить относительно прилегающий, собранный силуэт платья-футляра.",
+            "levels": [
+              {
+                "level": 1,
+                "title": "Базовое распознавание",
+                "description": "Определяет очевидный пример по основному признаку."
+              },
+              {
+                "level": 2,
+                "title": "Распознавание вариаций",
+                "description": "Распознаёт признак при умеренных вариациях модели."
+              },
+              {
+                "level": 3,
+                "title": "Выделение решающего признака",
+                "description": "Опирается на решающий конструктивный признак, а не на второстепенные детали."
+              },
+              {
+                "level": 4,
+                "title": "Различение похожих моделей",
+                "description": "Отличает целевой тип от визуально близких альтернатив."
+              },
+              {
+                "level": 5,
+                "title": "Устойчивое распознавание",
+                "description": "Устойчиво распознаёт тип на разнообразных моделях, ракурсах и изображениях."
+              }
+            ],
+            "sufficiency": {
+              "window": 2,
+              "min_successes": 1
+            }
+          },
+          {
+            "id": "identify_wrap_dress",
+            "title": "Распознать платье с запахом",
+            "description": "Определить перекрытие одной передней части изделия другой.",
+            "levels": [
+              {
+                "level": 1,
+                "title": "Базовое распознавание",
+                "description": "Определяет очевидный пример по основному признаку."
+              },
+              {
+                "level": 2,
+                "title": "Распознавание вариаций",
+                "description": "Распознаёт признак при умеренных вариациях модели."
+              },
+              {
+                "level": 3,
+                "title": "Выделение решающего признака",
+                "description": "Опирается на решающий конструктивный признак, а не на второстепенные детали."
+              },
+              {
+                "level": 4,
+                "title": "Различение похожих моделей",
+                "description": "Отличает целевой тип от визуально близких альтернатив."
+              },
+              {
+                "level": 5,
+                "title": "Устойчивое распознавание",
+                "description": "Устойчиво распознаёт тип на разнообразных моделях, ракурсах и изображениях."
+              }
+            ],
+            "sufficiency": {
+              "window": 2,
+              "min_successes": 1
+            }
+          },
+          {
+            "id": "identify_slip_dress",
+            "title": "Распознать платье-комбинацию",
+            "description": "Определить тонкие бретели и бельевой характер конструкции.",
+            "levels": [
+              {
+                "level": 1,
+                "title": "Базовое распознавание",
+                "description": "Определяет очевидный пример по основному признаку."
+              },
+              {
+                "level": 2,
+                "title": "Распознавание вариаций",
+                "description": "Распознаёт признак при умеренных вариациях модели."
+              },
+              {
+                "level": 3,
+                "title": "Выделение решающего признака",
+                "description": "Опирается на решающий конструктивный признак, а не на второстепенные детали."
+              },
+              {
+                "level": 4,
+                "title": "Различение похожих моделей",
+                "description": "Отличает целевой тип от визуально близких альтернатив."
+              },
+              {
+                "level": 5,
+                "title": "Устойчивое распознавание",
+                "description": "Устойчиво распознаёт тип на разнообразных моделях, ракурсах и изображениях."
+              }
+            ],
+            "sufficiency": {
+              "window": 2,
+              "min_successes": 1
+            }
+          }
+        ],
+        "required_evidence": [
+          {
+            "evidence_id": "recognize_dress_as_garment",
+            "required_level": 1,
+            "required_stability_checks": 0
+          },
+          {
+            "evidence_id": "identify_shirt_dress",
+            "required_level": 1,
+            "required_stability_checks": 0
+          },
+          {
+            "evidence_id": "identify_little_black_dress",
+            "required_level": 1,
+            "required_stability_checks": 0
+          },
+          {
+            "evidence_id": "identify_sheath_dress",
+            "required_level": 1,
+            "required_stability_checks": 0
+          },
+          {
+            "evidence_id": "identify_wrap_dress",
+            "required_level": 1,
+            "required_stability_checks": 0
+          },
+          {
+            "evidence_id": "identify_slip_dress",
+            "required_level": 1,
+            "required_stability_checks": 0
+          }
+        ],
+        "suitable_mechanics": [
+          "single_choice"
+        ],
+        "required_mechanics": [],
+        "mechanic_coverage": [],
+        "prerequisites": [],
+        "transfer_required": false
+      }
+    }
+  ],
+  "mechanics": [
+    {
+      "id": "single_choice",
+      "title": "Выбор одного ответа",
+      "primary_operation": "recognize",
+      "capabilities": [
+        "recognize",
+        "categorize",
+        "discriminate"
+      ],
+      "description": "Backend-проверка выбора одного ответа для базового распознавания платьев."
+    }
+  ],
+  "capabilities": [
+    {
+      "mechanic_id": "single_choice",
+      "evidence_id": "recognize_dress_as_garment",
+      "max_level": 1,
+      "evaluation_mode": "backend"
+    },
+    {
+      "mechanic_id": "single_choice",
+      "evidence_id": "identify_shirt_dress",
+      "max_level": 1,
+      "evaluation_mode": "backend"
+    },
+    {
+      "mechanic_id": "single_choice",
+      "evidence_id": "identify_little_black_dress",
+      "max_level": 1,
+      "evaluation_mode": "backend"
+    },
+    {
+      "mechanic_id": "single_choice",
+      "evidence_id": "identify_sheath_dress",
+      "max_level": 1,
+      "evaluation_mode": "backend"
+    },
+    {
+      "mechanic_id": "single_choice",
+      "evidence_id": "identify_wrap_dress",
+      "max_level": 1,
+      "evaluation_mode": "backend"
+    },
+    {
+      "mechanic_id": "single_choice",
+      "evidence_id": "identify_slip_dress",
+      "max_level": 1,
+      "evaluation_mode": "backend"
+    }
+  ],
+  "variants": [
+    {
+      "id": "q-dress-category",
+      "concept_id": "dress_recognition_and_description",
+      "mechanic_id": "single_choice",
+      "target_evidence": "recognize_dress_as_garment",
+      "target_level": 1,
+      "difficulty": 2,
+      "payload": {
+        "course_id": "dresses-topic-1-4_NEW",
+        "exercise_id": "q-dress-category"
+      },
+      "tags": [
+        "dress",
+        "recognition",
+        "recognize_dress_as_garment"
+      ],
+      "version": "1.0.0",
+      "status": "published"
+    },
+    {
+      "id": "q-shirt-dress",
+      "concept_id": "dress_recognition_and_description",
+      "mechanic_id": "single_choice",
+      "target_evidence": "identify_shirt_dress",
+      "target_level": 1,
+      "difficulty": 2,
+      "payload": {
+        "course_id": "dresses-topic-1-4_NEW",
+        "exercise_id": "q-shirt-dress"
+      },
+      "tags": [
+        "dress",
+        "recognition",
+        "identify_shirt_dress"
+      ],
+      "version": "1.0.0",
+      "status": "published"
+    },
+    {
+      "id": "q-lbd",
+      "concept_id": "dress_recognition_and_description",
+      "mechanic_id": "single_choice",
+      "target_evidence": "identify_little_black_dress",
+      "target_level": 1,
+      "difficulty": 2,
+      "payload": {
+        "course_id": "dresses-topic-1-4_NEW",
+        "exercise_id": "q-lbd"
+      },
+      "tags": [
+        "dress",
+        "recognition",
+        "identify_little_black_dress"
+      ],
+      "version": "1.0.0",
+      "status": "published"
+    },
+    {
+      "id": "q-sheath",
+      "concept_id": "dress_recognition_and_description",
+      "mechanic_id": "single_choice",
+      "target_evidence": "identify_sheath_dress",
+      "target_level": 1,
+      "difficulty": 2,
+      "payload": {
+        "course_id": "dresses-topic-1-4_NEW",
+        "exercise_id": "q-sheath"
+      },
+      "tags": [
+        "dress",
+        "recognition",
+        "identify_sheath_dress"
+      ],
+      "version": "1.0.0",
+      "status": "published"
+    },
+    {
+      "id": "q-wrap",
+      "concept_id": "dress_recognition_and_description",
+      "mechanic_id": "single_choice",
+      "target_evidence": "identify_wrap_dress",
+      "target_level": 1,
+      "difficulty": 2,
+      "payload": {
+        "course_id": "dresses-topic-1-4_NEW",
+        "exercise_id": "q-wrap"
+      },
+      "tags": [
+        "dress",
+        "recognition",
+        "identify_wrap_dress"
+      ],
+      "version": "1.0.0",
+      "status": "published"
+    },
+    {
+      "id": "q-slip",
+      "concept_id": "dress_recognition_and_description",
+      "mechanic_id": "single_choice",
+      "target_evidence": "identify_slip_dress",
+      "target_level": 1,
+      "difficulty": 2,
+      "payload": {
+        "course_id": "dresses-topic-1-4_NEW",
+        "exercise_id": "q-slip"
+      },
+      "tags": [
+        "dress",
+        "recognition",
+        "identify_slip_dress"
+      ],
+      "version": "1.0.0",
+      "status": "published"
+    }
+  ]
+}

@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>SisFlow Picker</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    font-family: -apple-system, system-ui, sans-serif;
+    margin: 0;
+    background: #f4f4f6;
+    color: #18181b;
+  }
+  header {
+    position: sticky; top: 0; z-index: 10;
+    background: rgba(244,244,246,.9);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid #e4e4e7;
+    padding: 16px 24px;
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  h1 { margin: 0; font-size: 18px; }
+  button.save {
+    background: #6d28d9; color: #fff; border: 0;
+    padding: 10px 18px; border-radius: 10px;
+    font-weight: 600; cursor: pointer;
+  }
+  button.save:hover { background: #5b21b6; }
+  .status { font-size: 13px; color: #71717a; margin-left: 12px; }
+  .slots { max-width: 1200px; margin: 24px auto; padding: 0 24px; }
+  .slot {
+    background: #fff;
+    border: 1px solid #e4e4e7;
+    border-radius: 16px;
+    padding: 20px;
+    margin-bottom: 20px;
+  }
+  .slot-header {
+    display: flex; justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 16px;
+    gap: 16px;
+  }
+  .slot-name { font-weight: 700; font-size: 15px; }
+  .slot-query {
+    font-size: 12px; color: #71717a;
+    margin-top: 4px; font-family: monospace;
+  }
+  .slot-current {
+    font-size: 12px; padding: 4px 10px; border-radius: 6px;
+    background: #f3f0ff; color: #6d28d9;
+    font-weight: 600; white-space: nowrap;
+  }
+  .slot-current.empty {
+    background: #f4f4f5; color: #a1a1aa;
+  }
+  .candidates {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 12px;
+  }
+  @media (max-width: 900px) {
+    .candidates { grid-template-columns: repeat(3, 1fr); }
+  }
+  .candidate {
+    cursor: pointer;
+    border: 3px solid transparent;
+    border-radius: 10px;
+    overflow: hidden;
+    background: #f4f4f5;
+    position: relative;
+    transition: border-color .15s;
+  }
+  .candidate:hover { border-color: #a1a1aa; }
+  .candidate.selected { border-color: #6d28d9; }
+  .candidate.selected::after {
+    content: "✓";
+    position: absolute; top: 6px; right: 6px;
+    background: #6d28d9; color: #fff;
+    width: 24px; height: 24px; border-radius: 50%;
+    display: grid; place-items: center;
+    font-size: 14px; font-weight: 700;
+  }
+  .candidate img {
+    display: block; width: 100%;
+    aspect-ratio: 3/4; object-fit: cover;
+  }
+  .candidate .code {
+    display: block; padding: 6px 8px;
+    font-size: 11px; font-weight: 600;
+    color: #52525b; text-align: center;
+  }
+  .loading {
+    color: #a1a1aa; font-size: 14px;
+    padding: 20px; text-align: center;
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>SisFlow Picker</h1>
+  <div>
+    <button class="save" onclick="save()">Save bundle.json</button>
+    <span class="status" id="status"></span>
+  </div>
+</header>
+<main class="slots" id="slots">
+  <div class="loading">Загрузка…</div>
+</main>
+
+<script>
+async function load() {
+  const slots = await fetch('/api/slots').then(r => r.json());
+  const container = document.getElementById('slots');
+  container.innerHTML = '';
+
+  for (const slot of slots) {
+    const el = document.createElement('div');
+    el.className = 'slot';
+    el.dataset.slot = slot.name;
+
+    const query = JSON.stringify(slot.query);
+    const currentLabel = slot.current
+      ? `code: ${slot.current}`
+      : 'не зафиксировано';
+
+    el.innerHTML = `
+      <div class="slot-header">
+        <div>
+          <div class="slot-name">${slot.name}</div>
+          <div class="slot-query">${query}</div>
+        </div>
+        <div class="slot-current ${slot.current ? '' : 'empty'}">
+          ${currentLabel}
+        </div>
+      </div>
+      <div class="candidates" id="cand-${slot.name}">
+        <div class="loading">Подбираем кандидатов…</div>
+      </div>
+    `;
+    container.appendChild(el);
+
+    loadCandidates(slot);
+  }
+}
+
+async function loadCandidates(slot) {
+  const box = document.getElementById(`cand-${slot.name}`);
+  const candidates = await fetch(
+    `/api/candidates?slot=${encodeURIComponent(slot.name)}`
+  ).then(r => r.json());
+
+  box.innerHTML = '';
+
+  for (const c of candidates) {
+    const el = document.createElement('div');
+    el.className = 'candidate';
+    if (c.code === slot.current) el.classList.add('selected');
+    el.dataset.code = c.code;
+
+    el.innerHTML = `
+      <img src="${c.asset}" alt="${c.code}" loading="lazy">
+      <span class="code">${c.code}</span>
+    `;
+    el.onclick = () => pick(slot.name, c.code, el);
+    box.appendChild(el);
+  }
+
+  if (candidates.length === 0) {
+    box.innerHTML =
+      '<div class="loading">Нет кандидатов по этому фильтру</div>';
+  }
+}
+
+async function pick(slotName, code, el) {
+  await fetch('/api/pick', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ slot: slotName, code }),
+  });
+
+  const box = el.parentElement;
+  [...box.children].forEach(c => c.classList.remove('selected'));
+  el.classList.add('selected');
+
+  const header = el.closest('.slot').querySelector('.slot-current');
+  header.textContent = `code: ${code}`;
+  header.classList.remove('empty');
+
+  setStatus(`Выбрано: ${slotName} → ${code}`);
+}
+
+async function save() {
+  const r = await fetch('/api/save', { method: 'POST' });
+  if (r.ok) {
+    setStatus('Сохранено ✓');
+    setTimeout(() => setStatus(''), 3000);
+  } else {
+    setStatus('Ошибка сохранения');
+  }
+}
+
+function setStatus(text) {
+  document.getElementById('status').textContent = text;
+}
+
+load();
+</script>
+</body>
+</html>

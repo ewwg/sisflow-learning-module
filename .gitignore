@@ -1,0 +1,82 @@
+# ===== Big media / datasets (do not commit) =====
+datasets/
+EXTRACTED/
+tmp/
+Backup/
+backup/
+GARBAGE/
+data/
+*.db
+*.db_
+*.sqlite
+*.sqlite3
+*.rar
+*.7z
+*.zip
+*.tar
+*.gz
+*.exe
+*.dll
+*.pdb
+config.json
+# Images (course photos, datasets, inspiration, contact sheets)
+*.jpg
+*.jpeg
+*.png
+*.gif
+*.webp
+*.bmp
+*.tif
+*.tiff
+*.avif
+*.psd
+*.xcf
+.git_
+# Office / binary docs
+*.xlsx
+*.xls
+*.docx
+*.pdf
+_GARBAGE
+# ===== Dependencies / builds =====
+node_modules/
+dist/
+frontend/node_modules/
+frontend/dist/
+__pycache__/
+*.pyc
+*.pyo
+
+# ===== Runtime / logs / temp =====
+*.log
+*.tmp
+.cache/
+.vscode/
+.idea/
+
+# ===== Local reports / scratch / junk =====
+1.txt
+2.txt
+history.txt
+normalize-check.txt
+normalize-final.txt
+m_report.json
+m_report.jsoncccccc
+z_report.json
+report.json
+test.json
+candidate-contact-sheet.jpg
+hairstyle40_contact_sheet.jpg
+docs/~$*
+~$*
+
+# ===== Local patches / one-off SQL dumps =====
+*.patch
+backup-before-migration-2026-11-04.sql
+
+# ===== OS artifacts =====
+.DS_Store
+Thumbs.db
+
+# ===== Frontend working copy ===
+frontend/src/exercices/photo/CinematicCaptionQuiz тАФ ╨║╨╛╨┐╨╕╤П.jsx

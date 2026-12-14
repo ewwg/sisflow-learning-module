@@ -1,0 +1,43 @@
+# Database migration bundle
+
+Source migrations `20261129_*`, `20261205_*` and `20261206_*` were supplied in Library as `db.zip`.
+The intervention feedback migration has a foreign key to `ai_interventions`, so filenames are normalized to enforce lexical dependency order:
+
+1. `20261129_telemetry_integrity.sql`
+2. `20261129_telemetry_integrity_diagnostics.sql`
+3. `20261205_ai_context_memory.sql`
+4. `20261205_ai_memory_russian_search.sql`
+5. `20261206_01_ai_interventions.sql`
+6. `20261206_02_ai_intervention_feedback.sql`
+7. `20261206_03_ai_proactivity_state.sql`
+8. `20261206_04_governance_graph_foundation.sql`
+9. `20261206_05_governance_authority_process_pinning.sql`
+10. `20261206_06_governance_assignments.sql`
+11. `20261206_07_governance_dispatch_engine.sql`
+12. `20261206_08_assignment_acknowledgement.sql`
+13. `20261206_09_governance_assignment_learning_runtime.sql`
+14. `20261206_10_governance_authority_versions_check.sql`
+15. `20261206_11_governance_execution_cycles.sql`
+16. `20261206_12_governance_assignment_schedule.sql`
+17. `20261206_13_governance_user_initiated_execution.sql`
+
+The SQL statements of the supplied migrations are preserved; CRLF line endings were normalized to LF. The three AI intervention-related filenames are prefixed to guarantee the FK dependency order. Check the target database's migration ledger before applying; do not blindly rerun non-idempotent migrations.
+
+The Authority Process Pinning migration adds nullable Organization/Policy graph-version references to existing process rows. New processes started through the Authority Engine require all three graphs to be published and pin their exact versions. Existing legacy process rows remain unbound and cannot be advanced through the Authority Engine path.
+
+
+`20261206_07_governance_dispatch_engine.sql` adds the durable dispatch outbox, lease/retry state and append-only dispatch audit. A trigger enqueues new assignments transactionally. Existing assignments are not backfilled. The worker only claims assignments whose assignee has an Executor registered by trusted server code. The Learning Runtime adapter is registered under `execution-layer` in the server.
+
+`20261206_11_governance_execution_cycles.sql` extends the append-only dispatch event contract for explicit execution restarts. Returning an assignment or resolving a blocker/clarification allocates a fresh `execution_id` and resets dispatch attempts; older Runtime sessions are treated as superseded and cannot submit a result for the new cycle.
+
+`20261206_13_governance_user_initiated_execution.sql` adds the explicit user-start gate. Newly created and not-yet-started assignments remain `awaiting_user`; the Dispatch worker claims only assignments with `started_at` set. A return or blocker/clarification resolution resets acknowledgement and start, requiring the participant to acknowledge and start the new execution cycle explicitly. Stop the old Dispatch worker before applying this migration. Legacy sessions already in `execution_started` are preserved and remain resumable.
+18. `20261208_02_ai_trigger_rules.sql` — configurable Event → Trigger → Action → AI Role relation and the first repeated-exercise-failure rule.
+
+19. `20261209_01_ai_conversation_history_fts.sql`
+
+`20261209_01_ai_conversation_history_fts.sql` adds the Russian GIN full-text index used by shared conversation-history retrieval when embeddings are unavailable or lexical matches complement vector matches. It does not duplicate or modify conversation content. Apply after the existing AI conversation schema migrations.
+
+
+20. `20261213_01_ai_dynamic_role_catalog.sql` — introduces the PostgreSQL data model for dynamic AI roles, provider/model catalogues, the single role → model → provider assignment chain, connector registry and role-to-connector assignments. It migrates the five built-in role prompts into `ai_roles`, registers the two currently implemented built-in connectors and replaces fixed role CHECK constraints with foreign keys to the role catalogue. API credentials are represented only by external `credential_ref` values; secret values are never stored in PostgreSQL.
+
+This migration is the database/data-model stage only. It does not yet switch the Go Runtime, API or UI to read these tables. Existing Governance Policy Graph evaluation remains authoritative; the `ai_roles.permissions` array is stored for the subsequent Runtime/Governance integration and does not bypass Policy Graph checks. No provider/model records or role-model assignments are seeded because the actual deployed provider/model configuration must be imported from the active server configuration in the LLM integration stage, rather than guessed from a source snapshot.

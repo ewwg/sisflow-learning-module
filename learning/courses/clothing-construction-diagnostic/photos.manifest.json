@@ -1,0 +1,209 @@
+{
+  "course": "dresses-topic-1-4",
+  "version": "0.2.0-rc.2",
+  "photos_dir": "photos",
+  "slots": {
+    "p-dress-lesson-1": {
+      "role": "lesson",
+      "file": "photos/p-dress-lesson-1.jpg",
+      "source": "EXTRACTED/clothing-described/train-00000-of-00004/101.jpg",
+      "source_code": "101",
+      "width": 600,
+      "height": 799,
+      "tags": [
+        "cat:dress",
+        "subtype:pleated_midi"
+      ],
+      "description": "Бордовое платье с коротким рукавом, поясом-завязкой и плиссированной юбкой: видны лиф, линия талии и подол.",
+      "serves_unit": "lesson-dresses-base",
+      "serves_question": "Платья: база",
+      "code": "101",
+      "config": {
+        "role": "lesson",
+        "code": "101"
+      }
+    },
+    "p-dress-lesson-2": {
+      "role": "lesson",
+      "file": "photos/p-dress-lesson-2.jpg",
+      "source": "EXTRACTED/clothing-described/train-00000-of-00004/191.jpg",
+      "source_code": "191",
+      "width": 600,
+      "height": 799,
+      "tags": [
+        "cat:dress",
+        "subtype:skater"
+      ],
+      "description": "Красное платье-скейтер на бретелях: приталенный лиф и расклешённый подол — силуэт читается целиком.",
+      "serves_unit": "lesson-dresses-styles",
+      "serves_question": "Платья: фасоны",
+      "code": "191",
+      "config": {
+        "role": "lesson",
+        "code": "191"
+      }
+    },
+    "p-dress-lesson-3": {
+      "role": "lesson",
+      "file": "photos/p-dress-lesson-3.jpg",
+      "source": "EXTRACTED/clothing-described/train-00000-of-00004/090.jpg",
+      "source_code": "090",
+      "width": 600,
+      "height": 799,
+      "tags": [
+        "cat:dress",
+        "pattern:floral"
+      ],
+      "description": "Тёмно-красное миди с плотным мелким цветочным принтом: рисунок по всей поверхности, средний масштаб.",
+      "serves_unit": "lesson-dresses-fabric",
+      "serves_question": "Платья: ткань и принт",
+      "code": "090",
+      "config": {
+        "role": "lesson",
+        "code": "090"
+      }
+    },
+    "p-dress-lesson-4": {
+      "role": "lesson",
+      "file": "photos/p-dress-lesson-4.jpg",
+      "source": "EXTRACTED/clothing-described/train-00000-of-00004/261.jpg",
+      "source_code": "261",
+      "width": 600,
+      "height": 799,
+      "tags": [
+        "cat:dress",
+        "occasion:evening"
+      ],
+      "description": "Вечернее платье в пол с вышивкой и съёмной накидкой: повод читается по отделке и длине.",
+      "serves_unit": "lesson-dresses-context",
+      "serves_question": "Платья: повод и целостный образ",
+      "code": "261",
+      "config": {
+        "role": "lesson",
+        "code": "261"
+      }
+    },
+    "p-dress-exercise-1": {
+      "role": "exercise",
+      "file": "photos/p-dress-exercise-1.jpg",
+      "source": "EXTRACTED/clothing-described/train-00000-of-00004/017.jpg",
+      "source_code": "017",
+      "width": 600,
+      "height": 799,
+      "tags": [
+        "cat:dress",
+        "subtype:midi"
+      ],
+      "description": "Тёмно-синее цветочное миди с подчёркнутой талией — чистая категория «платье».",
+      "serves_unit": "q-dress-category",
+      "serves_question": "Какой признак определяет платье как категорию?",
+      "code": "017",
+      "config": {
+        "role": "exercise",
+        "code": "017"
+      }
+    },
+    "p-dress-exercise-2": {
+      "role": "exercise",
+      "file": "photos/p-dress-exercise-2.jpg",
+      "source": "EXTRACTED/clothing-described/train-00000-of-00004/341.jpg",
+      "source_code": "341",
+      "width": 600,
+      "height": 799,
+      "tags": [
+        "cat:dress",
+        "subtype:shirt_dress"
+      ],
+      "description": "Тёмно-синее платье-рубашка: воротник, планка с пуговицами, пояс, короткий рукав.",
+      "serves_unit": "q-shirt-dress",
+      "serves_question": "Что помогает распознать платье-рубашку?",
+      "code": "341",
+      "config": {
+        "role": "exercise",
+        "code": "341"
+      }
+    },
+    "p-dress-exercise-3": {
+      "role": "exercise",
+      "file": "photos/p-dress-exercise-3.jpg",
+      "source": "EXTRACTED/clothing-described/train-00000-of-00004/046.jpg",
+      "source_code": "046",
+      "width": 336,
+      "height": 447,
+      "tags": [
+        "cat:dress",
+        "style:lbd"
+      ],
+      "description": "Чёрное платье-футляр с молнией по переду, длина до колена — классический LBD.",
+      "serves_unit": "q-lbd",
+      "serves_question": "Что означает LBD?",
+      "code": "046",
+      "config": {
+        "role": "exercise",
+        "code": "046"
+      }
+    },
+    "p-dress-exercise-4": {
+      "role": "exercise",
+      "file": "photos/p-dress-exercise-4.jpg",
+      "source": "EXTRACTED/clothing-described/train-00000-of-00004/059.jpg",
+      "source_code": "059",
+      "width": 336,
+      "height": 447,
+      "tags": [
+        "cat:dress",
+        "subtype:sheath"
+      ],
+      "description": "Светло-серое платье-футляр без бретелей с драпировкой: прилегающий силуэт без отрезной талии.",
+      "serves_unit": "q-sheath",
+      "serves_question": "Какой признак характерен для платья-футляра?",
+      "code": "059",
+      "config": {
+        "role": "exercise",
+        "code": "059"
+      }
+    },
+    "p-dress-exercise-5": {
+      "role": "exercise",
+      "file": "photos/p-dress-exercise-5.jpg",
+      "source": "EXTRACTED/clothing-described/train-00000-of-00004/321.jpg",
+      "source_code": "321",
+      "width": 600,
+      "height": 799,
+      "tags": [
+        "cat:dress",
+        "subtype:wrap"
+      ],
+      "description": "Бежевое платье с запахом: V-образный вырез, пола заходит на полу, талия фиксируется завязкой.",
+      "serves_unit": "q-wrap",
+      "serves_question": "Какой конструктивный признак у платья с запахом?",
+      "code": "321",
+      "config": {
+        "role": "exercise",
+        "code": "321"
+      }
+    },
+    "p-dress-exercise-6": {
+      "role": "exercise",
+      "file": "photos/p-dress-exercise-6.jpg",
+      "source": "EXTRACTED/clothing-described/train-00000-of-00004/184.jpg",
+      "source_code": "184",
+      "width": 600,
+      "height": 799,
+      "tags": [
+        "cat:dress",
+        "subtype:slip"
+      ],
+      "description": "Платье-комбинация на тонких бретелях, косой крой, матовая поверхность — бельевой характер конструкции.",
+      "serves_unit": "q-slip",
+      "serves_question": "Что помогает распознать платье-комбинацию?",
+      "code": "184",
+      "config": {
+        "role": "exercise",
+        "code": "184"
+      }
+    }
+  },
+  "note": "Конфиг курса использует явные коды (photo_slots.*.code). Поле tags оставлено как рекомендация для случаев, когда слот снова станет теговым.",
+  "backup": "config/default.json.bak-before-codes"
+}

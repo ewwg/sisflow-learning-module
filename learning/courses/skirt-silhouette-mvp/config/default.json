@@ -1,0 +1,486 @@
+{
+  "course": {
+    "id": "skirt-silhouette-mvp",
+    "version": "1.1.0",
+    "title": "Юбки: первые силуэты",
+    "description": "Первый работающий учебный сценарий SisFlow: прямой силуэт и А-силуэт.",
+    "entry": "u-welcome",
+    "units": [
+      {
+        "id": "u-welcome",
+        "type": "welcome",
+        "title": "Введение",
+        "screen": "scr-intro",
+        "content": "c-welcome",
+        "next": "u-a-line"
+      },
+      {
+        "id": "u-a-line",
+        "type": "topic",
+        "title": "А-силуэт",
+        "screen": "scr-topic",
+        "content": "c-a-line",
+        "next": "u-q-a-line"
+      },
+      {
+        "id": "u-q-a-line",
+        "type": "exercise",
+        "title": "Признак А-силуэта",
+        "screen": "scr-choice",
+        "content": "c-q-a-line",
+        "exercise": "ex-a-line",
+        "next": "u-straight",
+        "onCorrect": "u-straight",
+        "onWrong": "u-a-line-remedial"
+      },
+      {
+        "id": "u-a-line-remedial",
+        "type": "topic",
+        "title": "Повторение: А-силуэт",
+        "screen": "scr-topic",
+        "content": "c-a-line-remedial",
+        "next": "u-q-a-line"
+      },
+      {
+        "id": "u-straight",
+        "type": "topic",
+        "title": "Прямой силуэт",
+        "screen": "scr-topic",
+        "content": "c-straight",
+        "next": "u-q-straight"
+      },
+      {
+        "id": "u-q-straight",
+        "type": "exercise",
+        "title": "Признак прямого силуэта",
+        "screen": "scr-choice",
+        "content": "c-q-straight",
+        "exercise": "ex-straight",
+        "next": "u-summary",
+        "onCorrect": "u-summary",
+        "onWrong": "u-straight-remedial"
+      },
+      {
+        "id": "u-straight-remedial",
+        "type": "topic",
+        "title": "Повторение: прямой силуэт",
+        "screen": "scr-topic",
+        "content": "c-straight-remedial",
+        "next": "u-q-straight"
+      },
+      {
+        "id": "u-summary",
+        "type": "summary",
+        "title": "Итог",
+        "screen": "scr-topic",
+        "content": "c-summary",
+        "next": null
+      },
+      {
+        "id": "u-a-line-level2",
+        "type": "exercise",
+        "title": "А-силуэт: вариации расширения",
+        "screen": "scr-choice",
+        "content": "c-a-line-level2",
+        "exercise": "ex-a-line-level2",
+        "next": null
+      },
+      {
+        "id": "u-straight-level2",
+        "type": "exercise",
+        "title": "Прямой силуэт: небольшие изменения ширины",
+        "screen": "scr-choice",
+        "content": "c-straight-level2",
+        "exercise": "ex-straight-level2",
+        "next": null
+      }
+    ]
+  },
+  "screens": {
+    "scr-intro": {
+      "id": "scr-intro",
+      "version": "1.0",
+      "layout": {
+        "type": "stack",
+        "direction": "column",
+        "gap": "18px",
+        "align": "stretch"
+      },
+      "elements": [
+        {
+          "id": "title",
+          "type": "heading",
+          "props": {
+            "level": 1
+          }
+        },
+        {
+          "id": "body",
+          "type": "text"
+        },
+        {
+          "id": "next",
+          "type": "button",
+          "props": {
+            "variant": "primary"
+          }
+        }
+      ],
+      "bindings": [
+        {
+          "element": "title",
+          "property": "data",
+          "source": "data.title",
+          "required": true
+        },
+        {
+          "element": "body",
+          "property": "data",
+          "source": "data.body",
+          "required": true
+        },
+        {
+          "element": "next",
+          "property": "data",
+          "source": "data.next",
+          "required": true
+        }
+      ]
+    },
+    "scr-topic": {
+      "id": "scr-topic",
+      "version": "1.0",
+      "layout": {
+        "type": "stack",
+        "direction": "column",
+        "gap": "18px",
+        "align": "stretch"
+      },
+      "elements": [
+        {
+          "id": "title",
+          "type": "heading",
+          "props": {
+            "level": 1
+          }
+        },
+        {
+          "id": "body",
+          "type": "text"
+        },
+        {
+          "id": "next",
+          "type": "button",
+          "props": {
+            "variant": "primary"
+          }
+        }
+      ],
+      "bindings": [
+        {
+          "element": "title",
+          "property": "data",
+          "source": "data.title",
+          "required": true
+        },
+        {
+          "element": "body",
+          "property": "data",
+          "source": "data.body",
+          "required": true
+        },
+        {
+          "element": "next",
+          "property": "data",
+          "source": "data.next",
+          "required": true
+        }
+      ]
+    },
+    "scr-choice": {
+      "id": "scr-choice",
+      "version": "1.0",
+      "layout": {
+        "type": "stack",
+        "direction": "column",
+        "gap": "18px",
+        "align": "stretch"
+      },
+      "elements": [
+        {
+          "id": "title",
+          "type": "heading",
+          "props": {
+            "level": 2
+          }
+        },
+        {
+          "id": "task",
+          "type": "single_choice"
+        },
+        {
+          "id": "next",
+          "type": "button",
+          "props": {
+            "variant": "primary"
+          }
+        }
+      ],
+      "bindings": [
+        {
+          "element": "title",
+          "property": "data",
+          "source": "data.title",
+          "required": true
+        },
+        {
+          "element": "task",
+          "property": "data",
+          "source": "data",
+          "required": true
+        },
+        {
+          "element": "next",
+          "property": "data",
+          "source": "data.next",
+          "required": true
+        }
+      ]
+    }
+  },
+  "contents": {
+    "c-welcome": {
+      "id": "c-welcome",
+      "version": "1.0",
+      "data": {
+        "title": "Первые силуэты юбок",
+        "body": "В этом коротком уроке ты научишься замечать два базовых силуэта: прямой и А-силуэт. Мы будем опираться на видимую форму изделия, а не на цвет, принт или позу модели.\n\nСначала разберём признаки, затем проверим, умеешь ли ты их различать.",
+        "next": "Начать урок"
+      }
+    },
+    "c-a-line": {
+      "id": "c-a-line",
+      "version": "1.0",
+      "data": {
+        "title": "А-силуэт: расширение к низу",
+        "body": "У юбки А-силуэта верхняя часть уже нижней. Боковые линии постепенно расходятся от талии или бёдер к подолу.\n\n**Главный признак:** заметное расширение изделия книзу.\n\nНе путай силуэт с объёмом ткани: складки и драпировка могут менять внешний вид, но сами по себе не определяют А-силуэт.",
+        "next": "Проверить себя"
+      }
+    },
+    "c-q-a-line": {
+      "id": "c-q-a-line",
+      "version": "1.0",
+      "data": {
+        "title": "Определи признак А-силуэта",
+        "type": "single_choice",
+        "prompt": "Какой видимый признак наиболее характерен для А-силуэта юбки?",
+        "options": [
+          {
+            "id": "a",
+            "label": "Боковые линии заметно расширяются к подолу"
+          },
+          {
+            "id": "b",
+            "label": "Ширина изделия почти не меняется по всей длине"
+          },
+          {
+            "id": "c",
+            "label": "Изделие сужается к нижнему краю"
+          }
+        ],
+        "correctAnswer": "a",
+        "next": {
+          "label": "Продолжить",
+          "requiresEvaluation": true
+        }
+      }
+    },
+    "c-a-line-remedial": {
+      "id": "c-a-line-remedial",
+      "version": "1.0",
+      "data": {
+        "title": "Разберём А-силуэт ещё раз",
+        "body": "Посмотри на боковые линии юбки. Если расстояние между ними увеличивается по направлению к подолу, изделие расширяется книзу. Это и есть основной визуальный признак А-силуэта.\n\nЦвет, рисунок ткани и наличие складок не являются решающими признаками силуэта.",
+        "next": "Вернуться к вопросу"
+      }
+    },
+    "c-straight": {
+      "id": "c-straight",
+      "version": "1.0",
+      "data": {
+        "title": "Прямой силуэт: почти постоянная ширина",
+        "body": "У прямой юбки ширина изделия по длине меняется незначительно. Боковые линии выглядят приблизительно параллельными.\n\n**Главный признак:** нет выраженного расширения или сужения к подолу.\n\nНе требуй идеальной геометрии: небольшие изменения могут быть связаны с посадкой, тканью и особенностями конструкции.",
+        "next": "Проверить себя"
+      }
+    },
+    "c-q-straight": {
+      "id": "c-q-straight",
+      "version": "1.0",
+      "data": {
+        "title": "Определи прямой силуэт",
+        "type": "single_choice",
+        "prompt": "Какой признак лучше всего описывает прямой силуэт юбки?",
+        "options": [
+          {
+            "id": "a",
+            "label": "Боковые линии заметно расходятся к подолу"
+          },
+          {
+            "id": "b",
+            "label": "Ширина изделия меняется незначительно по всей длине"
+          },
+          {
+            "id": "c",
+            "label": "Нижняя часть значительно шире верхней"
+          }
+        ],
+        "correctAnswer": "b",
+        "next": {
+          "label": "Продолжить",
+          "requiresEvaluation": true
+        }
+      }
+    },
+    "c-straight-remedial": {
+      "id": "c-straight-remedial",
+      "version": "1.0",
+      "data": {
+        "title": "Разберём прямой силуэт ещё раз",
+        "body": "Сравни ширину юбки в верхней, средней и нижней части. У прямого силуэта она остаётся примерно одинаковой. Боковые линии близки к параллельным.\n\nЕсли подол заметно шире верхней части, это уже не основной признак прямого силуэта.",
+        "next": "Вернуться к вопросу"
+      }
+    },
+    "c-summary": {
+      "id": "c-summary",
+      "version": "1.0",
+      "data": {
+        "title": "Первый урок завершён",
+        "body": "Ты рассмотрела два базовых силуэта.\n\n- **А-силуэт:** расширяется к подолу.\n- **Прямой силуэт:** ширина меняется незначительно, боковые линии приблизительно параллельны.\n\nСледующий этап — научиться различать силуэты на фотографиях, где форма частично скрыта позой, складками или ракурсом.",
+        "next": "Завершить"
+      }
+    },
+    "c-a-line-level2": {
+      "id": "c-a-line-level2",
+      "version": "1.0",
+      "data": {
+        "title": "Распознай вариацию А-силуэта",
+        "type": "single_choice",
+        "prompt": "На изображении боковые линии юбки расходятся к подолу, но расширение выражено умеренно. Какой вывод точнее?",
+        "options": [
+          {
+            "id": "a",
+            "label": "Это может быть А-силуэт: ширина постепенно увеличивается к подолу"
+          },
+          {
+            "id": "b",
+            "label": "Это обязательно прямой силуэт, если расширение не очень сильное"
+          },
+          {
+            "id": "c",
+            "label": "Силуэт определяется только шириной подола, без сравнения с верхней частью"
+          }
+        ],
+        "correctAnswer": "a",
+        "next": {
+          "label": "Продолжить",
+          "requiresEvaluation": true
+        }
+      }
+    },
+    "c-straight-level2": {
+      "id": "c-straight-level2",
+      "version": "1.0",
+      "data": {
+        "title": "Распознай прямой силуэт с небольшими изменениями",
+        "type": "single_choice",
+        "prompt": "У юбки есть небольшое изменение ширины к подолу из-за посадки, но боковые линии в целом остаются почти параллельными. Какой вывод точнее?",
+        "options": [
+          {
+            "id": "a",
+            "label": "Это обязательно А-силуэт: любое расширение меняет тип силуэта"
+          },
+          {
+            "id": "b",
+            "label": "Это может быть прямой силуэт: важна общая форма, а не небольшое локальное изменение"
+          },
+          {
+            "id": "c",
+            "label": "По боковым линиям силуэт определить невозможно"
+          }
+        ],
+        "correctAnswer": "b",
+        "next": {
+          "label": "Продолжить",
+          "requiresEvaluation": true
+        }
+      }
+    }
+  },
+  "exercises": {
+    "ex-a-line": {
+      "id": "ex-a-line",
+      "version": "1.0",
+      "type": "single_choice",
+      "operation": "identify_features",
+      "topic_id": "1",
+      "correctAnswer": "a",
+      "learning": {
+        "concept_id": "skirt_silhouette_identification",
+        "evidence_id": "identify_a_line_silhouette",
+        "variant_id": "ex-a-line",
+        "target_level": 1,
+        "mechanic_id": "single_choice",
+        "evaluation_mode": "backend"
+      }
+    },
+    "ex-straight": {
+      "id": "ex-straight",
+      "version": "1.0",
+      "type": "single_choice",
+      "operation": "identify_features",
+      "topic_id": "1",
+      "correctAnswer": "b",
+      "learning": {
+        "concept_id": "skirt_silhouette_identification",
+        "evidence_id": "identify_straight_silhouette",
+        "variant_id": "ex-straight",
+        "target_level": 1,
+        "mechanic_id": "single_choice",
+        "evaluation_mode": "backend"
+      }
+    },
+    "ex-a-line-level2": {
+      "id": "ex-a-line-level2",
+      "version": "1.1",
+      "type": "single_choice",
+      "operation": "identify_features",
+      "topic_id": "1",
+      "correctAnswer": "a",
+      "learning": {
+        "concept_id": "skirt_silhouette_identification",
+        "evidence_id": "identify_a_line_silhouette",
+        "variant_id": "ex-a-line-level2",
+        "target_level": 2,
+        "mechanic_id": "single_choice",
+        "evaluation_mode": "backend"
+      }
+    },
+    "ex-straight-level2": {
+      "id": "ex-straight-level2",
+      "version": "1.1",
+      "type": "single_choice",
+      "operation": "identify_features",
+      "topic_id": "1",
+      "correctAnswer": "b",
+      "learning": {
+        "concept_id": "skirt_silhouette_identification",
+        "evidence_id": "identify_straight_silhouette",
+        "variant_id": "ex-straight-level2",
+        "target_level": 2,
+        "mechanic_id": "single_choice",
+        "evaluation_mode": "backend"
+      }
+    }
+  },
+  "photo_slots": {}
+}

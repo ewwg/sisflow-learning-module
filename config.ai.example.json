@@ -1,0 +1,70 @@
+{
+  "ai": {
+    "enabled": false
+  },
+  "logging": {
+    "level": "debug",
+    "file": "./sisflow.log"
+  },
+  "llm": {
+    "catalog": {
+      "providers": [
+        {
+          "id": "openrouter",
+          "name": "OpenRouter",
+          "type": "openrouter",
+          "base_url": "https://openrouter.ai/api/v1",
+          "credential_ref": "OPENROUTER_API_KEY",
+          "settings": {
+            "proxy": "socks5://127.0.0.1:19999",
+            "timeout_seconds": 180
+          },
+          "enabled": true
+        },
+        {
+          "id": "openai",
+          "name": "OpenAI",
+          "type": "openai-compatible",
+          "base_url": "https://api.openai.com/v1",
+          "credential_ref": "OPENAI_API_KEY",
+          "settings": {
+            "timeout_seconds": 120
+          },
+          "enabled": false
+        }
+      ],
+      "models": [
+        {
+          "id": "nemotron-super-vl",
+          "provider_id": "openrouter",
+          "name": "Nemotron 3.5 Super VL Free",
+          "provider_model_id": "nvidia/nemotron-3.5-super-vl:free",
+          "parameters": {
+            "temperature": 0.7,
+            "max_tokens": 4096,
+            "reasoning": {
+              "enabled": false
+            }
+          },
+          "enabled": true
+        },
+        {
+          "id": "openrouter-embedding-small",
+          "provider_id": "openrouter",
+          "name": "OpenAI Text Embedding 3 Small via OpenRouter",
+          "provider_model_id": "openai/text-embedding-3-small",
+          "parameters": {},
+          "enabled": true
+        }
+      ],
+      "role_assignments": {
+        "owner": "nemotron-super-vl",
+        "curator": "nemotron-super-vl",
+        "trainer": "nemotron-super-vl",
+        "psychologist": "nemotron-super-vl",
+        "content_provider": "nemotron-super-vl"
+      },
+      "embedding_model_id": "openrouter-embedding-small"
+    }
+  }
+}

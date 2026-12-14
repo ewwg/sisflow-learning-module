@@ -1,0 +1,450 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Редактор координат хотспотов</title>
+<style>
+  * { box-sizing: border-box; }
+  body { font-family: system-ui, sans-serif; margin: 0; background: #0f1115; color: #e6e6e6; }
+  header { padding: 10px 16px; border-bottom: 1px solid #2a2f3a; display: flex; gap: 12px; align-items: center; flex-wrap: wrap; position: sticky; top: 0; background: #0f1115; z-index: 10; }
+  header input[type=text] { padding: 6px 10px; width: 420px; background: #1a1d24; color: #e6e6e6; border: 1px solid #333a47; border-radius: 6px; font-family: ui-monospace, monospace; font-size: 12px; }
+  header button, header label.btn { padding: 7px 14px; background: #232833; color: #e6e6e6; border: 1px solid #333a47; border-radius: 6px; cursor: pointer; font-size: 13px; }
+  header button:hover, header label.btn:hover { background: #2e3440; }
+  header button.primary { background: #2a5c8a; border-color: #3a7cb8; }
+  header button.primary:hover { background: #3570a3; }
+  header button:disabled { opacity: 0.4; cursor: not-allowed; }
+  .status { font-size: 12px; color: #7d8794; margin-left: auto; font-family: ui-monospace, monospace; }
+  .status.err { color: #e2554a; }
+  .status.ok { color: #4ae27a; }
+  .layout { display: grid; grid-template-columns: 220px 240px 1fr; height: calc(100vh - 56px); }
+  .sidebar { border-right: 1px solid #2a2f3a; overflow-y: auto; padding: 10px; }
+  .sidebar h3 { margin: 0 0 8px; font-size: 11px; color: #7d8794; text-transform: uppercase; letter-spacing: 0.6px; }
+  .photo-btn, .hs-item { display: flex; gap: 8px; align-items: center; padding: 6px 8px; border-radius: 6px; cursor: pointer; font-family: ui-monospace, monospace; font-size: 12px; border: 1px solid transparent; }
+  .photo-btn:hover, .hs-item:hover { background: #232833; }
+  .photo-btn.active, .hs-item.active { background: #2a3340; }
+  .hs-item.active { border-color: #4a90e2; }
+  .photo-btn .count { color: #7d8794; font-size: 11px; margin-left: auto; }
+  .hs-item .sw { width: 12px; height: 12px; border-radius: 2px; flex-shrink: 0; }
+  .hs-item .tg { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .editor { overflow: auto; padding: 20px; background: #05060a; }
+  .canvas-wrap { position: relative; display: inline-block; max-width: 100%; }
+  .canvas-wrap img { display: block; max-width: 100%; max-height: calc(100vh - 140px); user-select: none; -webkit-user-drag: none; }
+  .canvas-wrap svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .hs-shape { fill-opacity: 0.15; stroke-width: 2; vector-effect: non-scaling-stroke; cursor: move; }
+  .hs-shape.selected { fill-opacity: 0.30; stroke-width: 3; }
+  .hs-vertex { fill: #fff; stroke: #000; stroke-width: 2; vector-effect: non-scaling-stroke; cursor: grab; }
+  .hs-vertex:hover { fill: #ffcc00; }
+  .hs-midpoint { fill: #7d8794; opacity: 0.55; cursor: crosshair; }
+  .hs-midpoint:hover { fill: #4a90e2; opacity: 1; }
+  .hs-point { stroke-width: 2; vector-effect: non-scaling-stroke; cursor: move; }
+  .hs-point.selected { stroke-width: 3; }
+  .label-group { pointer-events: none; }
+  .label-bg { fill: rgba(0,0,0,0.75); }
+  .label-tx { font: 600 11px ui-monospace, monospace; fill: #fff; }
+  .label-tx-2 { font: 500 10px ui-monospace, monospace; fill: #b8c0cc; }
+  .empty { padding: 60px 20px; text-align: center; color: #7d8794; }
+  .help { font-size: 11px; color: #7d8794; margin-top: 12px; line-height: 1.6; font-family: ui-monospace, monospace; }
+  .help b { color: #c8d0dc; }
+</style>
+</head>
+<body>
+<header>
+  <label class="btn">Открыть hsptdim.txt<input id="fileInput" type="file" accept=".txt,.json" style="display:none"></label>
+  <label style="font-size:12px;color:#a8b0bd">База URL:</label>
+  <input id="baseUrl" type="text" value="http://localhost:8080/media/clothing-described/train-00000-of-00004/">
+  <button id="undoBtn">Отменить</button>
+  <button id="saveBtn" class="primary" disabled>Скачать исправленный</button>
+  <span class="status" id="status">Открой файл с координатами</span>
+</header>
+
+<div class="layout">
+  <aside class="sidebar"><h3>Фото</h3><div id="photoItems"></div></aside>
+  <aside class="sidebar"><h3>Хотспоты</h3><div id="hsItems"></div></aside>
+  <div class="editor" id="editor"><div class="empty">← Открой файл с координатами</div></div>
+</div>
+
+<script>
+const COLORS = ["#4a90e2","#e2554a","#4ae27a","#e2c14a","#a54ae2","#4ae2db","#e24aa5","#8ae24a","#e28a4a","#4a5ce2","#e24a4a","#e2a04a","#4a99e2","#7ae24a"];
+
+const state = { photos: [], currentPhoto: 0, selectedHs: null, fileName: "", undo: [] };
+
+const fileInput = document.getElementById("fileInput");
+const baseUrlInput = document.getElementById("baseUrl");
+const saveBtn = document.getElementById("saveBtn");
+const undoBtn = document.getElementById("undoBtn");
+const statusEl = document.getElementById("status");
+const photoItems = document.getElementById("photoItems");
+const hsItems = document.getElementById("hsItems");
+const editor = document.getElementById("editor");
+function parseHotspotsFile(text) {
+  const trimmed = text.trimStart();
+
+  // ─── Формат А: единый JSON-массив (hotspots_001-020.json) ───
+  if (trimmed.startsWith("[")) {
+    const arr = JSON.parse(text);
+    return arr.map(doc => {
+      const img = doc.image || {};
+      if (!img.width || !img.height)
+        throw new Error(`фото ${doc.file_name || "?"}: нет image.width/height`);
+      const hotspots = (doc.hotspots || []).map(h => {
+        const g = h.geometry || {};
+        let coords = g.coordinates;
+        // плоская точка [x, y] → [[x, y]]
+        if (g.type === "point" && Array.isArray(coords) &&
+            coords.length === 2 && typeof coords[0] === "number") {
+          coords = [coords];
+        }
+        return {
+          id: h.hotspot_id,
+          target: h.target || "",
+          status: h.status || "present",
+          confidence: h.confidence,
+          type: g.type,
+          coords: (coords || []).map(p => [p[0], p[1]]),
+        };
+      });
+      const code = String(doc.file_name || "").replace(/\.jpg$/i, "");
+      return { code, width: img.width, height: img.height, hotspots };
+    });
+  }
+
+  // ─── Формат Б: "NNN.jpg" + JSON-блоки (hsptdim.txt) ───
+  const photos = [];
+  const lines = text.split(/\r?\n/);
+  const headerRe = /^(\d{3})\.jpg\s*$/;
+  let i = 0;
+  while (i < lines.length) {
+    const m = headerRe.exec(lines[i].trim());
+    if (!m) { i++; continue; }
+    const code = m[1]; i++;
+    while (i < lines.length && lines[i].trim() === "") i++;
+    if (i >= lines.length || lines[i].trim() !== "{")
+      throw new Error(`фото ${code}: ожидал "{"`);
+    let depth = 0; const buf = [];
+    while (i < lines.length) {
+      const line = lines[i]; buf.push(line);
+      depth += (line.match(/{/g) || []).length;
+      depth -= (line.match(/}/g) || []).length;
+      i++; if (depth === 0) break;
+    }
+    let doc;
+    try { doc = JSON.parse(buf.join("\n")); }
+    catch (e) { throw new Error(`фото ${code}: невалидный JSON — ${e.message}`); }
+    const img = doc.image || {};
+    if (!img.width || !img.height) throw new Error(`фото ${code}: нет image.width/height`);
+    const hotspots = (doc.hotspots || []).map(h => {
+      const g = h.geometry || {};
+      let coords = g.coordinates;
+      if (g.type === "point" && Array.isArray(coords) &&
+          coords.length === 2 && typeof coords[0] === "number") {
+        coords = [coords];
+      }
+      return {
+        id: h.hotspot_id, target: h.target || "",
+        status: h.status || "present", confidence: h.confidence,
+        type: g.type, coords: (coords || []).map(p => [p[0], p[1]]),
+      };
+    });
+    photos.push({ code, width: img.width, height: img.height, hotspots });
+  }
+  return photos;
+}
+
+// ─── Сериализация ──────────────────────────────────────────────────
+function serializeHotspotsFile(photos) {
+  const parts = [];
+  for (const p of photos) {
+    const L = [];
+    L.push(`${p.code}.jpg`, "");
+    L.push("{");
+    L.push(`  "schema_version": "1.0",`);
+    L.push(`  "image": { "width": ${p.width}, "height": ${p.height} },`);
+    L.push(`  "hotspots": [`);
+    p.hotspots.forEach((h, idx) => {
+      const comma = idx < p.hotspots.length - 1 ? "," : "";
+      L.push(`    {`);
+      L.push(`      "hotspot_id": ${JSON.stringify(h.id)},`);
+      L.push(`      "target": ${JSON.stringify(h.target)},`);
+      L.push(`      "status": ${JSON.stringify(h.status)},`);
+      if (h.confidence) L.push(`      "confidence": ${JSON.stringify(h.confidence)},`);
+      const cs = h.coords.map(c => `[${Math.round(c[0])}, ${Math.round(c[1])}]`).join(", ");
+      L.push(`      "geometry": {`);
+      L.push(`        "type": ${JSON.stringify(h.type)},`);
+      L.push(`        "coordinates": [${cs}]`);
+      L.push(`      }`);
+      L.push(`    }${comma}`);
+    });
+    L.push(`  ]`);
+    L.push("}");
+    parts.push(L.join("\n"));
+  }
+  return parts.join("\n\n") + "\n";
+}
+
+// ─── Рендер ────────────────────────────────────────────────────────
+function renderSidebar() {
+  photoItems.innerHTML = "";
+  state.photos.forEach((p, idx) => {
+    const div = document.createElement("div");
+    div.className = "photo-btn" + (idx === state.currentPhoto ? " active" : "");
+    div.innerHTML = `<span>${p.code}.jpg</span><span class="count">${p.hotspots.length}</span>`;
+    div.onclick = () => { state.currentPhoto = idx; state.selectedHs = null; renderAll(); };
+    photoItems.appendChild(div);
+  });
+}
+
+function renderHsList() {
+  hsItems.innerHTML = "";
+  const p = state.photos[state.currentPhoto];
+  if (!p) return;
+  p.hotspots.forEach((h, idx) => {
+    const div = document.createElement("div");
+    const color = COLORS[idx % COLORS.length];
+    div.className = "hs-item" + (state.selectedHs === idx ? " active" : "");
+    div.innerHTML = `<span class="sw" style="background:${color}"></span><span class="tg">${h.id} · ${h.target}</span>`;
+    div.onclick = () => { state.selectedHs = idx; renderAll(); };
+    hsItems.appendChild(div);
+  });
+}
+
+function snapshot() {
+  state.undo.push(JSON.parse(JSON.stringify(state.photos)));
+  if (state.undo.length > 50) state.undo.shift();
+}
+
+function renderEditor() {
+  const p = state.photos[state.currentPhoto];
+  if (!p) { editor.innerHTML = '<div class="empty">Фото не выбрано</div>'; return; }
+  const base = baseUrlInput.value.trim().replace(/\/$/, "") + "/";
+  editor.innerHTML = "";
+
+  const wrap = document.createElement("div");
+  wrap.className = "canvas-wrap";
+
+  const img = document.createElement("img");
+  img.src = base + p.code + ".jpg";
+  img.onerror = () => { editor.innerHTML = `<div class="empty">Не удалось загрузить: ${img.src}</div>`; };
+  wrap.appendChild(img);
+
+  const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  svg.setAttribute("viewBox", `0 0 ${p.width} ${p.height}`);
+  svg.setAttribute("preserveAspectRatio", "xMidYMid meet");
+
+  function toSvg(evt) {
+    const r = img.getBoundingClientRect();
+    return [
+      Math.max(0, Math.min(p.width,  (evt.clientX - r.left) / r.width  * p.width)),
+      Math.max(0, Math.min(p.height, (evt.clientY - r.top)  / r.height * p.height)),
+    ];
+  }
+
+  function attachDrag(startEvt, onMove) {
+    startEvt.stopPropagation();
+    startEvt.preventDefault();
+    snapshot();
+    const onUp = () => {
+      window.removeEventListener("mousemove", onMove);
+      window.removeEventListener("mouseup", onUp);
+    };
+    window.addEventListener("mousemove", onMove);
+    window.addEventListener("mouseup", onUp);
+  }
+
+  p.hotspots.forEach((h, idx) => {
+    const color = COLORS[idx % COLORS.length];
+    const selected = state.selectedHs === idx;
+    const g = document.createElementNS("http://www.w3.org/2000/svg", "g");
+
+    if (h.type === "polygon") {
+      const poly = document.createElementNS("http://www.w3.org/2000/svg", "polygon");
+      poly.setAttribute("class", "hs-shape" + (selected ? " selected" : ""));
+      poly.setAttribute("points", h.coords.map(c => c.join(",")).join(" "));
+      poly.setAttribute("stroke", color);
+      poly.setAttribute("fill", color);
+
+      poly.addEventListener("mousedown", (e) => {
+        state.selectedHs = idx;
+        const start = toSvg(e);
+        const orig = h.coords.map(c => [...c]);
+        attachDrag(e, (ev) => {
+          const cur = toSvg(ev);
+          const dx = cur[0] - start[0], dy = cur[1] - start[1];
+          h.coords = orig.map(c => [c[0] + dx, c[1] + dy]);
+          renderEditor();
+        });
+      });
+      g.appendChild(poly);
+
+      if (selected) {
+        // midpoints — клик добавляет вершину
+        for (let i = 0; i < h.coords.length; i++) {
+          const a = h.coords[i], b = h.coords[(i + 1) % h.coords.length];
+          const mp = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+          mp.setAttribute("class", "hs-midpoint");
+          mp.setAttribute("cx", (a[0] + b[0]) / 2);
+          mp.setAttribute("cy", (a[1] + b[1]) / 2);
+          mp.setAttribute("r", 6);
+          mp.addEventListener("mousedown", (e) => {
+            snapshot();
+            h.coords.splice(i + 1, 0, [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]);
+            e.stopPropagation();
+            renderEditor();
+          });
+          g.appendChild(mp);
+        }
+        // вершины
+        h.coords.forEach((c, vi) => {
+          const v = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+          v.setAttribute("class", "hs-vertex");
+          v.setAttribute("cx", c[0]);
+          v.setAttribute("cy", c[1]);
+          v.setAttribute("r", 7);
+          v.addEventListener("mousedown", (e) => {
+            attachDrag(e, (ev) => {
+              h.coords[vi] = toSvg(ev);
+              renderEditor();
+            });
+          });
+          v.addEventListener("contextmenu", (e) => {
+            e.preventDefault();
+            if (h.coords.length > 3) { snapshot(); h.coords.splice(vi, 1); renderEditor(); }
+          });
+          g.appendChild(v);
+        });
+      }
+    } else if (h.type === "point") {
+      const [x, y] = h.coords[0];
+      const c = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+      c.setAttribute("class", "hs-point" + (selected ? " selected" : ""));
+      c.setAttribute("cx", x); c.setAttribute("cy", y);
+      c.setAttribute("r", 10);
+      c.setAttribute("stroke", color);
+      c.setAttribute("fill", color);
+      c.setAttribute("fill-opacity", "0.4");
+      c.addEventListener("mousedown", (e) => {
+        state.selectedHs = idx;
+        attachDrag(e, (ev) => {
+          h.coords[0] = toSvg(ev);
+          renderEditor();
+        });
+      });
+      g.appendChild(c);
+    }
+
+    // подпись
+    const lg = document.createElementNS("http://www.w3.org/2000/svg", "g");
+    lg.setAttribute("class", "label-group");
+    let cx = 0, cy = 0, minY = Infinity;
+    for (const [x, y] of h.coords) { cx += x; cy += y; if (y < minY) minY = y; }
+    cx /= h.coords.length; cy /= h.coords.length;
+    const labelText = `${h.id} · ${h.target}`;
+    const tx = Math.max(4, Math.min(p.width - 4, cx));
+    const ty = Math.max(14, Math.min(p.height - 8, minY < 20 ? cy + 30 : minY - 4));
+    const bg = document.createElementNS("http://www.w3.org/2000/svg", "rect");
+    bg.setAttribute("class", "label-bg");
+    bg.setAttribute("x", tx - 4); bg.setAttribute("y", ty - 12);
+    bg.setAttribute("width", Math.max(80, labelText.length * 6.6 + 12));
+    bg.setAttribute("height", 16); bg.setAttribute("rx", 3);
+    lg.appendChild(bg);
+    const t1 = document.createElementNS("http://www.w3.org/2000/svg", "text");
+    t1.setAttribute("class", "label-tx"); t1.setAttribute("x", tx); t1.setAttribute("y", ty);
+    t1.textContent = h.id;
+    lg.appendChild(t1);
+    const t2 = document.createElementNS("http://www.w3.org/2000/svg", "text");
+    t2.setAttribute("class", "label-tx-2");
+    t2.setAttribute("x", tx + h.id.length * 7.2 + 8); t2.setAttribute("y", ty);
+    t2.textContent = h.target;
+    lg.appendChild(t2);
+    g.appendChild(lg);
+
+    svg.appendChild(g);
+  });
+
+  svg.addEventListener("mousedown", (e) => {
+    if (e.target === svg) { state.selectedHs = null; renderEditor(); }
+  });
+
+  wrap.appendChild(svg);
+  editor.innerHTML = "";
+  editor.appendChild(wrap);
+
+  const help = document.createElement("div");
+  help.className = "help";
+  help.innerHTML = `
+    <b>Выбери хотспот слева.</b><br>
+    <b>Тащи вершину</b> — поправить форму.<br>
+    <b>Тащи сам полигон</b> — сдвинуть целиком.<br>
+    <b>Клик по серому кружку</b> между вершинами — вставить новую.<br>
+    <b>Правый клик по вершине</b> — удалить (если остаётся ≥ 3).<br>
+    <b>Стрелки</b> — сдвинуть выбранный хотспот на 1 px, с Shift — на 5.
+  `;
+  editor.appendChild(help);
+}
+
+function renderAll() { renderSidebar(); renderHsList(); renderEditor(); }
+
+// ─── События ───────────────────────────────────────────────────────
+fileInput.addEventListener("change", (e) => {
+  const f = e.target.files[0]; if (!f) return;
+  state.fileName = f.name;
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      const photos = parseHotspotsFile(String(reader.result));
+      if (!photos.length) throw new Error("ни одного фото не найдено");
+      Object.assign(state, { photos, currentPhoto: 0, selectedHs: null, undo: [] });
+      saveBtn.disabled = false;
+      statusEl.className = "status ok";
+      statusEl.textContent = `Файл: ${f.name} · фото: ${photos.length}`;
+      renderAll();
+    } catch (err) {
+      statusEl.className = "status err";
+      statusEl.textContent = "Ошибка: " + err.message;
+    }
+  };
+  reader.readAsText(f);
+});
+
+baseUrlInput.addEventListener("change", renderEditor);
+
+saveBtn.addEventListener("click", () => {
+  const text = serializeHotspotsFile(state.photos);
+  const blob = new Blob([text], { type: "text/plain" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = state.fileName.replace(/\.txt$/i, "") + "-fixed.txt";
+  a.click();
+  URL.revokeObjectURL(url);
+  statusEl.className = "status ok";
+  statusEl.textContent = "Скачан " + a.download;
+});
+
+undoBtn.addEventListener("click", () => {
+  if (!state.undo.length) return;
+  state.photos = state.undo.pop();
+  renderAll();
+});
+
+// Стрелки — сдвиг выбранного хотспота
+window.addEventListener("keydown", (e) => {
+  if (e.key === "Escape") { state.selectedHs = null; renderEditor(); return; }
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z") { undoBtn.click(); return; }
+  const idx = state.selectedHs;
+  if (idx === null) return;
+  const step = e.shiftKey ? 5 : 1;
+  let dx = 0, dy = 0;
+  if (e.key === "ArrowLeft") dx = -step;
+  else if (e.key === "ArrowRight") dx = step;
+  else if (e.key === "ArrowUp") dy = -step;
+  else if (e.key === "ArrowDown") dy = step;
+  else return;
+  e.preventDefault();
+  snapshot();
+  const h = state.photos[state.currentPhoto].hotspots[idx];
+  h.coords = h.coords.map(c => [c[0] + dx, c[1] + dy]);
+  renderEditor();
+});
+</script>
+</body>
+</html>

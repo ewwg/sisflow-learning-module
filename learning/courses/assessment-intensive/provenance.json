@@ -1,0 +1,254 @@
+{
+  "format": "sisflow-ulcas-provenance-v1",
+  "source_package": {
+    "package_id": "assessment-intensive-package",
+    "package_version": "1.0.1",
+    "course_id": "assessment-intensive",
+    "course_version": "1.0.0"
+  },
+  "source_units": [
+    "unit-lesson",
+    "unit-exercise",
+    "unit-review"
+  ],
+  "source_exercises": {
+    "exercise-1": {
+      "id": "exercise-1",
+      "version": "1.0.0",
+      "title": "Основное упражнение: Интенсивное тестирование",
+      "item_refs": [
+        {
+          "id": "item-1",
+          "version": "1.0.0"
+        }
+      ],
+      "learning_binding": {
+        "concept_refs": [
+          {
+            "namespace": "catalog",
+            "id": "concept-learning-evidence"
+          }
+        ],
+        "evidence_refs": [
+          {
+            "namespace": "catalog",
+            "id": "evidence-distinguishes-evaluation"
+          }
+        ]
+      }
+    },
+    "exercise-review": {
+      "id": "exercise-review",
+      "version": "1.0.0",
+      "title": "Сравните две попытки: их выборки могут отличаться, но каждая должна сохранять собственный состав заданий.",
+      "item_refs": [
+        {
+          "id": "item-1",
+          "version": "1.0.0"
+        }
+      ],
+      "learning_binding": {
+        "evidence_refs": [
+          {
+            "namespace": "catalog",
+            "id": "evidence-distinguishes-evaluation"
+          }
+        ]
+      }
+    }
+  },
+  "source_items": {
+    "item-1": {
+      "id": "item-1",
+      "version": "1.0.0",
+      "task_type": "single_choice",
+      "prompt": {
+        "content_type": "text",
+        "value": "Что должен сохранять Assessment Attempt при случайной выборке Items?"
+      },
+      "response_specification_ref": {
+        "id": "response-single-choice",
+        "version": "1.0.0"
+      },
+      "learning_binding": {
+        "concept_refs": [
+          {
+            "namespace": "catalog",
+            "id": "concept-learning-evidence"
+          }
+        ]
+      },
+      "choice_spec": {
+        "selection_mode": "exactly_one",
+        "options": [
+          {
+            "id": "evaluation-result",
+            "content": {
+              "content_type": "text",
+              "value": "Идентификаторы и версии всех выбранных Items"
+            }
+          },
+          {
+            "id": "only-item-count",
+            "content": {
+              "content_type": "text",
+              "value": "Только общее количество выбранных Items"
+            }
+          },
+          {
+            "id": "random-seed-only",
+            "content": {
+              "content_type": "text",
+              "value": "Только начальное значение генератора случайных чисел"
+            }
+          },
+          {
+            "id": "assessment-title",
+            "content": {
+              "content_type": "text",
+              "value": "Только название Assessment"
+            }
+          }
+        ]
+      },
+      "answer_key": {
+        "version": "1.0.0",
+        "correct_option_ids": [
+          "evaluation-result"
+        ],
+        "scoring": {
+          "method": "exact_match",
+          "correct_score": 1,
+          "incorrect_score": 0
+        }
+      }
+    }
+  },
+  "learning_bindings": {
+    "exercise:exercise-1": {
+      "concept_refs": [
+        {
+          "namespace": "catalog",
+          "id": "concept-learning-evidence"
+        }
+      ],
+      "evidence_refs": [
+        {
+          "namespace": "catalog",
+          "id": "evidence-distinguishes-evaluation"
+        }
+      ]
+    },
+    "item:item-1": {
+      "concept_refs": [
+        {
+          "namespace": "catalog",
+          "id": "concept-learning-evidence"
+        }
+      ]
+    },
+    "exercise:exercise-review": {
+      "evidence_refs": [
+        {
+          "namespace": "catalog",
+          "id": "evidence-distinguishes-evaluation"
+        }
+      ]
+    }
+  },
+  "assessments": {
+    "refs": [
+      {
+        "id": "assessment-final",
+        "version": "1.0.0"
+      }
+    ],
+    "execution": "not_imported; retained as source provenance only"
+  },
+  "navigation_graph": {
+    "version": "1.0.0",
+    "entry": "lesson-node",
+    "nodes": [
+      {
+        "id": "lesson-node",
+        "kind": "unit",
+        "unit_ref": "unit-lesson"
+      },
+      {
+        "id": "exercise-node",
+        "kind": "unit",
+        "unit_ref": "unit-exercise"
+      },
+      {
+        "id": "review-node",
+        "kind": "unit",
+        "unit_ref": "unit-review"
+      },
+      {
+        "id": "finished",
+        "kind": "terminal",
+        "terminal_state": "finished"
+      }
+    ],
+    "transitions": [
+      {
+        "id": "lesson-next",
+        "from": "lesson-node",
+        "to": "exercise-node",
+        "action": "continue",
+        "condition": {
+          "type": "always"
+        }
+      },
+      {
+        "id": "exercise-correct",
+        "from": "exercise-node",
+        "to": "review-node",
+        "action": "submit",
+        "condition": {
+          "type": "evaluation",
+          "outcome": "correct"
+        }
+      },
+      {
+        "id": "exercise-incorrect",
+        "from": "exercise-node",
+        "to": "lesson-node",
+        "action": "submit",
+        "condition": {
+          "type": "evaluation",
+          "outcome": "incorrect"
+        }
+      },
+      {
+        "id": "review-correct",
+        "from": "review-node",
+        "to": "finished",
+        "action": "submit",
+        "condition": {
+          "type": "evaluation",
+          "outcome": "correct"
+        }
+      },
+      {
+        "id": "review-incorrect",
+        "from": "review-node",
+        "to": "review-node",
+        "action": "submit",
+        "condition": {
+          "type": "evaluation",
+          "outcome": "incorrect"
+        }
+      }
+    ],
+    "id": "main-route",
+    "ctg_version": 1
+  },
+  "limitations": [
+    "ULCAS CTG v1 is preserved with all reachable branches and cycles; runtime execution must be verified on the target SisFlow version.",
+    "ULCAS Assessment/Attempt/AssessmentResult are preserved as provenance, not executed by SisFlow.",
+    "ULCAS Learning Bindings are preserved verbatim; no native SisFlow LearningEvidenceBinding is inferred.",
+    "A source Exercise not referenced by a CTG unit is retained in provenance but is not instantiated as a runtime unit.",
+    "The same source Item reused by multiple Exercises becomes separate native runtime exercises with shared source provenance."
+  ]
+}

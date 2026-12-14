@@ -1,0 +1,16 @@
+{
+  "$schema":"https://json-schema.org/draft/2020-12/schema",
+  "$id":"https://sisflow.local/schemas/governance/envelope-v1.json",
+  "title":"SisFlow Governance Graph Envelope v1",
+  "type":"object",
+  "additionalProperties":false,
+  "required":["contract_version","graph_type","graph_id","version","definition"],
+  "properties":{
+    "contract_version":{"const":1},
+    "graph_type":{"enum":["organization","workflow","policy"]},
+    "graph_id":{"$ref":"#/$defs/id"},
+    "version":{"type":"integer","minimum":1},
+    "definition":{"type":"object"}
+  },
+  "$defs":{"id":{"type":"string","pattern":"^[a-z][a-z0-9._-]{0,95}$"}}
+}

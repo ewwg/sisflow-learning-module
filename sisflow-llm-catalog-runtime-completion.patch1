@@ -1,0 +1,533 @@
+diff --git a/internal/ai/config.go b/internal/ai/config.go
+--- a/internal/ai/config.go
++++ b/internal/ai/config.go
+@@ -24,6 +24,10 @@ type Config struct {
+ 	Timeout           time.Duration       `json:"-"`
+ 	TimeoutSeconds    int                 `json:"timeout_seconds,omitempty"`
+ 	Proxy             string              `json:"proxy,omitempty"`
++	// ProviderHeaders and RequestParameters are resolved from the assigned
++	// provider/model catalog rows. They are never populated from user messages.
++	ProviderHeaders   map[string]string   `json:"-"`
++	RequestParameters map[string]any     `json:"-"`
+ 	SystemInstruction string              `json:"-"`
+ 	EmbeddingModel    string              `json:"embedding_model,omitempty"`
+ 	Enabled           bool                `json:"-"`
+diff --git a/internal/ai/model_registry.go b/internal/ai/model_registry.go
+--- a/internal/ai/model_registry.go
++++ b/internal/ai/model_registry.go
+@@ -17,6 +17,13 @@ import (
+ 	"strings"
+ )
+ 
++// EmbeddingModelResolver resolves the independently configured embedding model.
++// The embedding model has its own provider and credentials and is not inferred
++// from any conversational role assignment.
++type EmbeddingModelResolver interface {
++	ResolveEmbeddingModel(context.Context, Config) (Config, string, error)
++}
++
+ // RoleModelResolver resolves the active model assignment for a role. Provider
+ // identity and credentials are resolved only through the assigned model.
+ type RoleModelResolver interface {
+@@ -36,12 +43,14 @@ func NewPostgresModelResolver(db *sql.DB) *PostgresModelResolver {
+ }
+ 
+ type modelParameters struct {
+-	Temperature     *float64 `json:"temperature"`
+-	MaxOutputTokens *int     `json:"max_output_tokens"`
+-	TimeoutSeconds  *int     `json:"timeout_seconds"`
++	Temperature     *float64 `json:"temperature"`
++	MaxOutputTokens *int     `json:"max_output_tokens"`
++	MaxTokens       *int     `json:"max_tokens"`
++	TimeoutSeconds  *int     `json:"timeout_seconds"`
+ }
+ 
+ type providerSettings struct {
+ 	Proxy          string `json:"proxy"`
+ 	TimeoutSeconds *int   `json:"timeout_seconds"`
++	Headers        map[string]string `json:"headers"`
+ }
+@@ -119,6 +137,9 @@ func (r *PostgresModelResolver) ResolveRoleModel(ctx context.Context, roleID str
+ 	if settings.TimeoutSeconds != nil && *settings.TimeoutSeconds > 0 {
+ 		resolved.TimeoutSeconds = *settings.TimeoutSeconds
+ 	}
++	if len(settings.Headers) > 0 {
++		resolved.ProviderHeaders = settings.Headers
++	}
+ 	var parameters modelParameters
+ 	if len(parametersJSON) > 0 {
+ 		if err := json.Unmarshal(parametersJSON, &parameters); err != nil {
+@@ -136,17 +157,108 @@ func (r *PostgresModelResolver) ResolveRoleModel(ctx context.Context, roleID str
+ 		}
+ 		resolved.Temperature = *parameters.Temperature
+ 	}
+-	if parameters.MaxOutputTokens != nil {
+-		if *parameters.MaxOutputTokens < 1 || *parameters.MaxOutputTokens > 8192 {
++	maxOutputTokens := parameters.MaxOutputTokens
++	if maxOutputTokens == nil {
++		maxOutputTokens = parameters.MaxTokens
++	}
++	if maxOutputTokens != nil {
++		if *maxOutputTokens < 1 || *maxOutputTokens > 8192 {
+ 			return Config{}, fmt.Errorf("model max_output_tokens for role %q must be between 1 and 8192", roleID)
+ 		}
+-		resolved.MaxOutputTokens = *parameters.MaxOutputTokens
++		resolved.MaxOutputTokens = *maxOutputTokens
+ 	}
+ 	if parameters.TimeoutSeconds != nil && *parameters.TimeoutSeconds > 0 {
+ 		resolved.TimeoutSeconds = *parameters.TimeoutSeconds
+ 	}
++	// Preserve provider-specific generation options (reasoning, top_p,
++	// penalties, response_format, stop, seed, etc.) for the OpenAI-compatible
++	// request encoder. Transport-only and already-normalized keys are excluded.
++	var requestParameters map[string]any
++	if len(parametersJSON) > 0 {
++		if err := json.Unmarshal(parametersJSON, &requestParameters); err != nil {
++			return Config{}, fmt.Errorf("decode model request parameters for role %q: %w", roleID, err)
++		}
++	}
++	for _, key := range []string{"temperature", "max_tokens", "max_output_tokens", "timeout_seconds", "model", "messages"} {
++		delete(requestParameters, key)
++	}
++	resolved.RequestParameters = requestParameters
+ 	if resolved.Model == "" {
+ 		return Config{}, fmt.Errorf("role %q resolved an empty provider model id", roleID)
+ 	}
+ 	return resolved, nil
+ }
++
++// ResolveEmbeddingModel resolves the singleton embedding assignment through
++// the same model -> provider chain used by conversational roles.
++func (r *PostgresModelResolver) ResolveEmbeddingModel(ctx context.Context, fallback Config) (Config, string, error) {
++	if r == nil || r.DB == nil {
++		return Config{}, "", errors.New("LLM model catalog database is unavailable")
++	}
++	const query = `
++SELECT p.provider_type, p.base_url, p.credential_ref, p.settings,
++       m.provider_model_id
++FROM public.ai_embedding_model_assignment e
++JOIN public.ai_models m ON m.model_id=e.model_id AND m.enabled=TRUE
++JOIN public.ai_providers p ON p.provider_id=m.provider_id AND p.enabled=TRUE
++WHERE e.singleton=TRUE`
++	var providerType, baseURL, credentialRef, model string
++	var settingsJSON []byte
++	if err := r.DB.QueryRowContext(ctx, query).Scan(&providerType, &baseURL, &credentialRef, &settingsJSON, &model); err != nil {
++		if errors.Is(err, sql.ErrNoRows) {
++			if legacyModel := strings.TrimSpace(fallback.EmbeddingModel); legacyModel != "" {
++				return fallback, legacyModel, nil
++			}
++			return Config{}, "", errors.New("embedding model has no active provider assignment")
++		}
++		return Config{}, "", fmt.Errorf("resolve embedding model: %w", err)
++	}
++	providerType = strings.ToLower(strings.TrimSpace(providerType))
++	if providerType != "openrouter" && providerType != "openai-compatible" {
++		return Config{}, "", fmt.Errorf("embedding model uses unsupported provider type %q", providerType)
++	}
++	parsedURL, err := url.Parse(strings.TrimSpace(baseURL))
++	if err != nil || parsedURL == nil || parsedURL.Host == "" || (parsedURL.Scheme != "https" && parsedURL.Scheme != "http") || parsedURL.User != nil {
++		return Config{}, "", errors.New("embedding provider has an invalid base_url")
++	}
++	if parsedURL.Scheme == "http" && !isLoopbackHost(parsedURL.Hostname()) {
++		return Config{}, "", errors.New("embedding provider base_url must use HTTPS outside localhost")
++	}
++	lookup := r.LookupEnv
++	if lookup == nil {
++		lookup = os.LookupEnv
++	}
++	if !validCredentialRef(credentialRef) {
++		return Config{}, "", errors.New("embedding provider has an invalid credential_ref")
++	}
++	apiKey, _ := lookup(strings.TrimSpace(credentialRef))
++	if strings.TrimSpace(apiKey) == "" {
++		return Config{}, "", fmt.Errorf("embedding provider credential %q is unavailable", credentialRef)
++	}
++	resolved := fallback
++	defaults := DefaultConfig()
++	resolved.Timeout = 0
++	resolved.TimeoutSeconds = defaults.TimeoutSeconds
++	resolved.Proxy = ""
++	resolved.ProviderHeaders = nil
++	resolved.Provider = providerType
++	resolved.BaseURL = strings.TrimRight(strings.TrimSpace(baseURL), "/")
++	resolved.APIKey = strings.TrimSpace(apiKey)
++	resolved.Model = strings.TrimSpace(model)
++	resolved.Models = []string{resolved.Model}
++	resolved.Enabled = true
++	var settings providerSettings
++	if len(settingsJSON) > 0 {
++		if err := json.Unmarshal(settingsJSON, &settings); err != nil {
++			return Config{}, "", fmt.Errorf("decode embedding provider settings: %w", err)
++		}
++	}
++	if settings.Proxy != "" {
++		resolved.Proxy = settings.Proxy
++	}
++	if settings.TimeoutSeconds != nil && *settings.TimeoutSeconds > 0 {
++		resolved.TimeoutSeconds = *settings.TimeoutSeconds
++	}
++	resolved.ProviderHeaders = settings.Headers
++	return resolved, resolved.Model, nil
++}
+@@ -243,2 +355,21 @@ func SyncLegacyLLMConfig(ctx context.Context, db *sql.DB, cfg Config) error {
+-	roles := []string{"owner", "curator", "trainer", "psychologist", "content_provider"}
++	// Bootstrap every enabled role in the database catalog. Do not maintain a
++	// second hard-coded role list here: roles are data and may be added at runtime.
++	roleRows, err := tx.QueryContext(ctx, `SELECT role_id FROM public.ai_roles WHERE enabled=TRUE ORDER BY role_id`)
++	if err != nil {
++		return fmt.Errorf("load enabled roles for legacy LLM bootstrap: %w", err)
++	}
++	var roles []string
++	for roleRows.Next() {
++		var roleID string
++		if err := roleRows.Scan(&roleID); err != nil {
++			roleRows.Close()
++			return fmt.Errorf("read enabled role for legacy LLM bootstrap: %w", err)
++		}
++		roles = append(roles, roleID)
++	}
++	if err := roleRows.Err(); err != nil {
++		roleRows.Close()
++		return fmt.Errorf("iterate enabled roles for legacy LLM bootstrap: %w", err)
++	}
++	roleRows.Close()
+ 	for _, roleID := range roles {
+diff --git a/internal/ai/catalog_config.go b/internal/ai/catalog_config.go
+--- a/internal/ai/catalog_config.go
++++ b/internal/ai/catalog_config.go
+@@ -17,4 +17,5 @@ type CatalogConfig struct {
+ 	Providers       []CatalogProvider `json:"providers"`
+ 	Models          []CatalogModel    `json:"models"`
+ 	RoleAssignments map[string]string `json:"role_assignments"`
++	EmbeddingModelID string            `json:"embedding_model_id,omitempty"`
+ }
+@@ -124,3 +125,12 @@ func (c CatalogConfig) Validate(lookupEnv func(string) (string, bool)) error {
+ 		models[m.ID] = m
+ 	}
++	if embeddingID := strings.TrimSpace(c.EmbeddingModelID); embeddingID != "" {
++		model, ok := models[embeddingID]
++		if !ok {
++			return fmt.Errorf("llm.catalog.embedding_model_id references unknown model %q", embeddingID)
++		}
++		if !catalogEnabled(model.Enabled) {
++			return fmt.Errorf("embedding assignment references disabled model %q", embeddingID)
++		}
++	}
+ 	for roleID, modelID := range c.RoleAssignments {
+@@ -184,3 +194,13 @@ func SyncCatalogConfig(ctx context.Context, db *sql.DB, cfg CatalogConfig, looku
+ 		}
+ 	}
++	if embeddingID := strings.TrimSpace(cfg.EmbeddingModelID); embeddingID != "" {
++		if _, err := tx.ExecContext(ctx, `
++INSERT INTO public.ai_embedding_model_assignment(singleton,model_id,assigned_by)
++VALUES(TRUE,$1,'config')
++ON CONFLICT(singleton) DO UPDATE SET model_id=EXCLUDED.model_id,
++ assigned_by='config', updated_at=now()
++WHERE public.ai_embedding_model_assignment.model_id IS DISTINCT FROM EXCLUDED.model_id`, embeddingID); err != nil {
++			return fmt.Errorf("sync embedding model assignment %q: %w", embeddingID, err)
++		}
++	}
+ 	for roleID, modelID := range cfg.RoleAssignments {
+diff --git a/internal/ai/service.go b/internal/ai/service.go
+--- a/internal/ai/service.go
++++ b/internal/ai/service.go
+@@ -235,4 +243,28 @@ type chatCompletionsRequest struct {
+ 	Messages    []Message `json:"messages"`
+ 	MaxTokens   int       `json:"max_tokens,omitempty"`
+ 	Temperature *float64  `json:"temperature,omitempty"`
++	Extra       map[string]any `json:"-"`
+ }
++
++// MarshalJSON forwards explicitly configured OpenAI-compatible model options
++// while keeping transport/internal fields out of the provider request body.
++func (r chatCompletionsRequest) MarshalJSON() ([]byte, error) {
++	payload := make(map[string]any, len(r.Extra)+4)
++	for key, value := range r.Extra {
++		switch strings.ToLower(strings.TrimSpace(key)) {
++		case "model", "messages", "max_tokens", "temperature", "timeout_seconds", "max_output_tokens":
++			continue
++		default:
++			payload[key] = value
++		}
++	}
++	payload["model"] = r.Model
++	payload["messages"] = r.Messages
++	if r.MaxTokens > 0 {
++		payload["max_tokens"] = r.MaxTokens
++	}
++	if r.Temperature != nil {
++		payload["temperature"] = *r.Temperature
++	}
++	return json.Marshal(payload)
++}
+@@ -322,4 +354,4 @@ func (p *OpenAICompatibleProvider) chatCompletion(ctx context.Context, cfg Conf
+ 	temperature := cfg.Temperature
+ 	payload, err := json.Marshal(chatCompletionsRequest{
+-		Model: cfg.Model, Messages: providerMessages, MaxTokens: maxTokens, Temperature: &temperature,
++		Model: cfg.Model, Messages: providerMessages, MaxTokens: maxTokens, Temperature: &temperature, Extra: cfg.RequestParameters,
+ 	})
+@@ -342,3 +374,10 @@ func (p *OpenAICompatibleProvider) chatCompletion(ctx context.Context, cfg Conf
+ 	req.Header.Set("Authorization", "Bearer "+cfg.APIKey)
+ 	req.Header.Set("Content-Type", "application/json")
+ 	req.Header.Set("Accept", "application/json")
++	for name, value := range cfg.ProviderHeaders {
++		switch strings.ToLower(strings.TrimSpace(name)) {
++		case "authorization", "content-type", "host":
++			continue
++		}
++		req.Header.Set(name, value)
++	}
+@@ -611,8 +650,21 @@ func (s *Service) Embed(ctx context.Context, input string) ([]float64, string, e
+ 	if !s.Enabled() {
+ 		return nil, "", ErrNotConfigured
+ 	}
+-	model := strings.TrimSpace(s.config.EmbeddingModel)
++	embedConfig := s.config
++	model := strings.TrimSpace(embedConfig.EmbeddingModel)
++	if resolver, ok := s.modelResolver.(EmbeddingModelResolver); ok {
++		var err error
++		embedConfig, model, err = resolver.ResolveEmbeddingModel(ctx, s.config)
++		if err != nil {
++			return nil, "", err
++		}
++	}
+ 	if model == "" {
+ 		return nil, "", errors.New("embedding model is not configured; pgvector retrieval is disabled")
+ 	}
++	if timeout := embedConfig.EffectiveTimeout(); timeout > 0 {
++		var cancel context.CancelFunc
++		ctx, cancel = context.WithTimeout(ctx, timeout)
++		defer cancel()
++	}
+-	baseURL := strings.TrimRight(strings.TrimSpace(s.config.BaseURL), "/")
++	baseURL := strings.TrimRight(strings.TrimSpace(embedConfig.BaseURL), "/")
+@@ -637,4 +689,11 @@ func (s *Service) Embed(ctx context.Context, input string) ([]float64, string, e
+-	req.Header.Set("Authorization", "Bearer "+s.config.APIKey)
++	req.Header.Set("Authorization", "Bearer "+embedConfig.APIKey)
+ 	req.Header.Set("Content-Type", "application/json")
++	for name, value := range embedConfig.ProviderHeaders {
++		switch strings.ToLower(strings.TrimSpace(name)) {
++		case "authorization", "content-type", "host":
++			continue
++		}
++		req.Header.Set(name, value)
++	}
+ 	baseClient := s.providerHTTPClient()
+-	client, clientErr := configuredHTTPClient(s.config, baseClient)
++	client, clientErr := configuredHTTPClient(embedConfig, baseClient)
+diff --git a/internal/config/config.go b/internal/config/config.go
+--- a/internal/config/config.go
++++ b/internal/config/config.go
+@@ -143,7 +143,11 @@ func Load() (Config, error) {
+ 	if v := strings.TrimSpace(os.Getenv("AI_ENABLED")); v != "" {
+ 		if parsed, parseErr := strconv.ParseBool(v); parseErr == nil {
+ 			cfg.AI.Enabled = parsed
+ 		}
+ 	}
++	// Legacy single-provider overrides must not mutate a declarative catalog.
++	// Catalog providers/models own their own endpoints, credentials and options.
++	catalogConfigured := len(cfg.LLM.Catalog.Providers) > 0 || len(cfg.LLM.Catalog.Models) > 0 || len(cfg.LLM.Catalog.RoleAssignments) > 0
++	if !catalogConfigured {
+ 	if v := strings.TrimSpace(os.Getenv("LLM_PROVIDER")); v != "" {
+ 		cfg.LLM.Provider = v
+@@ -201,5 +205,6 @@ func Load() (Config, error) {
+ 	if v := strings.TrimSpace(os.Getenv("LLM_EMBEDDING_MODEL")); v != "" {
+ 		cfg.LLM.EmbeddingModel = v
+ 	}
++	}
+ 	if v := strings.TrimSpace(os.Getenv("OPENROUTER_API_KEY")); v != "" {
+ 		cfg.LLM.APIKey = v
+diff --git a/internal/ai/catalog_config_test.go b/internal/ai/catalog_config_test.go
+--- a/internal/ai/catalog_config_test.go
++++ b/internal/ai/catalog_config_test.go
+@@ -11,2 +11,3 @@ func TestCatalogConfigValidate(t *testing.T) {
+-		RoleAssignments: map[string]string{"owner": "general", "curator": "general"},
++		RoleAssignments: map[string]string{"owner": "general", "curator": "general"},
++		EmbeddingModelID: "general",
+ 	}
+diff --git a/config.ai.example.json b/config.ai.example.json
+--- a/config.ai.example.json
++++ b/config.ai.example.json
+@@ -1,20 +1,59 @@
+ {
+   "ai": {
+     "enabled": false
+   },
+   "logging": {
+     "level": "debug",
+     "file": "./ai.log"
+   },
+   "llm": {
+-    "provider": "openrouter",
+-    "base_url": "https://openrouter.ai/api/v1",
+-    "models": [
+-      "cohere/north-mini-code:free"
+-    ],
+-    "temperature": 0.7,
+-    "max_tokens": 500,
+-    "timeout_seconds": 45,
+-    "proxy": "socks5://127.0.0.1:19999"
++    "catalog": {
++      "providers": [
++        {
++          "id": "openrouter",
++          "name": "OpenRouter",
++          "type": "openrouter",
++          "base_url": "https://openrouter.ai/api/v1",
++          "credential_ref": "OPENROUTER_API_KEY",
++          "settings": { "proxy": "socks5://127.0.0.1:19999", "timeout_seconds": 180 },
++          "enabled": true
++        },
++        {
++          "id": "openai",
++          "name": "OpenAI",
++          "type": "openai-compatible",
++          "base_url": "https://api.openai.com/v1",
++          "credential_ref": "OPENAI_API_KEY",
++          "settings": { "timeout_seconds": 120 },
++          "enabled": false
++        }
++      ],
++      "models": [
++        {
++          "id": "nemotron-super-vl",
++          "provider_id": "openrouter",
++          "name": "Nemotron 3.5 Super VL Free",
++          "provider_model_id": "nvidia/nemotron-3.5-super-vl:free",
++          "parameters": { "temperature": 0.7, "max_tokens": 4096, "reasoning": { "enabled": false } },
++          "enabled": true
++        },
++        {
++          "id": "openrouter-embedding-small",
++          "provider_id": "openrouter",
++          "name": "OpenAI Text Embedding 3 Small via OpenRouter",
++          "provider_model_id": "openai/text-embedding-3-small",
++          "parameters": {},
++          "enabled": true
++        }
++      ],
++      "role_assignments": {
++        "owner": "nemotron-super-vl",
++        "curator": "nemotron-super-vl",
++        "trainer": "nemotron-super-vl",
++        "psychologist": "nemotron-super-vl",
++        "content_provider": "nemotron-super-vl"
++      },
++      "embedding_model_id": "openrouter-embedding-small"
++    }
+   }
+ }
+diff --git a/internal/ai/service_test.go b/internal/ai/service_test.go
+--- a/internal/ai/service_test.go
++++ b/internal/ai/service_test.go
+@@ -126,1 +126,31 @@
++func TestChatCompletionRequestPreservesModelSpecificOptions(t *testing.T) {
++	temperature := 0.35
++	raw, err := json.Marshal(chatCompletionsRequest{
++		Model: "model-x", Messages: []Message{{Role: "user", Content: "hello"}},
++		MaxTokens: 2048, Temperature: &temperature,
++		Extra: map[string]any{
++			"reasoning": map[string]any{"enabled": true},
++			"top_p": 0.85,
++			"frequency_penalty": 0.2,
++			"max_tokens": 99999,
++		},
++	})
++	if err != nil {
++		t.Fatal(err)
++	}
++	var payload map[string]any
++	if err := json.Unmarshal(raw, &payload); err != nil {
++		t.Fatal(err)
++	}
++	if payload["max_tokens"] != float64(2048) || payload["temperature"] != 0.35 || payload["top_p"] != 0.85 {
++		t.Fatalf("standard or extra model parameters were not applied: %s", raw)
++	}
++	if _, ok := payload["reasoning"].(map[string]any); !ok {
++		t.Fatalf("reasoning options were not forwarded: %s", raw)
++	}
++	if payload["frequency_penalty"] != 0.2 {
++		t.Fatalf("frequency_penalty was not forwarded: %s", raw)
++	}
++}
++
+ func TestOpenAICompatibleProviderRetriesWhenReasoningConsumesOutputLimit(t *testing.T) {
+diff --git a/db/migrations/20261213_06_ai_embedding_model_assignment.sql b/db/migrations/20261213_06_ai_embedding_model_assignment.sql
+new file mode 100644
+--- /dev/null
++++ b/db/migrations/20261213_06_ai_embedding_model_assignment.sql
+@@ -0,0 +1,12 @@
++-- A dedicated singleton assignment keeps embeddings independent from chat roles.
++-- The assigned model still resolves its provider and credential through ai_models.
++BEGIN;
++CREATE TABLE IF NOT EXISTS public.ai_embedding_model_assignment (
++    singleton boolean PRIMARY KEY DEFAULT TRUE CHECK (singleton = TRUE),
++    model_id text NOT NULL REFERENCES public.ai_models(model_id) ON UPDATE CASCADE ON DELETE RESTRICT,
++    assigned_by text NOT NULL DEFAULT 'local-user',
++    updated_at timestamptz NOT NULL DEFAULT now()
++);
++COMMENT ON TABLE public.ai_embedding_model_assignment IS
++    'Single active embedding model assignment. Provider, endpoint, credential and transport are resolved through the assigned ai_models row and its provider.';
++COMMIT;
+diff --git a/internal/ai/service.go b/internal/ai/service.go
+--- a/internal/ai/service.go
++++ b/internal/ai/service.go
+@@ -81,5 +81,8 @@ func (s *Service) EmbeddingModel() string {
+ 	if s == nil {
+ 		return ""
+ 	}
++	if _, ok := s.modelResolver.(EmbeddingModelResolver); ok {
++		return strings.TrimSpace(s.config.Catalog.EmbeddingModelID)
++	}
+ 	return strings.TrimSpace(s.config.EmbeddingModel)
+ }
+diff --git a/internal/ai/model_registry_test.go b/internal/ai/model_registry_test.go
+--- a/internal/ai/model_registry_test.go
++++ b/internal/ai/model_registry_test.go
+@@ -21,1 +21,1 @@ func TestPostgresModelResolverUsesRoleModelProviderChain(t *testing.T) {
+-			AddRow("openrouter", "https://openrouter.ai/api/v1", "ROLE_LLM_SECRET", []byte(`{"timeout_seconds":90}`), "vendor/model-x", []byte(`{"temperature":0.2,"max_output_tokens":1200}`)))
++			AddRow("openrouter", "https://openrouter.ai/api/v1", "ROLE_LLM_SECRET", []byte(`{"timeout_seconds":90,"proxy":"socks5://127.0.0.1:19999","headers":{"HTTP-Referer":"https://sisflow.local"}}`), "vendor/model-x", []byte(`{"temperature":0.2,"max_output_tokens":1200,"reasoning":{"enabled":true},"top_p":0.85}`)))
+@@ -40,3 +40,9 @@ func TestPostgresModelResolverUsesRoleModelProviderChain(t *testing.T) {
+ 	if resolved.Temperature != 0.2 || resolved.MaxOutputTokens != 1200 || resolved.TimeoutSeconds != 90 {
+ 		t.Fatalf("model/provider parameters not applied: %#v", resolved)
+ 	}
++	if resolved.Proxy != "socks5://127.0.0.1:19999" || resolved.ProviderHeaders["HTTP-Referer"] != "https://sisflow.local" {
++		t.Fatalf("provider transport settings not applied: %#v", resolved)
++	}
++	if resolved.RequestParameters["top_p"] != 0.85 || resolved.RequestParameters["reasoning"] == nil {
++		t.Fatalf("model-specific request options not preserved: %#v", resolved.RequestParameters)
++	}
+diff --git a/cmd/server/main.go b/cmd/server/main.go
+--- a/cmd/server/main.go
++++ b/cmd/server/main.go
+@@ -404,3 +404,3 @@
+ 		db.SetMaxOpenConns(20)
+ 		db.SetMaxIdleConns(10)
+-		if len(cfg.LLM.Catalog.Providers) > 0 || len(cfg.LLM.Catalog.Models) > 0 || len(cfg.LLM.Catalog.RoleAssignments) > 0 {
++		if len(cfg.LLM.Catalog.Providers) > 0 || len(cfg.LLM.Catalog.Models) > 0 || len(cfg.LLM.Catalog.RoleAssignments) > 0 || strings.TrimSpace(cfg.LLM.Catalog.EmbeddingModelID) != "" {
+diff --git a/internal/ai/service.go b/internal/ai/service.go
+--- a/internal/ai/service.go
++++ b/internal/ai/service.go
+@@ -166,2 +169,7 @@
+ func (s *Service) chatWithConfig(ctx context.Context, cfg Config, models []string, messages []Message) (string, string, error) {
++	if timeout := cfg.EffectiveTimeout(); timeout > 0 {
++		var cancel context.CancelFunc
++		ctx, cancel = context.WithTimeout(ctx, timeout)
++		defer cancel()
++	}
+ 	started := time.Now()
+diff --git a/internal/ai/model_registry.go b/internal/ai/model_registry.go
+--- a/internal/ai/model_registry.go
++++ b/internal/ai/model_registry.go
+@@ -102,2 +111,11 @@
+ 	resolved := fallback
++	defaults := DefaultConfig()
++	// Catalog-owned provider/model settings must not inherit legacy globals.
++	resolved.Temperature = defaults.Temperature
++	resolved.MaxOutputTokens = defaults.MaxOutputTokens
++	resolved.Timeout = 0
++	resolved.TimeoutSeconds = defaults.TimeoutSeconds
++	resolved.Proxy = ""
++	resolved.ProviderHeaders = nil
++	resolved.RequestParameters = nil
+ 	resolved.Provider = providerType

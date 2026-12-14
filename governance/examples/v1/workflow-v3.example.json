@@ -1,0 +1,235 @@
+{
+  "contract_version": 1,
+  "graph_id": "management-assignment-lifecycle",
+  "version": 3,
+  "entry": "order",
+  "nodes": [
+    {
+      "id": "order",
+      "kind": "start",
+      "object_type": "order"
+    },
+    {
+      "id": "analysis",
+      "kind": "stage",
+      "object_type": "analysis"
+    },
+    {
+      "id": "directive",
+      "kind": "stage",
+      "object_type": "directive"
+    },
+    {
+      "id": "assignment",
+      "kind": "stage",
+      "object_type": "assignment"
+    },
+    {
+      "id": "execution",
+      "kind": "stage",
+      "object_type": "execution"
+    },
+    {
+      "id": "report",
+      "kind": "stage",
+      "object_type": "report"
+    },
+    {
+      "id": "evaluation",
+      "kind": "stage",
+      "object_type": "evaluation"
+    },
+    {
+      "id": "finished",
+      "kind": "terminal"
+    },
+    {
+      "id": "assigned",
+      "kind": "stage",
+      "object_type": "assignment"
+    },
+    {
+      "id": "blocked",
+      "kind": "stage",
+      "object_type": "assignment"
+    },
+    {
+      "id": "clarification_requested",
+      "kind": "stage",
+      "object_type": "assignment"
+    },
+    {
+      "id": "result_submitted",
+      "kind": "stage",
+      "object_type": "assignment"
+    },
+    {
+      "id": "completed",
+      "kind": "terminal",
+      "object_type": "assignment"
+    }
+  ],
+  "transitions": [
+    {
+      "id": "order-analysis",
+      "from": "order",
+      "to": "analysis",
+      "command": "workflow.advance",
+      "condition": {
+        "type": "always"
+      }
+    },
+    {
+      "id": "analysis-directive",
+      "from": "analysis",
+      "to": "directive",
+      "command": "workflow.advance",
+      "condition": {
+        "type": "context_equals",
+        "path": "analysis.approved",
+        "value": true
+      }
+    },
+    {
+      "id": "directive-assignment",
+      "from": "directive",
+      "to": "assignment",
+      "command": "assignment.create",
+      "condition": {
+        "type": "always"
+      }
+    },
+    {
+      "id": "assignment-execution",
+      "from": "assignment",
+      "to": "execution",
+      "command": "workflow.advance",
+      "condition": {
+        "type": "always"
+      }
+    },
+    {
+      "id": "execution-report",
+      "from": "execution",
+      "to": "report",
+      "command": "assignment.submit_result",
+      "condition": {
+        "type": "always"
+      }
+    },
+    {
+      "id": "report-evaluation",
+      "from": "report",
+      "to": "evaluation",
+      "command": "workflow.advance",
+      "condition": {
+        "type": "always"
+      }
+    },
+    {
+      "id": "evaluation-finished",
+      "from": "evaluation",
+      "to": "finished",
+      "command": "process.complete",
+      "condition": {
+        "type": "always"
+      }
+    },
+    {
+      "id": "assignment-created",
+      "from": "assignment",
+      "to": "assigned",
+      "command": "assignment.create",
+      "condition": {
+        "type": "always"
+      }
+    },
+    {
+      "id": "assignment-blocked",
+      "from": "assigned",
+      "to": "blocked",
+      "command": "assignment.report_blocked",
+      "condition": {
+        "type": "always"
+      }
+    },
+    {
+      "id": "assignment-unblocked",
+      "from": "blocked",
+      "to": "assigned",
+      "command": "assignment.resolve_blocker",
+      "condition": {
+        "type": "always"
+      }
+    },
+    {
+      "id": "assignment-clarification",
+      "from": "assigned",
+      "to": "clarification_requested",
+      "command": "assignment.request_clarification",
+      "condition": {
+        "type": "always"
+      }
+    },
+    {
+      "id": "assignment-blocked-clarification",
+      "from": "blocked",
+      "to": "clarification_requested",
+      "command": "assignment.request_clarification",
+      "condition": {
+        "type": "always"
+      }
+    },
+    {
+      "id": "assignment-clarification-resolved",
+      "from": "clarification_requested",
+      "to": "assigned",
+      "command": "assignment.resolve_clarification",
+      "condition": {
+        "type": "always"
+      }
+    },
+    {
+      "id": "assignment-result-submitted",
+      "from": "assigned",
+      "to": "result_submitted",
+      "command": "assignment.submit_result",
+      "condition": {
+        "type": "always"
+      }
+    },
+    {
+      "id": "assignment-result-approved",
+      "from": "result_submitted",
+      "to": "completed",
+      "command": "assignment.review_result",
+      "condition": {
+        "type": "context_equals",
+        "path": "review_action",
+        "value": "approve"
+      }
+    },
+    {
+      "id": "assignment-result-returned",
+      "from": "result_submitted",
+      "to": "assigned",
+      "command": "assignment.review_result",
+      "condition": {
+        "type": "context_equals",
+        "path": "review_action",
+        "value": "return"
+      }
+    },
+    {
+      "id": "report-execution-on-return",
+      "from": "report",
+      "to": "execution",
+      "command": "assignment.review_result",
+      "condition": {
+        "type": "context_equals",
+        "path": "review_action",
+        "value": "return"
+      }
+    }
+  ]
+}

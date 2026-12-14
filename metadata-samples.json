@@ -1,0 +1,2147 @@
+
+[
+  {
+    "source_metadata": "C:\\GO\\SISFLOW-LEARNING-MODULE-V2\\EXTRACTED\\clothing-described\\train-00000-of-00004\\metadata.json",
+    "dataset": "clothing-described",
+    "parquet": "train-00000-of-00004.parquet",
+    "record": {
+      "record_id": 1,
+      "photo": "001.jpg",
+      "photo_exists": true,
+      "source": {
+        "dataset": "clothing-described",
+        "parquet": "train-00000-of-00004.parquet",
+        "row": 1
+      },
+      "fields": {
+        "image": {
+          "bytes": {
+            "_type": "binary",
+            "available": true,
+            "size": 378997
+          },
+          "path": "-1001907208679768439.png"
+        },
+        "text": "womens leopard print color block bodycon dress"
+      }
+    }
+  },
+  {
+    "source_metadata": "C:\\GO\\SISFLOW-LEARNING-MODULE-V2\\EXTRACTED\\clothing-described\\train-00000-of-00004\\metadata.json",
+    "dataset": "clothing-described",
+    "parquet": "train-00000-of-00004.parquet",
+    "record": {
+      "record_id": 2,
+      "photo": "002.jpg",
+      "photo_exists": true,
+      "source": {
+        "dataset": "clothing-described",
+        "parquet": "train-00000-of-00004.parquet",
+        "row": 2
+      },
+      "fields": {
+        "image": {
+          "bytes": {
+            "_type": "binary",
+            "available": true,
+            "size": 602841
+          },
+          "path": "-100574316867150511.png"
+        },
+        "text": "flare leg jeans"
+      }
+    }
+  },
+  {
+    "source_metadata": "C:\\GO\\SISFLOW-LEARNING-MODULE-V2\\EXTRACTED\\clothing-described\\train-00001-of-00004\\metadata.json",
+    "dataset": "clothing-described",
+    "parquet": "train-00001-of-00004.parquet",
+    "record": {
+      "record_id": 1,
+      "photo": "001.jpg",
+      "photo_exists": true,
+      "source": {
+        "dataset": "clothing-described",
+        "parquet": "train-00001-of-00004.parquet",
+        "row": 1
+      },
+      "fields": {
+        "image": {
+          "bytes": {
+            "_type": "binary",
+            "available": true,
+            "size": 139394
+          },
+          "path": "-5051389609167457144.png"
+        },
+        "text": "black date night solid pu leather straight leg pants"
+      }
+    }
+  },
+  {
+    "source_metadata": "C:\\GO\\SISFLOW-LEARNING-MODULE-V2\\EXTRACTED\\clothing-described\\train-00001-of-00004\\metadata.json",
+    "dataset": "clothing-described",
+    "parquet": "train-00001-of-00004.parquet",
+    "record": {
+      "record_id": 2,
+      "photo": "002.jpg",
+      "photo_exists": true,
+      "source": {
+        "dataset": "clothing-described",
+        "parquet": "train-00001-of-00004.parquet",
+        "row": 2
+      },
+      "fields": {
+        "image": {
+          "bytes": {
+            "_type": "binary",
+            "available": true,
+            "size": 212261
+          },
+          "path": "-5052358026820399611.png"
+        },
+        "text": "ruffle hem shirred bodice solid tube dress"
+      }
+    }
+  },
+  {
+    "source_metadata": "C:\\GO\\SISFLOW-LEARNING-MODULE-V2\\EXTRACTED\\clothing-described\\train-00002-of-00004\\metadata.json",
+    "dataset": "clothing-described",
+    "parquet": "train-00002-of-00004.parquet",
+    "record": {
+      "record_id": 1,
+      "photo": "001.jpg",
+      "photo_exists": true,
+      "source": {
+        "dataset": "clothing-described",
+        "parquet": "train-00002-of-00004.parquet",
+        "row": 1
+      },
+      "fields": {
+        "image": {
+          "bytes": {
+            "_type": "binary",
+            "available": true,
+            "size": 138328
+          },
+          "path": "-9123135826299601654.png"
+        },
+        "text": "womens bell bottom flared jeans"
+      }
+    }
+  },
+  {
+    "source_metadata": "C:\\GO\\SISFLOW-LEARNING-MODULE-V2\\EXTRACTED\\clothing-described\\train-00002-of-00004\\metadata.json",
+    "dataset": "clothing-described",
+    "parquet": "train-00002-of-00004.parquet",
+    "record": {
+      "record_id": 2,
+      "photo": "002.jpg",
+      "photo_exists": true,
+      "source": {
+        "dataset": "clothing-described",
+        "parquet": "train-00002-of-00004.parquet",
+        "row": 2
+      },
+      "fields": {
+        "image": {
+          "bytes": {
+            "_type": "binary",
+            "available": true,
+            "size": 145747
+          },
+          "path": "-9130772118096556517.png"
+        },
+        "text": "embroidered turtleneck sweater with lantern sleeves and moth design"
+      }
+    }
+  },
+  {
+    "source_metadata": "C:\\GO\\SISFLOW-LEARNING-MODULE-V2\\EXTRACTED\\clothing-described\\train-00003-of-00004\\metadata.json",
+    "dataset": "clothing-described",
+    "parquet": "train-00003-of-00004.parquet",
+    "record": {
+      "record_id": 1,
+      "photo": "001.jpg",
+      "photo_exists": true,
+      "source": {
+        "dataset": "clothing-described",
+        "parquet": "train-00003-of-00004.parquet",
+        "row": 1
+      },
+      "fields": {
+        "image": {
+          "bytes": {
+            "_type": "binary",
+            "available": true,
+            "size": 74580
+          },
+          "path": "4967966310609786517.png"
+        },
+        "text": "curvy high waist stacked jeans"
+      }
+    }
+  },
+  {
+    "source_metadata": "C:\\GO\\SISFLOW-LEARNING-MODULE-V2\\EXTRACTED\\clothing-described\\train-00003-of-00004\\metadata.json",
+    "dataset": "clothing-described",
+    "parquet": "train-00003-of-00004.parquet",
+    "record": {
+      "record_id": 2,
+      "photo": "002.jpg",
+      "photo_exists": true,
+      "source": {
+        "dataset": "clothing-described",
+        "parquet": "train-00003-of-00004.parquet",
+        "row": 2
+      },
+      "fields": {
+        "image": {
+          "bytes": {
+            "_type": "binary",
+            "available": true,
+            "size": 168759
+          },
+          "path": "4968673527000601609.png"
+        },
+        "text": "solid slant pocket sweatpants"
+      }
+    }
+  },
+  {
+    "source_metadata": "C:\\GO\\SISFLOW-LEARNING-MODULE-V2\\EXTRACTED\\deepfashion-captions\\train-00000-of-00007-e409c2e99be0ff5a\\metadata.json",
+    "dataset": "deepfashion-captions",
+    "parquet": "train-00000-of-00007-e409c2e99be0ff5a.parquet",
+    "record": {
+      "record_id": 1,
+      "photo": "001.jpg",
+      "photo_exists": true,
+      "source": {
+        "dataset": "deepfashion-captions",
+        "parquet": "train-00000-of-00007-e409c2e99be0ff5a.parquet",
+        "row": 1
+      },
+      "fields": {
+        "image": {
+          "bytes": {
+            "_type": "binary",
+            "available": true,
+            "size": 128855
+          },
+          "path": "00000_00.jpg"
+        },
+        "openpose": {
+          "bytes": {
+            "_type": "binary",
+            "available": true,
+            "size": 7135
+          },
+          "path": "00000_00.jpg"
+        },
+        "cloth": {
+          "bytes": {
+            "_type": "binary",
+            "available": true,
+            "size": 58269
+          },
+          "path": "00000_00.jpg"
+        },
+        "caption": "levi's women's white graphic t - shirt"
+      }
+    }
+  },
+  {
+    "source_metadata": "C:\\GO\\SISFLOW-LEARNING-MODULE-V2\\EXTRACTED\\deepfashion-captions\\train-00000-of-00007-e409c2e99be0ff5a\\metadata.json",
+    "dataset": "deepfashion-captions",
+    "parquet": "train-00000-of-00007-e409c2e99be0ff5a.parquet",
+    "record": {
+      "record_id": 2,
+      "photo": "002.jpg",
+      "photo_exists": true,
+      "source": {
+        "dataset": "deepfashion-captions",
+        "parquet": "train-00000-of-00007-e409c2e99be0ff5a.parquet",
+        "row": 2
+      },
+      "fields": {
+        "image": {
+          "bytes": {
+            "_type": "binary",
+            "available": true,
+            "size": 118719
+          },
+          "path": "00001_00.jpg"
+        },
+        "openpose": {
+          "bytes": {
+            "_type": "binary",
+            "available": true,
+            "size": 7350
+          },
+          "path": "00001_00.jpg"
+        },
+        "cloth": {
+          "bytes": {
+            "_type": "binary",
+            "available": true,
+            "size": 67238
+          },
+          "path": "00001_00.jpg"
+        },
+        "caption": "a woman wearing a black shirt and black leather skirt"
+      }
+    }
+  },
+  {
+    "source_metadata": "C:\\GO\\SISFLOW-LEARNING-MODULE-V2\\EXTRACTED\\deepfashion-captions\\train-00001-of-00007-127a191d9f97983f\\metadata.json",
+    "dataset": "deepfashion-captions",
+    "parquet": "train-00001-of-00007-127a191d9f97983f.parquet",
+    "record": {
+      "record_id": 1,
+      "photo": "001.jpg",
+      "photo_exists": true,
+      "source": {
+        "dataset": "deepfashion-captions",
+        "parquet": "train-00001-of-00007-127a191d9f97983f.parquet",
+        "row": 1
+      },
+      "fields": {
+        "image": {
+          "bytes": {
+            "_type": "binary",
+            "available": true,
+            "size": 128805
+          },
+          "path": "02098_00.jpg"
+        },
+        "openpose": {
+          "bytes": {
+            "_type": "binary",
+            "available": true,
+            "size": 7678
+          },
+          "path": "02098_00.jpg"
+        },
+        "cloth": {
+          "bytes": {
+            "_type": "binary",
+            "available": true,
+            "size": 163544
+          },
+          "path": "02098_00.jpg"
+        },
+        "caption": "a woman in white jeans and a polka dot top"
+      }
+    }
+  },
+  {
+    "source_metadata": "C:\\GO\\SISFLOW-LEARNING-MODULE-V2\\EXTRACTED\\deepfashion-captions\\train-00001-of-00007-127a191d9f97983f\\metadata.json",
+    "dataset": "deepfashion-captions",
+    "parquet": "train-00001-of-00007-127a191d9f97983f.parquet",
+    "record": {
+      "record_id": 2,
+      "photo": "002.jpg",
+      "photo_exists": true,
+      "source": {
+        "dataset": "deepfashion-captions",
+        "parquet": "train-00001-of-00007-127a191d9f97983f.parquet",
+        "row": 2
+      },
+      "fields": {
+        "image": {
+          "bytes": {
+            "_type": "binary",
+            "available": true,
+            "size": 101649
+          },
+          "path": "02099_00.jpg"
+        },
+        "openpose": {
+          "bytes": {
+            "_type": "binary",
+            "available": true,
+            "size": 11982
+          },
+          "path": "02099_00.jpg"
+        },
+        "cloth": {
+          "bytes": {
+            "_type": "binary",
+            "available": true,
+            "size": 60246
+          },
+          "path": "02099_00.jpg"
+        },
+        "caption": "a woman in a white shirt and pink jeans poses for a picture"
+      }
+    }
+  },
+  {
+    "source_metadata": "C:\\GO\\SISFLOW-LEARNING-MODULE-V2\\EXTRACTED\\deepfashion-captions\\train-00002-of-00007-2fd72cca46e725f8\\metadata.json",
+    "dataset": "deepfashion-captions",
+    "parquet": "train-00002-of-00007-2fd72cca46e725f8.parquet",
+    "record": {
+      "record_id": 1,
+      "photo": "001.jpg",
+      "photo_exists": true,
+      "source": {
+        "dataset": "deepfashion-captions",
+        "parquet": "train-00002-of-00007-2fd72cca46e725f8.parquet",
+        "row": 1
+      },
+      "fields": {
+        "image": {
+          "bytes": {
+            "_type": "binary",
+            "available": true,
+            "size": 99589
+          },
+          "path": "04187_00.jpg"
+        },
+        "openpose": {
+          "bytes": {
+            "_type": "binary",
+            "available": true,
+            "size": 12164
+          },
+          "path": "04187_00.jpg"
+        },
+        "cloth": {
+          "bytes": {
+            "_type": "binary",
+            "available": true,
+            "size": 73628
+          },
+          "path": "04187_00.jpg"
+        },
+        "caption": "a woman wearing a white t - shirt with the word never on it"
+      }
+    }
+  },
+  {
+    "source_metadata": "C:\\GO\\SISFLOW-LEARNING-MODULE-V2\\EXTRACTED\\deepfashion-captions\\train-00002-of-00007-2fd72cca46e725f8\\metadata.json",
+    "dataset": "deepfashion-captions",
+    "parquet": "train-00002-of-00007-2fd72cca46e725f8.parquet",
+    "record": {
+      "record_id": 2,
+      "photo": "002.jpg",
+      "photo_exists": true,
+      "source": {
+        "dataset": "deepfashion-captions",
+        "parquet": "train-00002-of-00007-2fd72cca46e725f8.parquet",
+        "row": 2
+      },
+      "fields": {
+        "image": {
+          "bytes": {
+            "_type": "binary",
+            "available": true,
+            "size": 152820
+          },
+          "path": "04188_00.jpg"
+        },
+        "openpose": {
+          "bytes": {
+            "_type": "binary",
+            "available": true,
+            "size": 12464
+          },
+          "path": "04188_00.jpg"
+        },
+        "cloth": {
+          "bytes": {
+            "_type": "binary",
+            "available": true,
+            "size": 156535
+          },
+          "path": "04188_00.jpg"
+        },
+        "caption": "a woman wearing a black floral blouse with long sleeves"
+      }
+    }
+  },
+  {
+    "source_metadata": "C:\\GO\\SISFLOW-LEARNING-MODULE-V2\\EXTRACTED\\deepfashion-captions\\train-00003-of-00007-d9e01eab35450627\\metadata.json",
+    "dataset": "deepfashion-captions",
+    "parquet": "train-00003-of-00007-d9e01eab35450627.parquet",
+    "record": {
+      "record_id": 1,
+      "photo": "001.jpg",
+      "photo_exists": true,
+      "source": {
+        "dataset": "deepfashion-captions",
+        "parquet": "train-00003-of-00007-d9e01eab35450627.parquet",
+        "row": 1
+      },
+      "fields": {
+        "image": {
+          "bytes": {
+            "_type": "binary",
+            "available": true,
+            "size": 149700
+          },
+          "path": "06274_00.jpg"
+        },
+        "openpose": {
+          "bytes": {
+            "_type": "binary",
+            "available": true,
+            "size": 11378
+          },
+          "path": "06274_00.jpg"
+        },
+        "cloth": {
+          "bytes": {
+            "_type": "binary",
+            "available": true,
+            "size": 164978
+          },
+          "path": "06274_00.jpg"
+        },
+        "caption": "a woman in a black top with flames on it"
+      }
+    }
+  },
+  {
+    "source_metadata": "C:\\GO\\SISFLOW-LEARNING-MODULE-V2\\EXTRACTED\\deepfashion-captions\\train-00003-of-00007-d9e01eab35450627\\metadata.json",
+    "dataset": "deepfashion-captions",
+    "parquet": "train-00003-of-00007-d9e01eab35450627.parquet",
+    "record": {
+      "record_id": 2,
+      "photo": "002.jpg",
+      "photo_exists": true,
+      "source": {
+        "dataset": "deepfashion-captions",
+        "parquet": "train-00003-of-00007-d9e01eab35450627.parquet",
+        "row": 2
+      },
+      "fields": {
+        "image": {
+          "bytes": {
+            "_type": "binary",
+            "available": true,
+            "size": 88522
+          },
+          "path": "06275_00.jpg"
+        },
+        "openpose": {
+          "bytes": {
+            "_type": "binary",
+            "available": true,
+            "size": 11430
+          },
+          "path": "06275_00.jpg"
+        },
+        "cloth": {
+          "bytes": {
+            "_type": "binary",
+            "available": true,
+            "size": 74878
+          },
+          "path": "06275_00.jpg"
+        },
+        "caption": "a woman wearing a black top with ruffled sleeves"
+      }
+    }
+  },
+  {
+    "source_metadata": "C:\\GO\\SISFLOW-LEARNING-MODULE-V2\\EXTRACTED\\deepfashion-captions\\train-00004-of-00007-a133ce56dd4b8105\\metadata.json",
+    "dataset": "deepfashion-captions",
+    "parquet": "train-00004-of-00007-a133ce56dd4b8105.parquet",
+    "record": {
+      "record_id": 1,
+      "photo": "001.jpg",
+      "photo_exists": true,
+      "source": {
+        "dataset": "deepfashion-captions",
+        "parquet": "train-00004-of-00007-a133ce56dd4b8105.parquet",
+        "row": 1
+      },
+      "fields": {
+        "image": {
+          "bytes": {
+            "_type": "binary",
+            "available": true,
+            "size": 105718
+          },
+          "path": "08358_00.jpg"
+        },
+        "openpose": {
+          "bytes": {
+            "_type": "binary",
+            "available": true,
+            "size": 9461
+          },
+          "path": "08358_00.jpg"
+        },
+        "cloth": {
+          "bytes": {
+            "_type": "binary",
+            "available": true,
+            "size": 94501
+          },
+          "path": "08358_00.jpg"
+        },
+        "caption": "a woman wearing a navy top with a leopard print pattern"
+      }
+    }
+  },
+  {
+    "source_metadata": "C:\\GO\\SISFLOW-LEARNING-MODULE-V2\\EXTRACTED\\deepfashion-captions\\train-00004-of-00007-a133ce56dd4b8105\\metadata.json",
+    "dataset": "deepfashion-captions",
+    "parquet": "train-00004-of-00007-a133ce56dd4b8105.parquet",
+    "record": {
+      "record_id": 2,
+      "photo": "002.jpg",
+      "photo_exists": true,
+      "source": {
+        "dataset": "deepfashion-captions",
+        "parquet": "train-00004-of-00007-a133ce56dd4b8105.parquet",
+        "row": 2
+      },
+      "fields": {
+        "image": {
+          "bytes": {
+            "_type": "binary",
+            "available": true,
+            "size": 102209
+          },
+          "path": "08359_00.jpg"
+        },
+        "openpose": {
+          "bytes": {
+            "_type": "binary",
+            "available": true,
+            "size": 14966
+          },
+          "path": "08359_00.jpg"
+        },
+        "cloth": {
+          "bytes": {
+            "_type": "binary",
+            "available": true,
+            "size": 70836
+          },
+          "path": "08359_00.jpg"
+        },
+        "caption": "a woman in a blue shirt and black pants posing for a picture"
+      }
+    }
+  },
+  {
+    "source_metadata": "C:\\GO\\SISFLOW-LEARNING-MODULE-V2\\EXTRACTED\\deepfashion-captions\\train-00005-of-00007-ad4426ec194b817f\\metadata.json",
+    "dataset": "deepfashion-captions",
+    "parquet": "train-00005-of-00007-ad4426ec194b817f.parquet",
+    "record": {
+      "record_id": 1,
+      "photo": "001.jpg",
+      "photo_exists": true,
+      "source": {
+        "dataset": "deepfashion-captions",
+        "parquet": "train-00005-of-00007-ad4426ec194b817f.parquet",
+        "row": 1
+      },
+      "fields": {
+        "image": {
+          "bytes": {
+            "_type": "binary",
+            "available": true,
+            "size": 227491
+          },
+          "path": "10464_00.jpg"
+        },
+        "openpose": {
+          "bytes": {
+            "_type": "binary",
+            "available": true,
+            "size": 16486
+          },
+          "path": "10464_00.jpg"
+        },
+        "cloth": {
+          "bytes": {
+            "_type": "binary",
+            "available": true,
+            "size": 247726
+          },
+          "path": "10464_00.jpg"
+        },
+        "caption": "a woman in a black floral shirt and yellow pants"
+      }
+    }
+  },
+  {
+    "source_metadata": "C:\\GO\\SISFLOW-LEARNING-MODULE-V2\\EXTRACTED\\deepfashion-captions\\train-00005-of-00007-ad4426ec194b817f\\metadata.json",
+    "dataset": "deepfashion-captions",
+    "parquet": "train-00005-of-00007-ad4426ec194b817f.parquet",
+    "record": {
+      "record_id": 2,
+      "photo": "002.jpg",
+      "photo_exists": true,
+      "source": {
+        "dataset": "deepfashion-captions",
+        "parquet": "train-00005-of-00007-ad4426ec194b817f.parquet",
+        "row": 2
+      },
+      "fields": {
+        "image": {
+          "bytes": {
+            "_type": "binary",
+            "available": true,
+            "size": 105089
+          },
+          "path": "10465_00.jpg"
+        },
+        "openpose": {
+          "bytes": {
+            "_type": "binary",
+            "available": true,
+            "size": 11959
+          },
+          "path": "10465_00.jpg"
+        },
+        "cloth": {
+          "bytes": {
+            "_type": "binary",
+            "available": true,
+            "size": 64205
+          },
+          "path": "10465_00.jpg"
+        },
+        "caption": "a woman in a black shirt and jeans posing for a picture"
+      }
+    }
+  },
+  {
+    "source_metadata": "C:\\GO\\SISFLOW-LEARNING-MODULE-V2\\EXTRACTED\\deepfashion-captions\\train-00006-of-00007-8e72fba8fa540dc8\\metadata.json",
+    "dataset": "deepfashion-captions",
+    "parquet": "train-00006-of-00007-8e72fba8fa540dc8.parquet",
+    "record": {
+      "record_id": 1,
+      "photo": "001.jpg",
+      "photo_exists": true,
+      "source": {
+        "dataset": "deepfashion-captions",
+        "parquet": "train-00006-of-00007-8e72fba8fa540dc8.parquet",
+        "row": 1
+      },
+      "fields": {
+        "image": {
+          "bytes": {
+            "_type": "binary",
+            "available": true,
+            "size": 154394
+          },
+          "path": "12548_00.jpg"
+        },
+        "openpose": {
+          "bytes": {
+            "_type": "binary",
+            "available": true,
+            "size": 7126
+          },
+          "path": "12548_00.jpg"
+        },
+        "cloth": {
+          "bytes": {
+            "_type": "binary",
+            "available": true,
+            "size": 58738
+          },
+          "path": "12548_00.jpg"
+        },
+        "caption": "a woman in a black top and green pants with a zipper"
+      }
+    }
+  },
+  {
+    "source_metadata": "C:\\GO\\SISFLOW-LEARNING-MODULE-V2\\EXTRACTED\\deepfashion-captions\\train-00006-of-00007-8e72fba8fa540dc8\\metadata.json",
+    "dataset": "deepfashion-captions",
+    "parquet": "train-00006-of-00007-8e72fba8fa540dc8.parquet",
+    "record": {
+      "record_id": 2,
+      "photo": "002.jpg",
+      "photo_exists": true,
+      "source": {
+        "dataset": "deepfashion-captions",
+        "parquet": "train-00006-of-00007-8e72fba8fa540dc8.parquet",
+        "row": 2
+      },
+      "fields": {
+        "image": {
+          "bytes": {
+            "_type": "binary",
+            "available": true,
+            "size": 143918
+          },
+          "path": "12549_00.jpg"
+        },
+        "openpose": {
+          "bytes": {
+            "_type": "binary",
+            "available": true,
+            "size": 13300
+          },
+          "path": "12549_00.jpg"
+        },
+        "cloth": {
+          "bytes": {
+            "_type": "binary",
+            "available": true,
+            "size": 68611
+          },
+          "path": "12549_00.jpg"
+        },
+        "caption": "a woman in a black top and striped pants"
+      }
+    }
+  },
+  {
+    "source_metadata": "C:\\GO\\SISFLOW-LEARNING-MODULE-V2\\EXTRACTED\\fashion-models\\train-00000-of-00010\\metadata.json",
+    "dataset": "fashion-models",
+    "parquet": "train-00000-of-00010.parquet",
+    "record": {
+      "record_id": 1,
+      "photo": "001.jpg",
+      "photo_exists": true,
+      "source": {
+        "dataset": "fashion-models",
+        "parquet": "train-00000-of-00010.parquet",
+        "row": 1
+      },
+      "fields": {
+        "image": {
+          "bytes": {
+            "_type": "binary",
+            "available": true,
+            "size": 103287
+          },
+          "path": "0041b04f-467b-497c-a6c8-2362059266891612959128806-3.jpg"
+        },
+        "caption": "1girl, solo, long hair, looking at viewer, smile, simple background, brown hair, white background, dress, brown eyes, standing, full body, shoes, hand up, black dress, sandals, pink footwear fashon model, indian model, realistic,ultra detailed, hyperrealistic, indian women\n"
+      }
+    }
+  },
+  {
+    "source_metadata": "C:\\GO\\SISFLOW-LEARNING-MODULE-V2\\EXTRACTED\\fashion-models\\train-00000-of-00010\\metadata.json",
+    "dataset": "fashion-models",
+    "parquet": "train-00000-of-00010.parquet",
+    "record": {
+      "record_id": 2,
+      "photo": "002.jpg",
+      "photo_exists": true,
+      "source": {
+        "dataset": "fashion-models",
+        "parquet": "train-00000-of-00010.parquet",
+        "row": 2
+      },
+      "fields": {
+        "image": {
+          "bytes": {
+            "_type": "binary",
+            "available": true,
+            "size": 117129
+          },
+          "path": "00630c43-8aed-4649-8f9e-9379077140811616818920211-5.jpg"
+        },
+        "caption": "1girl, solo, short hair, skirt, simple background, brown hair, black hair, dress, jewelry, standing, full body, earrings, sleeveless, grey background, from behind, high heels, floral print, white footwear, realistic, arms at sides, fashion fashon model, indian model, realistic,ultra detailed, hyperrealistic, indian women\n"
+      }
+    }
+  },
+  {
+    "source_metadata": "C:\\GO\\SISFLOW-LEARNING-MODULE-V2\\EXTRACTED\\fashion-models\\train-00001-of-00010\\metadata.json",
+    "dataset": "fashion-models",
+    "parquet": "train-00001-of-00010.parquet",
+    "record": {
+      "record_id": 1,
+      "photo": "001.jpg",
+      "photo_exists": true,
+      "source": {
+        "dataset": "fashion-models",
+        "parquet": "train-00001-of-00010.parquet",
+        "row": 1
+      },
+      "fields": {
+        "image": {
+          "bytes": {
+            "_type": "binary",
+            "available": true,
+            "size": 265704
+          },
+          "path": "AthenaGreensuedeovercoatwithbelt6.jpg"
+        },
+        "caption": "1girl, solo, long hair, looking at viewer, shirt, black hair, long sleeves, jewelry, earrings, boots, belt, pants, necklace, black footwear, mole, black eyes, coat, black shirt, black pants, mole under mouth, realistic fashon model, indian model, realistic,ultra detailed, hyperrealistic, indian women\n"
+      }
+    }
+  },
+  {
+    "source_metadata": "C:\\GO\\SISFLOW-LEARNING-MODULE-V2\\EXTRACTED\\fashion-models\\train-00001-of-00010\\metadata.json",
+    "dataset": "fashion-models",
+    "parquet": "train-00001-of-00010.parquet",
+    "record": {
+      "record_id": 2,
+      "photo": "002.jpg",
+      "photo_exists": true,
+      "source": {
+        "dataset": "fashion-models",
+        "parquet": "train-00001-of-00010.parquet",
+        "row": 2
+      },
+      "fields": {
+        "image": {
+          "bytes": {
+            "_type": "binary",
+            "available": true,
+            "size": 352789
+          },
+          "path": "AthenaGreenTexturedCoat1.jpg"
+        },
+        "caption": "1girl, solo, long hair, looking at viewer, smile, black hair, brown eyes, jewelry, necklace, sweater, coat, ring, realistic fashon model, indian model, realistic,ultra detailed, hyperrealistic, indian women\n"
+      }
+    }
+  },
+  {
+    "source_metadata": "C:\\GO\\SISFLOW-LEARNING-MODULE-V2\\EXTRACTED\\fashion-models\\train-00002-of-00010\\metadata.json",
+    "dataset": "fashion-models",
+    "parquet": "train-00002-of-00010.parquet",
+    "record": {
+      "record_id": 1,
+      "photo": "001.jpg",
+      "photo_exists": true,
+      "source": {
+        "dataset": "fashion-models",
+        "parquet": "train-00002-of-00010.parquet",
+        "row": 1
+      },
+      "fields": {
+        "image": {
+          "bytes": {
+            "_type": "binary",
+            "available": true,
+            "size": 143516
+          },
+          "path": "CHKOKKOBrownSelfDesignCasualCoats1.jpg"
+        },
+        "caption": "1girl, solo, long hair, smile, simple background, black hair, long sleeves, white background, brown eyes, standing, teeth, pants, grin, sweater, looking to the side, realistic, white pants fashon model, indian model, realistic,ultra detailed, hyperrealistic, indian women\n"
+      }
+    }
+  },
+  {
+    "source_metadata": "C:\\GO\\SISFLOW-LEARNING-MODULE-V2\\EXTRACTED\\fashion-models\\train-00002-of-00010\\metadata.json",
+    "dataset": "fashion-models",
+    "parquet": "train-00002-of-00010.parquet",
+    "record": {
+      "record_id": 2,
+      "photo": "002.jpg",
+      "photo_exists": true,
+      "source": {
+        "dataset": "fashion-models",
+        "parquet": "train-00002-of-00010.parquet",
+        "row": 2
+      },
+      "fields": {
+        "image": {
+          "bytes": {
+            "_type": "binary",
+            "available": true,
+            "size": 129033
+          },
+          "path": "CHKOKKOBrownSelfDesignCasualCoats3.jpg"
+        },
+        "caption": "1girl, solo, long hair, smile, simple background, black hair, long sleeves, white background, brown eyes, standing, cowboy shot, teeth, pants, hand up, grey background, grin, sweater, coat, looking to the side, hand in pocket, realistic fashon model, indian model, realistic,ultra detailed, hyperrealistic, indian women\n"
+      }
+    }
+  },
+  {
+    "source_metadata": "C:\\GO\\SISFLOW-LEARNING-MODULE-V2\\EXTRACTED\\fashion-models\\train-00003-of-00010\\metadata.json",
+    "dataset": "fashion-models",
+    "parquet": "train-00003-of-00010.parquet",
+    "record": {
+      "record_id": 1,
+      "photo": "001.jpg",
+      "photo_exists": true,
+      "source": {
+        "dataset": "fashion-models",
+        "parquet": "train-00003-of-00010.parquet",
+        "row": 1
+      },
+      "fields": {
+        "image": {
+          "bytes": {
+            "_type": "binary",
+            "available": true,
+            "size": 87334
+          },
+          "path": "EmmyrobeWomenRedSelfDesign1.jpg"
+        },
+        "caption": "1girl, solo, long hair, looking at viewer, simple background, brown hair, white background, dress, jewelry, standing, full body, earrings, sleeveless, nail polish, high heels, red dress, sandals, hoop earrings, realistic fashon model, indian model, realistic,ultra detailed, hyperrealistic, indian women\n"
+      }
+    }
+  },
+  {
+    "source_metadata": "C:\\GO\\SISFLOW-LEARNING-MODULE-V2\\EXTRACTED\\fashion-models\\train-00003-of-00010\\metadata.json",
+    "dataset": "fashion-models",
+    "parquet": "train-00003-of-00010.parquet",
+    "record": {
+      "record_id": 2,
+      "photo": "002.jpg",
+      "photo_exists": true,
+      "source": {
+        "dataset": "fashion-models",
+        "parquet": "train-00003-of-00010.parquet",
+        "row": 2
+      },
+      "fields": {
+        "image": {
+          "bytes": {
+            "_type": "binary",
+            "available": true,
+            "size": 80952
+          },
+          "path": "EmmyrobeWomenRedSelfDesign3.jpg"
+        },
+        "caption": "1girl, solo, long hair, simple background, brown hair, white background, dress, brown eyes, jewelry, standing, full body, earrings, sleeveless, pants, nail polish, high heels, sleeveless dress, red dress, sandals fashon model, indian model, realistic,ultra detailed, hyperrealistic, indian women\n"
+      }
+    }
+  },
+  {
+    "source_metadata": "C:\\GO\\SISFLOW-LEARNING-MODULE-V2\\EXTRACTED\\fashion-models\\train-00004-of-00010\\metadata.json",
+    "dataset": "fashion-models",
+    "parquet": "train-00004-of-00010.parquet",
+    "record": {
+      "record_id": 1,
+      "photo": "001.jpg",
+      "photo_exists": true,
+      "source": {
+        "dataset": "fashion-models",
+        "parquet": "train-00004-of-00010.parquet",
+        "row": 1
+      },
+      "fields": {
+        "image": {
+          "bytes": {
+            "_type": "binary",
+            "available": true,
+            "size": 101104
+          },
+          "path": "Indo-Era-Grey-Embroidered-A-Line-Kurta-Trousers-With-Dupatta-6.jpg"
+        },
+        "caption": "1girl, solo, long hair, smile, simple background, black hair, dress, jewelry, standing, full body, ponytail, earrings, grey background, necklace, black eyes, bracelet, crossed arms, sandals, realistic fashon model, indian model, realistic,ultra detailed, hyperrealistic, indian women\n"
+      }
+    }
+  },
+  {
+    "source_metadata": "C:\\GO\\SISFLOW-LEARNING-MODULE-V2\\EXTRACTED\\fashion-models\\train-00004-of-00010\\metadata.json",
+    "dataset": "fashion-models",
+    "parquet": "train-00004-of-00010.parquet",
+    "record": {
+      "record_id": 2,
+      "photo": "002.jpg",
+      "photo_exists": true,
+      "source": {
+        "dataset": "fashion-models",
+        "parquet": "train-00004-of-00010.parquet",
+        "row": 2
+      },
+      "fields": {
+        "image": {
+          "bytes": {
+            "_type": "binary",
+            "available": true,
+            "size": 112650
+          },
+          "path": "Indo-Era-Grey-Embroidered-A-Line-Kurta-Trousers-With-Dupatta-7.jpg"
+        },
+        "caption": "1girl, solo, simple background, black hair, jewelry, standing, full body, ponytail, earrings, from behind, blood, sandals, blood on clothes fashon model, indian model, realistic,ultra detailed, hyperrealistic, indian women\n"
+      }
+    }
+  },
+  {
+    "source_metadata": "C:\\GO\\SISFLOW-LEARNING-MODULE-V2\\EXTRACTED\\fashion-models\\train-00005-of-00010\\metadata.json",
+    "dataset": "fashion-models",
+    "parquet": "train-00005-of-00010.parquet",
+    "record": {
+      "record_id": 1,
+      "photo": "001.jpg",
+      "photo_exists": true,
+      "source": {
+        "dataset": "fashion-models",
+        "parquet": "train-00005-of-00010.parquet",
+        "row": 1
+      },
+      "fields": {
+        "image": {
+          "bytes": {
+            "_type": "binary",
+            "available": true,
+            "size": 171615
+          },
+          "path": "KookNKeechBlueEthnicMotifsPrintMaxiDress4.jpg"
+        },
+        "caption": "1girl, solo, long hair, looking at viewer, smile, simple background, brown hair, black hair, long sleeves, jewelry, standing, full body, earrings, shoes, pants, black footwear, high heels, yellow background fashon model, indian model, realistic,ultra detailed, hyperrealistic, indian women\n"
+      }
+    }
+  },
+  {
+    "source_metadata": "C:\\GO\\SISFLOW-LEARNING-MODULE-V2\\EXTRACTED\\fashion-models\\train-00005-of-00010\\metadata.json",
+    "dataset": "fashion-models",
+    "parquet": "train-00005-of-00010.parquet",
+    "record": {
+      "record_id": 2,
+      "photo": "002.jpg",
+      "photo_exists": true,
+      "source": {
+        "dataset": "fashion-models",
+        "parquet": "train-00005-of-00010.parquet",
+        "row": 2
+      },
+      "fields": {
+        "image": {
+          "bytes": {
+            "_type": "binary",
+            "available": true,
+            "size": 202568
+          },
+          "path": "KookNKeechBlueEthnicMotifsPrintMaxiDress6.jpg"
+        },
+        "caption": "1girl, solo, long hair, brown hair, shirt, black hair, long sleeves, holding, jewelry, standing, full body, earrings, shoes, pants, bag, black footwear, high heels, shadow, chair, yellow background, handbag, holding bag fashon model, indian model, realistic,ultra detailed, hyperrealistic, indian women\n"
+      }
+    }
+  },
+  {
+    "source_metadata": "C:\\GO\\SISFLOW-LEARNING-MODULE-V2\\EXTRACTED\\fashion-models\\train-00006-of-00010\\metadata.json",
+    "dataset": "fashion-models",
+    "parquet": "train-00006-of-00010.parquet",
+    "record": {
+      "record_id": 1,
+      "photo": "001.jpg",
+      "photo_exists": true,
+      "source": {
+        "dataset": "fashion-models",
+        "parquet": "train-00006-of-00010.parquet",
+        "row": 1
+      },
+      "fields": {
+        "image": {
+          "bytes": {
+            "_type": "binary",
+            "available": true,
+            "size": 156421
+          },
+          "path": "NayoWomenBurgundyFloralYokeDesignPanelledPureCottonKurtiwith5.jpg"
+        },
+        "caption": "1girl, solo, long hair, simple background, black hair, dress, jewelry, standing, full body, earrings, grey background, black eyes, high heels, red dress, sandals, hand on own chest fashon model, indian model, realistic,ultra detailed, hyperrealistic, indian women\n"
+      }
+    }
+  },
+  {
+    "source_metadata": "C:\\GO\\SISFLOW-LEARNING-MODULE-V2\\EXTRACTED\\fashion-models\\train-00006-of-00010\\metadata.json",
+    "dataset": "fashion-models",
+    "parquet": "train-00006-of-00010.parquet",
+    "record": {
+      "record_id": 2,
+      "photo": "002.jpg",
+      "photo_exists": true,
+      "source": {
+        "dataset": "fashion-models",
+        "parquet": "train-00006-of-00010.parquet",
+        "row": 2
+      },
+      "fields": {
+        "image": {
+          "bytes": {
+            "_type": "binary",
+            "available": true,
+            "size": 156815
+          },
+          "path": "NayoWomenBurgundyFloralYokeDesignPanelledPureCottonKurtiwith6.jpg"
+        },
+        "caption": "1girl, solo, long hair, black hair, jewelry, standing, full body, earrings, grey background, from behind, sandals fashon model, indian model, realistic,ultra detailed, hyperrealistic, indian women\n"
+      }
+    }
+  },
+  {
+    "source_metadata": "C:\\GO\\SISFLOW-LEARNING-MODULE-V2\\EXTRACTED\\fashion-models\\train-00007-of-00010\\metadata.json",
+    "dataset": "fashion-models",
+    "parquet": "train-00007-of-00010.parquet",
+    "record": {
+      "record_id": 1,
+      "photo": "001.jpg",
+      "photo_exists": true,
+      "source": {
+        "dataset": "fashion-models",
+        "parquet": "train-00007-of-00010.parquet",
+        "row": 1
+      },
+      "fields": {
+        "image": {
+          "bytes": {
+            "_type": "binary",
+            "available": true,
+            "size": 180936
+          },
+          "path": "Sangria-Women-Kurta-Sets-4821692873813836-5.jpg"
+        },
+        "caption": "1girl, solo, long hair, skirt, shirt, black hair, jewelry, standing, full body, short sleeves, earrings, from behind, bracelet, crop top, profile, sandals, purple skirt, long skirt, hoop earrings, purple shirt fashon model, indian model, realistic,ultra detailed, hyperrealistic, indian women\n"
+      }
+    }
+  },
+  {
+    "source_metadata": "C:\\GO\\SISFLOW-LEARNING-MODULE-V2\\EXTRACTED\\fashion-models\\train-00007-of-00010\\metadata.json",
+    "dataset": "fashion-models",
+    "parquet": "train-00007-of-00010.parquet",
+    "record": {
+      "record_id": 2,
+      "photo": "002.jpg",
+      "photo_exists": true,
+      "source": {
+        "dataset": "fashion-models",
+        "parquet": "train-00007-of-00010.parquet",
+        "row": 2
+      },
+      "fields": {
+        "image": {
+          "bytes": {
+            "_type": "binary",
+            "available": true,
+            "size": 250076
+          },
+          "path": "Sangria-Women-Kurta-Sets-4821692873813836-6.jpg"
+        },
+        "caption": "1girl, solo, long hair, skirt, shirt, black hair, brown eyes, jewelry, short sleeves, earrings, teeth, midriff, necklace, lips, crop top, green background, purple skirt, hoop earrings, realistic, purple shirt fashon model, indian model, realistic,ultra detailed, hyperrealistic, indian women\n"
+      }
+    }
+  },
+  {
+    "source_metadata": "C:\\GO\\SISFLOW-LEARNING-MODULE-V2\\EXTRACTED\\fashion-models\\train-00008-of-00010\\metadata.json",
+    "dataset": "fashion-models",
+    "parquet": "train-00008-of-00010.parquet",
+    "record": {
+      "record_id": 1,
+      "photo": "001.jpg",
+      "photo_exists": true,
+      "source": {
+        "dataset": "fashion-models",
+        "parquet": "train-00008-of-00010.parquet",
+        "row": 1
+      },
+      "fields": {
+        "image": {
+          "bytes": {
+            "_type": "binary",
+            "available": true,
+            "size": 201416
+          },
+          "path": "StyleCastGreenFloralPrintA-LineDress5.jpg"
+        },
+        "caption": "1girl, solo, long hair, smile, brown hair, dress, jewelry, standing, full body, earrings, signature, necklace, bracelet, lips, short dress, sandals, plant, realistic, potted plant, fashion fashon model, indian model, realistic,ultra detailed, hyperrealistic, indian women\n"
+      }
+    }
+  },
+  {
+    "source_metadata": "C:\\GO\\SISFLOW-LEARNING-MODULE-V2\\EXTRACTED\\fashion-models\\train-00008-of-00010\\metadata.json",
+    "dataset": "fashion-models",
+    "parquet": "train-00008-of-00010.parquet",
+    "record": {
+      "record_id": 2,
+      "photo": "002.jpg",
+      "photo_exists": true,
+      "source": {
+        "dataset": "fashion-models",
+        "parquet": "train-00008-of-00010.parquet",
+        "row": 2
+      },
+      "fields": {
+        "image": {
+          "bytes": {
+            "_type": "binary",
+            "available": true,
+            "size": 217686
+          },
+          "path": "StyleCastGreenFloralPrintA-LineDress6.jpg"
+        },
+        "caption": "1girl, solo, long hair, smile, brown hair, dress, bare shoulders, brown eyes, jewelry, standing, cowboy shot, earrings, teeth, indoors, necklace, grin, bracelet, lips, short dress, realistic, pulled by self fashon model, indian model, realistic,ultra detailed, hyperrealistic, indian women\n"
+      }
+    }
+  },
+  {
+    "source_metadata": "C:\\GO\\SISFLOW-LEARNING-MODULE-V2\\EXTRACTED\\fashion-models\\train-00009-of-00010\\metadata.json",
+    "dataset": "fashion-models",
+    "parquet": "train-00009-of-00010.parquet",
+    "record": {
+      "record_id": 1,
+      "photo": "001.jpg",
+      "photo_exists": true,
+      "source": {
+        "dataset": "fashion-models",
+        "parquet": "train-00009-of-00010.parquet",
+        "row": 1
+      },
+      "fields": {
+        "image": {
+          "bytes": {
+            "_type": "binary",
+            "available": true,
+            "size": 64435
+          },
+          "path": "VeroModaMaroonJumpsuit4.jpg"
+        },
+        "caption": "1girl, solo, long hair, looking at viewer, simple background, brown hair, white background, dress, brown eyes, standing, full body, short sleeves, shoes, high heels, lips, arms behind back, red dress, sandals, realistic fashon model, indian model, realistic,ultra detailed, hyperrealistic, indian women\n"
+      }
+    }
+  },
+  {
+    "source_metadata": "C:\\GO\\SISFLOW-LEARNING-MODULE-V2\\EXTRACTED\\fashion-models\\train-00009-of-00010\\metadata.json",
+    "dataset": "fashion-models",
+    "parquet": "train-00009-of-00010.parquet",
+    "record": {
+      "record_id": 2,
+      "photo": "002.jpg",
+      "photo_exists": true,
+      "source": {
+        "dataset": "fashion-models",
+        "parquet": "train-00009-of-00010.parquet",
+        "row": 2
+      },
+      "fields": {
+        "image": {
+          "bytes": {
+            "_type": "binary",
+            "available": true,
+            "size": 71129
+          },
+          "path": "VeroModaMaroonJumpsuit5.jpg"
+        },
+        "caption": "1girl, solo, long hair, simple background, brown hair, white background, dress, jewelry, standing, full body, closed eyes, earrings, shoes, bag, high heels, red dress, sandals, handbag, realistic, fashion fashon model, indian model, realistic,ultra detailed, hyperrealistic, indian women\n"
+      }
+    }
+  },
+  {
+    "source_metadata": "C:\\GO\\SISFLOW-LEARNING-MODULE-V2\\EXTRACTED\\fashion-product-images-small\\train-00000-of-00002-6cff4c59f91661c3\\metadata.json",
+    "dataset": "fashion-product-images-small",
+    "parquet": "train-00000-of-00002-6cff4c59f91661c3.parquet",
+    "record": {
+      "record_id": 1,
+      "photo": "001.jpg",
+      "photo_exists": true,
+      "source": {
+        "dataset": "fashion-product-images-small",
+        "parquet": "train-00000-of-00002-6cff4c59f91661c3.parquet",
+        "row": 1
+      },
+      "fields": {
+        "id": 15970,
+        "gender": "Men",
+        "masterCategory": "Apparel",
+        "subCategory": "Topwear",
+        "articleType": "Shirts",
+        "baseColour": "Navy Blue",
+        "season": "Fall",
+        "year": 2011.0,
+        "usage": "Casual",
+        "productDisplayName": "Turtle Check Men Navy Blue Shirt",
+        "image": {
+          "bytes": {
+            "_type": "binary",
+            "available": true,
+            "size": 1474
+          },
+          "path": null
+        }
+      }
+    }
+  },
+  {
+    "source_metadata": "C:\\GO\\SISFLOW-LEARNING-MODULE-V2\\EXTRACTED\\fashion-product-images-small\\train-00000-of-00002-6cff4c59f91661c3\\metadata.json",
+    "dataset": "fashion-product-images-small",
+    "parquet": "train-00000-of-00002-6cff4c59f91661c3.parquet",
+    "record": {
+      "record_id": 2,
+      "photo": "002.jpg",
+      "photo_exists": true,
+      "source": {
+        "dataset": "fashion-product-images-small",
+        "parquet": "train-00000-of-00002-6cff4c59f91661c3.parquet",
+        "row": 2
+      },
+      "fields": {
+        "id": 39386,
+        "gender": "Men",
+        "masterCategory": "Apparel",
+        "subCategory": "Bottomwear",
+        "articleType": "Jeans",
+        "baseColour": "Blue",
+        "season": "Summer",
+        "year": 2012.0,
+        "usage": "Casual",
+        "productDisplayName": "Peter England Men Party Blue Jeans",
+        "image": {
+          "bytes": {
+            "_type": "binary",
+            "available": true,
+            "size": 1879
+          },
+          "path": null
+        }
+      }
+    }
+  },
+  {
+    "source_metadata": "C:\\GO\\SISFLOW-LEARNING-MODULE-V2\\EXTRACTED\\fashion-product-images-small\\train-00001-of-00002-bb459e5ac5f01e71\\metadata.json",
+    "dataset": "fashion-product-images-small",
+    "parquet": "train-00001-of-00002-bb459e5ac5f01e71.parquet",
+    "record": {
+      "record_id": 1,
+      "photo": "001.jpg",
+      "photo_exists": true,
+      "source": {
+        "dataset": "fashion-product-images-small",
+        "parquet": "train-00001-of-00002-bb459e5ac5f01e71.parquet",
+        "row": 1
+      },
+      "fields": {
+        "id": 16149,
+        "gender": "Women",
+        "masterCategory": "Apparel",
+        "subCategory": "Topwear",
+        "articleType": "Tshirts",
+        "baseColour": "White",
+        "season": "Fall",
+        "year": 2011.0,
+        "usage": "Casual",
+        "productDisplayName": "Tokyo Talkies Women Printed White T-shirt",
+        "image": {
+          "bytes": {
+            "_type": "binary",
+            "available": true,
+            "size": 1964
+          },
+          "path": null
+        }
+      }
+    }
+  },
+  {
+    "source_metadata": "C:\\GO\\SISFLOW-LEARNING-MODULE-V2\\EXTRACTED\\fashion-product-images-small\\train-00001-of-00002-bb459e5ac5f01e71\\metadata.json",
+    "dataset": "fashion-product-images-small",
+    "parquet": "train-00001-of-00002-bb459e5ac5f01e71.parquet",
+    "record": {
+      "record_id": 2,
+      "photo": "002.jpg",
+      "photo_exists": true,
+      "source": {
+        "dataset": "fashion-product-images-small",
+        "parquet": "train-00001-of-00002-bb459e5ac5f01e71.parquet",
+        "row": 2
+      },
+      "fields": {
+        "id": 9484,
+        "gender": "Unisex",
+        "masterCategory": "Accessories",
+        "subCategory": "Bags",
+        "articleType": "Backpacks",
+        "baseColour": "Black",
+        "season": "Fall",
+        "year": 2011.0,
+        "usage": "Casual",
+        "productDisplayName": "Puma Unisex Ferrari Replica Black Backpacks",
+        "image": {
+          "bytes": {
+            "_type": "binary",
+            "available": true,
+            "size": 3110
+          },
+          "path": null
+        }
+      }
+    }
+  },
+  {
+    "source_metadata": "C:\\GO\\SISFLOW-LEARNING-MODULE-V2\\EXTRACTED\\fashion200k\\data-00000-of-00009\\metadata.json",
+    "dataset": "fashion200k",
+    "parquet": "data-00000-of-00009.parquet",
+    "record": {
+      "record_id": 1,
+      "photo": "001.jpg",
+      "photo_exists": true,
+      "source": {
+        "dataset": "fashion200k",
+        "parquet": "data-00000-of-00009.parquet",
+        "row": 1
+      },
+      "fields": {
+        "image": {
+          "bytes": {
+            "_type": "binary",
+            "available": true,
+            "size": 9951
+          },
+          "path": "51727804_0.jpeg"
+        },
+        "category1": "dresses",
+        "category2": "mini and short dresses",
+        "category3": "green seamed a-line dress",
+        "text": "green dress. the dress is made of a shiny material and has a boat neckline. it is a short dress with a straight cut and is worn by a woman.",
+        "item_ID": "51727804_0"
+      }
+    }
+  },
+  {
+    "source_metadata": "C:\\GO\\SISFLOW-LEARNING-MODULE-V2\\EXTRACTED\\fashion200k\\data-00000-of-00009\\metadata.json",
+    "dataset": "fashion200k",
+    "parquet": "data-00000-of-00009.parquet",
+    "record": {
+      "record_id": 2,
+      "photo": "002.jpg",
+      "photo_exists": true,
+      "source": {
+        "dataset": "fashion200k",
+        "parquet": "data-00000-of-00009.parquet",
+        "row": 2
+      },
+      "fields": {
+        "image": {
+          "bytes": {
+            "_type": "binary",
+            "available": true,
+            "size": 18710
+          },
+          "path": "54686996_0.jpeg"
+        },
+        "category1": "dresses",
+        "category2": "casual and day dresses",
+        "category3": "red contemporary metallic floral print cami dress",
+        "text": "dress with a multicolored pattern. the dress has a strapless design and a flowy skirt. the pattern consists of a mix of blue, red, and white colors. the dress is a summer style and is suitable for a beach or a casual outing.",
+        "item_ID": "54686996_0"
+      }
+    }
+  },
+  {
+    "source_metadata": "C:\\GO\\SISFLOW-LEARNING-MODULE-V2\\EXTRACTED\\fashion200k\\data-00001-of-00009\\metadata.json",
+    "dataset": "fashion200k",
+    "parquet": "data-00001-of-00009.parquet",
+    "record": {
+      "record_id": 1,
+      "photo": "001.jpg",
+      "photo_exists": true,
+      "source": {
+        "dataset": "fashion200k",
+        "parquet": "data-00001-of-00009.parquet",
+        "row": 1
+      },
+      "fields": {
+        "image": {
+          "bytes": {
+            "_type": "binary",
+            "available": true,
+            "size": 30096
+          },
+          "path": "85261586_4.jpeg"
+        },
+        "category1": "dresses",
+        "category2": "gowns",
+        "category3": "beige beaded embroidered gown",
+        "text": "beige and multi-colored dress with a floral pattern. the dress has a sheer top with a beaded bodice and a tiered skirt. the dress also features a tulle overlay with a beaded fringe. the dress is a size 0 and is made of a blend of silk and polyester.",
+        "item_ID": "85261586_4"
+      }
+    }
+  },
+  {
+    "source_metadata": "C:\\GO\\SISFLOW-LEARNING-MODULE-V2\\EXTRACTED\\fashion200k\\data-00001-of-00009\\metadata.json",
+    "dataset": "fashion200k",
+    "parquet": "data-00001-of-00009.parquet",
+    "record": {
+      "record_id": 2,
+      "photo": "002.jpg",
+      "photo_exists": true,
+      "source": {
+        "dataset": "fashion200k",
+        "parquet": "data-00001-of-00009.parquet",
+        "row": 2
+      },
+      "fields": {
+        "image": {
+          "bytes": {
+            "_type": "binary",
+            "available": true,
+            "size": 9115
+          },
+          "path": "85272435_0.jpeg"
+        },
+        "category1": "dresses",
+        "category2": "gowns",
+        "category3": "fishtail hem flared gown",
+        "text": "red dress with a high neckline and a low back. the dress is made of a stretchy material and has a fitted silhouette.",
+        "item_ID": "85272435_0"
+      }
+    }
+  },
+  {
+    "source_metadata": "C:\\GO\\SISFLOW-LEARNING-MODULE-V2\\EXTRACTED\\fashion200k\\data-00002-of-00009\\metadata.json",
+    "dataset": "fashion200k",
+    "parquet": "data-00002-of-00009.parquet",
+    "record": {
+      "record_id": 1,
+      "photo": "001.jpg",
+      "photo_exists": true,
+      "source": {
+        "dataset": "fashion200k",
+        "parquet": "data-00002-of-00009.parquet",
+        "row": 1
+      },
+      "fields": {
+        "image": {
+          "bytes": {
+            "_type": "binary",
+            "available": true,
+            "size": 7121
+          },
+          "path": "91241873_0.jpeg"
+        },
+        "category1": "dresses",
+        "category2": "mini and short dresses",
+        "category3": "red petite crepe button pocket fit flare",
+        "text": "red dress with gold buttons. the dress has a short sleeve and a fitted style. the dress is made of a shiny material and has a gold zipper on the front.",
+        "item_ID": "91241873_0"
+      }
+    }
+  },
+  {
+    "source_metadata": "C:\\GO\\SISFLOW-LEARNING-MODULE-V2\\EXTRACTED\\fashion200k\\data-00002-of-00009\\metadata.json",
+    "dataset": "fashion200k",
+    "parquet": "data-00002-of-00009.parquet",
+    "record": {
+      "record_id": 2,
+      "photo": "002.jpg",
+      "photo_exists": true,
+      "source": {
+        "dataset": "fashion200k",
+        "parquet": "data-00002-of-00009.parquet",
+        "row": 2
+      },
+      "fields": {
+        "image": {
+          "bytes": {
+            "_type": "binary",
+            "available": true,
+            "size": 7140
+          },
+          "path": "91241873_1.jpeg"
+        },
+        "category1": "dresses",
+        "category2": "mini and short dresses",
+        "category3": "red petite crepe button pocket fit flare",
+        "text": "red dress with gold buttons. the dress has a short sleeve and a boat neckline. the dress is made of a stretchy material and has a fitted silhouette.",
+        "item_ID": "91241873_1"
+      }
+    }
+  },
+  {
+    "source_metadata": "C:\\GO\\SISFLOW-LEARNING-MODULE-V2\\EXTRACTED\\fashion200k\\data-00003-of-00009\\metadata.json",
+    "dataset": "fashion200k",
+    "parquet": "data-00003-of-00009.parquet",
+    "record": {
+      "record_id": 1,
+      "photo": "001.jpg",
+      "photo_exists": true,
+      "source": {
+        "dataset": "fashion200k",
+        "parquet": "data-00003-of-00009.parquet",
+        "row": 1
+      },
+      "fields": {
+        "image": {
+          "bytes": {
+            "_type": "binary",
+            "available": true,
+            "size": 4112
+          },
+          "path": "91275009_4.jpeg"
+        },
+        "category1": "jackets",
+        "category2": "casual jackets",
+        "category3": "multicolor stretch cotton moto jacket",
+        "text": "black leather jacket with a zipper on the front. the jacket has a white zipper pull and a zipper on the sleeve. the jacket is worn by a woman with a white shirt underneath.",
+        "item_ID": "91275009_4"
+      }
+    }
+  },
+  {
+    "source_metadata": "C:\\GO\\SISFLOW-LEARNING-MODULE-V2\\EXTRACTED\\fashion200k\\data-00003-of-00009\\metadata.json",
+    "dataset": "fashion200k",
+    "parquet": "data-00003-of-00009.parquet",
+    "record": {
+      "record_id": 2,
+      "photo": "002.jpg",
+      "photo_exists": true,
+      "source": {
+        "dataset": "fashion200k",
+        "parquet": "data-00003-of-00009.parquet",
+        "row": 2
+      },
+      "fields": {
+        "image": {
+          "bytes": {
+            "_type": "binary",
+            "available": true,
+            "size": 11512
+          },
+          "path": "91275169_0.jpeg"
+        },
+        "category1": "jackets",
+        "category2": "casual jackets",
+        "category3": "blue padded coat detachable hood",
+        "text": "blue and brown quilted jacket with a hood. the jacket has a silver zipper and a silver button on the front. the jacket is worn by a woman who is standing in front of a white background.",
+        "item_ID": "91275169_0"
+      }
+    }
+  },
+  {
+    "source_metadata": "C:\\GO\\SISFLOW-LEARNING-MODULE-V2\\EXTRACTED\\fashion200k\\data-00004-of-00009\\metadata.json",
+    "dataset": "fashion200k",
+    "parquet": "data-00004-of-00009.parquet",
+    "record": {
+      "record_id": 1,
+      "photo": "001.jpg",
+      "photo_exists": true,
+      "source": {
+        "dataset": "fashion200k",
+        "parquet": "data-00004-of-00009.parquet",
+        "row": 1
+      },
+      "fields": {
+        "image": {
+          "bytes": {
+            "_type": "binary",
+            "available": true,
+            "size": 13188
+          },
+          "path": "90159784_0.jpeg"
+        },
+        "category1": "pants",
+        "category2": "cropped pants",
+        "category3": "multicolor casa tile embellished trousers",
+        "text": "pair of dark blue pants with a floral print. the pants have a loose fit and feature a black belt at the waist. the pants have a flowing design with a wide leg and a curved hemline. the floral print consists of various sized flowers in shades of blue, green, and purple.",
+        "item_ID": "90159784_0"
+      }
+    }
+  },
+  {
+    "source_metadata": "C:\\GO\\SISFLOW-LEARNING-MODULE-V2\\EXTRACTED\\fashion200k\\data-00004-of-00009\\metadata.json",
+    "dataset": "fashion200k",
+    "parquet": "data-00004-of-00009.parquet",
+    "record": {
+      "record_id": 2,
+      "photo": "002.jpg",
+      "photo_exists": true,
+      "source": {
+        "dataset": "fashion200k",
+        "parquet": "data-00004-of-00009.parquet",
+        "row": 2
+      },
+      "fields": {
+        "image": {
+          "bytes": {
+            "_type": "binary",
+            "available": true,
+            "size": 7573
+          },
+          "path": "90159784_1.jpeg"
+        },
+        "category1": "pants",
+        "category2": "cropped pants",
+        "category3": "multicolor casa tile embellished trousers",
+        "text": "pair of dark blue pants with a floral print. the pants have a wide leg and a drawstring waist. the floral print consists of white and purple flowers on a navy blue background. the pants are worn by a woman who is standing and smiling.",
+        "item_ID": "90159784_1"
+      }
+    }
+  },
+  {
+    "source_metadata": "C:\\GO\\SISFLOW-LEARNING-MODULE-V2\\EXTRACTED\\fashion200k\\data-00005-of-00009\\metadata.json",
+    "dataset": "fashion200k",
+    "parquet": "data-00005-of-00009.parquet",
+    "record": {
+      "record_id": 1,
+      "photo": "001.jpg",
+      "photo_exists": true,
+      "source": {
+        "dataset": "fashion200k",
+        "parquet": "data-00005-of-00009.parquet",
+        "row": 1
+      },
+      "fields": {
+        "image": {
+          "bytes": {
+            "_type": "binary",
+            "available": true,
+            "size": 17323
+          },
+          "path": "91278173_1.jpeg"
+        },
+        "category1": "pants",
+        "category2": "straight-leg pants",
+        "category3": "blue side pleated trousers",
+        "text": "pair of blue sequined pants. the pants have a shiny metallic finish and are adorned with sparkling blue sequins. the sequins are scattered all over the pants, creating a glamorous and eye-catching effect. the pants are worn by a woman who is standing and posing for the camera.",
+        "item_ID": "91278173_1"
+      }
+    }
+  },
+  {
+    "source_metadata": "C:\\GO\\SISFLOW-LEARNING-MODULE-V2\\EXTRACTED\\fashion200k\\data-00005-of-00009\\metadata.json",
+    "dataset": "fashion200k",
+    "parquet": "data-00005-of-00009.parquet",
+    "record": {
+      "record_id": 2,
+      "photo": "002.jpg",
+      "photo_exists": true,
+      "source": {
+        "dataset": "fashion200k",
+        "parquet": "data-00005-of-00009.parquet",
+        "row": 2
+      },
+      "fields": {
+        "image": {
+          "bytes": {
+            "_type": "binary",
+            "available": true,
+            "size": 28692
+          },
+          "path": "91278173_2.jpeg"
+        },
+        "category1": "pants",
+        "category2": "straight-leg pants",
+        "category3": "blue side pleated trousers",
+        "text": "pair of blue shorts with a metallic silver glittery fabric. the shorts have a high waist and a wide leg, and they are worn with a black belt. the shorts are designed to be worn with a crop top, and they have a unique and eye-catching design.",
+        "item_ID": "91278173_2"
+      }
+    }
+  },
+  {
+    "source_metadata": "C:\\GO\\SISFLOW-LEARNING-MODULE-V2\\EXTRACTED\\fashion200k\\data-00006-of-00009\\metadata.json",
+    "dataset": "fashion200k",
+    "parquet": "data-00006-of-00009.parquet",
+    "record": {
+      "record_id": 1,
+      "photo": "001.jpg",
+      "photo_exists": true,
+      "source": {
+        "dataset": "fashion200k",
+        "parquet": "data-00006-of-00009.parquet",
+        "row": 1
+      },
+      "fields": {
+        "image": {
+          "bytes": {
+            "_type": "binary",
+            "available": true,
+            "size": 6206
+          },
+          "path": "71334893_4.jpeg"
+        },
+        "category1": "skirts",
+        "category2": "mid length skirts",
+        "category3": "blue suede wrap skirt",
+        "text": "blue and black skirt. the skirt is made of a material that looks like velvet and has a black and blue color scheme. the skirt is a wrap style and has a black belt at the waist.",
+        "item_ID": "71334893_4"
+      }
+    }
+  },
+  {
+    "source_metadata": "C:\\GO\\SISFLOW-LEARNING-MODULE-V2\\EXTRACTED\\fashion200k\\data-00006-of-00009\\metadata.json",
+    "dataset": "fashion200k",
+    "parquet": "data-00006-of-00009.parquet",
+    "record": {
+      "record_id": 2,
+      "photo": "002.jpg",
+      "photo_exists": true,
+      "source": {
+        "dataset": "fashion200k",
+        "parquet": "data-00006-of-00009.parquet",
+        "row": 2
+      },
+      "fields": {
+        "image": {
+          "bytes": {
+            "_type": "binary",
+            "available": true,
+            "size": 16012
+          },
+          "path": "71351988_0.jpeg"
+        },
+        "category1": "skirts",
+        "category2": "mid length skirts",
+        "category3": "black blocked leather look pencil skirt",
+        "text": "black leather skirt with a leather-like texture. the skirt has a striped design with a mix of white and black leather. the skirt is fitted at the waist and flares out at the bottom.",
+        "item_ID": "71351988_0"
+      }
+    }
+  },
+  {
+    "source_metadata": "C:\\GO\\SISFLOW-LEARNING-MODULE-V2\\EXTRACTED\\fashion200k\\data-00007-of-00009\\metadata.json",
+    "dataset": "fashion200k",
+    "parquet": "data-00007-of-00009.parquet",
+    "record": {
+      "record_id": 1,
+      "photo": "001.jpg",
+      "photo_exists": true,
+      "source": {
+        "dataset": "fashion200k",
+        "parquet": "data-00007-of-00009.parquet",
+        "row": 1
+      },
+      "fields": {
+        "image": {
+          "bytes": {
+            "_type": "binary",
+            "available": true,
+            "size": 26893
+          },
+          "path": "91191256_2.jpeg"
+        },
+        "category1": "tops",
+        "category2": "blouses",
+        "category3": "black tina blouse",
+        "text": "black and white floral printed top with long bell sleeves. the top has a high neckline and a lace-up back. the floral pattern consists of white flowers with black centers on a black background. the material appears to be a blend of cotton and polyester. the top is styled in a bohemian fashion with a relaxed fit.",
+        "item_ID": "91191256_2"
+      }
+    }
+  },
+  {
+    "source_metadata": "C:\\GO\\SISFLOW-LEARNING-MODULE-V2\\EXTRACTED\\fashion200k\\data-00007-of-00009\\metadata.json",
+    "dataset": "fashion200k",
+    "parquet": "data-00007-of-00009.parquet",
+    "record": {
+      "record_id": 2,
+      "photo": "002.jpg",
+      "photo_exists": true,
+      "source": {
+        "dataset": "fashion200k",
+        "parquet": "data-00007-of-00009.parquet",
+        "row": 2
+      },
+      "fields": {
+        "image": {
+          "bytes": {
+            "_type": "binary",
+            "available": true,
+            "size": 70387
+          },
+          "path": "91191256_3.jpeg"
+        },
+        "category1": "tops",
+        "category2": "blouses",
+        "category3": "black tina blouse",
+        "text": "black and white kimono with a design of owls on it. the kimono is made of a shiny material and has a long sleeve.",
+        "item_ID": "91191256_3"
+      }
+    }
+  },
+  {
+    "source_metadata": "C:\\GO\\SISFLOW-LEARNING-MODULE-V2\\EXTRACTED\\fashion200k\\data-00008-of-00009\\metadata.json",
+    "dataset": "fashion200k",
+    "parquet": "data-00008-of-00009.parquet",
+    "record": {
+      "record_id": 1,
+      "photo": "001.jpg",
+      "photo_exists": true,
+      "source": {
+        "dataset": "fashion200k",
+        "parquet": "data-00008-of-00009.parquet",
+        "row": 1
+      },
+      "fields": {
+        "image": {
+          "bytes": {
+            "_type": "binary",
+            "available": true,
+            "size": 3487
+          },
+          "path": "89494120_3.jpeg"
+        },
+        "category1": "tops",
+        "category2": "short sleeve tops",
+        "category3": "beige cropped tee",
+        "text": "a brown crop top with a thin strap detail.",
+        "item_ID": "89494120_3"
+      }
+    }
+  },
+  {
+    "source_metadata": "C:\\GO\\SISFLOW-LEARNING-MODULE-V2\\EXTRACTED\\fashion200k\\data-00008-of-00009\\metadata.json",
+    "dataset": "fashion200k",
+    "parquet": "data-00008-of-00009.parquet",
+    "record": {
+      "record_id": 2,
+      "photo": "002.jpg",
+      "photo_exists": true,
+      "source": {
+        "dataset": "fashion200k",
+        "parquet": "data-00008-of-00009.parquet",
+        "row": 2
+      },
+      "fields": {
+        "image": {
+          "bytes": {
+            "_type": "binary",
+            "available": true,
+            "size": 6662
+          },
+          "path": "89494120_4.jpeg"
+        },
+        "category1": "tops",
+        "category2": "short sleeve tops",
+        "category3": "beige cropped tee",
+        "text": "tattoo on the upper arm of a woman. the tattoo is of a bird and is located on the inside of the woman's right arm. the tattoo is black and is surrounded by a thin white outline. the woman's arm is covered in tattoos, including a tattoo of a snake on her left arm.",
+        "item_ID": "89494120_4"
+      }
+    }
+  },
+  {
+    "source_metadata": "C:\\GO\\SISFLOW-LEARNING-MODULE-V2\\EXTRACTED\\figaro1k\\test-00000-of-00001\\metadata.json",
+    "dataset": "figaro1k",
+    "parquet": "test-00000-of-00001.parquet",
+    "record": {
+      "record_id": 1,
+      "photo": "001.jpg",
+      "photo_exists": true,
+      "source": {
+        "dataset": "figaro1k",
+        "parquet": "test-00000-of-00001.parquet",
+        "row": 1
+      },
+      "fields": {
+        "image": {
+          "bytes": {
+            "_type": "binary",
+            "available": true,
+            "size": 349006
+          },
+          "path": "Frame00010.png"
+        },
+        "mask": {
+          "bytes": {
+            "_type": "binary",
+            "available": true,
+            "size": 2841
+          },
+          "path": "Frame00010_mask.png"
+        },
+        "frame": 10,
+        "hairstyle": 0,
+        "width": 428,
+        "height": 571
+      }
+    }
+  },
+  {
+    "source_metadata": "C:\\GO\\SISFLOW-LEARNING-MODULE-V2\\EXTRACTED\\figaro1k\\test-00000-of-00001\\metadata.json",
+    "dataset": "figaro1k",
+    "parquet": "test-00000-of-00001.parquet",
+    "record": {
+      "record_id": 2,
+      "photo": "002.jpg",
+      "photo_exists": true,
+      "source": {
+        "dataset": "figaro1k",
+        "parquet": "test-00000-of-00001.parquet",
+        "row": 2
+      },
+      "fields": {
+        "image": {
+          "bytes": {
+            "_type": "binary",
+            "available": true,
+            "size": 459134
+          },
+          "path": "Frame00013.png"
+        },
+        "mask": {
+          "bytes": {
+            "_type": "binary",
+            "available": true,
+            "size": 3655
+          },
+          "path": "Frame00013_mask.png"
+        },
+        "frame": 13,
+        "hairstyle": 0,
+        "width": 926,
+        "height": 514
+      }
+    }
+  },
+  {
+    "source_metadata": "C:\\GO\\SISFLOW-LEARNING-MODULE-V2\\EXTRACTED\\figaro1k\\train-00000-of-00001\\metadata.json",
+    "dataset": "figaro1k",
+    "parquet": "train-00000-of-00001.parquet",
+    "record": {
+      "record_id": 1,
+      "photo": "001.jpg",
+      "photo_exists": true,
+      "source": {
+        "dataset": "figaro1k",
+        "parquet": "train-00000-of-00001.parquet",
+        "row": 1
+      },
+      "fields": {
+        "image": {
+          "bytes": {
+            "_type": "binary",
+            "available": true,
+            "size": 192241
+          },
+          "path": "Frame00001.png"
+        },
+        "mask": {
+          "bytes": {
+            "_type": "binary",
+            "available": true,
+            "size": 3311
+          },
+          "path": "Frame00001_mask.png"
+        },
+        "frame": 1,
+        "hairstyle": 0,
+        "width": 418,
+        "height": 556
+      }
+    }
+  },
+  {
+    "source_metadata": "C:\\GO\\SISFLOW-LEARNING-MODULE-V2\\EXTRACTED\\figaro1k\\train-00000-of-00001\\metadata.json",
+    "dataset": "figaro1k",
+    "parquet": "train-00000-of-00001.parquet",
+    "record": {
+      "record_id": 2,
+      "photo": "002.jpg",
+      "photo_exists": true,
+      "source": {
+        "dataset": "figaro1k",
+        "parquet": "train-00000-of-00001.parquet",
+        "row": 2
+      },
+      "fields": {
+        "image": {
+          "bytes": {
+            "_type": "binary",
+            "available": true,
+            "size": 271588
+          },
+          "path": "Frame00002.png"
+        },
+        "mask": {
+          "bytes": {
+            "_type": "binary",
+            "available": true,
+            "size": 3193
+          },
+          "path": "Frame00002_mask.png"
+        },
+        "frame": 2,
+        "hairstyle": 0,
+        "width": 477,
+        "height": 635
+      }
+    }
+  }
+]

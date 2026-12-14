@@ -1,0 +1,200 @@
+.pose-analyzer {
+  color: var(--lf-ink, #20202a);
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+.pose-analyzer__header {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  align-items: flex-start;
+}
+.pose-analyzer__eyebrow {
+  color: var(--lf-accent, #a56c88);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.pose-analyzer__header h2 { margin: 6px 0; font-size: 23px; }
+.pose-analyzer__header p {
+  margin: 0;
+  max-width: 620px;
+  color: var(--lf-muted, #777);
+  line-height: 1.5;
+}
+.pose-analyzer__stats {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 5px;
+  white-space: nowrap;
+  color: var(--lf-muted, #777);
+  font-size: 12px;
+}
+.pose-analyzer__stats strong {
+  color: var(--lf-ink, #20202a);
+  font-size: 18px;
+}
+
+.pose-analyzer__error {
+  color: #b45a3c;
+  font-size: 13px;
+  margin: 0;
+  padding: 10px 14px;
+  border-radius: 8px;
+  background: #fef2f2;
+}
+
+.pose-analyzer__panel {
+  border: 1px solid var(--lf-border, #e5e1e7);
+  border-radius: 16px;
+  padding: clamp(18px, 4vw, 32px);
+  background: var(--lf-card, #fff);
+}
+.pose-analyzer__panel h3 { margin: 6px 0 14px; font-size: 20px; }
+.pose-analyzer__hint {
+  color: var(--lf-muted, #777);
+  font-size: 13px;
+  line-height: 1.55;
+  margin: 0 0 18px;
+}
+.pose-analyzer__metrics-preview {
+  list-style: none;
+  margin: 0 0 18px;
+  padding: 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.pose-analyzer__metrics-preview li {
+  padding: 10px 14px;
+  border-radius: 8px;
+  background: var(--lf-soft, #f7f4f7);
+  font-size: 13px;
+}
+.pose-analyzer__metrics-preview strong {
+  color: var(--lf-accent, #a56c88);
+  display: block;
+  margin-bottom: 2px;
+}
+
+.pose-analyzer__button {
+  border: 0;
+  border-radius: 10px;
+  padding: 12px 22px;
+  color: #fff;
+  background: var(--lf-accent, #8b5877);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+/* ── Сцена ───────────────────────────────────────────────────────────── */
+.pose-analyzer__stage {
+  border: 1px solid var(--lf-border, #e5e1e7);
+  border-radius: 16px;
+  overflow: hidden;
+  background: #000;
+}
+.pose-analyzer__video-wrap {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  background: #000;
+}
+.pose-analyzer__video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.pose-analyzer__overlay {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.pose-analyzer__guide {
+  position: absolute;
+  top: 5%;
+  left: 20%;
+  right: 20%;
+  height: 30%;
+  border: 2px dashed rgba(255, 255, 255, 0.4);
+  border-radius: 50%;
+}
+.pose-analyzer__head-marker {
+  position: absolute;
+  width: 16px;
+  height: 16px;
+  margin-left: -8px;
+  margin-top: -8px;
+  border-radius: 50%;
+  background: #4caf50;
+  border: 2px solid #fff;
+  box-shadow: 0 0 8px rgba(0, 0, 0, 0.5);
+  transition: left 0.15s, top 0.15s, background 0.15s;
+}
+.pose-analyzer__head-marker.is-warn {
+  background: #e53935;
+}
+.pose-analyzer__live-meta {
+  position: absolute;
+  bottom: 12px;
+  left: 12px;
+  right: 12px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  align-items: center;
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: rgba(0, 0, 0, 0.6);
+  color: #fff;
+  font-size: 13px;
+}
+.pose-analyzer__live-meta strong {
+  color: #fff;
+  font-weight: 800;
+}
+.pose-analyzer__timer {
+  margin-left: auto;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--lf-accent, #a56c88);
+  font-weight: 800;
+}
+
+/* ── Результаты ──────────────────────────────────────────────────────── */
+.pose-analyzer__results {
+  border: 1px solid var(--lf-border, #e5e1e7);
+  border-radius: 16px;
+  padding: clamp(18px, 4vw, 32px);
+  background: var(--lf-card, #fff);
+}
+.pose-analyzer__results h3 { margin: 0 0 16px; font-size: 18px; }
+.pose-analyzer__result-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  gap: 12px;
+  margin-bottom: 14px;
+}
+.pose-analyzer__result-grid > div {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 12px;
+  border-radius: 10px;
+  background: var(--lf-soft, #f7f4f7);
+}
+.pose-analyzer__result-grid span {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--lf-muted, #777);
+}
+.pose-analyzer__result-grid strong {
+  font-size: 20px;
+  font-weight: 800;
+  color: var(--lf-ink, #20202a);
+}

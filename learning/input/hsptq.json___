@@ -1,0 +1,148 @@
+{
+  "questions": [
+    {
+      "question_id": "q_loc_001",
+      "photo_id": "001",
+      "operation": "locate",
+      "hotspot_id": "hs_001",
+      "question": "Узор платья построен симметрично относительно одной оси. Отметьте участок, который эту ось задаёт.",
+      "answer": { "type": "hotspot", "hotspot_id": "hs_001" }
+    },
+    {
+      "question_id": "q_loc_002",
+      "photo_id": "002",
+      "operation": "locate",
+      "hotspot_id": "hs_004",
+      "question": "Отметьте место, по которому эти джинсы называют «клёш от колена», а не «клёш от бедра».",
+      "answer": { "type": "hotspot", "hotspot_id": "hs_004" }
+    },
+    {
+      "question_id": "q_loc_003",
+      "photo_id": "003",
+      "operation": "locate",
+      "hotspot_id": "hs_003",
+      "question": "Отметьте деталь шорт, которая удерживает ремень и не участвует в застёгивании.",
+      "answer": { "type": "hotspot", "hotspot_id": "hs_003" }
+    },
+    {
+      "question_id": "q_loc_004",
+      "photo_id": "004",
+      "operation": "locate",
+      "hotspot_id": "hs_006",
+      "question": "Ярусы юбки ажурные, с мелкой перфорацией. Отметьте участок, где полотно гладкое, без ажура.",
+      "answer": { "type": "hotspot", "hotspot_id": "hs_006" }
+    },
+    {
+      "question_id": "q_loc_005",
+      "photo_id": "005",
+      "operation": "locate",
+      "hotspot_id": "hs_001",
+      "question": "Чем этот свитшот отличается от модели с обычной линией плеча? Отметьте место, где это видно.",
+      "answer": { "type": "hotspot", "hotspot_id": "hs_001" }
+    },
+    {
+      "question_id": "q_loc_006",
+      "photo_id": "006",
+      "operation": "locate",
+      "hotspot_id": "hs_005",
+      "question": "Отметьте край, где нити намеренно оставлены свободными и срез не закрыт подгибом.",
+      "answer": { "type": "hotspot", "hotspot_id": "hs_005" }
+    },
+    {
+      "question_id": "q_loc_007",
+      "photo_id": "007",
+      "operation": "locate",
+      "hotspot_id": "hs_001",
+      "question": "Чем рукав этого джемпера отличается от втачного? Отметьте место, где это видно.",
+      "answer": { "type": "hotspot", "hotspot_id": "hs_001" }
+    },
+    {
+      "question_id": "q_loc_008",
+      "photo_id": "008",
+      "operation": "locate",
+      "hotspot_id": "hs_003",
+      "question": "Отметьте участок, где ажурное полотно сменяется плотным.",
+      "answer": { "type": "hotspot", "hotspot_id": "hs_003" }
+    },
+    {
+      "question_id": "q_loc_009",
+      "photo_id": "010",
+      "operation": "locate",
+      "hotspot_id": "hs_003",
+      "question": "Отметьте участок, где ткань собирается мелкими складками из-за стягивающего элемента выше.",
+      "answer": { "type": "hotspot", "hotspot_id": "hs_003" }
+    },
+    {
+      "question_id": "q_loc_010",
+      "photo_id": "011",
+      "operation": "locate",
+      "hotspot_id": "hs_002",
+      "question": "Отметьте край, обработанный полосой другого цвета, а не просто подогнутый.",
+      "answer": { "type": "hotspot", "hotspot_id": "hs_002" }
+    },
+    {
+      "question_id": "q_loc_011",
+      "photo_id": "012",
+      "operation": "locate",
+      "hotspot_id": "hs_003",
+      "question": "Низ этих капри оформлен не простым подгибом внутрь. Отметьте место, где это видно.",
+      "answer": { "type": "hotspot", "hotspot_id": "hs_003" }
+    },
+    {
+      "question_id": "q_loc_012",
+      "photo_id": "013",
+      "operation": "locate",
+      "hotspot_id": "hs_001",
+      "question": "Отметьте участок, где резиновые нити вшиты частыми строчками, а не отдельной лентой.",
+      "answer": { "type": "hotspot", "hotspot_id": "hs_001" }
+    },
+    {
+      "question_id": "q_loc_013",
+      "photo_id": "015",
+      "operation": "locate",
+      "hotspot_id": "hs_002",
+      "question": "Отметьте детали, которые добавляют объём брюк в бёдрах.",
+      "answer": { "type": "hotspot", "hotspot_id": "hs_002" }
+    },
+    {
+      "question_id": "q_loc_014",
+      "photo_id": "015",
+      "operation": "locate",
+      "hotspot_id": "hs_003",
+      "question": "Отметьте детали, которые добавляют объём брюк в бёдрах.",
+      "answer": { "type": "hotspot", "hotspot_id": "hs_003" }
+    },
+    {
+      "question_id": "q_loc_015",
+      "photo_id": "016",
+      "operation": "locate",
+      "hotspot_id": "hs_002",
+      "question": "Отметьте участок, где кружево плотнее, чем на спине.",
+      "answer": { "type": "hotspot", "hotspot_id": "hs_002" }
+    },
+    {
+      "question_id": "q_loc_016",
+      "photo_id": "017",
+      "operation": "locate",
+      "hotspot_id": "hs_005",
+      "question": "Отметьте зону, где рисунок специально размещён только по низу изделия, а не равномерно по всему полотну.",
+      "answer": { "type": "hotspot", "hotspot_id": "hs_005" }
+    },
+    {
+      "question_id": "q_loc_017",
+      "photo_id": "019",
+      "operation": "locate",
+      "hotspot_id": "hs_002",
+      "question": "Отметьте повреждение, где ткань прорвана насквозь, а не только потёрта сверху.",
+      "answer": { "type": "hotspot", "hotspot_id": "hs_002" }
+    },
+    {
+      "question_id": "q_loc_018",
+      "photo_id": "020",
+      "operation": "locate",
+      "hotspot_id": "hs_001",
+      "question": "Отметьте участок, где ткань морщится поперечными складками из-за сгиба ноги.",
+      "answer": { "type": "hotspot", "hotspot_id": "hs_001" }
+    }
+  ]
+}

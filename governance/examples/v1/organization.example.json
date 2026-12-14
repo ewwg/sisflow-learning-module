@@ -1,0 +1,104 @@
+{
+  "contract_version": 1,
+  "graph_id": "sisflow-organization",
+  "version": 2,
+  "participants": [
+    {
+      "id": "local-user",
+      "kind": "human",
+      "display_name": "Owner",
+      "status": "active"
+    },
+    {
+      "id": "ai-core",
+      "kind": "agent",
+      "display_name": "SisFlow AI Core",
+      "status": "active"
+    },
+    {
+      "id": "intervention-manager",
+      "kind": "service",
+      "display_name": "Intervention Manager",
+      "status": "active"
+    },
+    {
+      "id": "sissy",
+      "kind": "agent",
+      "display_name": "Сисси",
+      "status": "active"
+    }
+  ],
+  "roles": [
+    {
+      "id": "owner-superuser",
+      "name": "Owner / Superuser",
+      "authority_level": 100,
+      "authority": "superuser",
+      "system": true
+    },
+    {
+      "id": "ai-core",
+      "name": "AI Core",
+      "authority_level": 70,
+      "system": true
+    },
+    {
+      "id": "intervention-manager",
+      "name": "Intervention Manager",
+      "authority_level": 50,
+      "system": true
+    },
+    {
+      "id": "executor",
+      "name": "Executor",
+      "authority_level": 20,
+      "system": true
+    }
+  ],
+  "role_assignments": [
+    {
+      "id": "owner-superuser-assignment",
+      "participant_id": "local-user",
+      "role_id": "owner-superuser",
+      "status": "active"
+    },
+    {
+      "id": "ai-core-assignment",
+      "participant_id": "ai-core",
+      "role_id": "ai-core",
+      "status": "active"
+    },
+    {
+      "id": "intervention-manager-assignment",
+      "participant_id": "intervention-manager",
+      "role_id": "intervention-manager",
+      "status": "active"
+    },
+    {
+      "id": "sissy-executor-assignment",
+      "participant_id": "sissy",
+      "role_id": "executor",
+      "status": "active"
+    }
+  ],
+  "relationships": [
+    {
+      "id": "ai-core-reports-to-local-user",
+      "from_participant": "ai-core",
+      "to_participant": "local-user",
+      "kind": "reports_to"
+    },
+    {
+      "id": "intervention-manager-reports-to-ai-core",
+      "from_participant": "intervention-manager",
+      "to_participant": "ai-core",
+      "kind": "reports_to"
+    },
+    {
+      "id": "sissy-reports-to-intervention-manager",
+      "from_participant": "sissy",
+      "to_participant": "intervention-manager",
+      "kind": "reports_to"
+    }
+  ]
+}

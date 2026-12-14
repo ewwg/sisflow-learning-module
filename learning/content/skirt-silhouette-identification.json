@@ -1,0 +1,210 @@
+{
+  "concepts": [
+    {
+      "id": "skirt_silhouette_identification",
+      "title": "Распознавание силуэтов юбок",
+      "definition": {
+        "version": "1.0.0",
+        "description": "Распознавание основных силуэтов юбок по форме боковых линий и изменению ширины изделия.",
+        "evidence": [
+          {
+            "id": "identify_a_line_silhouette",
+            "title": "Распознавание А-силуэта",
+            "description": "Определение А-силуэта по расширению изделия от верхней части к подолу.",
+            "levels": [
+              {
+                "level": 1,
+                "title": "Базовое распознавание",
+                "description": "Определяет очевидный А-силуэт по заметному расширению к подолу."
+              },
+              {
+                "level": 2,
+                "title": "Распознавание вариаций",
+                "description": "Узнаёт А-силуэт при различной степени расширения."
+              },
+              {
+                "level": 3,
+                "title": "Выделение главного признака",
+                "description": "Определяет силуэт по форме изделия, не полагаясь на цвет, декор и складки."
+              },
+              {
+                "level": 4,
+                "title": "Различение похожих форм",
+                "description": "Отличает А-силуэт от близких силуэтов в неоднозначных случаях."
+              },
+              {
+                "level": 5,
+                "title": "Устойчивое распознавание",
+                "description": "Распознаёт А-силуэт на разнообразных моделях, ракурсах и изображениях."
+              }
+            ],
+            "sufficiency": {
+              "window": 5,
+              "min_successes": 4
+            }
+          },
+          {
+            "id": "identify_straight_silhouette",
+            "title": "Распознавание прямого силуэта",
+            "description": "Определение прямого силуэта по приблизительно постоянной ширине изделия.",
+            "levels": [
+              {
+                "level": 1,
+                "title": "Базовое распознавание",
+                "description": "Определяет очевидный прямой силуэт."
+              },
+              {
+                "level": 2,
+                "title": "Распознавание вариаций",
+                "description": "Узнаёт прямой силуэт при небольших изменениях ширины."
+              },
+              {
+                "level": 3,
+                "title": "Выделение главного признака",
+                "description": "Не принимает складки и особенности материала за изменение силуэта."
+              },
+              {
+                "level": 4,
+                "title": "Различение похожих форм",
+                "description": "Отличает прямой силуэт от А-силуэта и сужающихся форм."
+              },
+              {
+                "level": 5,
+                "title": "Устойчивое распознавание",
+                "description": "Распознаёт прямой силуэт на разнообразных моделях, ракурсах и изображениях."
+              }
+            ],
+            "sufficiency": {
+              "window": 5,
+              "min_successes": 4
+            }
+          }
+        ],
+        "required_evidence": [
+          {
+            "evidence_id": "identify_a_line_silhouette",
+            "required_level": 1,
+            "required_stability_checks": 0
+          },
+          {
+            "evidence_id": "identify_straight_silhouette",
+            "required_level": 1,
+            "required_stability_checks": 0
+          }
+        ],
+        "suitable_mechanics": [
+          "single_choice"
+        ],
+        "required_mechanics": [],
+        "mechanic_coverage": [],
+        "prerequisites": [],
+        "transfer_required": false
+      }
+    }
+  ],
+  "mechanics": [
+    {
+      "id": "single_choice",
+      "title": "Выбор одного ответа",
+      "primary_operation": "recognize",
+      "capabilities": [],
+      "description": "Проверка распознавания признака через выбор одного ответа."
+    }
+  ],
+  "capabilities": [
+    {
+      "mechanic_id": "single_choice",
+      "evidence_id": "identify_a_line_silhouette",
+      "max_level": 2,
+      "evaluation_mode": "backend"
+    },
+    {
+      "mechanic_id": "single_choice",
+      "evidence_id": "identify_straight_silhouette",
+      "max_level": 2,
+      "evaluation_mode": "backend"
+    }
+  ],
+  "variants": [
+    {
+      "id": "ex-a-line",
+      "concept_id": "skirt_silhouette_identification",
+      "mechanic_id": "single_choice",
+      "target_evidence": "identify_a_line_silhouette",
+      "target_level": 1,
+      "difficulty": 1,
+      "payload": {
+        "course_id": "skirt-silhouette-mvp",
+        "exercise_id": "ex-a-line"
+      },
+      "tags": [
+        "skirt",
+        "a-line",
+        "silhouette"
+      ],
+      "version": "1.0",
+      "status": "published"
+    },
+    {
+      "id": "ex-straight",
+      "concept_id": "skirt_silhouette_identification",
+      "mechanic_id": "single_choice",
+      "target_evidence": "identify_straight_silhouette",
+      "target_level": 1,
+      "difficulty": 1,
+      "payload": {
+        "course_id": "skirt-silhouette-mvp",
+        "exercise_id": "ex-straight"
+      },
+      "tags": [
+        "skirt",
+        "straight",
+        "silhouette"
+      ],
+      "version": "1.0",
+      "status": "published"
+    },
+    {
+      "id": "ex-a-line-level2",
+      "concept_id": "skirt_silhouette_identification",
+      "mechanic_id": "single_choice",
+      "target_evidence": "identify_a_line_silhouette",
+      "target_level": 2,
+      "difficulty": 2,
+      "payload": {
+        "course_id": "skirt-silhouette-mvp",
+        "exercise_id": "ex-a-line-level2"
+      },
+      "tags": [
+        "skirt",
+        "a-line",
+        "silhouette",
+        "variation",
+        "level-2"
+      ],
+      "version": "1.0",
+      "status": "published"
+    },
+    {
+      "id": "ex-straight-level2",
+      "concept_id": "skirt_silhouette_identification",
+      "mechanic_id": "single_choice",
+      "target_evidence": "identify_straight_silhouette",
+      "target_level": 2,
+      "difficulty": 2,
+      "payload": {
+        "course_id": "skirt-silhouette-mvp",
+        "exercise_id": "ex-straight-level2"
+      },
+      "tags": [
+        "skirt",
+        "straight",
+        "silhouette",
+        "variation",
+        "level-2"
+      ],
+      "version": "1.0",
+      "status": "published"
+    }
+  ]
+}

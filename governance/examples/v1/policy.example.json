@@ -1,0 +1,95 @@
+{
+  "contract_version": 1,
+  "graph_id": "management-policy-example",
+  "version": 2,
+  "rules": [
+    {
+      "id": "executor-can-submit-assignment-result",
+      "subject_role": "executor",
+      "command": "assignment.submit_result",
+      "resource": "assignment.*",
+      "effect": "allow",
+      "priority": 100
+    },
+    {
+      "id": "executor-can-acknowledge-assignment",
+      "subject_role": "executor",
+      "command": "assignment.acknowledge",
+      "resource": "assignment.*",
+      "effect": "allow",
+      "priority": 100
+    },
+    {
+      "id": "executor-can-start-assignment",
+      "subject_role": "executor",
+      "command": "assignment.start",
+      "resource": "assignment.*",
+      "effect": "allow",
+      "priority": 100
+    },
+    {
+      "id": "executor-can-report-blockage",
+      "subject_role": "executor",
+      "command": "assignment.report_blocked",
+      "resource": "assignment.*",
+      "effect": "allow",
+      "priority": 100
+    },
+    {
+      "id": "executor-cannot-issue-directive",
+      "subject_role": "executor",
+      "command": "directive.issue",
+      "resource": "*",
+      "effect": "deny",
+      "priority": 100
+    },
+    {
+      "id": "manager-can-resolve-assignment-blocker",
+      "subject_role": "intervention-manager",
+      "command": "assignment.resolve_blocker",
+      "resource": "assignment.*",
+      "effect": "allow",
+      "priority": 100
+    },
+    {
+      "id": "manager-can-review-assignment-result",
+      "subject_role": "intervention-manager",
+      "command": "assignment.review_result",
+      "resource": "assignment.*",
+      "effect": "allow",
+      "priority": 100
+    },
+    {
+      "id": "executor-can-request-clarification",
+      "subject_role": "executor",
+      "command": "assignment.request_clarification",
+      "resource": "assignment.*",
+      "effect": "allow",
+      "priority": 100
+    },
+    {
+      "id": "manager-can-resolve-assignment-clarification",
+      "subject_role": "intervention-manager",
+      "command": "assignment.resolve_clarification",
+      "resource": "assignment.*",
+      "effect": "allow",
+      "priority": 100
+    },
+    {
+      "id": "manager-can-issue-directive",
+      "subject_role": "intervention-manager",
+      "command": "directive.issue",
+      "resource": "directive.*",
+      "effect": "allow",
+      "priority": 100
+    },
+    {
+      "id": "manager-can-create-assignment",
+      "subject_role": "intervention-manager",
+      "command": "assignment.create",
+      "resource": "assignment.*",
+      "effect": "allow",
+      "priority": 100
+    }
+  ]
+}

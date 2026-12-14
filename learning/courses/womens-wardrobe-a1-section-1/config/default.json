@@ -1,0 +1,3221 @@
+{
+  "course": {
+    "id": "womens-wardrobe-a1-section-1",
+    "version": "1.0",
+    "title": "Женская одежда — Раздел 1. Типы изделий",
+    "entry": "s1-start",
+    "units": [
+      {
+        "id": "s1-start",
+        "type": "welcome",
+        "screen": "scr-welcome",
+        "content": "c-s1-start",
+        "next": "s1-map",
+        "onCorrect": null,
+        "onWrong": null,
+        "exercise": null
+      },
+      {
+        "id": "s1-map",
+        "type": "topic",
+        "screen": "scr-text",
+        "content": "c-s1-map",
+        "next": "s1-t01",
+        "onCorrect": null,
+        "onWrong": null,
+        "exercise": null
+      },
+      {
+        "id": "s1-t01",
+        "type": "topic",
+        "screen": "scr-text",
+        "content": "c-s1-t01",
+        "next": "s1-t01-e1",
+        "onCorrect": null,
+        "onWrong": null,
+        "exercise": null
+      },
+      {
+        "id": "s1-t01-e1",
+        "type": "exercise",
+        "screen": "scr-single",
+        "content": "c-s1-t01-e1",
+        "next": null,
+        "onCorrect": "s1-t01-e2",
+        "onWrong": "s1-t01-r1",
+        "exercise": "ex-s1-t01-e1"
+      },
+      {
+        "id": "s1-t01-r1",
+        "type": "topic",
+        "screen": "scr-text",
+        "content": "c-s1-t01-r1",
+        "next": "s1-t01-e2",
+        "onCorrect": null,
+        "onWrong": null,
+        "exercise": null
+      },
+      {
+        "id": "s1-t01-e2",
+        "type": "exercise",
+        "screen": "scr-match",
+        "content": "c-s1-t01-e2",
+        "next": null,
+        "onCorrect": "s1-t01-end",
+        "onWrong": "s1-t01-r2",
+        "exercise": "ex-s1-t01-e2"
+      },
+      {
+        "id": "s1-t01-r2",
+        "type": "topic",
+        "screen": "scr-text",
+        "content": "c-s1-t01-r2",
+        "next": "s1-t01-end",
+        "onCorrect": null,
+        "onWrong": null,
+        "exercise": null
+      },
+      {
+        "id": "s1-t01-end",
+        "type": "topic",
+        "screen": "scr-text",
+        "content": "c-s1-t01-end",
+        "next": "s1-t02",
+        "onCorrect": null,
+        "onWrong": null,
+        "exercise": null
+      },
+      {
+        "id": "s1-t02",
+        "type": "topic",
+        "screen": "scr-text",
+        "content": "c-s1-t02",
+        "next": "s1-t02-e1",
+        "onCorrect": null,
+        "onWrong": null,
+        "exercise": null
+      },
+      {
+        "id": "s1-t02-e1",
+        "type": "exercise",
+        "screen": "scr-single",
+        "content": "c-s1-t02-e1",
+        "next": null,
+        "onCorrect": "s1-t02-e2",
+        "onWrong": "s1-t02-r1",
+        "exercise": "ex-s1-t02-e1"
+      },
+      {
+        "id": "s1-t02-r1",
+        "type": "topic",
+        "screen": "scr-text",
+        "content": "c-s1-t02-r1",
+        "next": "s1-t02-e2",
+        "onCorrect": null,
+        "onWrong": null,
+        "exercise": null
+      },
+      {
+        "id": "s1-t02-e2",
+        "type": "exercise",
+        "screen": "scr-match",
+        "content": "c-s1-t02-e2",
+        "next": null,
+        "onCorrect": "s1-t02-end",
+        "onWrong": "s1-t02-r2",
+        "exercise": "ex-s1-t02-e2"
+      },
+      {
+        "id": "s1-t02-r2",
+        "type": "topic",
+        "screen": "scr-text",
+        "content": "c-s1-t02-r2",
+        "next": "s1-t02-end",
+        "onCorrect": null,
+        "onWrong": null,
+        "exercise": null
+      },
+      {
+        "id": "s1-t02-end",
+        "type": "topic",
+        "screen": "scr-text",
+        "content": "c-s1-t02-end",
+        "next": "s1-t03",
+        "onCorrect": null,
+        "onWrong": null,
+        "exercise": null
+      },
+      {
+        "id": "s1-t03",
+        "type": "topic",
+        "screen": "scr-text",
+        "content": "c-s1-t03",
+        "next": "s1-t03-e1",
+        "onCorrect": null,
+        "onWrong": null,
+        "exercise": null
+      },
+      {
+        "id": "s1-t03-e1",
+        "type": "exercise",
+        "screen": "scr-single",
+        "content": "c-s1-t03-e1",
+        "next": null,
+        "onCorrect": "s1-t03-e2",
+        "onWrong": "s1-t03-r1",
+        "exercise": "ex-s1-t03-e1"
+      },
+      {
+        "id": "s1-t03-r1",
+        "type": "topic",
+        "screen": "scr-text",
+        "content": "c-s1-t03-r1",
+        "next": "s1-t03-e2",
+        "onCorrect": null,
+        "onWrong": null,
+        "exercise": null
+      },
+      {
+        "id": "s1-t03-e2",
+        "type": "exercise",
+        "screen": "scr-match",
+        "content": "c-s1-t03-e2",
+        "next": null,
+        "onCorrect": "s1-t03-end",
+        "onWrong": "s1-t03-r2",
+        "exercise": "ex-s1-t03-e2"
+      },
+      {
+        "id": "s1-t03-r2",
+        "type": "topic",
+        "screen": "scr-text",
+        "content": "c-s1-t03-r2",
+        "next": "s1-t03-end",
+        "onCorrect": null,
+        "onWrong": null,
+        "exercise": null
+      },
+      {
+        "id": "s1-t03-end",
+        "type": "topic",
+        "screen": "scr-text",
+        "content": "c-s1-t03-end",
+        "next": "s1-t04",
+        "onCorrect": null,
+        "onWrong": null,
+        "exercise": null
+      },
+      {
+        "id": "s1-t04",
+        "type": "topic",
+        "screen": "scr-text",
+        "content": "c-s1-t04",
+        "next": "s1-t04-e1",
+        "onCorrect": null,
+        "onWrong": null,
+        "exercise": null
+      },
+      {
+        "id": "s1-t04-e1",
+        "type": "exercise",
+        "screen": "scr-single",
+        "content": "c-s1-t04-e1",
+        "next": null,
+        "onCorrect": "s1-t04-e2",
+        "onWrong": "s1-t04-r1",
+        "exercise": "ex-s1-t04-e1"
+      },
+      {
+        "id": "s1-t04-r1",
+        "type": "topic",
+        "screen": "scr-text",
+        "content": "c-s1-t04-r1",
+        "next": "s1-t04-e2",
+        "onCorrect": null,
+        "onWrong": null,
+        "exercise": null
+      },
+      {
+        "id": "s1-t04-e2",
+        "type": "exercise",
+        "screen": "scr-match",
+        "content": "c-s1-t04-e2",
+        "next": null,
+        "onCorrect": "s1-t04-end",
+        "onWrong": "s1-t04-r2",
+        "exercise": "ex-s1-t04-e2"
+      },
+      {
+        "id": "s1-t04-r2",
+        "type": "topic",
+        "screen": "scr-text",
+        "content": "c-s1-t04-r2",
+        "next": "s1-t04-end",
+        "onCorrect": null,
+        "onWrong": null,
+        "exercise": null
+      },
+      {
+        "id": "s1-t04-end",
+        "type": "topic",
+        "screen": "scr-text",
+        "content": "c-s1-t04-end",
+        "next": "s1-t05",
+        "onCorrect": null,
+        "onWrong": null,
+        "exercise": null
+      },
+      {
+        "id": "s1-t05",
+        "type": "topic",
+        "screen": "scr-text",
+        "content": "c-s1-t05",
+        "next": "s1-t05-e1",
+        "onCorrect": null,
+        "onWrong": null,
+        "exercise": null
+      },
+      {
+        "id": "s1-t05-e1",
+        "type": "exercise",
+        "screen": "scr-single",
+        "content": "c-s1-t05-e1",
+        "next": null,
+        "onCorrect": "s1-t05-e2",
+        "onWrong": "s1-t05-r1",
+        "exercise": "ex-s1-t05-e1"
+      },
+      {
+        "id": "s1-t05-r1",
+        "type": "topic",
+        "screen": "scr-text",
+        "content": "c-s1-t05-r1",
+        "next": "s1-t05-e2",
+        "onCorrect": null,
+        "onWrong": null,
+        "exercise": null
+      },
+      {
+        "id": "s1-t05-e2",
+        "type": "exercise",
+        "screen": "scr-match",
+        "content": "c-s1-t05-e2",
+        "next": null,
+        "onCorrect": "s1-t05-end",
+        "onWrong": "s1-t05-r2",
+        "exercise": "ex-s1-t05-e2"
+      },
+      {
+        "id": "s1-t05-r2",
+        "type": "topic",
+        "screen": "scr-text",
+        "content": "c-s1-t05-r2",
+        "next": "s1-t05-end",
+        "onCorrect": null,
+        "onWrong": null,
+        "exercise": null
+      },
+      {
+        "id": "s1-t05-end",
+        "type": "topic",
+        "screen": "scr-text",
+        "content": "c-s1-t05-end",
+        "next": "s1-t06",
+        "onCorrect": null,
+        "onWrong": null,
+        "exercise": null
+      },
+      {
+        "id": "s1-t06",
+        "type": "topic",
+        "screen": "scr-text",
+        "content": "c-s1-t06",
+        "next": "s1-t06-e1",
+        "onCorrect": null,
+        "onWrong": null,
+        "exercise": null
+      },
+      {
+        "id": "s1-t06-e1",
+        "type": "exercise",
+        "screen": "scr-single",
+        "content": "c-s1-t06-e1",
+        "next": null,
+        "onCorrect": "s1-t06-e2",
+        "onWrong": "s1-t06-r1",
+        "exercise": "ex-s1-t06-e1"
+      },
+      {
+        "id": "s1-t06-r1",
+        "type": "topic",
+        "screen": "scr-text",
+        "content": "c-s1-t06-r1",
+        "next": "s1-t06-e2",
+        "onCorrect": null,
+        "onWrong": null,
+        "exercise": null
+      },
+      {
+        "id": "s1-t06-e2",
+        "type": "exercise",
+        "screen": "scr-match",
+        "content": "c-s1-t06-e2",
+        "next": null,
+        "onCorrect": "s1-t06-end",
+        "onWrong": "s1-t06-r2",
+        "exercise": "ex-s1-t06-e2"
+      },
+      {
+        "id": "s1-t06-r2",
+        "type": "topic",
+        "screen": "scr-text",
+        "content": "c-s1-t06-r2",
+        "next": "s1-t06-end",
+        "onCorrect": null,
+        "onWrong": null,
+        "exercise": null
+      },
+      {
+        "id": "s1-t06-end",
+        "type": "topic",
+        "screen": "scr-text",
+        "content": "c-s1-t06-end",
+        "next": "s1-t07",
+        "onCorrect": null,
+        "onWrong": null,
+        "exercise": null
+      },
+      {
+        "id": "s1-t07",
+        "type": "topic",
+        "screen": "scr-text",
+        "content": "c-s1-t07",
+        "next": "s1-t07-e1",
+        "onCorrect": null,
+        "onWrong": null,
+        "exercise": null
+      },
+      {
+        "id": "s1-t07-e1",
+        "type": "exercise",
+        "screen": "scr-single",
+        "content": "c-s1-t07-e1",
+        "next": null,
+        "onCorrect": "s1-t07-e2",
+        "onWrong": "s1-t07-r1",
+        "exercise": "ex-s1-t07-e1"
+      },
+      {
+        "id": "s1-t07-r1",
+        "type": "topic",
+        "screen": "scr-text",
+        "content": "c-s1-t07-r1",
+        "next": "s1-t07-e2",
+        "onCorrect": null,
+        "onWrong": null,
+        "exercise": null
+      },
+      {
+        "id": "s1-t07-e2",
+        "type": "exercise",
+        "screen": "scr-match",
+        "content": "c-s1-t07-e2",
+        "next": null,
+        "onCorrect": "s1-t07-end",
+        "onWrong": "s1-t07-r2",
+        "exercise": "ex-s1-t07-e2"
+      },
+      {
+        "id": "s1-t07-r2",
+        "type": "topic",
+        "screen": "scr-text",
+        "content": "c-s1-t07-r2",
+        "next": "s1-t07-end",
+        "onCorrect": null,
+        "onWrong": null,
+        "exercise": null
+      },
+      {
+        "id": "s1-t07-end",
+        "type": "topic",
+        "screen": "scr-text",
+        "content": "c-s1-t07-end",
+        "next": "s1-t08",
+        "onCorrect": null,
+        "onWrong": null,
+        "exercise": null
+      },
+      {
+        "id": "s1-t08",
+        "type": "topic",
+        "screen": "scr-text",
+        "content": "c-s1-t08",
+        "next": "s1-t08-e1",
+        "onCorrect": null,
+        "onWrong": null,
+        "exercise": null
+      },
+      {
+        "id": "s1-t08-e1",
+        "type": "exercise",
+        "screen": "scr-single",
+        "content": "c-s1-t08-e1",
+        "next": null,
+        "onCorrect": "s1-t08-e2",
+        "onWrong": "s1-t08-r1",
+        "exercise": "ex-s1-t08-e1"
+      },
+      {
+        "id": "s1-t08-r1",
+        "type": "topic",
+        "screen": "scr-text",
+        "content": "c-s1-t08-r1",
+        "next": "s1-t08-e2",
+        "onCorrect": null,
+        "onWrong": null,
+        "exercise": null
+      },
+      {
+        "id": "s1-t08-e2",
+        "type": "exercise",
+        "screen": "scr-match",
+        "content": "c-s1-t08-e2",
+        "next": null,
+        "onCorrect": "s1-t08-end",
+        "onWrong": "s1-t08-r2",
+        "exercise": "ex-s1-t08-e2"
+      },
+      {
+        "id": "s1-t08-r2",
+        "type": "topic",
+        "screen": "scr-text",
+        "content": "c-s1-t08-r2",
+        "next": "s1-t08-end",
+        "onCorrect": null,
+        "onWrong": null,
+        "exercise": null
+      },
+      {
+        "id": "s1-t08-end",
+        "type": "topic",
+        "screen": "scr-text",
+        "content": "c-s1-t08-end",
+        "next": "s1-t09",
+        "onCorrect": null,
+        "onWrong": null,
+        "exercise": null
+      },
+      {
+        "id": "s1-t09",
+        "type": "topic",
+        "screen": "scr-text",
+        "content": "c-s1-t09",
+        "next": "s1-t09-e1",
+        "onCorrect": null,
+        "onWrong": null,
+        "exercise": null
+      },
+      {
+        "id": "s1-t09-e1",
+        "type": "exercise",
+        "screen": "scr-single",
+        "content": "c-s1-t09-e1",
+        "next": null,
+        "onCorrect": "s1-t09-e2",
+        "onWrong": "s1-t09-r1",
+        "exercise": "ex-s1-t09-e1"
+      },
+      {
+        "id": "s1-t09-r1",
+        "type": "topic",
+        "screen": "scr-text",
+        "content": "c-s1-t09-r1",
+        "next": "s1-t09-e2",
+        "onCorrect": null,
+        "onWrong": null,
+        "exercise": null
+      },
+      {
+        "id": "s1-t09-e2",
+        "type": "exercise",
+        "screen": "scr-match",
+        "content": "c-s1-t09-e2",
+        "next": null,
+        "onCorrect": "s1-t09-end",
+        "onWrong": "s1-t09-r2",
+        "exercise": "ex-s1-t09-e2"
+      },
+      {
+        "id": "s1-t09-r2",
+        "type": "topic",
+        "screen": "scr-text",
+        "content": "c-s1-t09-r2",
+        "next": "s1-t09-end",
+        "onCorrect": null,
+        "onWrong": null,
+        "exercise": null
+      },
+      {
+        "id": "s1-t09-end",
+        "type": "topic",
+        "screen": "scr-text",
+        "content": "c-s1-t09-end",
+        "next": "s1-t10",
+        "onCorrect": null,
+        "onWrong": null,
+        "exercise": null
+      },
+      {
+        "id": "s1-t10",
+        "type": "topic",
+        "screen": "scr-text",
+        "content": "c-s1-t10",
+        "next": "s1-t10-e1",
+        "onCorrect": null,
+        "onWrong": null,
+        "exercise": null
+      },
+      {
+        "id": "s1-t10-e1",
+        "type": "exercise",
+        "screen": "scr-single",
+        "content": "c-s1-t10-e1",
+        "next": null,
+        "onCorrect": "s1-t10-e2",
+        "onWrong": "s1-t10-r1",
+        "exercise": "ex-s1-t10-e1"
+      },
+      {
+        "id": "s1-t10-r1",
+        "type": "topic",
+        "screen": "scr-text",
+        "content": "c-s1-t10-r1",
+        "next": "s1-t10-e2",
+        "onCorrect": null,
+        "onWrong": null,
+        "exercise": null
+      },
+      {
+        "id": "s1-t10-e2",
+        "type": "exercise",
+        "screen": "scr-match",
+        "content": "c-s1-t10-e2",
+        "next": null,
+        "onCorrect": "s1-t10-end",
+        "onWrong": "s1-t10-r2",
+        "exercise": "ex-s1-t10-e2"
+      },
+      {
+        "id": "s1-t10-r2",
+        "type": "topic",
+        "screen": "scr-text",
+        "content": "c-s1-t10-r2",
+        "next": "s1-t10-end",
+        "onCorrect": null,
+        "onWrong": null,
+        "exercise": null
+      },
+      {
+        "id": "s1-t10-end",
+        "type": "topic",
+        "screen": "scr-text",
+        "content": "c-s1-t10-end",
+        "next": "s1-final",
+        "onCorrect": null,
+        "onWrong": null,
+        "exercise": null
+      },
+      {
+        "id": "s1-final",
+        "type": "topic",
+        "screen": "scr-text",
+        "content": "c-s1-final",
+        "next": "s1-f1",
+        "onCorrect": null,
+        "onWrong": null,
+        "exercise": null
+      },
+      {
+        "id": "s1-f1",
+        "type": "exercise",
+        "screen": "scr-single",
+        "content": "c-s1-f1",
+        "next": null,
+        "onCorrect": "s1-f2",
+        "onWrong": "s1-f1-r",
+        "exercise": "ex-s1-f1"
+      },
+      {
+        "id": "s1-f1-r",
+        "type": "topic",
+        "screen": "scr-text",
+        "content": "c-s1-f1-r",
+        "next": "s1-f2",
+        "onCorrect": null,
+        "onWrong": null,
+        "exercise": null
+      },
+      {
+        "id": "s1-f2",
+        "type": "exercise",
+        "screen": "scr-single",
+        "content": "c-s1-f2",
+        "next": null,
+        "onCorrect": "s1-f3",
+        "onWrong": "s1-f2-r",
+        "exercise": "ex-s1-f2"
+      },
+      {
+        "id": "s1-f2-r",
+        "type": "topic",
+        "screen": "scr-text",
+        "content": "c-s1-f2-r",
+        "next": "s1-f3",
+        "onCorrect": null,
+        "onWrong": null,
+        "exercise": null
+      },
+      {
+        "id": "s1-f3",
+        "type": "exercise",
+        "screen": "scr-multi",
+        "content": "c-s1-f3",
+        "next": null,
+        "onCorrect": "s1-summary",
+        "onWrong": "s1-f3-r",
+        "exercise": "ex-s1-f3"
+      },
+      {
+        "id": "s1-f3-r",
+        "type": "topic",
+        "screen": "scr-text",
+        "content": "c-s1-f3-r",
+        "next": "s1-summary",
+        "onCorrect": null,
+        "onWrong": null,
+        "exercise": null
+      },
+      {
+        "id": "s1-summary",
+        "type": "summary",
+        "screen": "scr-summary",
+        "content": "c-s1-summary",
+        "next": null,
+        "onCorrect": null,
+        "onWrong": null,
+        "exercise": null
+      }
+    ]
+  },
+  "screens": {
+    "scr-welcome": {
+      "id": "scr-welcome",
+      "version": "1.0",
+      "layout": {
+        "type": "stack",
+        "direction": "column",
+        "gap": "18px"
+      },
+      "elements": [
+        {
+          "id": "title",
+          "type": "heading",
+          "props": {
+            "level": 1
+          }
+        },
+        {
+          "id": "body",
+          "type": "text"
+        },
+        {
+          "id": "next",
+          "type": "button",
+          "props": {
+            "variant": "primary"
+          }
+        }
+      ],
+      "bindings": [
+        {
+          "element": "title",
+          "property": "data",
+          "source": "data.title",
+          "required": true
+        },
+        {
+          "element": "body",
+          "property": "data",
+          "source": "data.body",
+          "required": true
+        },
+        {
+          "element": "next",
+          "property": "data",
+          "source": "data.next",
+          "required": true
+        }
+      ]
+    },
+    "scr-topic": {
+      "id": "scr-topic",
+      "version": "1.0",
+      "layout": {
+        "type": "stack",
+        "direction": "column",
+        "gap": "18px"
+      },
+      "elements": [
+        {
+          "id": "title",
+          "type": "heading",
+          "props": {
+            "level": 1
+          }
+        },
+        {
+          "id": "photo",
+          "type": "image",
+          "props": {
+            "aspect": "portrait",
+            "rounded": true
+          }
+        },
+        {
+          "id": "body",
+          "type": "text"
+        },
+        {
+          "id": "back",
+          "type": "button",
+          "props": {
+            "variant": "ghost"
+          }
+        },
+        {
+          "id": "next",
+          "type": "button",
+          "props": {
+            "variant": "primary"
+          }
+        }
+      ],
+      "bindings": [
+        {
+          "element": "title",
+          "property": "data",
+          "source": "data.title",
+          "required": true
+        },
+        {
+          "element": "photo",
+          "property": "data",
+          "source": "data.photo",
+          "required": true
+        },
+        {
+          "element": "body",
+          "property": "data",
+          "source": "data.body",
+          "required": true
+        },
+        {
+          "element": "back",
+          "property": "data",
+          "source": "data.back",
+          "required": true
+        },
+        {
+          "element": "next",
+          "property": "data",
+          "source": "data.next",
+          "required": true
+        }
+      ]
+    },
+    "scr-text": {
+      "id": "scr-text",
+      "version": "1.0",
+      "layout": {
+        "type": "stack",
+        "direction": "column",
+        "gap": "18px"
+      },
+      "elements": [
+        {
+          "id": "title",
+          "type": "heading",
+          "props": {
+            "level": 1
+          }
+        },
+        {
+          "id": "body",
+          "type": "text"
+        },
+        {
+          "id": "back",
+          "type": "button",
+          "props": {
+            "variant": "ghost"
+          }
+        },
+        {
+          "id": "next",
+          "type": "button",
+          "props": {
+            "variant": "primary"
+          }
+        }
+      ],
+      "bindings": [
+        {
+          "element": "title",
+          "property": "data",
+          "source": "data.title",
+          "required": true
+        },
+        {
+          "element": "body",
+          "property": "data",
+          "source": "data.body",
+          "required": true
+        },
+        {
+          "element": "back",
+          "property": "data",
+          "source": "data.back",
+          "required": true
+        },
+        {
+          "element": "next",
+          "property": "data",
+          "source": "data.next",
+          "required": true
+        }
+      ]
+    },
+    "scr-exercise": {
+      "id": "scr-exercise",
+      "version": "1.0",
+      "layout": {
+        "type": "stack",
+        "direction": "column",
+        "gap": "18px"
+      },
+      "elements": [
+        {
+          "id": "title",
+          "type": "heading",
+          "props": {
+            "level": 2
+          }
+        },
+        {
+          "id": "photo",
+          "type": "image",
+          "props": {
+            "aspect": "portrait",
+            "rounded": true
+          }
+        },
+        {
+          "id": "task",
+          "type": "single_choice"
+        },
+        {
+          "id": "next",
+          "type": "button",
+          "props": {
+            "variant": "primary"
+          }
+        }
+      ],
+      "bindings": [
+        {
+          "element": "title",
+          "property": "data",
+          "source": "data.title",
+          "required": true
+        },
+        {
+          "element": "photo",
+          "property": "data",
+          "source": "data.photo",
+          "required": true
+        },
+        {
+          "element": "task",
+          "property": "data",
+          "source": "data",
+          "required": true
+        },
+        {
+          "element": "next",
+          "property": "data",
+          "source": "data.next",
+          "required": true
+        }
+      ]
+    },
+    "scr-single": {
+      "id": "scr-single",
+      "version": "1.0",
+      "layout": {
+        "type": "stack",
+        "direction": "column",
+        "gap": "18px"
+      },
+      "elements": [
+        {
+          "id": "title",
+          "type": "heading",
+          "props": {
+            "level": 2
+          }
+        },
+        {
+          "id": "task",
+          "type": "single_choice"
+        },
+        {
+          "id": "next",
+          "type": "button",
+          "props": {
+            "variant": "primary"
+          }
+        }
+      ],
+      "bindings": [
+        {
+          "element": "title",
+          "property": "data",
+          "source": "data.title",
+          "required": true
+        },
+        {
+          "element": "task",
+          "property": "data",
+          "source": "data",
+          "required": true
+        },
+        {
+          "element": "next",
+          "property": "data",
+          "source": "data.next",
+          "required": true
+        }
+      ]
+    },
+    "scr-multi": {
+      "id": "scr-multi",
+      "version": "1.0",
+      "layout": {
+        "type": "stack",
+        "direction": "column",
+        "gap": "18px"
+      },
+      "elements": [
+        {
+          "id": "title",
+          "type": "heading",
+          "props": {
+            "level": 2
+          }
+        },
+        {
+          "id": "task",
+          "type": "multi_choice"
+        },
+        {
+          "id": "next",
+          "type": "button",
+          "props": {
+            "variant": "primary"
+          }
+        }
+      ],
+      "bindings": [
+        {
+          "element": "title",
+          "property": "data",
+          "source": "data.title",
+          "required": true
+        },
+        {
+          "element": "task",
+          "property": "data",
+          "source": "data",
+          "required": true
+        },
+        {
+          "element": "next",
+          "property": "data",
+          "source": "data.next",
+          "required": true
+        }
+      ]
+    },
+    "scr-tf": {
+      "id": "scr-tf",
+      "version": "1.0",
+      "layout": {
+        "type": "stack",
+        "direction": "column",
+        "gap": "18px"
+      },
+      "elements": [
+        {
+          "id": "title",
+          "type": "heading",
+          "props": {
+            "level": 2
+          }
+        },
+        {
+          "id": "task",
+          "type": "true_false"
+        },
+        {
+          "id": "next",
+          "type": "button",
+          "props": {
+            "variant": "primary"
+          }
+        }
+      ],
+      "bindings": [
+        {
+          "element": "title",
+          "property": "data",
+          "source": "data.title",
+          "required": true
+        },
+        {
+          "element": "task",
+          "property": "data",
+          "source": "data",
+          "required": true
+        },
+        {
+          "element": "next",
+          "property": "data",
+          "source": "data.next",
+          "required": true
+        }
+      ]
+    },
+    "scr-ti": {
+      "id": "scr-ti",
+      "version": "1.0",
+      "layout": {
+        "type": "stack",
+        "direction": "column",
+        "gap": "18px"
+      },
+      "elements": [
+        {
+          "id": "title",
+          "type": "heading",
+          "props": {
+            "level": 2
+          }
+        },
+        {
+          "id": "task",
+          "type": "text_input"
+        },
+        {
+          "id": "next",
+          "type": "button",
+          "props": {
+            "variant": "primary"
+          }
+        }
+      ],
+      "bindings": [
+        {
+          "element": "title",
+          "property": "data",
+          "source": "data.title",
+          "required": true
+        },
+        {
+          "element": "task",
+          "property": "data",
+          "source": "data",
+          "required": true
+        },
+        {
+          "element": "next",
+          "property": "data",
+          "source": "data.next",
+          "required": true
+        }
+      ]
+    },
+    "scr-order": {
+      "id": "scr-order",
+      "version": "1.0",
+      "layout": {
+        "type": "stack",
+        "direction": "column",
+        "gap": "18px"
+      },
+      "elements": [
+        {
+          "id": "title",
+          "type": "heading",
+          "props": {
+            "level": 2
+          }
+        },
+        {
+          "id": "task",
+          "type": "ordering"
+        },
+        {
+          "id": "next",
+          "type": "button",
+          "props": {
+            "variant": "primary"
+          }
+        }
+      ],
+      "bindings": [
+        {
+          "element": "title",
+          "property": "data",
+          "source": "data.title",
+          "required": true
+        },
+        {
+          "element": "task",
+          "property": "data",
+          "source": "data",
+          "required": true
+        },
+        {
+          "element": "next",
+          "property": "data",
+          "source": "data.next",
+          "required": true
+        }
+      ]
+    },
+    "scr-match": {
+      "id": "scr-match",
+      "version": "1.0",
+      "layout": {
+        "type": "stack",
+        "direction": "column",
+        "gap": "18px"
+      },
+      "elements": [
+        {
+          "id": "title",
+          "type": "heading",
+          "props": {
+            "level": 2
+          }
+        },
+        {
+          "id": "task",
+          "type": "matching"
+        },
+        {
+          "id": "next",
+          "type": "button",
+          "props": {
+            "variant": "primary"
+          }
+        }
+      ],
+      "bindings": [
+        {
+          "element": "title",
+          "property": "data",
+          "source": "data.title",
+          "required": true
+        },
+        {
+          "element": "task",
+          "property": "data",
+          "source": "data",
+          "required": true
+        },
+        {
+          "element": "next",
+          "property": "data",
+          "source": "data.next",
+          "required": true
+        }
+      ]
+    },
+    "scr-imgchoice": {
+      "id": "scr-imgchoice",
+      "version": "1.0",
+      "layout": {
+        "type": "stack",
+        "direction": "column",
+        "gap": "18px"
+      },
+      "elements": [
+        {
+          "id": "title",
+          "type": "heading",
+          "props": {
+            "level": 2
+          }
+        },
+        {
+          "id": "task",
+          "type": "image_choice"
+        },
+        {
+          "id": "next",
+          "type": "button",
+          "props": {
+            "variant": "primary"
+          }
+        }
+      ],
+      "bindings": [
+        {
+          "element": "title",
+          "property": "data",
+          "source": "data.title",
+          "required": true
+        },
+        {
+          "element": "task",
+          "property": "data",
+          "source": "data",
+          "required": true
+        },
+        {
+          "element": "next",
+          "property": "data",
+          "source": "data.next",
+          "required": true
+        }
+      ]
+    },
+    "scr-summary": {
+      "id": "scr-summary",
+      "version": "1.0",
+      "layout": {
+        "type": "stack",
+        "direction": "column",
+        "align": "center",
+        "gap": "18px"
+      },
+      "elements": [
+        {
+          "id": "title",
+          "type": "heading",
+          "props": {
+            "level": 1
+          }
+        },
+        {
+          "id": "body",
+          "type": "text"
+        },
+        {
+          "id": "done",
+          "type": "button",
+          "props": {
+            "variant": "primary"
+          }
+        }
+      ],
+      "bindings": [
+        {
+          "element": "title",
+          "property": "data",
+          "source": "data.title",
+          "required": true
+        },
+        {
+          "element": "body",
+          "property": "data",
+          "source": "data.body",
+          "required": true
+        },
+        {
+          "element": "done",
+          "property": "data",
+          "source": "data.done",
+          "required": true
+        }
+      ]
+    },
+    "scr-compare2": {
+      "id": "scr-compare2",
+      "version": "1.0",
+      "layout": {
+        "type": "stack",
+        "direction": "column",
+        "gap": "18px"
+      },
+      "elements": [
+        {
+          "id": "title",
+          "type": "heading",
+          "props": {
+            "level": 1
+          }
+        },
+        {
+          "id": "photo1",
+          "type": "image",
+          "props": {
+            "aspect": "portrait",
+            "rounded": true
+          }
+        },
+        {
+          "id": "photo2",
+          "type": "image",
+          "props": {
+            "aspect": "portrait",
+            "rounded": true
+          }
+        },
+        {
+          "id": "body",
+          "type": "text"
+        },
+        {
+          "id": "back",
+          "type": "button",
+          "props": {
+            "variant": "ghost"
+          }
+        },
+        {
+          "id": "next",
+          "type": "button",
+          "props": {
+            "variant": "primary"
+          }
+        }
+      ],
+      "bindings": [
+        {
+          "element": "title",
+          "property": "data",
+          "source": "data.title",
+          "required": true
+        },
+        {
+          "element": "photo1",
+          "property": "data",
+          "source": "data.photo1",
+          "required": true
+        },
+        {
+          "element": "photo2",
+          "property": "data",
+          "source": "data.photo2",
+          "required": true
+        },
+        {
+          "element": "body",
+          "property": "data",
+          "source": "data.body",
+          "required": true
+        },
+        {
+          "element": "back",
+          "property": "data",
+          "source": "data.back",
+          "required": true
+        },
+        {
+          "element": "next",
+          "property": "data",
+          "source": "data.next",
+          "required": true
+        }
+      ]
+    },
+    "scr-compare3": {
+      "id": "scr-compare3",
+      "version": "1.0",
+      "layout": {
+        "type": "stack",
+        "direction": "column",
+        "gap": "18px"
+      },
+      "elements": [
+        {
+          "id": "title",
+          "type": "heading",
+          "props": {
+            "level": 1
+          }
+        },
+        {
+          "id": "photo1",
+          "type": "image",
+          "props": {
+            "aspect": "portrait",
+            "rounded": true
+          }
+        },
+        {
+          "id": "photo2",
+          "type": "image",
+          "props": {
+            "aspect": "portrait",
+            "rounded": true
+          }
+        },
+        {
+          "id": "photo3",
+          "type": "image",
+          "props": {
+            "aspect": "portrait",
+            "rounded": true
+          }
+        },
+        {
+          "id": "body",
+          "type": "text"
+        },
+        {
+          "id": "back",
+          "type": "button",
+          "props": {
+            "variant": "ghost"
+          }
+        },
+        {
+          "id": "next",
+          "type": "button",
+          "props": {
+            "variant": "primary"
+          }
+        }
+      ],
+      "bindings": [
+        {
+          "element": "title",
+          "property": "data",
+          "source": "data.title",
+          "required": true
+        },
+        {
+          "element": "photo1",
+          "property": "data",
+          "source": "data.photo1",
+          "required": true
+        },
+        {
+          "element": "photo2",
+          "property": "data",
+          "source": "data.photo2",
+          "required": true
+        },
+        {
+          "element": "photo3",
+          "property": "data",
+          "source": "data.photo3",
+          "required": true
+        },
+        {
+          "element": "body",
+          "property": "data",
+          "source": "data.body",
+          "required": true
+        },
+        {
+          "element": "back",
+          "property": "data",
+          "source": "data.back",
+          "required": true
+        },
+        {
+          "element": "next",
+          "property": "data",
+          "source": "data.next",
+          "required": true
+        }
+      ]
+    },
+    "scr-compare4": {
+      "id": "scr-compare4",
+      "version": "1.0",
+      "layout": {
+        "type": "stack",
+        "direction": "column",
+        "gap": "18px"
+      },
+      "elements": [
+        {
+          "id": "title",
+          "type": "heading",
+          "props": {
+            "level": 1
+          }
+        },
+        {
+          "id": "photo1",
+          "type": "image",
+          "props": {
+            "aspect": "portrait",
+            "rounded": true
+          }
+        },
+        {
+          "id": "photo2",
+          "type": "image",
+          "props": {
+            "aspect": "portrait",
+            "rounded": true
+          }
+        },
+        {
+          "id": "photo3",
+          "type": "image",
+          "props": {
+            "aspect": "portrait",
+            "rounded": true
+          }
+        },
+        {
+          "id": "photo4",
+          "type": "image",
+          "props": {
+            "aspect": "portrait",
+            "rounded": true
+          }
+        },
+        {
+          "id": "body",
+          "type": "text"
+        },
+        {
+          "id": "back",
+          "type": "button",
+          "props": {
+            "variant": "ghost"
+          }
+        },
+        {
+          "id": "next",
+          "type": "button",
+          "props": {
+            "variant": "primary"
+          }
+        }
+      ],
+      "bindings": [
+        {
+          "element": "title",
+          "property": "data",
+          "source": "data.title",
+          "required": true
+        },
+        {
+          "element": "photo1",
+          "property": "data",
+          "source": "data.photo1",
+          "required": true
+        },
+        {
+          "element": "photo2",
+          "property": "data",
+          "source": "data.photo2",
+          "required": true
+        },
+        {
+          "element": "photo3",
+          "property": "data",
+          "source": "data.photo3",
+          "required": true
+        },
+        {
+          "element": "photo4",
+          "property": "data",
+          "source": "data.photo4",
+          "required": true
+        },
+        {
+          "element": "body",
+          "property": "data",
+          "source": "data.body",
+          "required": true
+        },
+        {
+          "element": "back",
+          "property": "data",
+          "source": "data.back",
+          "required": true
+        },
+        {
+          "element": "next",
+          "property": "data",
+          "source": "data.next",
+          "required": true
+        }
+      ]
+    }
+  },
+  "contents": {
+    "c-s1-start": {
+      "id": "c-s1-start",
+      "version": "1.0",
+      "data": {
+        "title": "Раздел 1. Типы женской одежды",
+        "body": "Научимся определять, к какому типу относится изделие: верх одежды, низ, платье, верхняя одежда, бельё, домашняя, спортивная или пляжная одежда, комплект. Главный принцип — сначала функция и конструкция вещи, затем её цвет, материал, стиль и детали. Фотографии будут подключены через слоты; сейчас изучаем правила классификации.",
+        "next": "Начать"
+      }
+    },
+    "c-s1-map": {
+      "id": "c-s1-map",
+      "version": "1.0",
+      "data": {
+        "title": "Как классифицировать изделие",
+        "body": "В разделе 10 тем. В каждой теме: правило классификации, разбор контрастных примеров, упражнения на распознавание и различение, затем короткое применение без подсказки.\n\nПри классификации спрашивай себя: что это за изделие целиком и какую роль оно выполняет? Не делай вывод только по цвету, ткани, длине или тому, как вещь стилизована. Если виден лишь фрагмент, отмечай неопределённость.",
+        "back": "Назад",
+        "next": "К теме 1"
+      }
+    },
+    "c-s1-t01": {
+      "id": "c-s1-t01",
+      "version": "1.0",
+      "data": {
+        "title": "Тема 1. Базовый принцип: тип изделия",
+        "body": "Тип определяют по целому изделию, его конструкции и обычной функции. Не путай тип с отдельным признаком: «чёрное», «трикотажное», «длинное», «облегающее» — это характеристики, а не тип одежды. Например, чёрная трикотажная вещь может быть футболкой, платьем или юбкой; цвет и материал сами по себе не решают классификацию.\n\nПравило темы: Что решает задачу: распознать изделие по совокупности видимых признаков, а не по одному случайному признаку.",
+        "back": "Назад",
+        "next": "К примерам"
+      }
+    },
+    "c-s1-t01-e1": {
+      "id": "c-s1-t01-e1",
+      "version": "1.0",
+      "data": {
+        "title": "Базовый принцип: тип изделия",
+        "prompt": "Какой признак здесь главный для определения типа изделия?",
+        "hint": "Выбери принцип, который помогает классифицировать вещь, а не описывает её цвет или впечатление.",
+        "next": "Проверить",
+        "options": [
+          {
+            "id": "a",
+            "label": "Цвет изделия"
+          },
+          {
+            "id": "b",
+            "label": "Конструкция и функция изделия"
+          },
+          {
+            "id": "c",
+            "label": "Насколько модно выглядит образ"
+          }
+        ],
+        "photo": "@p-s1-t01-e1"
+      }
+    },
+    "c-s1-t01-r1": {
+      "id": "c-s1-t01-r1",
+      "version": "1.0",
+      "data": {
+        "title": "Разберём ошибку",
+        "body": "Цвет и модность не определяют тип одежды.\n\nВернись к решающему признаку и попробуй применить правило на следующем задании.",
+        "back": "Назад",
+        "next": "Продолжить"
+      }
+    },
+    "c-s1-t01-e2": {
+      "id": "c-s1-t01-e2",
+      "version": "1.0",
+      "data": {
+        "title": "Применение: базовый принцип: тип изделия",
+        "prompt": "Соедини каждый пример с подходящим описанием.",
+        "hint": "Сопоставляй по решающему признаку, а не по внешнему впечатлению.",
+        "next": "Проверить",
+        "left": [
+          {
+            "id": "l1",
+            "label": "Цвет"
+          },
+          {
+            "id": "l2",
+            "label": "Конструкция и функция"
+          },
+          {
+            "id": "l3",
+            "label": "Модность"
+          }
+        ],
+        "right": [
+          {
+            "id": "a",
+            "label": "Тип классификации"
+          },
+          {
+            "id": "b",
+            "label": "Решающий ориентир"
+          },
+          {
+            "id": "c",
+            "label": "Не решает тип"
+          }
+        ],
+        "photo": "@p-s1-t01-e2"
+      }
+    },
+    "c-s1-t01-r2": {
+      "id": "c-s1-t01-r2",
+      "version": "1.0",
+      "data": {
+        "title": "Уточни классификацию",
+        "body": "В этой теме важен не внешний эффект, а правило: Что решает задачу: распознать изделие по совокупности видимых признаков, а не по одному случайному признаку. Повтори его своими словами, затем переходи дальше.",
+        "back": "Назад",
+        "next": "Продолжить"
+      }
+    },
+    "c-s1-t01-end": {
+      "id": "c-s1-t01-end",
+      "version": "1.0",
+      "data": {
+        "title": "Итог темы 1: Базовый принцип: тип изделия",
+        "body": "Проверь, что можешь назвать тип изделия и объяснить решающий признак. Ключевое правило: Что решает задачу: распознать изделие по совокупности видимых признаков, а не по одному случайному признаку.",
+        "back": "Назад",
+        "next": "Следующая тема"
+      }
+    },
+    "c-s1-t02": {
+      "id": "c-s1-t02",
+      "version": "1.0",
+      "data": {
+        "title": "Тема 2. Верхняя часть повседневной одежды",
+        "body": "К этой группе обычно относят футболки, топы, блузки, рубашки, свитеры, джемперы, кардиганы и худи. Различай их по форме, застёжке, воротнику, рукавам и типичной конструкции. Не называй любую вещь с рукавами «рубашкой»: у рубашки характерны конструкция переда и застёжка, а свитер обычно вязаный или выглядит как трикотажный верх без рубашечной конструкции.\n\nПравило темы: Главное — тип конструкции; ткань и стиль могут помочь, но не заменяют её.",
+        "back": "Назад",
+        "next": "К примерам"
+      }
+    },
+    "c-s1-t02-e1": {
+      "id": "c-s1-t02-e1",
+      "version": "1.0",
+      "data": {
+        "title": "Верхняя часть повседневной одежды",
+        "prompt": "Какое изделие относится к верхней части повседневной одежды?",
+        "hint": "Выбери конкретный тип верхней одежды, не внешний слой.",
+        "next": "Проверить",
+        "options": [
+          {
+            "id": "a",
+            "label": "Блузка"
+          },
+          {
+            "id": "b",
+            "label": "Юбка"
+          },
+          {
+            "id": "c",
+            "label": "Тренч"
+          }
+        ],
+        "photo": "@p-s1-t02-e1"
+      }
+    },
+    "c-s1-t02-r1": {
+      "id": "c-s1-t02-r1",
+      "version": "1.0",
+      "data": {
+        "title": "Разберём ошибку",
+        "body": "Блузка — верх повседневной одежды; юбка относится к нижней части, тренч — к верхней одежде.\n\nВернись к решающему признаку и попробуй применить правило на следующем задании.",
+        "back": "Назад",
+        "next": "Продолжить"
+      }
+    },
+    "c-s1-t02-e2": {
+      "id": "c-s1-t02-e2",
+      "version": "1.0",
+      "data": {
+        "title": "Применение: верхняя часть повседневной одежды",
+        "prompt": "Соедини каждый пример с подходящим описанием.",
+        "hint": "Сопоставляй по решающему признаку, а не по внешнему впечатлению.",
+        "next": "Проверить",
+        "left": [
+          {
+            "id": "l1",
+            "label": "Блузка"
+          },
+          {
+            "id": "l2",
+            "label": "Юбка"
+          },
+          {
+            "id": "l3",
+            "label": "Тренч"
+          }
+        ],
+        "right": [
+          {
+            "id": "a",
+            "label": "Верх повседневной одежды"
+          },
+          {
+            "id": "b",
+            "label": "Нижняя часть одежды"
+          },
+          {
+            "id": "c",
+            "label": "Верхняя одежда"
+          }
+        ],
+        "photo": "@p-s1-t02-e2"
+      }
+    },
+    "c-s1-t02-r2": {
+      "id": "c-s1-t02-r2",
+      "version": "1.0",
+      "data": {
+        "title": "Уточни классификацию",
+        "body": "В этой теме важен не внешний эффект, а правило: Главное — тип конструкции; ткань и стиль могут помочь, но не заменяют её. Повтори его своими словами, затем переходи дальше.",
+        "back": "Назад",
+        "next": "Продолжить"
+      }
+    },
+    "c-s1-t02-end": {
+      "id": "c-s1-t02-end",
+      "version": "1.0",
+      "data": {
+        "title": "Итог темы 2: Верхняя часть повседневной одежды",
+        "body": "Проверь, что можешь назвать тип изделия и объяснить решающий признак. Ключевое правило: Главное — тип конструкции; ткань и стиль могут помочь, но не заменяют её.",
+        "back": "Назад",
+        "next": "Следующая тема"
+      }
+    },
+    "c-s1-t03": {
+      "id": "c-s1-t03",
+      "version": "1.0",
+      "data": {
+        "title": "Тема 3. Нижняя часть одежды",
+        "body": "Основные типы: брюки, джинсы, шорты, юбки и легинсы. Брюки и джинсы имеют две отдельные штанины; джинсы — разновидность брюк, обычно узнаваемая по дениму и характерным деталям. Шорты — укороченный вариант брюк. Юбка образует нижнюю часть изделия без отдельных штанин. Легинсы плотно облегают ноги и обычно выполнены из эластичного материала.\n\nПравило темы: Не путай длину с типом: короткая юбка остаётся юбкой, а шорты — не просто «короткая одежда».",
+        "back": "Назад",
+        "next": "К примерам"
+      }
+    },
+    "c-s1-t03-e1": {
+      "id": "c-s1-t03-e1",
+      "version": "1.0",
+      "data": {
+        "title": "Нижняя часть одежды",
+        "prompt": "Какой тип имеет нижняя часть без отдельных штанин?",
+        "hint": "Сравни конструкцию нижней части изделия.",
+        "next": "Проверить",
+        "options": [
+          {
+            "id": "a",
+            "label": "Брюки"
+          },
+          {
+            "id": "b",
+            "label": "Юбка"
+          },
+          {
+            "id": "c",
+            "label": "Легинсы"
+          }
+        ],
+        "photo": "@p-s1-t03-e1"
+      }
+    },
+    "c-s1-t03-r1": {
+      "id": "c-s1-t03-r1",
+      "version": "1.0",
+      "data": {
+        "title": "Разберём ошибку",
+        "body": "У юбки нет двух отдельных штанин.\n\nВернись к решающему признаку и попробуй применить правило на следующем задании.",
+        "back": "Назад",
+        "next": "Продолжить"
+      }
+    },
+    "c-s1-t03-e2": {
+      "id": "c-s1-t03-e2",
+      "version": "1.0",
+      "data": {
+        "title": "Применение: нижняя часть одежды",
+        "prompt": "Соедини каждый пример с подходящим описанием.",
+        "hint": "Сопоставляй по решающему признаку, а не по внешнему впечатлению.",
+        "next": "Проверить",
+        "left": [
+          {
+            "id": "l1",
+            "label": "Джинсы"
+          },
+          {
+            "id": "l2",
+            "label": "Юбка"
+          },
+          {
+            "id": "l3",
+            "label": "Шорты"
+          }
+        ],
+        "right": [
+          {
+            "id": "a",
+            "label": "Разновидность брюк"
+          },
+          {
+            "id": "b",
+            "label": "Нижняя часть без штанин"
+          },
+          {
+            "id": "c",
+            "label": "Укороченный вариант брюк"
+          }
+        ],
+        "photo": "@p-s1-t03-e2"
+      }
+    },
+    "c-s1-t03-r2": {
+      "id": "c-s1-t03-r2",
+      "version": "1.0",
+      "data": {
+        "title": "Уточни классификацию",
+        "body": "В этой теме важен не внешний эффект, а правило: Не путай длину с типом: короткая юбка остаётся юбкой, а шорты — не просто «короткая одежда». Повтори его своими словами, затем переходи дальше.",
+        "back": "Назад",
+        "next": "Продолжить"
+      }
+    },
+    "c-s1-t03-end": {
+      "id": "c-s1-t03-end",
+      "version": "1.0",
+      "data": {
+        "title": "Итог темы 3: Нижняя часть одежды",
+        "body": "Проверь, что можешь назвать тип изделия и объяснить решающий признак. Ключевое правило: Не путай длину с типом: короткая юбка остаётся юбкой, а шорты — не просто «короткая одежда».",
+        "back": "Назад",
+        "next": "Следующая тема"
+      }
+    },
+    "c-s1-t04": {
+      "id": "c-s1-t04",
+      "version": "1.0",
+      "data": {
+        "title": "Тема 4. Платья и комбинезоны",
+        "body": "Платье — единое изделие, которое закрывает верх тела и продолжается вниз как одна вещь. Комбинезон тоже единый предмет, но его нижняя часть образует две штанины. Сарафан — разновидность платья с конструкцией без обычных рукавов, часто предназначенная для ношения поверх другого слоя. По одному кадру не всегда можно уверенно отличить платье от длинного топа или туники: учитывай видимую длину и конструкцию.\n\nПравило темы: Ключевой контраст: у платья нижняя часть не разделена на штанины, у комбинезона — разделена.",
+        "back": "Назад",
+        "next": "К примерам"
+      }
+    },
+    "c-s1-t04-e1": {
+      "id": "c-s1-t04-e1",
+      "version": "1.0",
+      "data": {
+        "title": "Платья и комбинезоны",
+        "prompt": "Что отличает комбинезон от платья в базовой классификации?",
+        "hint": "Посмотри на конструкцию нижней части.",
+        "next": "Проверить",
+        "options": [
+          {
+            "id": "a",
+            "label": "Комбинезон всегда длиннее"
+          },
+          {
+            "id": "b",
+            "label": "У комбинезона нижняя часть образует две штанины"
+          },
+          {
+            "id": "c",
+            "label": "Платье обязательно имеет рукава"
+          }
+        ],
+        "photo": "@p-s1-t04-e1"
+      }
+    },
+    "c-s1-t04-r1": {
+      "id": "c-s1-t04-r1",
+      "version": "1.0",
+      "data": {
+        "title": "Разберём ошибку",
+        "body": "Комбинезон имеет разделённую на штанины нижнюю часть; длина и рукава не являются решающими.\n\nВернись к решающему признаку и попробуй применить правило на следующем задании.",
+        "back": "Назад",
+        "next": "Продолжить"
+      }
+    },
+    "c-s1-t04-e2": {
+      "id": "c-s1-t04-e2",
+      "version": "1.0",
+      "data": {
+        "title": "Применение: платья и комбинезоны",
+        "prompt": "Соедини каждый пример с подходящим описанием.",
+        "hint": "Сопоставляй по решающему признаку, а не по внешнему впечатлению.",
+        "next": "Проверить",
+        "left": [
+          {
+            "id": "l1",
+            "label": "Платье"
+          },
+          {
+            "id": "l2",
+            "label": "Комбинезон"
+          },
+          {
+            "id": "l3",
+            "label": "Сарафан"
+          }
+        ],
+        "right": [
+          {
+            "id": "a",
+            "label": "Нижняя часть без штанин"
+          },
+          {
+            "id": "b",
+            "label": "Нижняя часть с двумя штанинами"
+          },
+          {
+            "id": "c",
+            "label": "Разновидность платья без обычных рукавов"
+          }
+        ],
+        "photo": "@p-s1-t04-e2"
+      }
+    },
+    "c-s1-t04-r2": {
+      "id": "c-s1-t04-r2",
+      "version": "1.0",
+      "data": {
+        "title": "Уточни классификацию",
+        "body": "В этой теме важен не внешний эффект, а правило: Ключевой контраст: у платья нижняя часть не разделена на штанины, у комбинезона — разделена. Повтори его своими словами, затем переходи дальше.",
+        "back": "Назад",
+        "next": "Продолжить"
+      }
+    },
+    "c-s1-t04-end": {
+      "id": "c-s1-t04-end",
+      "version": "1.0",
+      "data": {
+        "title": "Итог темы 4: Платья и комбинезоны",
+        "body": "Проверь, что можешь назвать тип изделия и объяснить решающий признак. Ключевое правило: Ключевой контраст: у платья нижняя часть не разделена на штанины, у комбинезона — разделена.",
+        "back": "Назад",
+        "next": "Следующая тема"
+      }
+    },
+    "c-s1-t05": {
+      "id": "c-s1-t05",
+      "version": "1.0",
+      "data": {
+        "title": "Тема 5. Верхняя одежда",
+        "body": "Пальто, тренч, куртка, пуховик, парка и жилет относятся к верхней одежде. Она обычно служит внешним слоем и имеет конструкцию для ношения поверх других вещей. Пальто часто длиннее и имеет более структурированный корпус; куртка обычно короче; тренч узнаётся по характерным деталям вроде пояса, лацканов и штормовой кокетки, если они видны. Эти признаки типичны, но не абсолютны.\n\nПравило темы: Сначала определи внешний слой, затем уточняй разновидность по длине и деталям.",
+        "back": "Назад",
+        "next": "К примерам"
+      }
+    },
+    "c-s1-t05-e1": {
+      "id": "c-s1-t05-e1",
+      "version": "1.0",
+      "data": {
+        "title": "Верхняя одежда",
+        "prompt": "Какое изделие обычно относится к верхней одежде?",
+        "hint": "Выбери внешний слой.",
+        "next": "Проверить",
+        "options": [
+          {
+            "id": "a",
+            "label": "Тренч"
+          },
+          {
+            "id": "b",
+            "label": "Майка"
+          },
+          {
+            "id": "c",
+            "label": "Трусы"
+          }
+        ],
+        "photo": "@p-s1-t05-e1"
+      }
+    },
+    "c-s1-t05-r1": {
+      "id": "c-s1-t05-r1",
+      "version": "1.0",
+      "data": {
+        "title": "Разберём ошибку",
+        "body": "Тренч — разновидность верхней одежды.\n\nВернись к решающему признаку и попробуй применить правило на следующем задании.",
+        "back": "Назад",
+        "next": "Продолжить"
+      }
+    },
+    "c-s1-t05-e2": {
+      "id": "c-s1-t05-e2",
+      "version": "1.0",
+      "data": {
+        "title": "Применение: верхняя одежда",
+        "prompt": "Соедини каждый пример с подходящим описанием.",
+        "hint": "Сопоставляй по решающему признаку, а не по внешнему впечатлению.",
+        "next": "Проверить",
+        "left": [
+          {
+            "id": "l1",
+            "label": "Пальто"
+          },
+          {
+            "id": "l2",
+            "label": "Куртка"
+          },
+          {
+            "id": "l3",
+            "label": "Тренч"
+          }
+        ],
+        "right": [
+          {
+            "id": "a",
+            "label": "Часто длинный внешний слой"
+          },
+          {
+            "id": "b",
+            "label": "Обычно более короткий внешний слой"
+          },
+          {
+            "id": "c",
+            "label": "Может иметь пояс и лацканы"
+          }
+        ],
+        "photo": "@p-s1-t05-e2"
+      }
+    },
+    "c-s1-t05-r2": {
+      "id": "c-s1-t05-r2",
+      "version": "1.0",
+      "data": {
+        "title": "Уточни классификацию",
+        "body": "В этой теме важен не внешний эффект, а правило: Сначала определи внешний слой, затем уточняй разновидность по длине и деталям. Повтори его своими словами, затем переходи дальше.",
+        "back": "Назад",
+        "next": "Продолжить"
+      }
+    },
+    "c-s1-t05-end": {
+      "id": "c-s1-t05-end",
+      "version": "1.0",
+      "data": {
+        "title": "Итог темы 5: Верхняя одежда",
+        "body": "Проверь, что можешь назвать тип изделия и объяснить решающий признак. Ключевое правило: Сначала определи внешний слой, затем уточняй разновидность по длине и деталям.",
+        "back": "Назад",
+        "next": "Следующая тема"
+      }
+    },
+    "c-s1-t06": {
+      "id": "c-s1-t06",
+      "version": "1.0",
+      "data": {
+        "title": "Тема 6. Бельё и базовый слой",
+        "body": "К белью и базовым слоям относятся бюстгальтеры, трусы, боди, майки и некоторые тонкие нижние слои. Боди закрывает туловище и фиксируется в нижней части; майка похожа на верх без рукавов, но обычно не имеет нижней застёжки боди. На фото важно отличать самостоятельное изделие от видимого слоя под другой одеждой. Не делай вывод о назначении, если изображение не даёт достаточных признаков.\n\nПравило темы: Смотри на конструкцию изделия и способ соединения частей, а не только на степень открытости тела.",
+        "back": "Назад",
+        "next": "К примерам"
+      }
+    },
+    "c-s1-t06-e1": {
+      "id": "c-s1-t06-e1",
+      "version": "1.0",
+      "data": {
+        "title": "Бельё и базовый слой",
+        "prompt": "Как отличить боди от обычной майки по конструкции?",
+        "hint": "Ищи признак соединения изделия в нижней части.",
+        "next": "Проверить",
+        "options": [
+          {
+            "id": "a",
+            "label": "Боди имеет нижнюю часть с фиксацией"
+          },
+          {
+            "id": "b",
+            "label": "Боди всегда чёрное"
+          },
+          {
+            "id": "c",
+            "label": "Майка всегда длиннее"
+          }
+        ],
+        "photo": "@p-s1-t06-e1"
+      }
+    },
+    "c-s1-t06-r1": {
+      "id": "c-s1-t06-r1",
+      "version": "1.0",
+      "data": {
+        "title": "Разберём ошибку",
+        "body": "У боди нижняя часть фиксируется; цвет и длина не универсальны.\n\nВернись к решающему признаку и попробуй применить правило на следующем задании.",
+        "back": "Назад",
+        "next": "Продолжить"
+      }
+    },
+    "c-s1-t06-e2": {
+      "id": "c-s1-t06-e2",
+      "version": "1.0",
+      "data": {
+        "title": "Применение: бельё и базовый слой",
+        "prompt": "Соедини каждый пример с подходящим описанием.",
+        "hint": "Сопоставляй по решающему признаку, а не по внешнему впечатлению.",
+        "next": "Проверить",
+        "left": [
+          {
+            "id": "l1",
+            "label": "Боди"
+          },
+          {
+            "id": "l2",
+            "label": "Майка"
+          },
+          {
+            "id": "l3",
+            "label": "Трусы"
+          }
+        ],
+        "right": [
+          {
+            "id": "a",
+            "label": "Имеет фиксирующуюся нижнюю часть"
+          },
+          {
+            "id": "b",
+            "label": "Верх без рукавов"
+          },
+          {
+            "id": "c",
+            "label": "Изделие для нижней части тела"
+          }
+        ],
+        "photo": "@p-s1-t06-e2"
+      }
+    },
+    "c-s1-t06-r2": {
+      "id": "c-s1-t06-r2",
+      "version": "1.0",
+      "data": {
+        "title": "Уточни классификацию",
+        "body": "В этой теме важен не внешний эффект, а правило: Смотри на конструкцию изделия и способ соединения частей, а не только на степень открытости тела. Повтори его своими словами, затем переходи дальше.",
+        "back": "Назад",
+        "next": "Продолжить"
+      }
+    },
+    "c-s1-t06-end": {
+      "id": "c-s1-t06-end",
+      "version": "1.0",
+      "data": {
+        "title": "Итог темы 6: Бельё и базовый слой",
+        "body": "Проверь, что можешь назвать тип изделия и объяснить решающий признак. Ключевое правило: Смотри на конструкцию изделия и способ соединения частей, а не только на степень открытости тела.",
+        "back": "Назад",
+        "next": "Следующая тема"
+      }
+    },
+    "c-s1-t07": {
+      "id": "c-s1-t07",
+      "version": "1.0",
+      "data": {
+        "title": "Тема 7. Домашняя одежда и одежда для сна",
+        "body": "Пижама — комплект для сна, часто состоящий из верха и низа; ночная сорочка — цельное изделие для сна; халат — одежда с запахом или передней застёжкой, часто с поясом. Домашний костюм может выглядеть как обычный комплект из верха и низа. Назначение не всегда можно доказать по фото: если нет характерных признаков, описывай видимый тип и отдельно указывай, что домашнее назначение предположительно.\n\nПравило темы: Не выдавай контекст за факт: похожий комплект может быть домашним или повседневным.",
+        "back": "Назад",
+        "next": "К примерам"
+      }
+    },
+    "c-s1-t07-e1": {
+      "id": "c-s1-t07-e1",
+      "version": "1.0",
+      "data": {
+        "title": "Домашняя одежда и одежда для сна",
+        "prompt": "Какое название лучше всего подходит цельной одежде для сна?",
+        "hint": "Выбери тип по конструкции и обычному назначению.",
+        "next": "Проверить",
+        "options": [
+          {
+            "id": "a",
+            "label": "Ночная сорочка"
+          },
+          {
+            "id": "b",
+            "label": "Тренч"
+          },
+          {
+            "id": "c",
+            "label": "Джинсы"
+          }
+        ],
+        "photo": "@p-s1-t07-e1"
+      }
+    },
+    "c-s1-t07-r1": {
+      "id": "c-s1-t07-r1",
+      "version": "1.0",
+      "data": {
+        "title": "Разберём ошибку",
+        "body": "Ночная сорочка — цельное изделие для сна.\n\nВернись к решающему признаку и попробуй применить правило на следующем задании.",
+        "back": "Назад",
+        "next": "Продолжить"
+      }
+    },
+    "c-s1-t07-e2": {
+      "id": "c-s1-t07-e2",
+      "version": "1.0",
+      "data": {
+        "title": "Применение: домашняя одежда и одежда для сна",
+        "prompt": "Соедини каждый пример с подходящим описанием.",
+        "hint": "Сопоставляй по решающему признаку, а не по внешнему впечатлению.",
+        "next": "Проверить",
+        "left": [
+          {
+            "id": "l1",
+            "label": "Пижама"
+          },
+          {
+            "id": "l2",
+            "label": "Ночная сорочка"
+          },
+          {
+            "id": "l3",
+            "label": "Халат"
+          }
+        ],
+        "right": [
+          {
+            "id": "a",
+            "label": "Часто комплект верха и низа"
+          },
+          {
+            "id": "b",
+            "label": "Цельное изделие для сна"
+          },
+          {
+            "id": "c",
+            "label": "Часто запах и пояс"
+          }
+        ],
+        "photo": "@p-s1-t07-e2"
+      }
+    },
+    "c-s1-t07-r2": {
+      "id": "c-s1-t07-r2",
+      "version": "1.0",
+      "data": {
+        "title": "Уточни классификацию",
+        "body": "В этой теме важен не внешний эффект, а правило: Не выдавай контекст за факт: похожий комплект может быть домашним или повседневным. Повтори его своими словами, затем переходи дальше.",
+        "back": "Назад",
+        "next": "Продолжить"
+      }
+    },
+    "c-s1-t07-end": {
+      "id": "c-s1-t07-end",
+      "version": "1.0",
+      "data": {
+        "title": "Итог темы 7: Домашняя одежда и одежда для сна",
+        "body": "Проверь, что можешь назвать тип изделия и объяснить решающий признак. Ключевое правило: Не выдавай контекст за факт: похожий комплект может быть домашним или повседневным.",
+        "back": "Назад",
+        "next": "Следующая тема"
+      }
+    },
+    "c-s1-t08": {
+      "id": "c-s1-t08",
+      "version": "1.0",
+      "data": {
+        "title": "Тема 8. Спортивная и пляжная одежда",
+        "body": "К спортивной одежде относятся спортивные топы, легинсы, шорты, тренировочные брюки и спортивные костюмы. К пляжной — купальники, бикини, плавательные шорты и пляжные накидки. Эластичность, открытая конструкция и спортивный крой могут быть подсказками, но один признак не всегда достаточен. Купальник может быть цельным или раздельным; спортивный комплект не обязательно предназначен для плавания.\n\nПравило темы: Определи тип вещи и используй функциональные признаки только как подтверждение.",
+        "back": "Назад",
+        "next": "К примерам"
+      }
+    },
+    "c-s1-t08-e1": {
+      "id": "c-s1-t08-e1",
+      "version": "1.0",
+      "data": {
+        "title": "Спортивная и пляжная одежда",
+        "prompt": "Какое изделие относится к пляжной одежде?",
+        "hint": "Ориентируйся на тип изделия, а не только на эластичность.",
+        "next": "Проверить",
+        "options": [
+          {
+            "id": "a",
+            "label": "Купальник"
+          },
+          {
+            "id": "b",
+            "label": "Пиджак"
+          },
+          {
+            "id": "c",
+            "label": "Кардиган"
+          }
+        ],
+        "photo": "@p-s1-t08-e1"
+      }
+    },
+    "c-s1-t08-r1": {
+      "id": "c-s1-t08-r1",
+      "version": "1.0",
+      "data": {
+        "title": "Разберём ошибку",
+        "body": "Купальник относится к пляжной одежде.\n\nВернись к решающему признаку и попробуй применить правило на следующем задании.",
+        "back": "Назад",
+        "next": "Продолжить"
+      }
+    },
+    "c-s1-t08-e2": {
+      "id": "c-s1-t08-e2",
+      "version": "1.0",
+      "data": {
+        "title": "Применение: спортивная и пляжная одежда",
+        "prompt": "Соедини каждый пример с подходящим описанием.",
+        "hint": "Сопоставляй по решающему признаку, а не по внешнему впечатлению.",
+        "next": "Проверить",
+        "left": [
+          {
+            "id": "l1",
+            "label": "Купальник"
+          },
+          {
+            "id": "l2",
+            "label": "Спортивные легинсы"
+          },
+          {
+            "id": "l3",
+            "label": "Тренировочный костюм"
+          }
+        ],
+        "right": [
+          {
+            "id": "a",
+            "label": "Пляжная одежда"
+          },
+          {
+            "id": "b",
+            "label": "Спортивная одежда"
+          },
+          {
+            "id": "c",
+            "label": "Комплект для тренировок"
+          }
+        ],
+        "photo": "@p-s1-t08-e2"
+      }
+    },
+    "c-s1-t08-r2": {
+      "id": "c-s1-t08-r2",
+      "version": "1.0",
+      "data": {
+        "title": "Уточни классификацию",
+        "body": "В этой теме важен не внешний эффект, а правило: Определи тип вещи и используй функциональные признаки только как подтверждение. Повтори его своими словами, затем переходи дальше.",
+        "back": "Назад",
+        "next": "Продолжить"
+      }
+    },
+    "c-s1-t08-end": {
+      "id": "c-s1-t08-end",
+      "version": "1.0",
+      "data": {
+        "title": "Итог темы 8: Спортивная и пляжная одежда",
+        "body": "Проверь, что можешь назвать тип изделия и объяснить решающий признак. Ключевое правило: Определи тип вещи и используй функциональные признаки только как подтверждение.",
+        "back": "Назад",
+        "next": "Следующая тема"
+      }
+    },
+    "c-s1-t09": {
+      "id": "c-s1-t09",
+      "version": "1.0",
+      "data": {
+        "title": "Тема 9. Комплекты и костюмы",
+        "body": "Комплект состоит из нескольких предметов, задуманных или показанных вместе: например, жакет с брюками, топ с юбкой, пижамный комплект или спортивный костюм. Не считай любые вещи одного цвета комплектом автоматически. Костюм обычно предполагает согласованную конструкцию и оформление предметов, но по фото лучше описывать видимую связь: «жакет и брюки в одном стиле», если принадлежность к одному комплекту не доказана.\n\nПравило темы: Различай «несколько вещей на одном человеке» и «комплект, объединённый дизайном или назначением».",
+        "back": "Назад",
+        "next": "К примерам"
+      }
+    },
+    "c-s1-t09-e1": {
+      "id": "c-s1-t09-e1",
+      "version": "1.0",
+      "data": {
+        "title": "Комплекты и костюмы",
+        "prompt": "Что само по себе не доказывает, что две вещи — комплект?",
+        "hint": "Выбери недостаточный признак.",
+        "next": "Проверить",
+        "options": [
+          {
+            "id": "a",
+            "label": "Они одного цвета"
+          },
+          {
+            "id": "b",
+            "label": "У них согласованные детали и конструкция"
+          },
+          {
+            "id": "c",
+            "label": "Они явно представлены как единый набор"
+          }
+        ],
+        "photo": "@p-s1-t09-e1"
+      }
+    },
+    "c-s1-t09-r1": {
+      "id": "c-s1-t09-r1",
+      "version": "1.0",
+      "data": {
+        "title": "Разберём ошибку",
+        "body": "Совпадение цвета может быть случайным.\n\nВернись к решающему признаку и попробуй применить правило на следующем задании.",
+        "back": "Назад",
+        "next": "Продолжить"
+      }
+    },
+    "c-s1-t09-e2": {
+      "id": "c-s1-t09-e2",
+      "version": "1.0",
+      "data": {
+        "title": "Применение: комплекты и костюмы",
+        "prompt": "Соедини каждый пример с подходящим описанием.",
+        "hint": "Сопоставляй по решающему признаку, а не по внешнему впечатлению.",
+        "next": "Проверить",
+        "left": [
+          {
+            "id": "l1",
+            "label": "Совпадает цвет"
+          },
+          {
+            "id": "l2",
+            "label": "Согласованы детали"
+          },
+          {
+            "id": "l3",
+            "label": "Показаны как единый набор"
+          }
+        ],
+        "right": [
+          {
+            "id": "a",
+            "label": "Недостаточно для вывода о комплекте"
+          },
+          {
+            "id": "b",
+            "label": "Поддерживает вывод о связи вещей"
+          },
+          {
+            "id": "c",
+            "label": "Сильный признак комплекта"
+          }
+        ],
+        "photo": "@p-s1-t09-e2"
+      }
+    },
+    "c-s1-t09-r2": {
+      "id": "c-s1-t09-r2",
+      "version": "1.0",
+      "data": {
+        "title": "Уточни классификацию",
+        "body": "В этой теме важен не внешний эффект, а правило: Различай «несколько вещей на одном человеке» и «комплект, объединённый дизайном или назначением». Повтори его своими словами, затем переходи дальше.",
+        "back": "Назад",
+        "next": "Продолжить"
+      }
+    },
+    "c-s1-t09-end": {
+      "id": "c-s1-t09-end",
+      "version": "1.0",
+      "data": {
+        "title": "Итог темы 9: Комплекты и костюмы",
+        "body": "Проверь, что можешь назвать тип изделия и объяснить решающий признак. Ключевое правило: Различай «несколько вещей на одном человеке» и «комплект, объединённый дизайном или назначением».",
+        "back": "Назад",
+        "next": "Следующая тема"
+      }
+    },
+    "c-s1-t10": {
+      "id": "c-s1-t10",
+      "version": "1.0",
+      "data": {
+        "title": "Тема 10. Смешанная классификация и неопределённость",
+        "body": "В реальном изображении одновременно видны разные категории: например, футболка, джинсы и куртка. Классифицируй каждый предмет отдельно, не смешивая тип вещи с её свойствами. Если часть изделия закрыта, не угадывай. Используй точное название, когда признаков достаточно; более широкую категорию — когда разновидность неясна.\n\nПравило темы: Финальная операция: назвать тип, привести решающий видимый признак и обозначить предел уверенности.",
+        "back": "Назад",
+        "next": "К примерам"
+      }
+    },
+    "c-s1-t10-e1": {
+      "id": "c-s1-t10-e1",
+      "version": "1.0",
+      "data": {
+        "title": "Смешанная классификация и неопределённость",
+        "prompt": "Если виден только фрагмент вещи и тип неясен, что лучше сделать?",
+        "hint": "Нужно выбрать наиболее точное обоснованное описание.",
+        "next": "Проверить",
+        "options": [
+          {
+            "id": "a",
+            "label": "Угадать конкретную разновидность"
+          },
+          {
+            "id": "b",
+            "label": "Назвать более широкую категорию или отметить неопределённость"
+          },
+          {
+            "id": "c",
+            "label": "Определить тип по цвету"
+          }
+        ],
+        "photo": "@p-s1-t10-e1"
+      }
+    },
+    "c-s1-t10-r1": {
+      "id": "c-s1-t10-r1",
+      "version": "1.0",
+      "data": {
+        "title": "Разберём ошибку",
+        "body": "Точность должна соответствовать видимым признакам.\n\nВернись к решающему признаку и попробуй применить правило на следующем задании.",
+        "back": "Назад",
+        "next": "Продолжить"
+      }
+    },
+    "c-s1-t10-e2": {
+      "id": "c-s1-t10-e2",
+      "version": "1.0",
+      "data": {
+        "title": "Применение: смешанная классификация и неопределённость",
+        "prompt": "Соедини каждый пример с подходящим описанием.",
+        "hint": "Сопоставляй по решающему признаку, а не по внешнему впечатлению.",
+        "next": "Проверить",
+        "left": [
+          {
+            "id": "l1",
+            "label": "Признаков достаточно"
+          },
+          {
+            "id": "l2",
+            "label": "Видна только часть"
+          },
+          {
+            "id": "l3",
+            "label": "Название разновидности сомнительно"
+          }
+        ],
+        "right": [
+          {
+            "id": "a",
+            "label": "Назвать точный тип"
+          },
+          {
+            "id": "b",
+            "label": "Выбрать широкую категорию"
+          },
+          {
+            "id": "c",
+            "label": "Обозначить неопределённость"
+          }
+        ],
+        "photo": "@p-s1-t10-e2"
+      }
+    },
+    "c-s1-t10-r2": {
+      "id": "c-s1-t10-r2",
+      "version": "1.0",
+      "data": {
+        "title": "Уточни классификацию",
+        "body": "В этой теме важен не внешний эффект, а правило: Финальная операция: назвать тип, привести решающий видимый признак и обозначить предел уверенности. Повтори его своими словами, затем переходи дальше.",
+        "back": "Назад",
+        "next": "Продолжить"
+      }
+    },
+    "c-s1-t10-end": {
+      "id": "c-s1-t10-end",
+      "version": "1.0",
+      "data": {
+        "title": "Итог темы 10: Смешанная классификация и неопределённость",
+        "body": "Проверь, что можешь назвать тип изделия и объяснить решающий признак. Ключевое правило: Финальная операция: назвать тип, привести решающий видимый признак и обозначить предел уверенности.",
+        "back": "Назад",
+        "next": "К итоговой проверке"
+      }
+    },
+    "c-s1-final": {
+      "id": "c-s1-final",
+      "version": "1.0",
+      "data": {
+        "title": "Итоговая проверка раздела 1",
+        "body": "В итоговой проверке нужно классифицировать разные изделия, различать соседние типы и не делать выводов, которых не подтверждают видимые признаки. После проверки повторяй только те темы, в которых возникли ошибки.",
+        "back": "Назад",
+        "next": "Начать проверку"
+      }
+    },
+    "c-s1-f1": {
+      "id": "c-s1-f1",
+      "version": "1.0",
+      "data": {
+        "title": "Итоговая проверка · задание 1 из 3",
+        "prompt": "Какой ряд состоит только из верхней повседневной одежды?",
+        "hint": "Выбери ряд, где все предметы относятся к верхней части повседневной одежды.",
+        "next": "Проверить",
+        "options": [
+          {
+            "id": "a",
+            "label": "Блузка, футболка, кардиган"
+          },
+          {
+            "id": "b",
+            "label": "Юбка, шорты, джинсы"
+          },
+          {
+            "id": "c",
+            "label": "Тренч, пальто, пуховик"
+          }
+        ],
+        "photo": "@p-s1-final-1"
+      }
+    },
+    "c-s1-f1-r": {
+      "id": "c-s1-f1-r",
+      "version": "1.0",
+      "data": {
+        "title": "Разбор ответа",
+        "body": "Вернись к базовому правилу: классифицируй каждое изделие отдельно, ориентируйся на конструкцию и функцию. Совпадение цвета, длина или стиль сами по себе не доказывают тип изделия или принадлежность к комплекту.",
+        "back": "Назад",
+        "next": "Продолжить"
+      }
+    },
+    "c-s1-f2": {
+      "id": "c-s1-f2",
+      "version": "1.0",
+      "data": {
+        "title": "Итоговая проверка · задание 2 из 3",
+        "prompt": "Какой признак отличает комбинезон от платья?",
+        "hint": "Ищи конструкцию нижней части.",
+        "next": "Проверить",
+        "options": [
+          {
+            "id": "a",
+            "label": "Цвет изделия"
+          },
+          {
+            "id": "b",
+            "label": "Нижняя часть разделена на две штанины"
+          },
+          {
+            "id": "c",
+            "label": "Наличие рукавов"
+          }
+        ],
+        "photo": "@p-s1-final-2"
+      }
+    },
+    "c-s1-f2-r": {
+      "id": "c-s1-f2-r",
+      "version": "1.0",
+      "data": {
+        "title": "Разбор ответа",
+        "body": "Вернись к базовому правилу: классифицируй каждое изделие отдельно, ориентируйся на конструкцию и функцию. Совпадение цвета, длина или стиль сами по себе не доказывают тип изделия или принадлежность к комплекту.",
+        "back": "Назад",
+        "next": "Продолжить"
+      }
+    },
+    "c-s1-f3": {
+      "id": "c-s1-f3",
+      "version": "1.0",
+      "data": {
+        "title": "Итоговая проверка · задание 3 из 3",
+        "prompt": "Какие выводы обоснованы, если две вещи одного цвета, но не показаны как единый набор?",
+        "hint": "Выбери все обоснованные выводы.",
+        "next": "Проверить",
+        "options": [
+          {
+            "id": "a",
+            "label": "Они точно составляют комплект"
+          },
+          {
+            "id": "b",
+            "label": "Совпадение цвета само по себе не доказывает комплект"
+          },
+          {
+            "id": "c",
+            "label": "Нужно классифицировать каждую вещь отдельно"
+          }
+        ],
+        "photo": "@p-s1-final-3"
+      }
+    },
+    "c-s1-f3-r": {
+      "id": "c-s1-f3-r",
+      "version": "1.0",
+      "data": {
+        "title": "Разбор ответа",
+        "body": "Вернись к базовому правилу: классифицируй каждое изделие отдельно, ориентируйся на конструкцию и функцию. Совпадение цвета, длина или стиль сами по себе не доказывают тип изделия или принадлежность к комплекту.",
+        "back": "Назад",
+        "next": "Продолжить"
+      }
+    },
+    "c-s1-summary": {
+      "id": "c-s1-summary",
+      "version": "1.0",
+      "data": {
+        "title": "Раздел 1 завершён",
+        "body": "Ты изучил(а) базовые типы женской одежды: верх, низ, платья и комбинезоны, верхнюю одежду, бельё и базовые слои, домашнюю, спортивную и пляжную одежду, комплекты. Следующий шаг — изучать конструкцию, силуэт, длину и детали, которые помогают точнее различать изделия.\n\nДомашняя практика: выбери 8–10 предметов одежды из повседневного окружения или изображений, которые уже есть у тебя. Для каждого запиши: тип изделия; один решающий видимый признак; один признак, который сам по себе не доказывает тип; уровень уверенности. Не нужно искать или загружать новые фотографии для этого JSON.",
+        "done": "Завершить"
+      }
+    }
+  },
+  "exercises": {
+    "ex-s1-t01-e1": {
+      "id": "ex-s1-t01-e1",
+      "version": "1.0",
+      "type": "single_choice",
+      "operation": "discrimination",
+      "correctAnswer": "b"
+    },
+    "ex-s1-t01-e2": {
+      "id": "ex-s1-t01-e2",
+      "version": "1.0",
+      "type": "matching",
+      "operation": "classification",
+      "correctMatches": {
+        "l1": "c",
+        "l2": "b",
+        "l3": "a"
+      }
+    },
+    "ex-s1-t02-e1": {
+      "id": "ex-s1-t02-e1",
+      "version": "1.0",
+      "type": "single_choice",
+      "operation": "classification",
+      "correctAnswer": "a"
+    },
+    "ex-s1-t02-e2": {
+      "id": "ex-s1-t02-e2",
+      "version": "1.0",
+      "type": "matching",
+      "operation": "classification",
+      "correctMatches": {
+        "l1": "a",
+        "l2": "b",
+        "l3": "c"
+      }
+    },
+    "ex-s1-t03-e1": {
+      "id": "ex-s1-t03-e1",
+      "version": "1.0",
+      "type": "single_choice",
+      "operation": "classification",
+      "correctAnswer": "b"
+    },
+    "ex-s1-t03-e2": {
+      "id": "ex-s1-t03-e2",
+      "version": "1.0",
+      "type": "matching",
+      "operation": "classification",
+      "correctMatches": {
+        "l1": "a",
+        "l2": "b",
+        "l3": "c"
+      }
+    },
+    "ex-s1-t04-e1": {
+      "id": "ex-s1-t04-e1",
+      "version": "1.0",
+      "type": "single_choice",
+      "operation": "classification",
+      "correctAnswer": "b"
+    },
+    "ex-s1-t04-e2": {
+      "id": "ex-s1-t04-e2",
+      "version": "1.0",
+      "type": "matching",
+      "operation": "classification",
+      "correctMatches": {
+        "l1": "a",
+        "l2": "b",
+        "l3": "c"
+      }
+    },
+    "ex-s1-t05-e1": {
+      "id": "ex-s1-t05-e1",
+      "version": "1.0",
+      "type": "single_choice",
+      "operation": "classification",
+      "correctAnswer": "a"
+    },
+    "ex-s1-t05-e2": {
+      "id": "ex-s1-t05-e2",
+      "version": "1.0",
+      "type": "matching",
+      "operation": "classification",
+      "correctMatches": {
+        "l1": "a",
+        "l2": "b",
+        "l3": "c"
+      }
+    },
+    "ex-s1-t06-e1": {
+      "id": "ex-s1-t06-e1",
+      "version": "1.0",
+      "type": "single_choice",
+      "operation": "classification",
+      "correctAnswer": "a"
+    },
+    "ex-s1-t06-e2": {
+      "id": "ex-s1-t06-e2",
+      "version": "1.0",
+      "type": "matching",
+      "operation": "classification",
+      "correctMatches": {
+        "l1": "a",
+        "l2": "b",
+        "l3": "c"
+      }
+    },
+    "ex-s1-t07-e1": {
+      "id": "ex-s1-t07-e1",
+      "version": "1.0",
+      "type": "single_choice",
+      "operation": "classification",
+      "correctAnswer": "a"
+    },
+    "ex-s1-t07-e2": {
+      "id": "ex-s1-t07-e2",
+      "version": "1.0",
+      "type": "matching",
+      "operation": "classification",
+      "correctMatches": {
+        "l1": "a",
+        "l2": "b",
+        "l3": "c"
+      }
+    },
+    "ex-s1-t08-e1": {
+      "id": "ex-s1-t08-e1",
+      "version": "1.0",
+      "type": "single_choice",
+      "operation": "classification",
+      "correctAnswer": "a"
+    },
+    "ex-s1-t08-e2": {
+      "id": "ex-s1-t08-e2",
+      "version": "1.0",
+      "type": "matching",
+      "operation": "classification",
+      "correctMatches": {
+        "l1": "a",
+        "l2": "b",
+        "l3": "c"
+      }
+    },
+    "ex-s1-t09-e1": {
+      "id": "ex-s1-t09-e1",
+      "version": "1.0",
+      "type": "single_choice",
+      "operation": "classification",
+      "correctAnswer": "a"
+    },
+    "ex-s1-t09-e2": {
+      "id": "ex-s1-t09-e2",
+      "version": "1.0",
+      "type": "matching",
+      "operation": "classification",
+      "correctMatches": {
+        "l1": "a",
+        "l2": "b",
+        "l3": "c"
+      }
+    },
+    "ex-s1-t10-e1": {
+      "id": "ex-s1-t10-e1",
+      "version": "1.0",
+      "type": "single_choice",
+      "operation": "classification",
+      "correctAnswer": "b"
+    },
+    "ex-s1-t10-e2": {
+      "id": "ex-s1-t10-e2",
+      "version": "1.0",
+      "type": "matching",
+      "operation": "classification",
+      "correctMatches": {
+        "l1": "a",
+        "l2": "b",
+        "l3": "c"
+      }
+    },
+    "ex-s1-f1": {
+      "id": "ex-s1-f1",
+      "version": "1.0",
+      "type": "single_choice",
+      "operation": "evaluation",
+      "correctAnswer": "a"
+    },
+    "ex-s1-f2": {
+      "id": "ex-s1-f2",
+      "version": "1.0",
+      "type": "single_choice",
+      "operation": "evaluation",
+      "correctAnswer": "b"
+    },
+    "ex-s1-f3": {
+      "id": "ex-s1-f3",
+      "version": "1.0",
+      "type": "multi_choice",
+      "operation": "evaluation",
+      "correctAnswers": [
+        "b",
+        "c"
+      ]
+    }
+  },
+  "photo_slots": {
+    "p-s1-t01-e1": {
+      "role": "exercise",
+      "tags_all": [
+        "section-1-topic-1"
+      ],
+      "score_by": "garment"
+    },
+    "p-s1-t01-e2": {
+      "role": "exercise",
+      "tags_all": [
+        "section-1-topic-1"
+      ],
+      "score_by": "garment"
+    },
+    "p-s1-t02-e1": {
+      "role": "exercise",
+      "tags_all": [
+        "section-1-topic-2"
+      ],
+      "score_by": "garment"
+    },
+    "p-s1-t02-e2": {
+      "role": "exercise",
+      "tags_all": [
+        "section-1-topic-2"
+      ],
+      "score_by": "garment"
+    },
+    "p-s1-t03-e1": {
+      "role": "exercise",
+      "tags_all": [
+        "section-1-topic-3"
+      ],
+      "score_by": "garment"
+    },
+    "p-s1-t03-e2": {
+      "role": "exercise",
+      "tags_all": [
+        "section-1-topic-3"
+      ],
+      "score_by": "garment"
+    },
+    "p-s1-t04-e1": {
+      "role": "exercise",
+      "tags_all": [
+        "section-1-topic-4"
+      ],
+      "score_by": "garment"
+    },
+    "p-s1-t04-e2": {
+      "role": "exercise",
+      "tags_all": [
+        "section-1-topic-4"
+      ],
+      "score_by": "garment"
+    },
+    "p-s1-t05-e1": {
+      "role": "exercise",
+      "tags_all": [
+        "section-1-topic-5"
+      ],
+      "score_by": "garment"
+    },
+    "p-s1-t05-e2": {
+      "role": "exercise",
+      "tags_all": [
+        "section-1-topic-5"
+      ],
+      "score_by": "garment"
+    },
+    "p-s1-t06-e1": {
+      "role": "exercise",
+      "tags_all": [
+        "section-1-topic-6"
+      ],
+      "score_by": "garment"
+    },
+    "p-s1-t06-e2": {
+      "role": "exercise",
+      "tags_all": [
+        "section-1-topic-6"
+      ],
+      "score_by": "garment"
+    },
+    "p-s1-t07-e1": {
+      "role": "exercise",
+      "tags_all": [
+        "section-1-topic-7"
+      ],
+      "score_by": "garment"
+    },
+    "p-s1-t07-e2": {
+      "role": "exercise",
+      "tags_all": [
+        "section-1-topic-7"
+      ],
+      "score_by": "garment"
+    },
+    "p-s1-t08-e1": {
+      "role": "exercise",
+      "tags_all": [
+        "section-1-topic-8"
+      ],
+      "score_by": "garment"
+    },
+    "p-s1-t08-e2": {
+      "role": "exercise",
+      "tags_all": [
+        "section-1-topic-8"
+      ],
+      "score_by": "garment"
+    },
+    "p-s1-t09-e1": {
+      "role": "exercise",
+      "tags_all": [
+        "section-1-topic-9"
+      ],
+      "score_by": "garment"
+    },
+    "p-s1-t09-e2": {
+      "role": "exercise",
+      "tags_all": [
+        "section-1-topic-9"
+      ],
+      "score_by": "garment"
+    },
+    "p-s1-t10-e1": {
+      "role": "exercise",
+      "tags_all": [
+        "section-1-topic-10"
+      ],
+      "score_by": "garment"
+    },
+    "p-s1-t10-e2": {
+      "role": "exercise",
+      "tags_all": [
+        "section-1-topic-10"
+      ],
+      "score_by": "garment"
+    },
+    "p-s1-final-1": {
+      "role": "exercise",
+      "tags_all": [
+        "section-1-final"
+      ],
+      "score_by": "garment"
+    },
+    "p-s1-final-2": {
+      "role": "exercise",
+      "tags_all": [
+        "section-1-final"
+      ],
+      "score_by": "garment"
+    },
+    "p-s1-final-3": {
+      "role": "exercise",
+      "tags_all": [
+        "section-1-final"
+      ],
+      "score_by": "garment"
+    }
+  }
+}

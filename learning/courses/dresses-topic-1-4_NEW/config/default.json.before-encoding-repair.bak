@@ -1,0 +1,1292 @@
+{
+  "course": {
+    "id": "dresses-topic-1-4_NEW",
+    "version": "0.2.0-rc.2",
+    "title": "Р–РµРЅСЃРєР°СЏ РѕРґРµР¶РґР° вЂ” С‚РµРјР° 1.4: РџР»Р°С‚СЊСЏ",
+    "entry": "lesson-dresses-base",
+    "transition_graph": {
+      "version": 1,
+      "entry": "lesson-dresses-base",
+      "nodes": [
+        {
+          "id": "lesson-dresses-base",
+          "kind": "unit",
+          "unit_ref": "lesson-dresses-base"
+        },
+        {
+          "id": "lesson-dresses-styles",
+          "kind": "unit",
+          "unit_ref": "lesson-dresses-styles"
+        },
+        {
+          "id": "lesson-dresses-fabric",
+          "kind": "unit",
+          "unit_ref": "lesson-dresses-fabric"
+        },
+        {
+          "id": "lesson-dresses-context",
+          "kind": "unit",
+          "unit_ref": "lesson-dresses-context"
+        },
+        {
+          "id": "q-dress-category",
+          "kind": "unit",
+          "unit_ref": "q-dress-category"
+        },
+        {
+          "id": "q-shirt-dress",
+          "kind": "unit",
+          "unit_ref": "q-shirt-dress"
+        },
+        {
+          "id": "q-lbd",
+          "kind": "unit",
+          "unit_ref": "q-lbd"
+        },
+        {
+          "id": "q-sheath",
+          "kind": "unit",
+          "unit_ref": "q-sheath"
+        },
+        {
+          "id": "q-wrap",
+          "kind": "unit",
+          "unit_ref": "q-wrap"
+        },
+        {
+          "id": "q-slip",
+          "kind": "unit",
+          "unit_ref": "q-slip"
+        },
+        {
+          "id": "finished",
+          "kind": "terminal",
+          "terminal_state": "finished"
+        }
+      ],
+      "transitions": [
+        {
+          "id": "lesson-base-next",
+          "from": "lesson-dresses-base",
+          "action": "continue",
+          "condition": {
+            "type": "always"
+          },
+          "to": "lesson-dresses-styles"
+        },
+        {
+          "id": "lesson-styles-next",
+          "from": "lesson-dresses-styles",
+          "action": "continue",
+          "condition": {
+            "type": "always"
+          },
+          "to": "lesson-dresses-fabric"
+        },
+        {
+          "id": "lesson-fabric-next",
+          "from": "lesson-dresses-fabric",
+          "action": "continue",
+          "condition": {
+            "type": "always"
+          },
+          "to": "lesson-dresses-context"
+        },
+        {
+          "id": "lesson-context-next",
+          "from": "lesson-dresses-context",
+          "action": "continue",
+          "condition": {
+            "type": "always"
+          },
+          "to": "q-dress-category"
+        },
+        {
+          "id": "category-correct",
+          "from": "q-dress-category",
+          "action": "submit",
+          "condition": {
+            "type": "evaluation",
+            "outcome": "correct"
+          },
+          "to": "q-shirt-dress"
+        },
+        {
+          "id": "category-incorrect",
+          "from": "q-dress-category",
+          "action": "submit",
+          "condition": {
+            "type": "evaluation",
+            "outcome": "incorrect"
+          },
+          "to": "q-dress-category"
+        },
+        {
+          "id": "category-incomplete",
+          "from": "q-dress-category",
+          "action": "submit",
+          "condition": {
+            "type": "evaluation",
+            "outcome": "incomplete"
+          },
+          "to": "q-dress-category"
+        },
+        {
+          "id": "shirt-correct",
+          "from": "q-shirt-dress",
+          "action": "submit",
+          "condition": {
+            "type": "evaluation",
+            "outcome": "correct"
+          },
+          "to": "q-lbd"
+        },
+        {
+          "id": "shirt-incorrect",
+          "from": "q-shirt-dress",
+          "action": "submit",
+          "condition": {
+            "type": "evaluation",
+            "outcome": "incorrect"
+          },
+          "to": "q-shirt-dress"
+        },
+        {
+          "id": "shirt-incomplete",
+          "from": "q-shirt-dress",
+          "action": "submit",
+          "condition": {
+            "type": "evaluation",
+            "outcome": "incomplete"
+          },
+          "to": "q-shirt-dress"
+        },
+        {
+          "id": "lbd-correct",
+          "from": "q-lbd",
+          "action": "submit",
+          "condition": {
+            "type": "evaluation",
+            "outcome": "correct"
+          },
+          "to": "q-sheath"
+        },
+        {
+          "id": "lbd-incorrect",
+          "from": "q-lbd",
+          "action": "submit",
+          "condition": {
+            "type": "evaluation",
+            "outcome": "incorrect"
+          },
+          "to": "q-lbd"
+        },
+        {
+          "id": "lbd-incomplete",
+          "from": "q-lbd",
+          "action": "submit",
+          "condition": {
+            "type": "evaluation",
+            "outcome": "incomplete"
+          },
+          "to": "q-lbd"
+        },
+        {
+          "id": "sheath-correct",
+          "from": "q-sheath",
+          "action": "submit",
+          "condition": {
+            "type": "evaluation",
+            "outcome": "correct"
+          },
+          "to": "q-wrap"
+        },
+        {
+          "id": "sheath-incorrect",
+          "from": "q-sheath",
+          "action": "submit",
+          "condition": {
+            "type": "evaluation",
+            "outcome": "incorrect"
+          },
+          "to": "q-sheath"
+        },
+        {
+          "id": "sheath-incomplete",
+          "from": "q-sheath",
+          "action": "submit",
+          "condition": {
+            "type": "evaluation",
+            "outcome": "incomplete"
+          },
+          "to": "q-sheath"
+        },
+        {
+          "id": "wrap-correct",
+          "from": "q-wrap",
+          "action": "submit",
+          "condition": {
+            "type": "evaluation",
+            "outcome": "correct"
+          },
+          "to": "q-slip"
+        },
+        {
+          "id": "wrap-incorrect",
+          "from": "q-wrap",
+          "action": "submit",
+          "condition": {
+            "type": "evaluation",
+            "outcome": "incorrect"
+          },
+          "to": "q-wrap"
+        },
+        {
+          "id": "wrap-incomplete",
+          "from": "q-wrap",
+          "action": "submit",
+          "condition": {
+            "type": "evaluation",
+            "outcome": "incomplete"
+          },
+          "to": "q-wrap"
+        },
+        {
+          "id": "slip-correct",
+          "from": "q-slip",
+          "action": "submit",
+          "condition": {
+            "type": "evaluation",
+            "outcome": "correct"
+          },
+          "to": "finished"
+        },
+        {
+          "id": "slip-incorrect",
+          "from": "q-slip",
+          "action": "submit",
+          "condition": {
+            "type": "evaluation",
+            "outcome": "incorrect"
+          },
+          "to": "q-slip"
+        },
+        {
+          "id": "slip-incomplete",
+          "from": "q-slip",
+          "action": "submit",
+          "condition": {
+            "type": "evaluation",
+            "outcome": "incomplete"
+          },
+          "to": "q-slip"
+        },
+        {
+          "id": "skip-lesson-dresses-base",
+          "from": "lesson-dresses-base",
+          "action": "skip",
+          "condition": {
+            "type": "always"
+          },
+          "to": "lesson-dresses-styles"
+        },
+        {
+          "id": "skip-lesson-dresses-styles",
+          "from": "lesson-dresses-styles",
+          "action": "skip",
+          "condition": {
+            "type": "always"
+          },
+          "to": "lesson-dresses-fabric"
+        },
+        {
+          "id": "skip-lesson-dresses-fabric",
+          "from": "lesson-dresses-fabric",
+          "action": "skip",
+          "condition": {
+            "type": "always"
+          },
+          "to": "lesson-dresses-context"
+        },
+        {
+          "id": "skip-lesson-dresses-context",
+          "from": "lesson-dresses-context",
+          "action": "skip",
+          "condition": {
+            "type": "always"
+          },
+          "to": "q-dress-category"
+        },
+        {
+          "id": "skip-q-dress-category",
+          "from": "q-dress-category",
+          "action": "skip",
+          "condition": {
+            "type": "always"
+          },
+          "to": "q-shirt-dress"
+        },
+        {
+          "id": "skip-q-shirt-dress",
+          "from": "q-shirt-dress",
+          "action": "skip",
+          "condition": {
+            "type": "always"
+          },
+          "to": "q-lbd"
+        },
+        {
+          "id": "skip-q-lbd",
+          "from": "q-lbd",
+          "action": "skip",
+          "condition": {
+            "type": "always"
+          },
+          "to": "q-sheath"
+        },
+        {
+          "id": "skip-q-sheath",
+          "from": "q-sheath",
+          "action": "skip",
+          "condition": {
+            "type": "always"
+          },
+          "to": "q-wrap"
+        },
+        {
+          "id": "skip-q-wrap",
+          "from": "q-wrap",
+          "action": "skip",
+          "condition": {
+            "type": "always"
+          },
+          "to": "q-slip"
+        },
+        {
+          "id": "skip-q-slip",
+          "from": "q-slip",
+          "action": "skip",
+          "condition": {
+            "type": "always"
+          },
+          "to": "finished"
+        }
+      ]
+    },
+    "units": [
+      {
+        "id": "lesson-dresses-base",
+        "type": "topic",
+        "title": "РџР»Р°С‚СЊСЏ: Р±Р°Р·Р°",
+        "screen": "scr-topic",
+        "content": "c-lesson-dresses-base",
+        "next": null
+      },
+      {
+        "id": "lesson-dresses-styles",
+        "type": "topic",
+        "title": "РџР»Р°С‚СЊСЏ: С„Р°СЃРѕРЅС‹",
+        "screen": "scr-topic",
+        "content": "c-lesson-dresses-styles",
+        "next": null
+      },
+      {
+        "id": "lesson-dresses-fabric",
+        "type": "topic",
+        "title": "РџР»Р°С‚СЊСЏ: С‚РєР°РЅСЊ Рё РїСЂРёРЅС‚",
+        "screen": "scr-topic",
+        "content": "c-lesson-dresses-fabric",
+        "next": null
+      },
+      {
+        "id": "lesson-dresses-context",
+        "type": "topic",
+        "title": "РџР»Р°С‚СЊСЏ: РїРѕРІРѕРґ Рё С†РµР»РѕСЃС‚РЅС‹Р№ РѕР±СЂР°Р·",
+        "screen": "scr-topic",
+        "content": "c-lesson-dresses-context",
+        "next": null
+      },
+      {
+        "id": "q-dress-category",
+        "type": "exercise",
+        "title": "РљР°РєРѕР№ РїСЂРёР·РЅР°Рє РѕРїСЂРµРґРµР»СЏРµС‚ РїР»Р°С‚СЊРµ РєР°Рє РєР°С‚РµРіРѕСЂРёСЋ?",
+        "screen": "scr-exercise",
+        "content": "c-q-dress-category",
+        "exercise": "q-dress-category",
+        "next": null
+      },
+      {
+        "id": "q-shirt-dress",
+        "type": "exercise",
+        "title": "Р§С‚Рѕ РїРѕРјРѕРіР°РµС‚ СЂР°СЃРїРѕР·РЅР°С‚СЊ РїР»Р°С‚СЊРµ-СЂСѓР±Р°С€РєСѓ?",
+        "screen": "scr-exercise",
+        "content": "c-q-shirt-dress",
+        "exercise": "q-shirt-dress",
+        "next": null
+      },
+      {
+        "id": "q-lbd",
+        "type": "exercise",
+        "title": "Р§С‚Рѕ РѕР·РЅР°С‡Р°РµС‚ LBD?",
+        "screen": "scr-exercise",
+        "content": "c-q-lbd",
+        "exercise": "q-lbd",
+        "next": null
+      },
+      {
+        "id": "q-sheath",
+        "type": "exercise",
+        "title": "РљР°РєРѕР№ РїСЂРёР·РЅР°Рє С…Р°СЂР°РєС‚РµСЂРµРЅ РґР»СЏ РїР»Р°С‚СЊСЏ-С„СѓС‚Р»СЏСЂР°?",
+        "screen": "scr-exercise",
+        "content": "c-q-sheath",
+        "exercise": "q-sheath",
+        "next": null
+      },
+      {
+        "id": "q-wrap",
+        "type": "exercise",
+        "title": "РљР°РєРѕР№ РєРѕРЅСЃС‚СЂСѓРєС‚РёРІРЅС‹Р№ РїСЂРёР·РЅР°Рє Сѓ РїР»Р°С‚СЊСЏ СЃ Р·Р°РїР°С…РѕРј?",
+        "screen": "scr-exercise",
+        "content": "c-q-wrap",
+        "exercise": "q-wrap",
+        "next": null
+      },
+      {
+        "id": "q-slip",
+        "type": "exercise",
+        "title": "Р§С‚Рѕ РїРѕРјРѕРіР°РµС‚ СЂР°СЃРїРѕР·РЅР°С‚СЊ РїР»Р°С‚СЊРµ-РєРѕРјР±РёРЅР°С†РёСЋ?",
+        "screen": "scr-exercise",
+        "content": "c-q-slip",
+        "exercise": "q-slip",
+        "next": null
+      }
+    ]
+  },
+  "screens": {
+    "scr-exercise": {
+      "id": "scr-exercise",
+      "version": "1.0",
+      "layout": {
+        "type": "stack",
+        "direction": "column",
+        "gap": "18px"
+      },
+      "elements": [
+        {
+          "id": "title",
+          "type": "heading",
+          "props": {
+            "level": 2
+          }
+        },
+        {
+          "id": "photo",
+          "type": "image",
+          "props": {
+            "aspect": "portrait",
+            "rounded": true
+          }
+        },
+        {
+          "id": "task",
+          "type": "single_choice"
+        },
+        {
+          "id": "next",
+          "type": "button",
+          "props": {
+            "variant": "primary"
+          }
+        },
+        {
+          "id": "skip",
+          "type": "button",
+          "props": {
+            "variant": "secondary"
+          }
+        }
+      ],
+      "bindings": [
+        {
+          "element": "title",
+          "property": "data",
+          "source": "data.title",
+          "required": true
+        },
+        {
+          "element": "photo",
+          "property": "data",
+          "source": "data.photo",
+          "required": true
+        },
+        {
+          "element": "task",
+          "property": "data",
+          "source": "data",
+          "required": true
+        },
+        {
+          "element": "next",
+          "property": "data",
+          "source": "data.next",
+          "required": true
+        },
+        {
+          "element": "skip",
+          "property": "data",
+          "source": "data.skip",
+          "required": false
+        }
+      ]
+    },
+    "scr-summary": {
+      "id": "scr-summary",
+      "version": "1.0",
+      "layout": {
+        "type": "stack",
+        "direction": "column",
+        "align": "center",
+        "gap": "18px"
+      },
+      "elements": [
+        {
+          "id": "title",
+          "type": "heading",
+          "props": {
+            "level": 1
+          }
+        },
+        {
+          "id": "body",
+          "type": "text"
+        },
+        {
+          "id": "done",
+          "type": "button",
+          "props": {
+            "variant": "primary"
+          }
+        }
+      ],
+      "bindings": [
+        {
+          "element": "title",
+          "property": "data",
+          "source": "data.title",
+          "required": true
+        },
+        {
+          "element": "body",
+          "property": "data",
+          "source": "data.body",
+          "required": true
+        },
+        {
+          "element": "done",
+          "property": "data",
+          "source": "data.done",
+          "required": true
+        }
+      ]
+    },
+    "scr-topic": {
+      "id": "scr-topic",
+      "version": "1.0",
+      "layout": {
+        "type": "stack",
+        "direction": "column",
+        "gap": "18px"
+      },
+      "elements": [
+        {
+          "id": "title",
+          "type": "heading",
+          "props": {
+            "level": 1
+          }
+        },
+        {
+          "id": "photo",
+          "type": "image",
+          "props": {
+            "aspect": "portrait",
+            "rounded": true
+          }
+        },
+        {
+          "id": "body",
+          "type": "text"
+        },
+        {
+          "id": "back",
+          "type": "button",
+          "props": {
+            "variant": "ghost"
+          }
+        },
+        {
+          "id": "next",
+          "type": "button",
+          "props": {
+            "variant": "primary"
+          }
+        }
+      ],
+      "bindings": [
+        {
+          "element": "title",
+          "property": "data",
+          "source": "data.title",
+          "required": true
+        },
+        {
+          "element": "photo",
+          "property": "data",
+          "source": "data.photo",
+          "required": true
+        },
+        {
+          "element": "body",
+          "property": "data",
+          "source": "data.body",
+          "required": true
+        },
+        {
+          "element": "back",
+          "property": "data",
+          "source": "data.back",
+          "required": true
+        },
+        {
+          "element": "next",
+          "property": "data",
+          "source": "data.next",
+          "required": true
+        }
+      ]
+    },
+    "scr-welcome": {
+      "id": "scr-welcome",
+      "version": "1.0",
+      "layout": {
+        "type": "stack",
+        "direction": "column",
+        "gap": "18px"
+      },
+      "elements": [
+        {
+          "id": "title",
+          "type": "heading",
+          "props": {
+            "level": 1
+          }
+        },
+        {
+          "id": "body",
+          "type": "text"
+        },
+        {
+          "id": "next",
+          "type": "button",
+          "props": {
+            "variant": "primary"
+          }
+        }
+      ],
+      "bindings": [
+        {
+          "element": "title",
+          "property": "data",
+          "source": "data.title",
+          "required": true
+        },
+        {
+          "element": "body",
+          "property": "data",
+          "source": "data.body",
+          "required": true
+        },
+        {
+          "element": "next",
+          "property": "data",
+          "source": "data.next",
+          "required": true
+        }
+      ]
+    }
+  },
+  "contents": {
+    "c-lesson-dresses-base": {
+      "id": "c-lesson-dresses-base",
+      "version": "0.2.0-rc.2",
+      "data": {
+        "back": {
+          "action": "previous",
+          "label": "Назад"
+        },
+        "body": {
+          "markdown": "РџР»Р°С‚СЊРµ вЂ” С†РµР»СЊРЅРѕРµ РёР·РґРµР»РёРµ, РєРѕС‚РѕСЂРѕРµ Р·Р°РєСЂС‹РІР°РµС‚ РІРµСЂС…РЅСЋСЋ Рё РЅРёР¶РЅСЋСЋ С‡Р°СЃС‚Рё С‚РµР»Р°. РљР°С‚РµРіРѕСЂРёСЋ РѕРїСЂРµРґРµР»СЏСЋС‚ РєРѕРЅСЃС‚СЂСѓРєС†РёСЏ Рё РІРёРґРёРјС‹Рµ РїСЂРёР·РЅР°РєРё, Р° РЅРµ РґР»РёРЅР°, РїРѕСЃР°РґРєР° РёР»Рё РїРѕРІРѕРґ. Р›РёС„, С‚Р°Р»РёСЏ Рё РїРѕРґРѕР» РїРѕРјРѕРіР°СЋС‚ РѕРїРёСЃС‹РІР°С‚СЊ РёР·РґРµР»РёРµ."
+        },
+        "media": [
+          "@p-dress-lesson-1"
+        ],
+        "next": {
+          "action": "next",
+          "label": "Далее"
+        },
+        "photo": "@p-dress-lesson-1",
+        "title": {
+          "text": "РџР»Р°С‚СЊСЏ: Р±Р°Р·Р°"
+        }
+      }
+    },
+    "c-lesson-dresses-context": {
+      "id": "c-lesson-dresses-context",
+      "version": "0.2.0-rc.2",
+      "data": {
+        "back": {
+          "action": "previous",
+          "label": "Назад"
+        },
+        "body": {
+          "markdown": "РћРґРёРЅ С„Р°СЃРѕРЅ РІС‹РіР»СЏРґРёС‚ РїРѕ-СЂР°Р·РЅРѕРјСѓ РІ Р·Р°РІРёСЃРёРјРѕСЃС‚Рё РѕС‚ С‚РєР°РЅРё, РѕР±СѓРІРё, РІРµСЂС…РЅРµРіРѕ СЃР»РѕСЏ Рё РєРѕРЅС‚РµРєСЃС‚Р°. РЈРјРµСЃС‚РЅРѕСЃС‚СЊ Р·Р°РІРёСЃРёС‚ РѕС‚ С‚СЂРµР±РѕРІР°РЅРёР№ СЃРёС‚СѓР°С†РёРё, РєРѕРјС„РѕСЂС‚Р°, РїСЂР°РєС‚РёС‡РЅРѕСЃС‚Рё Рё Р¶РµР»Р°РµРјРѕРіРѕ РІРїРµС‡Р°С‚Р»РµРЅРёСЏ. LBD вЂ” РѕР±РѕР·РЅР°С‡РµРЅРёРµ Р»Р°РєРѕРЅРёС‡РЅРѕРіРѕ С‡С‘СЂРЅРѕРіРѕ РїР»Р°С‚СЊСЏ, Р° РЅРµ РѕРґРёРЅ РєРѕРЅРєСЂРµС‚РЅС‹Р№ С„Р°СЃРѕРЅ."
+        },
+        "media": [
+          "@p-dress-lesson-4"
+        ],
+        "next": {
+          "action": "next",
+          "label": "Далее"
+        },
+        "photo": "@p-dress-lesson-4",
+        "title": {
+          "text": "РџР»Р°С‚СЊСЏ: РїРѕРІРѕРґ Рё С†РµР»РѕСЃС‚РЅС‹Р№ РѕР±СЂР°Р·"
+        }
+      }
+    },
+    "c-lesson-dresses-fabric": {
+      "id": "c-lesson-dresses-fabric",
+      "version": "0.2.0-rc.2",
+      "data": {
+        "back": {
+          "action": "previous",
+          "label": "Назад"
+        },
+        "body": {
+          "markdown": "РњР°С‚РµСЂРёР°Р» Рё РїРѕРІРµСЂС…РЅРѕСЃС‚СЊ РІР»РёСЏСЋС‚ РЅР° РІРїРµС‡Р°С‚Р»РµРЅРёРµ РѕС‚ РїР»Р°С‚СЊСЏ, РЅРѕ РІРЅРµС€РЅРёР№ РІРёРґ РЅРµ РґРѕРєР°Р·С‹РІР°РµС‚ С‚РѕС‡РЅС‹Р№ РІРѕР»РѕРєРЅРёСЃС‚С‹Р№ СЃРѕСЃС‚Р°РІ. РћРїРёСЃС‹РІР°Р№ РЅР°Р±Р»СЋРґР°РµРјСѓСЋ С„Р°РєС‚СѓСЂСѓ, Р±Р»РµСЃРє, СЂРёСЃСѓРЅРѕРє Рё РґРІРёР¶РµРЅРёРµ С‚РєР°РЅРё; РѕС‚РґРµР»СЏР№ РЅР°Р±Р»СЋРґРµРЅРёРµ РѕС‚ РїСЂРµРґРїРѕР»РѕР¶РµРЅРёСЏ."
+        },
+        "media": [
+          "@p-dress-lesson-3"
+        ],
+        "next": {
+          "action": "next",
+          "label": "Далее"
+        },
+        "photo": "@p-dress-lesson-3",
+        "title": {
+          "text": "РџР»Р°С‚СЊСЏ: С‚РєР°РЅСЊ Рё РїСЂРёРЅС‚"
+        }
+      }
+    },
+    "c-lesson-dresses-styles": {
+      "id": "c-lesson-dresses-styles",
+      "version": "0.2.0-rc.2",
+      "data": {
+        "back": {
+          "action": "previous",
+          "label": "Назад"
+        },
+        "body": {
+          "markdown": "Р¤Р°СЃРѕРЅ вЂ” С…Р°СЂР°РєС‚РµСЂРЅР°СЏ РєРѕРЅСЃС‚СЂСѓРєС†РёСЏ Рё С„РѕСЂРјР° РёР·РґРµР»РёСЏ. РџР»Р°С‚СЊРµ-СЂСѓР±Р°С€РєР° СЂР°СЃРїРѕР·РЅР°С‘С‚СЃСЏ РїРѕ СЂСѓР±Р°С€РµС‡РЅС‹Рј РґРµС‚Р°Р»СЏРј; С„СѓС‚Р»СЏСЂ вЂ” РїРѕ СЃРѕР±СЂР°РЅРЅРѕРјСѓ РѕС‚РЅРѕСЃРёС‚РµР»СЊРЅРѕ РїСЂРёР»РµРіР°СЋС‰РµРјСѓ СЃРёР»СѓСЌС‚Сѓ; Р·Р°РїР°С… вЂ” РїРѕ РїРµСЂРµРєСЂС‹РІР°СЋС‰РёРјСЃСЏ РїРѕР»РѕС‚РЅРёС‰Р°Рј; РєРѕРјР±РёРЅР°С†РёСЏ вЂ” РїРѕ С‚РѕРЅРєРёРј Р±СЂРµС‚РµР»СЏРј Рё Р±РµР»СЊРµРІРѕРјСѓ С…Р°СЂР°РєС‚РµСЂСѓ. РџСЂРёР·РЅР°РєРё РјРѕРіСѓС‚ СЃРѕС‡РµС‚Р°С‚СЊСЃСЏ."
+        },
+        "media": [
+          "@p-dress-lesson-2"
+        ],
+        "next": {
+          "action": "next",
+          "label": "Далее"
+        },
+        "photo": "@p-dress-lesson-2",
+        "title": {
+          "text": "РџР»Р°С‚СЊСЏ: С„Р°СЃРѕРЅС‹"
+        }
+      }
+    },
+    "c-q-dress-category": {
+      "id": "c-q-dress-category",
+      "version": "0.2.0-rc.2",
+      "data": {
+        "next": {
+          "action": "next",
+          "label": "Далее"
+        },
+        "options": [
+          {
+            "id": "a",
+            "label": "Р¦РµР»СЊРЅРѕРµ РёР·РґРµР»РёРµ РґР»СЏ РІРµСЂС…РЅРµР№ Рё РЅРёР¶РЅРµР№ С‡Р°СЃС‚РµР№ С‚РµР»Р°"
+          },
+          {
+            "id": "b",
+            "label": "РћР±СЏР·Р°С‚РµР»СЊРЅР°СЏ РґР»РёРЅР° РґРѕ РєРѕР»РµРЅР°"
+          },
+          {
+            "id": "c",
+            "label": "РћР±СЏР·Р°С‚РµР»СЊРЅРѕ РїСЂРёС‚Р°Р»РµРЅРЅС‹Р№ РєСЂРѕР№"
+          }
+        ],
+        "photo": "@p-dress-exercise-1",
+        "prompt": "РљР°РєРѕР№ РїСЂРёР·РЅР°Рє РѕРїСЂРµРґРµР»СЏРµС‚ РїР»Р°С‚СЊРµ РєР°Рє РєР°С‚РµРіРѕСЂРёСЋ?",
+        "skip": {
+          "action": "skip",
+          "label": "Пропустить задание"
+        },
+        "task": {
+          "media": [
+            "@p-dress-exercise-1"
+          ],
+          "options": [
+            {
+              "id": "a",
+              "label": "Р¦РµР»СЊРЅРѕРµ РёР·РґРµР»РёРµ РґР»СЏ РІРµСЂС…РЅРµР№ Рё РЅРёР¶РЅРµР№ С‡Р°СЃС‚РµР№ С‚РµР»Р°"
+            },
+            {
+              "id": "b",
+              "label": "РћР±СЏР·Р°С‚РµР»СЊРЅР°СЏ РґР»РёРЅР° РґРѕ РєРѕР»РµРЅР°"
+            },
+            {
+              "id": "c",
+              "label": "РћР±СЏР·Р°С‚РµР»СЊРЅРѕ РїСЂРёС‚Р°Р»РµРЅРЅС‹Р№ РєСЂРѕР№"
+            }
+          ],
+          "prompt": "РљР°РєРѕР№ РїСЂРёР·РЅР°Рє РѕРїСЂРµРґРµР»СЏРµС‚ РїР»Р°С‚СЊРµ РєР°Рє РєР°С‚РµРіРѕСЂРёСЋ?",
+          "src": "@p-dress-exercise-1"
+        },
+        "title": {
+          "text": "РљР°РєРѕР№ РїСЂРёР·РЅР°Рє РѕРїСЂРµРґРµР»СЏРµС‚ РїР»Р°С‚СЊРµ РєР°Рє РєР°С‚РµРіРѕСЂРёСЋ?"
+        }
+      }
+    },
+    "c-q-lbd": {
+      "id": "c-q-lbd",
+      "version": "0.2.0-rc.2",
+      "data": {
+        "next": {
+          "action": "next",
+          "label": "Далее"
+        },
+        "options": [
+          {
+            "id": "a",
+            "label": "Little Black Dress; СЌС‚Рѕ РЅРµ РѕРґРёРЅ СЃС‚СЂРѕРіРѕ Р·Р°РґР°РЅРЅС‹Р№ С„Р°СЃРѕРЅ"
+          },
+          {
+            "id": "b",
+            "label": "Р›СЋР±РѕРµ РґР»РёРЅРЅРѕРµ С‡С‘СЂРЅРѕРµ РїР»Р°С‚СЊРµ"
+          },
+          {
+            "id": "c",
+            "label": "РџР»Р°С‚СЊРµ СЃ Р·Р°РїР°С…РѕРј"
+          }
+        ],
+        "photo": "@p-dress-exercise-3",
+        "prompt": "Р§С‚Рѕ РѕР·РЅР°С‡Р°РµС‚ LBD?",
+        "skip": {
+          "action": "skip",
+          "label": "Пропустить задание"
+        },
+        "task": {
+          "media": [
+            "@p-dress-exercise-3"
+          ],
+          "options": [
+            {
+              "id": "a",
+              "label": "Little Black Dress; СЌС‚Рѕ РЅРµ РѕРґРёРЅ СЃС‚СЂРѕРіРѕ Р·Р°РґР°РЅРЅС‹Р№ С„Р°СЃРѕРЅ"
+            },
+            {
+              "id": "b",
+              "label": "Р›СЋР±РѕРµ РґР»РёРЅРЅРѕРµ С‡С‘СЂРЅРѕРµ РїР»Р°С‚СЊРµ"
+            },
+            {
+              "id": "c",
+              "label": "РџР»Р°С‚СЊРµ СЃ Р·Р°РїР°С…РѕРј"
+            }
+          ],
+          "prompt": "Р§С‚Рѕ РѕР·РЅР°С‡Р°РµС‚ LBD?",
+          "src": "@p-dress-exercise-3"
+        },
+        "title": {
+          "text": "Р§С‚Рѕ РѕР·РЅР°С‡Р°РµС‚ LBD?"
+        }
+      }
+    },
+    "c-q-sheath": {
+      "id": "c-q-sheath",
+      "version": "0.2.0-rc.2",
+      "data": {
+        "next": {
+          "action": "next",
+          "label": "Далее"
+        },
+        "options": [
+          {
+            "id": "a",
+            "label": "РЎРѕР±СЂР°РЅРЅС‹Р№ РѕС‚РЅРѕСЃРёС‚РµР»СЊРЅРѕ РїСЂРёР»РµРіР°СЋС‰РёР№ СЃРёР»СѓСЌС‚"
+          },
+          {
+            "id": "b",
+            "label": "РћРєСЂСѓРіР»С‹Р№ РѕР±СЉС‘РјРЅС‹Р№ РїРѕРґРѕР»"
+          },
+          {
+            "id": "c",
+            "label": "Р”РІРµ РѕС‚РґРµР»СЊРЅС‹Рµ РІРµС‰Рё: С‚РѕРї Рё СЋР±РєР°"
+          }
+        ],
+        "photo": "@p-dress-exercise-4",
+        "prompt": "РљР°РєРѕР№ РїСЂРёР·РЅР°Рє С…Р°СЂР°РєС‚РµСЂРµРЅ РґР»СЏ РїР»Р°С‚СЊСЏ-С„СѓС‚Р»СЏСЂР°?",
+        "skip": {
+          "action": "skip",
+          "label": "Пропустить задание"
+        },
+        "task": {
+          "media": [
+            "@p-dress-exercise-4"
+          ],
+          "options": [
+            {
+              "id": "a",
+              "label": "РЎРѕР±СЂР°РЅРЅС‹Р№ РѕС‚РЅРѕСЃРёС‚РµР»СЊРЅРѕ РїСЂРёР»РµРіР°СЋС‰РёР№ СЃРёР»СѓСЌС‚"
+            },
+            {
+              "id": "b",
+              "label": "РћРєСЂСѓРіР»С‹Р№ РѕР±СЉС‘РјРЅС‹Р№ РїРѕРґРѕР»"
+            },
+            {
+              "id": "c",
+              "label": "Р”РІРµ РѕС‚РґРµР»СЊРЅС‹Рµ РІРµС‰Рё: С‚РѕРї Рё СЋР±РєР°"
+            }
+          ],
+          "prompt": "РљР°РєРѕР№ РїСЂРёР·РЅР°Рє С…Р°СЂР°РєС‚РµСЂРµРЅ РґР»СЏ РїР»Р°С‚СЊСЏ-С„СѓС‚Р»СЏСЂР°?",
+          "src": "@p-dress-exercise-4"
+        },
+        "title": {
+          "text": "РљР°РєРѕР№ РїСЂРёР·РЅР°Рє С…Р°СЂР°РєС‚РµСЂРµРЅ РґР»СЏ РїР»Р°С‚СЊСЏ-С„СѓС‚Р»СЏСЂР°?"
+        }
+      }
+    },
+    "c-q-shirt-dress": {
+      "id": "c-q-shirt-dress",
+      "version": "0.2.0-rc.2",
+      "data": {
+        "next": {
+          "action": "next",
+          "label": "Далее"
+        },
+        "options": [
+          {
+            "id": "a",
+            "label": "Р’РѕСЂРѕС‚РЅРёРє Рё РїР»Р°РЅРєР° СЃ РїСѓРіРѕРІРёС†Р°РјРё"
+          },
+          {
+            "id": "b",
+            "label": "РўРѕР»СЊРєРѕ С‡С‘СЂРЅС‹Р№ С†РІРµС‚"
+          },
+          {
+            "id": "c",
+            "label": "РўРѕР»СЊРєРѕ РґР»РёРЅР° РјР°РєСЃРё"
+          }
+        ],
+        "photo": "@p-dress-exercise-2",
+        "prompt": "Р§С‚Рѕ РїРѕРјРѕРіР°РµС‚ СЂР°СЃРїРѕР·РЅР°С‚СЊ РїР»Р°С‚СЊРµ-СЂСѓР±Р°С€РєСѓ?",
+        "skip": {
+          "action": "skip",
+          "label": "Пропустить задание"
+        },
+        "task": {
+          "media": [
+            "@p-dress-exercise-2"
+          ],
+          "options": [
+            {
+              "id": "a",
+              "label": "Р’РѕСЂРѕС‚РЅРёРє Рё РїР»Р°РЅРєР° СЃ РїСѓРіРѕРІРёС†Р°РјРё"
+            },
+            {
+              "id": "b",
+              "label": "РўРѕР»СЊРєРѕ С‡С‘СЂРЅС‹Р№ С†РІРµС‚"
+            },
+            {
+              "id": "c",
+              "label": "РўРѕР»СЊРєРѕ РґР»РёРЅР° РјР°РєСЃРё"
+            }
+          ],
+          "prompt": "Р§С‚Рѕ РїРѕРјРѕРіР°РµС‚ СЂР°СЃРїРѕР·РЅР°С‚СЊ РїР»Р°С‚СЊРµ-СЂСѓР±Р°С€РєСѓ?",
+          "src": "@p-dress-exercise-2"
+        },
+        "title": {
+          "text": "Р§С‚Рѕ РїРѕРјРѕРіР°РµС‚ СЂР°СЃРїРѕР·РЅР°С‚СЊ РїР»Р°С‚СЊРµ-СЂСѓР±Р°С€РєСѓ?"
+        }
+      }
+    },
+    "c-q-slip": {
+      "id": "c-q-slip",
+      "version": "0.2.0-rc.2",
+      "data": {
+        "next": {
+          "action": "next",
+          "label": "Далее"
+        },
+        "options": [
+          {
+            "id": "a",
+            "label": "РўРѕРЅРєРёРµ Р±СЂРµС‚РµР»Рё Рё Р±РµР»СЊРµРІРѕР№ С…Р°СЂР°РєС‚РµСЂ РєРѕРЅСЃС‚СЂСѓРєС†РёРё"
+          },
+          {
+            "id": "b",
+            "label": "РћР±СЏР·Р°С‚РµР»СЊРЅС‹Р№ РІРѕСЂРѕС‚РЅРёРє Рё РјР°РЅР¶РµС‚С‹"
+          },
+          {
+            "id": "c",
+            "label": "РћР±СЉС‘РјРЅС‹Р№ РѕРєСЂСѓРіР»С‹Р№ РїРѕРґРѕР»"
+          }
+        ],
+        "photo": "@p-dress-exercise-6",
+        "prompt": "Р§С‚Рѕ РїРѕРјРѕРіР°РµС‚ СЂР°СЃРїРѕР·РЅР°С‚СЊ РїР»Р°С‚СЊРµ-РєРѕРјР±РёРЅР°С†РёСЋ?",
+        "skip": {
+          "action": "skip",
+          "label": "Пропустить задание"
+        },
+        "task": {
+          "media": [
+            "@p-dress-exercise-6"
+          ],
+          "options": [
+            {
+              "id": "a",
+              "label": "РўРѕРЅРєРёРµ Р±СЂРµС‚РµР»Рё Рё Р±РµР»СЊРµРІРѕР№ С…Р°СЂР°РєС‚РµСЂ РєРѕРЅСЃС‚СЂСѓРєС†РёРё"
+            },
+            {
+              "id": "b",
+              "label": "РћР±СЏР·Р°С‚РµР»СЊРЅС‹Р№ РІРѕСЂРѕС‚РЅРёРє Рё РјР°РЅР¶РµС‚С‹"
+            },
+            {
+              "id": "c",
+              "label": "РћР±СЉС‘РјРЅС‹Р№ РѕРєСЂСѓРіР»С‹Р№ РїРѕРґРѕР»"
+            }
+          ],
+          "prompt": "Р§С‚Рѕ РїРѕРјРѕРіР°РµС‚ СЂР°СЃРїРѕР·РЅР°С‚СЊ РїР»Р°С‚СЊРµ-РєРѕРјР±РёРЅР°С†РёСЋ?",
+          "src": "@p-dress-exercise-6"
+        },
+        "title": {
+          "text": "Р§С‚Рѕ РїРѕРјРѕРіР°РµС‚ СЂР°СЃРїРѕР·РЅР°С‚СЊ РїР»Р°С‚СЊРµ-РєРѕРјР±РёРЅР°С†РёСЋ?"
+        }
+      }
+    },
+    "c-q-wrap": {
+      "id": "c-q-wrap",
+      "version": "0.2.0-rc.2",
+      "data": {
+        "next": {
+          "action": "next",
+          "label": "Далее"
+        },
+        "options": [
+          {
+            "id": "a",
+            "label": "РћРґРЅР° РїРµСЂРµРґРЅСЏСЏ С‡Р°СЃС‚СЊ РїРµСЂРµРєСЂС‹РІР°РµС‚ РґСЂСѓРіСѓСЋ"
+          },
+          {
+            "id": "b",
+            "label": "РўРѕРЅРєРёРµ Р±СЂРµС‚РµР»Рё Р±РµР· СЂСѓРєР°РІРѕРІ"
+          },
+          {
+            "id": "c",
+            "label": "Р СѓР±Р°С€РµС‡РЅС‹Р№ РІРѕСЂРѕС‚РЅРёРє РѕР±СЏР·Р°С‚РµР»РµРЅ"
+          }
+        ],
+        "photo": "@p-dress-exercise-5",
+        "prompt": "РљР°РєРѕР№ РєРѕРЅСЃС‚СЂСѓРєС‚РёРІРЅС‹Р№ РїСЂРёР·РЅР°Рє Сѓ РїР»Р°С‚СЊСЏ СЃ Р·Р°РїР°С…РѕРј?",
+        "skip": {
+          "action": "skip",
+          "label": "Пропустить задание"
+        },
+        "task": {
+          "media": [
+            "@p-dress-exercise-5"
+          ],
+          "options": [
+            {
+              "id": "a",
+              "label": "РћРґРЅР° РїРµСЂРµРґРЅСЏСЏ С‡Р°СЃС‚СЊ РїРµСЂРµРєСЂС‹РІР°РµС‚ РґСЂСѓРіСѓСЋ"
+            },
+            {
+              "id": "b",
+              "label": "РўРѕРЅРєРёРµ Р±СЂРµС‚РµР»Рё Р±РµР· СЂСѓРєР°РІРѕРІ"
+            },
+            {
+              "id": "c",
+              "label": "Р СѓР±Р°С€РµС‡РЅС‹Р№ РІРѕСЂРѕС‚РЅРёРє РѕР±СЏР·Р°С‚РµР»РµРЅ"
+            }
+          ],
+          "prompt": "РљР°РєРѕР№ РєРѕРЅСЃС‚СЂСѓРєС‚РёРІРЅС‹Р№ РїСЂРёР·РЅР°Рє Сѓ РїР»Р°С‚СЊСЏ СЃ Р·Р°РїР°С…РѕРј?",
+          "src": "@p-dress-exercise-5"
+        },
+        "title": {
+          "text": "РљР°РєРѕР№ РєРѕРЅСЃС‚СЂСѓРєС‚РёРІРЅС‹Р№ РїСЂРёР·РЅР°Рє Сѓ РїР»Р°С‚СЊСЏ СЃ Р·Р°РїР°С…РѕРј?"
+        }
+      }
+    }
+  },
+  "exercises": {
+    "q-dress-category": {
+      "id": "q-dress-category",
+      "context_id": "ctx-dresses-14",
+      "required_evidence": [
+        "С†РµР»СЊРЅРѕСЃС‚СЊ РєРѕРЅСЃС‚СЂСѓРєС†РёРё"
+      ],
+      "version": "0.2.0-rc.2",
+      "type": "single_choice",
+      "skill": "skill-dress-recognition",
+      "operation": "recognize",
+      "correctAnswer": "a",
+      "successMessage": "Р’РµСЂРЅРѕ: СЂРµС€РµРЅРёРµ РѕРїРёСЂР°РµС‚СЃСЏ РЅР° РєРѕРЅСЃС‚СЂСѓРєС‚РёРІРЅС‹Р№ РёР»Рё РєР°С‚РµРіРѕСЂРёР°Р»СЊРЅС‹Р№ РїСЂРёР·РЅР°Рє."
+    },
+    "q-lbd": {
+      "id": "q-lbd",
+      "context_id": "ctx-dresses-14",
+      "required_evidence": [
+        "Р»Р°РєРѕРЅРёС‡РЅРѕСЃС‚СЊ Рё С‡С‘СЂРЅС‹Р№ С†РІРµС‚ Р±РµР· РµРґРёРЅРѕРіРѕ РѕР±СЏР·Р°С‚РµР»СЊРЅРѕРіРѕ С„Р°СЃРѕРЅР°"
+      ],
+      "version": "0.2.0-rc.2",
+      "type": "single_choice",
+      "skill": "skill-dress-recognition",
+      "operation": "explain",
+      "correctAnswer": "a",
+      "successMessage": "Р’РµСЂРЅРѕ: СЂРµС€РµРЅРёРµ РѕРїРёСЂР°РµС‚СЃСЏ РЅР° РєРѕРЅСЃС‚СЂСѓРєС‚РёРІРЅС‹Р№ РёР»Рё РєР°С‚РµРіРѕСЂРёР°Р»СЊРЅС‹Р№ РїСЂРёР·РЅР°Рє."
+    },
+    "q-sheath": {
+      "id": "q-sheath",
+      "context_id": "ctx-dresses-14",
+      "required_evidence": [
+        "СЃРѕР±СЂР°РЅРЅС‹Р№ РѕС‚РЅРѕСЃРёС‚РµР»СЊРЅРѕ РїСЂРёР»РµРіР°СЋС‰РёР№ СЃРёР»СѓСЌС‚"
+      ],
+      "version": "0.2.0-rc.2",
+      "type": "single_choice",
+      "skill": "skill-dress-recognition",
+      "operation": "differentiate",
+      "correctAnswer": "a",
+      "successMessage": "Р’РµСЂРЅРѕ: СЂРµС€РµРЅРёРµ РѕРїРёСЂР°РµС‚СЃСЏ РЅР° РєРѕРЅСЃС‚СЂСѓРєС‚РёРІРЅС‹Р№ РёР»Рё РєР°С‚РµРіРѕСЂРёР°Р»СЊРЅС‹Р№ РїСЂРёР·РЅР°Рє."
+    },
+    "q-shirt-dress": {
+      "id": "q-shirt-dress",
+      "context_id": "ctx-dresses-14",
+      "required_evidence": [
+        "СЂСѓР±Р°С€РµС‡РЅС‹Рµ РґРµС‚Р°Р»Рё: РІРѕСЂРѕС‚РЅРёРє Рё РїР»Р°РЅРєР°"
+      ],
+      "version": "0.2.0-rc.2",
+      "type": "single_choice",
+      "skill": "skill-dress-recognition",
+      "operation": "identify_features",
+      "correctAnswer": "a",
+      "successMessage": "Р’РµСЂРЅРѕ: СЂРµС€РµРЅРёРµ РѕРїРёСЂР°РµС‚СЃСЏ РЅР° РєРѕРЅСЃС‚СЂСѓРєС‚РёРІРЅС‹Р№ РёР»Рё РєР°С‚РµРіРѕСЂРёР°Р»СЊРЅС‹Р№ РїСЂРёР·РЅР°Рє."
+    },
+    "q-slip": {
+      "id": "q-slip",
+      "context_id": "ctx-dresses-14",
+      "required_evidence": [
+        "С‚РѕРЅРєРёРµ Р±СЂРµС‚РµР»Рё Рё Р±РµР»СЊРµРІРѕР№ С…Р°СЂР°РєС‚РµСЂ РєРѕРЅСЃС‚СЂСѓРєС†РёРё"
+      ],
+      "version": "0.2.0-rc.2",
+      "type": "single_choice",
+      "skill": "skill-dress-recognition",
+      "operation": "classify",
+      "correctAnswer": "a",
+      "successMessage": "Р’РµСЂРЅРѕ: СЂРµС€РµРЅРёРµ РѕРїРёСЂР°РµС‚СЃСЏ РЅР° РєРѕРЅСЃС‚СЂСѓРєС‚РёРІРЅС‹Р№ РёР»Рё РєР°С‚РµРіРѕСЂРёР°Р»СЊРЅС‹Р№ РїСЂРёР·РЅР°Рє."
+    },
+    "q-wrap": {
+      "id": "q-wrap",
+      "context_id": "ctx-dresses-14",
+      "required_evidence": [
+        "РїРµСЂРµРєСЂС‹РІР°СЋС‰РёРµСЃСЏ РїРµСЂРµРґРЅРёРµ РїРѕР»РѕС‚РЅРёС‰Р°"
+      ],
+      "version": "0.2.0-rc.2",
+      "type": "single_choice",
+      "skill": "skill-dress-recognition",
+      "operation": "identify_features",
+      "correctAnswer": "a",
+      "successMessage": "Р’РµСЂРЅРѕ: СЂРµС€РµРЅРёРµ РѕРїРёСЂР°РµС‚СЃСЏ РЅР° РєРѕРЅСЃС‚СЂСѓРєС‚РёРІРЅС‹Р№ РёР»Рё РєР°С‚РµРіРѕСЂРёР°Р»СЊРЅС‹Р№ РїСЂРёР·РЅР°Рє."
+    }
+  },
+  "photo_slots": {
+    "p-dress-exercise-1": {
+      "role": "exercise",
+      "tags_all": [
+        "cat:dress"
+      ],
+      "score_by": "garment"
+    },
+    "p-dress-exercise-2": {
+      "role": "exercise",
+      "tags_all": [
+        "cat:dress"
+      ],
+      "score_by": "garment"
+    },
+    "p-dress-exercise-3": {
+      "role": "exercise",
+      "tags_all": [
+        "cat:dress"
+      ],
+      "score_by": "garment"
+    },
+    "p-dress-exercise-4": {
+      "role": "exercise",
+      "tags_all": [
+        "cat:dress"
+      ],
+      "score_by": "garment"
+    },
+    "p-dress-exercise-5": {
+      "role": "exercise",
+      "tags_all": [
+        "cat:dress"
+      ],
+      "score_by": "garment"
+    },
+    "p-dress-exercise-6": {
+      "role": "exercise",
+      "tags_all": [
+        "cat:dress"
+      ],
+      "score_by": "garment"
+    },
+    "p-dress-lesson-1": {
+      "role": "lesson",
+      "tags_all": [
+        "cat:dress"
+      ],
+      "score_by": "garment"
+    },
+    "p-dress-lesson-2": {
+      "role": "lesson",
+      "tags_all": [
+        "cat:dress"
+      ],
+      "score_by": "garment"
+    },
+    "p-dress-lesson-3": {
+      "role": "lesson",
+      "tags_all": [
+        "cat:dress"
+      ],
+      "score_by": "garment"
+    },
+    "p-dress-lesson-4": {
+      "role": "lesson",
+      "tags_all": [
+        "cat:dress"
+      ],
+      "score_by": "garment"
+    }
+  }
+}

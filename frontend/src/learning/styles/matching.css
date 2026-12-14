@@ -1,0 +1,50 @@
+.learning-matching {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+}
+
+.learning-matching__col {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.learning-matching__item {
+    padding: 12px 14px;
+    background: var(--lp-card);
+    border: 1.5px solid var(--lp-border);
+    border-radius: var(--radius-sm);
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+    transition:
+        border-color 0.15s,
+        background 0.15s;
+    position: relative;
+}
+
+.learning-matching__item:hover:not(:disabled) {
+    border-color: var(--lp-accent);
+}
+
+.learning-matching__item.is-active {
+    border-color: var(--lp-accent);
+    background: var(--lp-accent-soft);
+}
+
+.learning-matching__item.is-paired {
+    background: var(--lp-bg);
+}
+
+.learning-matching__item:disabled {
+    cursor: default;
+}
+
+.learning-matching__link {
+    position: absolute;
+    right: 10px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--lp-accent);
+}

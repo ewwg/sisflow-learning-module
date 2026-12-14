@@ -1,0 +1,1660 @@
+{
+  "course": {
+    "id": "womens-fashion-construction",
+    "version": "1.0",
+    "title": "Женский гардероб — Конструкция",
+    "entry": "nl-01",
+    "units": [
+      {
+        "id": "nl-01",
+        "type": "welcome",
+        "title": "Вырез",
+        "screen": "scr-welcome",
+        "content": "c-nl-welcome",
+        "next": "nl-02"
+      },
+      {
+        "id": "nl-02",
+        "type": "topic",
+        "title": "V-образный",
+        "screen": "scr-topic",
+        "content": "c-nl-v_neck-topic",
+        "next": "nl-03"
+      },
+      {
+        "id": "nl-03",
+        "type": "exercise",
+        "title": "Определите вырез: V-образный",
+        "screen": "scr-exercise",
+        "content": "c-nl-v_neck-quiz",
+        "exercise": "ex-nl-v_neck",
+        "next": "nl-04"
+      },
+      {
+        "id": "nl-04",
+        "type": "topic",
+        "title": "Под горло (crew)",
+        "screen": "scr-topic",
+        "content": "c-nl-crew-topic",
+        "next": "nl-05"
+      },
+      {
+        "id": "nl-05",
+        "type": "exercise",
+        "title": "Определите вырез: Под горло (crew)",
+        "screen": "scr-exercise",
+        "content": "c-nl-crew-quiz",
+        "exercise": "ex-nl-crew",
+        "next": "nl-06"
+      },
+      {
+        "id": "nl-06",
+        "type": "topic",
+        "title": "Круглый",
+        "screen": "scr-topic",
+        "content": "c-nl-round-topic",
+        "next": "nl-07"
+      },
+      {
+        "id": "nl-07",
+        "type": "exercise",
+        "title": "Определите вырез: Круглый",
+        "screen": "scr-exercise",
+        "content": "c-nl-round-quiz",
+        "exercise": "ex-nl-round",
+        "next": "nl-08"
+      },
+      {
+        "id": "nl-08",
+        "type": "topic",
+        "title": "Квадратный",
+        "screen": "scr-topic",
+        "content": "c-nl-square-topic",
+        "next": "nl-09"
+      },
+      {
+        "id": "nl-09",
+        "type": "exercise",
+        "title": "Определите вырез: Квадратный",
+        "screen": "scr-exercise",
+        "content": "c-nl-square-quiz",
+        "exercise": "ex-nl-square",
+        "next": "nl-10"
+      },
+      {
+        "id": "nl-10",
+        "type": "summary",
+        "title": "Вырез — итог",
+        "screen": "scr-summary",
+        "content": "c-nl-summary",
+        "next": "sl-01"
+      },
+      {
+        "id": "sl-01",
+        "type": "welcome",
+        "title": "Рукав",
+        "screen": "scr-welcome",
+        "content": "c-sl-welcome",
+        "next": "sl-02"
+      },
+      {
+        "id": "sl-02",
+        "type": "topic",
+        "title": "Без рукавов",
+        "screen": "scr-topic",
+        "content": "c-sl-sleeveless-topic",
+        "next": "sl-03"
+      },
+      {
+        "id": "sl-03",
+        "type": "exercise",
+        "title": "Определите рукав: Без рукавов",
+        "screen": "scr-exercise",
+        "content": "c-sl-sleeveless-quiz",
+        "exercise": "ex-sl-sleeveless",
+        "next": "sl-04"
+      },
+      {
+        "id": "sl-04",
+        "type": "topic",
+        "title": "Короткий",
+        "screen": "scr-topic",
+        "content": "c-sl-short-topic",
+        "next": "sl-05"
+      },
+      {
+        "id": "sl-05",
+        "type": "exercise",
+        "title": "Определите рукав: Короткий",
+        "screen": "scr-exercise",
+        "content": "c-sl-short-quiz",
+        "exercise": "ex-sl-short",
+        "next": "sl-06"
+      },
+      {
+        "id": "sl-06",
+        "type": "topic",
+        "title": "Длинный",
+        "screen": "scr-topic",
+        "content": "c-sl-long-topic",
+        "next": "sl-07"
+      },
+      {
+        "id": "sl-07",
+        "type": "exercise",
+        "title": "Определите рукав: Длинный",
+        "screen": "scr-exercise",
+        "content": "c-sl-long-quiz",
+        "exercise": "ex-sl-long",
+        "next": "sl-08"
+      },
+      {
+        "id": "sl-08",
+        "type": "summary",
+        "title": "Рукав — итог",
+        "screen": "scr-summary",
+        "content": "c-sl-summary",
+        "next": "wt-01"
+      },
+      {
+        "id": "wt-01",
+        "type": "welcome",
+        "title": "Линия талии",
+        "screen": "scr-welcome",
+        "content": "c-wt-welcome",
+        "next": "wt-02"
+      },
+      {
+        "id": "wt-02",
+        "type": "topic",
+        "title": "Высокая",
+        "screen": "scr-topic",
+        "content": "c-wt-high-topic",
+        "next": "wt-03"
+      },
+      {
+        "id": "wt-03",
+        "type": "exercise",
+        "title": "Определите посадку: Высокая",
+        "screen": "scr-exercise",
+        "content": "c-wt-high-quiz",
+        "exercise": "ex-wt-high",
+        "next": "wt-04"
+      },
+      {
+        "id": "wt-04",
+        "type": "topic",
+        "title": "На резинке",
+        "screen": "scr-topic",
+        "content": "c-wt-elastic-topic",
+        "next": "wt-05"
+      },
+      {
+        "id": "wt-05",
+        "type": "exercise",
+        "title": "Определите посадку: На резинке",
+        "screen": "scr-exercise",
+        "content": "c-wt-elastic-quiz",
+        "exercise": "ex-wt-elastic",
+        "next": "wt-06"
+      },
+      {
+        "id": "wt-06",
+        "type": "topic",
+        "title": "С поясом",
+        "screen": "scr-topic",
+        "content": "c-wt-belted-topic",
+        "next": "wt-07"
+      },
+      {
+        "id": "wt-07",
+        "type": "exercise",
+        "title": "Определите посадку: С поясом",
+        "screen": "scr-exercise",
+        "content": "c-wt-belted-quiz",
+        "exercise": "ex-wt-belted",
+        "next": "wt-08"
+      },
+      {
+        "id": "wt-08",
+        "type": "summary",
+        "title": "Линия талии — итог",
+        "screen": "scr-summary",
+        "content": "c-wt-summary",
+        "next": "hm-01"
+      },
+      {
+        "id": "hm-01",
+        "type": "welcome",
+        "title": "Подол",
+        "screen": "scr-welcome",
+        "content": "c-hm-welcome",
+        "next": "hm-02"
+      },
+      {
+        "id": "hm-02",
+        "type": "topic",
+        "title": "Прямой",
+        "screen": "scr-topic",
+        "content": "c-hm-straight-topic",
+        "next": "hm-03"
+      },
+      {
+        "id": "hm-03",
+        "type": "exercise",
+        "title": "Определите подол: Прямой",
+        "screen": "scr-exercise",
+        "content": "c-hm-straight-quiz",
+        "exercise": "ex-hm-straight",
+        "next": "hm-04"
+      },
+      {
+        "id": "hm-04",
+        "type": "topic",
+        "title": "Широкий",
+        "screen": "scr-topic",
+        "content": "c-hm-wide-topic",
+        "next": "hm-05"
+      },
+      {
+        "id": "hm-05",
+        "type": "exercise",
+        "title": "Определите подол: Широкий",
+        "screen": "scr-exercise",
+        "content": "c-hm-wide-quiz",
+        "exercise": "ex-hm-wide",
+        "next": "hm-06"
+      },
+      {
+        "id": "hm-06",
+        "type": "topic",
+        "title": "Необработанный",
+        "screen": "scr-topic",
+        "content": "c-hm-raw-topic",
+        "next": "hm-07"
+      },
+      {
+        "id": "hm-07",
+        "type": "exercise",
+        "title": "Определите подол: Необработанный",
+        "screen": "scr-exercise",
+        "content": "c-hm-raw-quiz",
+        "exercise": "ex-hm-raw",
+        "next": "hm-08"
+      },
+      {
+        "id": "hm-08",
+        "type": "summary",
+        "title": "Подол — итог",
+        "screen": "scr-summary",
+        "content": "c-hm-summary",
+        "next": null
+      }
+    ]
+  },
+  "screens": {
+    "scr-exercise": {
+      "id": "scr-exercise",
+      "version": "1.0",
+      "layout": {
+        "type": "stack",
+        "direction": "column",
+        "gap": "18px"
+      },
+      "elements": [
+        {
+          "id": "title",
+          "type": "heading",
+          "props": {
+            "level": 2
+          }
+        },
+        {
+          "id": "photo",
+          "type": "image",
+          "props": {
+            "aspect": "portrait",
+            "rounded": true
+          }
+        },
+        {
+          "id": "task",
+          "type": "single_choice"
+        },
+        {
+          "id": "next",
+          "type": "button",
+          "props": {
+            "variant": "primary"
+          }
+        }
+      ],
+      "bindings": [
+        {
+          "element": "title",
+          "property": "data",
+          "source": "data.title",
+          "required": true
+        },
+        {
+          "element": "photo",
+          "property": "data",
+          "source": "data.photo",
+          "required": true
+        },
+        {
+          "element": "task",
+          "property": "data",
+          "source": "data",
+          "required": true
+        },
+        {
+          "element": "next",
+          "property": "data",
+          "source": "data.next",
+          "required": true
+        }
+      ]
+    },
+    "scr-summary": {
+      "id": "scr-summary",
+      "version": "1.0",
+      "layout": {
+        "type": "stack",
+        "direction": "column",
+        "align": "center",
+        "gap": "18px"
+      },
+      "elements": [
+        {
+          "id": "title",
+          "type": "heading",
+          "props": {
+            "level": 1
+          }
+        },
+        {
+          "id": "body",
+          "type": "text"
+        },
+        {
+          "id": "done",
+          "type": "button",
+          "props": {
+            "variant": "primary"
+          }
+        }
+      ],
+      "bindings": [
+        {
+          "element": "title",
+          "property": "data",
+          "source": "data.title",
+          "required": true
+        },
+        {
+          "element": "body",
+          "property": "data",
+          "source": "data.body",
+          "required": true
+        },
+        {
+          "element": "done",
+          "property": "data",
+          "source": "data.done",
+          "required": true
+        }
+      ]
+    },
+    "scr-topic": {
+      "id": "scr-topic",
+      "version": "1.0",
+      "layout": {
+        "type": "stack",
+        "direction": "column",
+        "gap": "18px"
+      },
+      "elements": [
+        {
+          "id": "title",
+          "type": "heading",
+          "props": {
+            "level": 1
+          }
+        },
+        {
+          "id": "photo",
+          "type": "image",
+          "props": {
+            "aspect": "portrait",
+            "rounded": true
+          }
+        },
+        {
+          "id": "body",
+          "type": "text"
+        },
+        {
+          "id": "back",
+          "type": "button",
+          "props": {
+            "variant": "ghost"
+          }
+        },
+        {
+          "id": "next",
+          "type": "button",
+          "props": {
+            "variant": "primary"
+          }
+        }
+      ],
+      "bindings": [
+        {
+          "element": "title",
+          "property": "data",
+          "source": "data.title",
+          "required": true
+        },
+        {
+          "element": "photo",
+          "property": "data",
+          "source": "data.photo",
+          "required": true
+        },
+        {
+          "element": "body",
+          "property": "data",
+          "source": "data.body",
+          "required": true
+        },
+        {
+          "element": "back",
+          "property": "data",
+          "source": "data.back",
+          "required": true
+        },
+        {
+          "element": "next",
+          "property": "data",
+          "source": "data.next",
+          "required": true
+        }
+      ]
+    },
+    "scr-welcome": {
+      "id": "scr-welcome",
+      "version": "1.0",
+      "layout": {
+        "type": "stack",
+        "direction": "column",
+        "gap": "18px"
+      },
+      "elements": [
+        {
+          "id": "title",
+          "type": "heading",
+          "props": {
+            "level": 1
+          }
+        },
+        {
+          "id": "body",
+          "type": "text"
+        },
+        {
+          "id": "next",
+          "type": "button",
+          "props": {
+            "variant": "primary"
+          }
+        }
+      ],
+      "bindings": [
+        {
+          "element": "title",
+          "property": "data",
+          "source": "data.title",
+          "required": true
+        },
+        {
+          "element": "body",
+          "property": "data",
+          "source": "data.body",
+          "required": true
+        },
+        {
+          "element": "next",
+          "property": "data",
+          "source": "data.next",
+          "required": true
+        }
+      ]
+    }
+  },
+  "contents": {
+    "c-hm-raw-quiz": {
+      "id": "c-hm-raw-quiz",
+      "version": "1.0",
+      "data": {
+        "hint": "",
+        "next": {
+          "action": "next",
+          "label": "Дальше"
+        },
+        "options": [
+          {
+            "id": "a",
+            "label": "Прямой"
+          },
+          {
+            "id": "b",
+            "label": "Широкий"
+          },
+          {
+            "id": "c",
+            "label": "Необработанный"
+          }
+        ],
+        "photo": {
+          "alt": "",
+          "src": "@s-hm-raw-quiz"
+        },
+        "prompt": "Какой подол на фото?",
+        "title": {
+          "text": "Определите подол"
+        }
+      }
+    },
+    "c-hm-raw-topic": {
+      "id": "c-hm-raw-topic",
+      "version": "1.0",
+      "data": {
+        "back": {
+          "action": "previous",
+          "label": "Назад"
+        },
+        "body": {
+          "markdown": "Край не подшит, видны нити.\n\nГде встречается: джинсы, casual-вещи."
+        },
+        "hint": "",
+        "next": {
+          "action": "next",
+          "label": "Проверим"
+        },
+        "photo": {
+          "alt": "Необработанный",
+          "src": "@s-hm-raw"
+        },
+        "title": {
+          "text": "Необработанный"
+        }
+      }
+    },
+    "c-hm-straight-quiz": {
+      "id": "c-hm-straight-quiz",
+      "version": "1.0",
+      "data": {
+        "hint": "",
+        "next": {
+          "action": "next",
+          "label": "Дальше"
+        },
+        "options": [
+          {
+            "id": "a",
+            "label": "Прямой"
+          },
+          {
+            "id": "b",
+            "label": "Широкий"
+          },
+          {
+            "id": "c",
+            "label": "Необработанный"
+          }
+        ],
+        "photo": {
+          "alt": "",
+          "src": "@s-hm-straight-quiz"
+        },
+        "prompt": "Какой подол на фото?",
+        "title": {
+          "text": "Определите подол"
+        }
+      }
+    },
+    "c-hm-straight-topic": {
+      "id": "c-hm-straight-topic",
+      "version": "1.0",
+      "data": {
+        "back": {
+          "action": "previous",
+          "label": "Назад"
+        },
+        "body": {
+          "markdown": "Ровная линия, идёт параллельно полу.\n\nГде встречается: брюки, юбки, платья."
+        },
+        "hint": "",
+        "next": {
+          "action": "next",
+          "label": "Проверим"
+        },
+        "photo": {
+          "alt": "Прямой",
+          "src": "@s-hm-straight"
+        },
+        "title": {
+          "text": "Прямой"
+        }
+      }
+    },
+    "c-hm-summary": {
+      "id": "c-hm-summary",
+      "version": "1.0",
+      "data": {
+        "body": {
+          "markdown": "Разобрали 3 формы. Продолжаем."
+        },
+        "done": {
+          "action": "finish_screen",
+          "label": "Завершить"
+        },
+        "title": {
+          "text": "Подол — итог"
+        }
+      }
+    },
+    "c-hm-welcome": {
+      "id": "c-hm-welcome",
+      "version": "1.0",
+      "data": {
+        "body": {
+          "markdown": "Подол — нижний край изделия. Влияет на силуэт и стиль.\n\nРазберём три вида."
+        },
+        "next": {
+          "action": "next",
+          "label": "Начать"
+        },
+        "title": {
+          "text": "Подол"
+        }
+      }
+    },
+    "c-hm-wide-quiz": {
+      "id": "c-hm-wide-quiz",
+      "version": "1.0",
+      "data": {
+        "hint": "",
+        "next": {
+          "action": "next",
+          "label": "Дальше"
+        },
+        "options": [
+          {
+            "id": "a",
+            "label": "Прямой"
+          },
+          {
+            "id": "b",
+            "label": "Широкий"
+          },
+          {
+            "id": "c",
+            "label": "Необработанный"
+          }
+        ],
+        "photo": {
+          "alt": "",
+          "src": "@s-hm-wide-quiz"
+        },
+        "prompt": "Какой подол на фото?",
+        "title": {
+          "text": "Определите подол"
+        }
+      }
+    },
+    "c-hm-wide-topic": {
+      "id": "c-hm-wide-topic",
+      "version": "1.0",
+      "data": {
+        "back": {
+          "action": "previous",
+          "label": "Назад"
+        },
+        "body": {
+          "markdown": "Объёмный низ, часто со сборками или плиссе.\n\nГде встречается: юбки-макси, брюки-палаццо."
+        },
+        "hint": "",
+        "next": {
+          "action": "next",
+          "label": "Проверим"
+        },
+        "photo": {
+          "alt": "Широкий",
+          "src": "@s-hm-wide"
+        },
+        "title": {
+          "text": "Широкий"
+        }
+      }
+    },
+    "c-nl-crew-quiz": {
+      "id": "c-nl-crew-quiz",
+      "version": "1.0",
+      "data": {
+        "hint": "",
+        "next": {
+          "action": "next",
+          "label": "Дальше"
+        },
+        "options": [
+          {
+            "id": "a",
+            "label": "V-образный"
+          },
+          {
+            "id": "b",
+            "label": "Под горло (crew)"
+          },
+          {
+            "id": "c",
+            "label": "Круглый"
+          },
+          {
+            "id": "d",
+            "label": "Квадратный"
+          }
+        ],
+        "photo": {
+          "alt": "",
+          "src": "@s-nl-crew-quiz"
+        },
+        "prompt": "Какой вырез на фото?",
+        "title": {
+          "text": "Определите вырез"
+        }
+      }
+    },
+    "c-nl-crew-topic": {
+      "id": "c-nl-crew-topic",
+      "version": "1.0",
+      "data": {
+        "back": {
+          "action": "previous",
+          "label": "Назад"
+        },
+        "body": {
+          "markdown": "Плотно облегает шею, неглубокий.\n\nСамый нейтральный вариант.\n\nГде встречается: футболки, свитшоты, свитеры."
+        },
+        "hint": "",
+        "next": {
+          "action": "next",
+          "label": "Проверим"
+        },
+        "photo": {
+          "alt": "Под горло (crew)",
+          "src": "@s-nl-crew"
+        },
+        "title": {
+          "text": "Под горло (crew)"
+        }
+      }
+    },
+    "c-nl-round-quiz": {
+      "id": "c-nl-round-quiz",
+      "version": "1.0",
+      "data": {
+        "hint": "",
+        "next": {
+          "action": "next",
+          "label": "Дальше"
+        },
+        "options": [
+          {
+            "id": "a",
+            "label": "V-образный"
+          },
+          {
+            "id": "b",
+            "label": "Под горло (crew)"
+          },
+          {
+            "id": "c",
+            "label": "Круглый"
+          },
+          {
+            "id": "d",
+            "label": "Квадратный"
+          }
+        ],
+        "photo": {
+          "alt": "",
+          "src": "@s-nl-round-quiz"
+        },
+        "prompt": "Какой вырез на фото?",
+        "title": {
+          "text": "Определите вырез"
+        }
+      }
+    },
+    "c-nl-round-topic": {
+      "id": "c-nl-round-topic",
+      "version": "1.0",
+      "data": {
+        "back": {
+          "action": "previous",
+          "label": "Назад"
+        },
+        "body": {
+          "markdown": "Мягкая округлая линия вокруг шеи.\n\nОбычно неглубокий, открывает шею и ключицы.\n\nГде встречается: лёгкие блузы, топы."
+        },
+        "hint": "",
+        "next": {
+          "action": "next",
+          "label": "Проверим"
+        },
+        "photo": {
+          "alt": "Круглый",
+          "src": "@s-nl-round"
+        },
+        "title": {
+          "text": "Круглый"
+        }
+      }
+    },
+    "c-nl-square-quiz": {
+      "id": "c-nl-square-quiz",
+      "version": "1.0",
+      "data": {
+        "hint": "",
+        "next": {
+          "action": "next",
+          "label": "Дальше"
+        },
+        "options": [
+          {
+            "id": "a",
+            "label": "V-образный"
+          },
+          {
+            "id": "b",
+            "label": "Под горло (crew)"
+          },
+          {
+            "id": "c",
+            "label": "Круглый"
+          },
+          {
+            "id": "d",
+            "label": "Квадратный"
+          }
+        ],
+        "photo": {
+          "alt": "",
+          "src": "@s-nl-square-quiz"
+        },
+        "prompt": "Какой вырез на фото?",
+        "title": {
+          "text": "Определите вырез"
+        }
+      }
+    },
+    "c-nl-square-topic": {
+      "id": "c-nl-square-topic",
+      "version": "1.0",
+      "data": {
+        "back": {
+          "action": "previous",
+          "label": "Назад"
+        },
+        "body": {
+          "markdown": "Прямые линии, горловина идёт ровно вниз.\n\nЧасто с выраженными уголками.\n\nГде встречается: летние топы, платья."
+        },
+        "hint": "",
+        "next": {
+          "action": "next",
+          "label": "Проверим"
+        },
+        "photo": {
+          "alt": "Квадратный",
+          "src": "@s-nl-square"
+        },
+        "title": {
+          "text": "Квадратный"
+        }
+      }
+    },
+    "c-nl-summary": {
+      "id": "c-nl-summary",
+      "version": "1.0",
+      "data": {
+        "body": {
+          "markdown": "Разобрали 4 формы. Продолжаем."
+        },
+        "done": {
+          "action": "next",
+          "label": "Следующий урок"
+        },
+        "title": {
+          "text": "Вырез — итог"
+        }
+      }
+    },
+    "c-nl-v_neck-quiz": {
+      "id": "c-nl-v_neck-quiz",
+      "version": "1.0",
+      "data": {
+        "hint": "",
+        "next": {
+          "action": "next",
+          "label": "Дальше"
+        },
+        "options": [
+          {
+            "id": "a",
+            "label": "V-образный"
+          },
+          {
+            "id": "b",
+            "label": "Под горло (crew)"
+          },
+          {
+            "id": "c",
+            "label": "Круглый"
+          },
+          {
+            "id": "d",
+            "label": "Квадратный"
+          }
+        ],
+        "photo": {
+          "alt": "",
+          "src": "@s-nl-v_neck-quiz"
+        },
+        "prompt": "Какой вырез на фото?",
+        "title": {
+          "text": "Определите вырез"
+        }
+      }
+    },
+    "c-nl-v_neck-topic": {
+      "id": "c-nl-v_neck-topic",
+      "version": "1.0",
+      "data": {
+        "back": {
+          "action": "previous",
+          "label": "Назад"
+        },
+        "body": {
+          "markdown": "Углублённая форма в виде буквы V.\n\nВизуально удлиняет шею и верх тела.\n\nГде встречается: блузы, платья, трикотаж."
+        },
+        "hint": "",
+        "next": {
+          "action": "next",
+          "label": "Проверим"
+        },
+        "photo": {
+          "alt": "V-образный",
+          "src": "@s-nl-v_neck"
+        },
+        "title": {
+          "text": "V-образный"
+        }
+      }
+    },
+    "c-nl-welcome": {
+      "id": "c-nl-welcome",
+      "version": "1.0",
+      "data": {
+        "body": {
+          "markdown": "Вырез — форма горловины. Именно он задаёт верхнюю часть образа.\n\nРазберём четыре самые частые формы."
+        },
+        "next": {
+          "action": "next",
+          "label": "Начать"
+        },
+        "title": {
+          "text": "Вырез"
+        }
+      }
+    },
+    "c-sl-long-quiz": {
+      "id": "c-sl-long-quiz",
+      "version": "1.0",
+      "data": {
+        "hint": "",
+        "next": {
+          "action": "next",
+          "label": "Дальше"
+        },
+        "options": [
+          {
+            "id": "a",
+            "label": "Без рукавов"
+          },
+          {
+            "id": "b",
+            "label": "Короткий"
+          },
+          {
+            "id": "c",
+            "label": "Длинный"
+          }
+        ],
+        "photo": {
+          "alt": "",
+          "src": "@s-sl-long-quiz"
+        },
+        "prompt": "Какой рукав на фото?",
+        "title": {
+          "text": "Определите рукав"
+        }
+      }
+    },
+    "c-sl-long-topic": {
+      "id": "c-sl-long-topic",
+      "version": "1.0",
+      "data": {
+        "back": {
+          "action": "previous",
+          "label": "Назад"
+        },
+        "body": {
+          "markdown": "Закрывает руку полностью, до запястья.\n\nГде встречается: свитера, блузы, платья."
+        },
+        "hint": "",
+        "next": {
+          "action": "next",
+          "label": "Проверим"
+        },
+        "photo": {
+          "alt": "Длинный",
+          "src": "@s-sl-long"
+        },
+        "title": {
+          "text": "Длинный"
+        }
+      }
+    },
+    "c-sl-short-quiz": {
+      "id": "c-sl-short-quiz",
+      "version": "1.0",
+      "data": {
+        "hint": "",
+        "next": {
+          "action": "next",
+          "label": "Дальше"
+        },
+        "options": [
+          {
+            "id": "a",
+            "label": "Без рукавов"
+          },
+          {
+            "id": "b",
+            "label": "Короткий"
+          },
+          {
+            "id": "c",
+            "label": "Длинный"
+          }
+        ],
+        "photo": {
+          "alt": "",
+          "src": "@s-sl-short-quiz"
+        },
+        "prompt": "Какой рукав на фото?",
+        "title": {
+          "text": "Определите рукав"
+        }
+      }
+    },
+    "c-sl-short-topic": {
+      "id": "c-sl-short-topic",
+      "version": "1.0",
+      "data": {
+        "back": {
+          "action": "previous",
+          "label": "Назад"
+        },
+        "body": {
+          "markdown": "Доходит до середины плеча или чуть ниже.\n\nГде встречается: футболки, лёгкие блузы."
+        },
+        "hint": "",
+        "next": {
+          "action": "next",
+          "label": "Проверим"
+        },
+        "photo": {
+          "alt": "Короткий",
+          "src": "@s-sl-short"
+        },
+        "title": {
+          "text": "Короткий"
+        }
+      }
+    },
+    "c-sl-sleeveless-quiz": {
+      "id": "c-sl-sleeveless-quiz",
+      "version": "1.0",
+      "data": {
+        "hint": "",
+        "next": {
+          "action": "next",
+          "label": "Дальше"
+        },
+        "options": [
+          {
+            "id": "a",
+            "label": "Без рукавов"
+          },
+          {
+            "id": "b",
+            "label": "Короткий"
+          },
+          {
+            "id": "c",
+            "label": "Длинный"
+          }
+        ],
+        "photo": {
+          "alt": "",
+          "src": "@s-sl-sleeveless-quiz"
+        },
+        "prompt": "Какой рукав на фото?",
+        "title": {
+          "text": "Определите рукав"
+        }
+      }
+    },
+    "c-sl-sleeveless-topic": {
+      "id": "c-sl-sleeveless-topic",
+      "version": "1.0",
+      "data": {
+        "back": {
+          "action": "previous",
+          "label": "Назад"
+        },
+        "body": {
+          "markdown": "Плечи открыты, есть только бретели или лямки.\n\nГде встречается: летние топы, платья."
+        },
+        "hint": "",
+        "next": {
+          "action": "next",
+          "label": "Проверим"
+        },
+        "photo": {
+          "alt": "Без рукавов",
+          "src": "@s-sl-sleeveless"
+        },
+        "title": {
+          "text": "Без рукавов"
+        }
+      }
+    },
+    "c-sl-summary": {
+      "id": "c-sl-summary",
+      "version": "1.0",
+      "data": {
+        "body": {
+          "markdown": "Разобрали 3 формы. Продолжаем."
+        },
+        "done": {
+          "action": "next",
+          "label": "Следующий урок"
+        },
+        "title": {
+          "text": "Рукав — итог"
+        }
+      }
+    },
+    "c-sl-welcome": {
+      "id": "c-sl-welcome",
+      "version": "1.0",
+      "data": {
+        "body": {
+          "markdown": "Рукав задаёт объём и открытость верхней части образа.\n\nРазберём три базовые формы."
+        },
+        "next": {
+          "action": "next",
+          "label": "Начать"
+        },
+        "title": {
+          "text": "Рукав"
+        }
+      }
+    },
+    "c-wt-belted-quiz": {
+      "id": "c-wt-belted-quiz",
+      "version": "1.0",
+      "data": {
+        "hint": "",
+        "next": {
+          "action": "next",
+          "label": "Дальше"
+        },
+        "options": [
+          {
+            "id": "a",
+            "label": "Высокая"
+          },
+          {
+            "id": "b",
+            "label": "На резинке"
+          },
+          {
+            "id": "c",
+            "label": "С поясом"
+          }
+        ],
+        "photo": {
+          "alt": "",
+          "src": "@s-wt-belted-quiz"
+        },
+        "prompt": "Какая посадка на фото?",
+        "title": {
+          "text": "Определите посадку"
+        }
+      }
+    },
+    "c-wt-belted-topic": {
+      "id": "c-wt-belted-topic",
+      "version": "1.0",
+      "data": {
+        "back": {
+          "action": "previous",
+          "label": "Назад"
+        },
+        "body": {
+          "markdown": "Отдельный ремень или завязка акцентирует талию.\n\nГде встречается: платья, пальто, брюки."
+        },
+        "hint": "",
+        "next": {
+          "action": "next",
+          "label": "Проверим"
+        },
+        "photo": {
+          "alt": "С поясом",
+          "src": "@s-wt-belted"
+        },
+        "title": {
+          "text": "С поясом"
+        }
+      }
+    },
+    "c-wt-elastic-quiz": {
+      "id": "c-wt-elastic-quiz",
+      "version": "1.0",
+      "data": {
+        "hint": "",
+        "next": {
+          "action": "next",
+          "label": "Дальше"
+        },
+        "options": [
+          {
+            "id": "a",
+            "label": "Высокая"
+          },
+          {
+            "id": "b",
+            "label": "На резинке"
+          },
+          {
+            "id": "c",
+            "label": "С поясом"
+          }
+        ],
+        "photo": {
+          "alt": "",
+          "src": "@s-wt-elastic-quiz"
+        },
+        "prompt": "Какая посадка на фото?",
+        "title": {
+          "text": "Определите посадку"
+        }
+      }
+    },
+    "c-wt-elastic-topic": {
+      "id": "c-wt-elastic-topic",
+      "version": "1.0",
+      "data": {
+        "back": {
+          "action": "previous",
+          "label": "Назад"
+        },
+        "body": {
+          "markdown": "Мягкая сборка, тянется по фигуре.\n\nГде встречается: спортивные брюки, лёгкие юбки."
+        },
+        "hint": "",
+        "next": {
+          "action": "next",
+          "label": "Проверим"
+        },
+        "photo": {
+          "alt": "На резинке",
+          "src": "@s-wt-elastic"
+        },
+        "title": {
+          "text": "На резинке"
+        }
+      }
+    },
+    "c-wt-high-quiz": {
+      "id": "c-wt-high-quiz",
+      "version": "1.0",
+      "data": {
+        "hint": "",
+        "next": {
+          "action": "next",
+          "label": "Дальше"
+        },
+        "options": [
+          {
+            "id": "a",
+            "label": "Высокая"
+          },
+          {
+            "id": "b",
+            "label": "На резинке"
+          },
+          {
+            "id": "c",
+            "label": "С поясом"
+          }
+        ],
+        "photo": {
+          "alt": "",
+          "src": "@s-wt-high-quiz"
+        },
+        "prompt": "Какая посадка на фото?",
+        "title": {
+          "text": "Определите посадку"
+        }
+      }
+    },
+    "c-wt-high-topic": {
+      "id": "c-wt-high-topic",
+      "version": "1.0",
+      "data": {
+        "back": {
+          "action": "previous",
+          "label": "Назад"
+        },
+        "body": {
+          "markdown": "Посадка выше естественной талии.\n\nВизуально удлиняет ноги.\n\nГде встречается: джинсы, брюки, юбки."
+        },
+        "hint": "",
+        "next": {
+          "action": "next",
+          "label": "Проверим"
+        },
+        "photo": {
+          "alt": "Высокая",
+          "src": "@s-wt-high"
+        },
+        "title": {
+          "text": "Высокая"
+        }
+      }
+    },
+    "c-wt-summary": {
+      "id": "c-wt-summary",
+      "version": "1.0",
+      "data": {
+        "body": {
+          "markdown": "Разобрали 3 формы. Продолжаем."
+        },
+        "done": {
+          "action": "next",
+          "label": "Следующий урок"
+        },
+        "title": {
+          "text": "Линия талии — итог"
+        }
+      }
+    },
+    "c-wt-welcome": {
+      "id": "c-wt-welcome",
+      "version": "1.0",
+      "data": {
+        "body": {
+          "markdown": "Линия талии — где вещь садится по фигуре.\n\nРазберём три варианта."
+        },
+        "next": {
+          "action": "next",
+          "label": "Начать"
+        },
+        "title": {
+          "text": "Линия талии"
+        }
+      }
+    }
+  },
+  "exercises": {
+    "ex-hm-raw": {
+      "id": "ex-hm-raw",
+      "version": "1.0",
+      "type": "single_choice",
+      "operation": "identify",
+      "correctAnswer": "c"
+    },
+    "ex-hm-straight": {
+      "id": "ex-hm-straight",
+      "version": "1.0",
+      "type": "single_choice",
+      "operation": "identify",
+      "correctAnswer": "a"
+    },
+    "ex-hm-wide": {
+      "id": "ex-hm-wide",
+      "version": "1.0",
+      "type": "single_choice",
+      "operation": "identify",
+      "correctAnswer": "b"
+    },
+    "ex-nl-crew": {
+      "id": "ex-nl-crew",
+      "version": "1.0",
+      "type": "single_choice",
+      "operation": "identify",
+      "correctAnswer": "b"
+    },
+    "ex-nl-round": {
+      "id": "ex-nl-round",
+      "version": "1.0",
+      "type": "single_choice",
+      "operation": "identify",
+      "correctAnswer": "c"
+    },
+    "ex-nl-square": {
+      "id": "ex-nl-square",
+      "version": "1.0",
+      "type": "single_choice",
+      "operation": "identify",
+      "correctAnswer": "d"
+    },
+    "ex-nl-v_neck": {
+      "id": "ex-nl-v_neck",
+      "version": "1.0",
+      "type": "single_choice",
+      "operation": "identify",
+      "correctAnswer": "a"
+    },
+    "ex-sl-long": {
+      "id": "ex-sl-long",
+      "version": "1.0",
+      "type": "single_choice",
+      "operation": "identify",
+      "correctAnswer": "c"
+    },
+    "ex-sl-short": {
+      "id": "ex-sl-short",
+      "version": "1.0",
+      "type": "single_choice",
+      "operation": "identify",
+      "correctAnswer": "b"
+    },
+    "ex-sl-sleeveless": {
+      "id": "ex-sl-sleeveless",
+      "version": "1.0",
+      "type": "single_choice",
+      "operation": "identify",
+      "correctAnswer": "a"
+    },
+    "ex-wt-belted": {
+      "id": "ex-wt-belted",
+      "version": "1.0",
+      "type": "single_choice",
+      "operation": "identify",
+      "correctAnswer": "c"
+    },
+    "ex-wt-elastic": {
+      "id": "ex-wt-elastic",
+      "version": "1.0",
+      "type": "single_choice",
+      "operation": "identify",
+      "correctAnswer": "b"
+    },
+    "ex-wt-high": {
+      "id": "ex-wt-high",
+      "version": "1.0",
+      "type": "single_choice",
+      "operation": "identify",
+      "correctAnswer": "a"
+    }
+  },
+  "photo_slots": {
+    "s-hm-raw": {
+      "role": "lesson",
+      "code": "025",
+      "score_by": "person"
+    },
+    "s-hm-raw-quiz": {
+      "role": "lesson",
+      "code": "052",
+      "score_by": "person"
+    },
+    "s-hm-straight": {
+      "role": "lesson",
+      "code": "013",
+      "score_by": "person"
+    },
+    "s-hm-straight-quiz": {
+      "role": "lesson",
+      "code": "019",
+      "score_by": "person"
+    },
+    "s-hm-wide": {
+      "role": "lesson",
+      "code": "020",
+      "score_by": "person"
+    },
+    "s-hm-wide-quiz": {
+      "role": "lesson",
+      "code": "021",
+      "score_by": "person"
+    },
+    "s-nl-crew": {
+      "role": "lesson",
+      "code": "001",
+      "score_by": "person"
+    },
+    "s-nl-crew-quiz": {
+      "role": "lesson",
+      "code": "002",
+      "score_by": "person"
+    },
+    "s-nl-round": {
+      "role": "lesson",
+      "code": "027",
+      "score_by": "person"
+    },
+    "s-nl-round-quiz": {
+      "role": "lesson",
+      "code": "044",
+      "score_by": "person"
+    },
+    "s-nl-square": {
+      "role": "lesson",
+      "code": "047",
+      "score_by": "person"
+    },
+    "s-nl-square-quiz": {
+      "role": "lesson",
+      "code": "051",
+      "score_by": "person"
+    },
+    "s-nl-v_neck": {
+      "role": "lesson",
+      "code": "003",
+      "score_by": "person"
+    },
+    "s-nl-v_neck-quiz": {
+      "role": "lesson",
+      "code": "008",
+      "score_by": "person"
+    },
+    "s-sl-long": {
+      "role": "lesson",
+      "code": "005",
+      "score_by": "person"
+    },
+    "s-sl-long-quiz": {
+      "role": "lesson",
+      "code": "007",
+      "score_by": "person"
+    },
+    "s-sl-short": {
+      "role": "lesson",
+      "code": "016",
+      "score_by": "person"
+    },
+    "s-sl-short-quiz": {
+      "role": "lesson",
+      "code": "017",
+      "score_by": "person"
+    },
+    "s-sl-sleeveless": {
+      "role": "lesson",
+      "code": "004",
+      "score_by": "person"
+    },
+    "s-sl-sleeveless-quiz": {
+      "role": "lesson",
+      "code": "011",
+      "score_by": "person"
+    },
+    "s-wt-belted": {
+      "role": "lesson",
+      "code": "028",
+      "score_by": "person"
+    },
+    "s-wt-belted-quiz": {
+      "role": "lesson",
+      "code": "030",
+      "score_by": "person"
+    },
+    "s-wt-elastic": {
+      "role": "lesson",
+      "code": "006",
+      "score_by": "person"
+    },
+    "s-wt-elastic-quiz": {
+      "role": "lesson",
+      "code": "010",
+      "score_by": "person"
+    },
+    "s-wt-high": {
+      "role": "lesson",
+      "code": "009",
+      "score_by": "person"
+    },
+    "s-wt-high-quiz": {
+      "role": "lesson",
+      "code": "012",
+      "score_by": "person"
+    }
+  }
+}
