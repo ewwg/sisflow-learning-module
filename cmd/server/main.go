@@ -523,6 +523,20 @@ func main() {
 			}
 		}()
 	}
+	if db != nil {
+		interactionWorker := &ai.GovernanceInteractionWorker{
+			DB: db, Graphs: governance.NewGraphStore(db), Roles: aiRoleResolver,
+			Prompts: aiPrompts, Conversations: aiConversations,
+			Orchestrator: governanceOrchestrator, Governance: governanceRuntime,
+			PollInterval: 2 * time.Second, LeaseDuration: 2 * time.Minute, MaxAttempts: 8,
+		}
+		go func() {
+			if err := interactionWorker.Run(context.Background()); err != nil && err != context.Canceled {
+				log.Printf("Governance interaction delivery worker stopped: %v", err)
+			}
+		}()
+		log.Printf("[Governance][interaction-delivery] durable worker started")
+	}
 	mux.Handle("/api/v1/governance/", &httpapi.GovernanceHandler{DB: db, Dispatch: governanceDispatch, GraphSelection: cfg.Governance})
 	aiContextBuilder := &ai.ContextBuilder{DB: db}
 	aiHandler := &httpapi.AIChatHandler{

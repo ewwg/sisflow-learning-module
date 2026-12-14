@@ -80,9 +80,9 @@ func (e governanceAIExecutor) Execute(ctx context.Context, request governance.Ex
 	}
 	rolePrompt = strings.TrimSpace(rolePrompt) + "\n\n" + strings.TrimSpace(sharedContract)
 
-	// One persistent ordinary SisFlow conversation belongs to this dispatch
-	// execution. CreateGovernanceExecution is already idempotent by execution ID.
-	conversation, err := e.conversations.CreateGovernanceExecution(ctx, "local-user", roleID, request.ExecutionID)
+	// One persistent ordinary SisFlow conversation belongs to the assignment across
+	// dispatch cycles. Each cycle still has its own execution ID and result key.
+	conversation, err := e.conversations.CreateGovernanceAssignmentConversation(ctx, "local-user", roleID, assignment.ID, request.ExecutionID)
 	if err != nil {
 		return governance.ExecutionOutcome{}, fmt.Errorf("open Governance execution conversation: %w", err)
 	}
@@ -122,9 +122,41 @@ func (e governanceAIExecutor) Execute(ctx context.Context, request governance.Ex
 	messages = append(messages, ai.Message{Role: "system", Content: rolePrompt})
 	messages = append(messages, history...)
 	executionCtx := ai.WithGovernanceExecutionAssignment(ctx, assignment.ID)
+	executionCtx = ai.WithGovernanceExecutionProcess(executionCtx, assignment.ProcessID)
+	executionCtx = ai.WithGovernanceActor(executionCtx, assignment.AssignedTo)
 	orchestration, err := e.orchestrator.ChatWithDecisionAndEmbeddingForRole(executionCtx, "local-user", role.ID, messages, ai.Decision{}, nil, "", conversation.ID, 0)
 	if err != nil {
 		return governance.ExecutionOutcome{}, fmt.Errorf("execute Governance assignment as role %q: %w", roleID, err)
+	}
+	
+	// A request/consultation remains open until a linked report arrives. Keep
+	// the assignment active instead of submitting a premature terminal result.
+	var pendingInteractionIDs []string
+	rows, queryErr := e.conversations.DB.QueryContext(ctx, `SELECT gi.id::text
+		FROM public.governance_interactions gi
+		WHERE gi.process_id=$1::uuid AND gi.sender_id=$2
+		  AND gi.interaction_type IN ('request','consultation') AND gi.status='open'
+		  AND NOT EXISTS (SELECT 1 FROM public.governance_interactions reply WHERE reply.related_id=gi.id AND reply.sender_id=gi.recipient_id)
+		ORDER BY gi.created_at,gi.id`, assignment.ProcessID, assignment.AssignedTo)
+	if queryErr != nil {
+		return governance.ExecutionOutcome{}, fmt.Errorf("check outstanding inter-role requests: %w", queryErr)
+	}
+	for rows.Next() {
+		var id string
+		if scanErr := rows.Scan(&id); scanErr != nil {
+			rows.Close()
+			return governance.ExecutionOutcome{}, scanErr
+		}
+		pendingInteractionIDs = append(pendingInteractionIDs, id)
+	}
+	if rowsErr := rows.Err(); rowsErr != nil {
+		rows.Close()
+		return governance.ExecutionOutcome{}, rowsErr
+	}
+	rows.Close()
+	if len(pendingInteractionIDs) > 0 {
+		waiting, _ := json.Marshal(map[string]any{"waiting_for_interactions": pendingInteractionIDs})
+		return governance.ExecutionOutcome{Started: waiting}, nil
 	}
 	result, err := normalizeGovernanceAIResult(orchestration.Answer)
 	if err != nil {

@@ -75,6 +75,11 @@ func (g *GovernanceRuntime) interactionAuthority(ctx context.Context, actor, rec
 }
 
 func (g *GovernanceRuntime) createInteraction(ctx context.Context, actor string, args governanceToolArgs, kind, command string) (any, error) {
+	if strings.TrimSpace(args.ProcessID) == "" {
+		if processID, _ := ctx.Value(governanceExecutionProcessContextKey{}).(string); strings.TrimSpace(processID) != "" {
+			args.ProcessID = strings.TrimSpace(processID)
+		}
+	}
 	recipient := strings.TrimSpace(args.RecipientID)
 	title := strings.TrimSpace(args.Title)
 	body := strings.TrimSpace(args.Body)
@@ -116,8 +121,13 @@ func (g *GovernanceRuntime) createInteraction(ctx context.Context, actor string,
 	if len(payload) == 0 {
 		payload = []byte(`{}`)
 	}
+	tx, err := g.Store.DB.BeginTx(ctx, nil)
+	if err != nil {
+		return nil, fmt.Errorf("begin Governance interaction transaction: %w", err)
+	}
+	defer tx.Rollback()
 	var item governanceInteraction
-	err = g.Store.DB.QueryRowContext(ctx, `INSERT INTO public.governance_interactions
+	err = tx.QueryRowContext(ctx, `INSERT INTO public.governance_interactions
 		(interaction_type,status,process_id,related_id,sender_id,recipient_id,title,body,payload,organization_graph_id,organization_version,policy_graph_id,policy_version)
 		VALUES($1,$2,NULLIF($3,'')::uuid,NULLIF($4,'')::uuid,$5,$6,$7,$8,$9::jsonb,$10,$11,$12,$13)
 		RETURNING id::text,interaction_type,status,COALESCE(process_id::text,''),COALESCE(related_id::text,''),sender_id,recipient_id,title,body,payload,organization_graph_id,organization_version,policy_graph_id,policy_version,created_at`,
@@ -126,6 +136,19 @@ func (g *GovernanceRuntime) createInteraction(ctx context.Context, actor string,
 	if err != nil {
 		return nil, fmt.Errorf("persist Governance %s: %w", kind, err)
 	}
+	// Delivery state is mutable and therefore lives outside the append-only
+	// interaction record. Related interactions are replies and are surfaced to
+	// the original sender without being dispatched as a new request.
+	deliveryStatus := "pending"
+	if item.RelatedID != "" {
+		deliveryStatus = "skipped"
+	}
+	if _, err := tx.ExecContext(ctx, `INSERT INTO public.governance_interaction_deliveries(interaction_id,status) VALUES($1::uuid,$2) ON CONFLICT (interaction_id) DO NOTHING`, item.ID, deliveryStatus); err != nil {
+		return nil, fmt.Errorf("enqueue Governance interaction delivery: %w", err)
+	}
+	if err := tx.Commit(); err != nil {
+		return nil, fmt.Errorf("commit Governance interaction and delivery: %w", err)
+	}
 	return map[string]any{"interaction": item, "actor_id": actor}, nil
 }
 
@@ -133,8 +156,10 @@ func (g *GovernanceRuntime) listInteractions(ctx context.Context, actor string, 
 	if limit < 1 || limit > 100 {
 		limit = 30
 	}
-	rows, err := g.Store.DB.QueryContext(ctx, `SELECT id::text,interaction_type,status,COALESCE(process_id::text,''),COALESCE(related_id::text,''),sender_id,recipient_id,title,body,payload,organization_graph_id,organization_version,policy_graph_id,policy_version,created_at
-		FROM public.governance_interactions WHERE sender_id=$1 OR recipient_id=$1 ORDER BY created_at DESC,id DESC LIMIT $2`, actor, limit)
+	rows, err := g.Store.DB.QueryContext(ctx, `SELECT gi.id::text,gi.interaction_type,
+		CASE WHEN EXISTS (SELECT 1 FROM public.governance_interactions response WHERE response.related_id=gi.id AND response.sender_id=gi.recipient_id) THEN 'responded' ELSE gi.status END,
+		COALESCE(gi.process_id::text,''),COALESCE(gi.related_id::text,''),gi.sender_id,gi.recipient_id,gi.title,gi.body,gi.payload,gi.organization_graph_id,gi.organization_version,gi.policy_graph_id,gi.policy_version,gi.created_at
+		FROM public.governance_interactions gi WHERE gi.sender_id=$1 OR gi.recipient_id=$1 ORDER BY gi.created_at DESC,gi.id DESC LIMIT $2`, actor, limit)
 	if err != nil {
 		return nil, err
 	}
@@ -155,8 +180,10 @@ func (g *GovernanceRuntime) listInteractions(ctx context.Context, actor string, 
 
 func (g *GovernanceRuntime) getInteraction(ctx context.Context, actor, id string) (any, error) {
 	var v governanceInteraction
-	err := g.Store.DB.QueryRowContext(ctx, `SELECT id::text,interaction_type,status,COALESCE(process_id::text,''),COALESCE(related_id::text,''),sender_id,recipient_id,title,body,payload,organization_graph_id,organization_version,policy_graph_id,policy_version,created_at
-		FROM public.governance_interactions WHERE id=$1::uuid AND (sender_id=$2 OR recipient_id=$2)`, id, actor).
+	err := g.Store.DB.QueryRowContext(ctx, `SELECT gi.id::text,gi.interaction_type,
+		CASE WHEN EXISTS (SELECT 1 FROM public.governance_interactions response WHERE response.related_id=gi.id AND response.sender_id=gi.recipient_id) THEN 'responded' ELSE gi.status END,
+		COALESCE(gi.process_id::text,''),COALESCE(gi.related_id::text,''),gi.sender_id,gi.recipient_id,gi.title,gi.body,gi.payload,gi.organization_graph_id,gi.organization_version,gi.policy_graph_id,gi.policy_version,gi.created_at
+		FROM public.governance_interactions gi WHERE gi.id=$1::uuid AND (gi.sender_id=$2 OR gi.recipient_id=$2)`, id, actor).
 		Scan(&v.ID, &v.Type, &v.Status, &v.ProcessID, &v.RelatedID, &v.From, &v.To, &v.Title, &v.Body, &v.Payload, &v.OrganizationGraphID, &v.OrganizationVersion, &v.PolicyGraphID, &v.PolicyVersion, &v.CreatedAt)
 	if errors.Is(err, sql.ErrNoRows) {
 		return nil, fmt.Errorf("Governance interaction not found or access denied")

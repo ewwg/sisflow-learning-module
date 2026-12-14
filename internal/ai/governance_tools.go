@@ -89,6 +89,14 @@ type governanceToolArgs struct {
 }
 
 type governanceExecutionAssignmentContextKey struct{}
+type governanceExecutionProcessContextKey struct{}
+type governanceActorContextKey struct{}
+
+// WithGovernanceActor binds a server-resolved Organization participant to a
+// background role execution. It is never populated from model tool arguments.
+func WithGovernanceActor(ctx context.Context, participantID string) context.Context {
+	return context.WithValue(ctx, governanceActorContextKey{}, strings.TrimSpace(participantID))
+}
 
 // WithGovernanceExecutionAssignment marks the assignment currently being
 // completed by Dispatch. The model may work with other Governance objects, but
@@ -97,13 +105,23 @@ func WithGovernanceExecutionAssignment(ctx context.Context, assignmentID string)
 	return context.WithValue(ctx, governanceExecutionAssignmentContextKey{}, strings.TrimSpace(assignmentID))
 }
 
+// WithGovernanceExecutionProcess binds the process of the active assignment so
+// inter-role requests created by its executor remain resumable even when the
+// model omits the optional process_id tool argument.
+func WithGovernanceExecutionProcess(ctx context.Context, processID string) context.Context {
+	return context.WithValue(ctx, governanceExecutionProcessContextKey{}, strings.TrimSpace(processID))
+}
+
 // Execute binds the actor to the role that the server resolved for this chat.
 // Policy evaluation in GraphStore remains authoritative for every operation.
 func (g *GovernanceRuntime) Execute(ctx context.Context, role Role, raw string) (any, error) {
 	if g == nil || g.Store == nil {
 		return nil, fmt.Errorf("Governance runtime is not configured")
 	}
-	actor := governanceParticipantForRole(role)
+	actor, _ := ctx.Value(governanceActorContextKey{}).(string)
+	if strings.TrimSpace(actor) == "" {
+		actor = governanceParticipantForRole(role)
+	}
 	if actor == "" {
 		return nil, fmt.Errorf("active AI role %q has no Governance participant mapping", role)
 	}
