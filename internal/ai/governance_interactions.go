@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"log"
 	"strings"
 	"time"
 
@@ -31,10 +32,7 @@ type governanceInteraction struct {
 }
 
 func (g *GovernanceRuntime) interactionAuthority(ctx context.Context, actor, recipient, processID, command string, attrs map[string]any) (string, int, string, int, error) {
-	if err := g.Selection.Validate(); err != nil {
-		return "", 0, "", 0, fmt.Errorf("active Governance graph selection is invalid: %w", err)
-	}
-	orgRef, policyRef := g.Selection.Organization, g.Selection.Policy
+	var orgRef, policyRef governance.GraphReference
 	resource := "interaction.*"
 	if strings.TrimSpace(processID) != "" {
 		p, err := g.Store.GetProcess(ctx, processID)
@@ -47,6 +45,11 @@ func (g *GovernanceRuntime) interactionAuthority(ctx context.Context, actor, rec
 		orgRef = governance.GraphReference{GraphID: p.OrganizationGraphID, Version: p.OrganizationVersion}
 		policyRef = governance.GraphReference{GraphID: p.PolicyGraphID, Version: p.PolicyVersion}
 		resource = "process." + p.ID
+	} else {
+		if err := g.Selection.Validate(); err != nil {
+			return "", 0, "", 0, fmt.Errorf("active Governance graph selection is invalid: %w", err)
+		}
+		orgRef, policyRef = g.Selection.Organization, g.Selection.Policy
 	}
 	orgDoc, orgStatus, err := g.Store.Get(ctx, governance.GraphOrganization, orgRef.GraphID, orgRef.Version)
 	if err != nil {
@@ -67,7 +70,28 @@ func (g *GovernanceRuntime) interactionAuthority(ctx context.Context, actor, rec
 	if err = json.Unmarshal(policyDoc.Definition, &policy); err != nil {
 		return "", 0, "", 0, err
 	}
-	decision := (governance.AuthorityEngine{}).AuthorizeForRecipient(org, policy, actor, recipient, command, resource, attrs)
+	log.Printf(
+    "governance interaction authorization: actor=%q recipient=%q command=%q resource=%q process_id=%q org=%s@%d policy=%s@%d",
+    actor,
+    recipient,
+    command,
+    resource,
+    processID,
+    orgRef.GraphID,
+    orgRef.Version,
+    policyRef.GraphID,
+    policyRef.Version,
+)
+	
+log.Printf(
+    "DEBUG organization decoded: graph=%s@%d participants=%+v recipient=%q",
+    orgRef.GraphID,
+    orgRef.Version,
+    org.Participants,
+    recipient,
+)
+
+decision := (governance.AuthorityEngine{}).AuthorizeForRecipient(org, policy, actor, recipient, command, resource, attrs)
 	if !decision.Decision.Allowed {
 		return "", 0, "", 0, fmt.Errorf("Governance interaction denied: %s", decision.Decision.Reason)
 	}
@@ -75,11 +99,6 @@ func (g *GovernanceRuntime) interactionAuthority(ctx context.Context, actor, rec
 }
 
 func (g *GovernanceRuntime) createInteraction(ctx context.Context, actor string, args governanceToolArgs, kind, command string) (any, error) {
-	if strings.TrimSpace(args.ProcessID) == "" {
-		if processID, _ := ctx.Value(governanceExecutionProcessContextKey{}).(string); strings.TrimSpace(processID) != "" {
-			args.ProcessID = strings.TrimSpace(processID)
-		}
-	}
 	recipient := strings.TrimSpace(args.RecipientID)
 	title := strings.TrimSpace(args.Title)
 	body := strings.TrimSpace(args.Body)
@@ -117,16 +136,25 @@ func (g *GovernanceRuntime) createInteraction(ctx context.Context, actor string,
 			return nil, fmt.Errorf("related interaction belongs to another process")
 		}
 	}
-	payload, _ := json.Marshal(args.Payload)
+	payloadValues := map[string]any{}
+	for key, value := range args.Payload {
+		if key != "_governance_interaction_depth" {
+			payloadValues[key] = value
+		}
+	}
+	if depth, ok := ctx.Value(governanceInteractionDepthContextKey{}).(int); ok {
+		payloadValues["_governance_interaction_depth"] = depth
+	}
+	payload, _ := json.Marshal(payloadValues)
 	if len(payload) == 0 {
 		payload = []byte(`{}`)
 	}
+	var item governanceInteraction
 	tx, err := g.Store.DB.BeginTx(ctx, nil)
 	if err != nil {
-		return nil, fmt.Errorf("begin Governance interaction transaction: %w", err)
+		return nil, err
 	}
 	defer tx.Rollback()
-	var item governanceInteraction
 	err = tx.QueryRowContext(ctx, `INSERT INTO public.governance_interactions
 		(interaction_type,status,process_id,related_id,sender_id,recipient_id,title,body,payload,organization_graph_id,organization_version,policy_graph_id,policy_version)
 		VALUES($1,$2,NULLIF($3,'')::uuid,NULLIF($4,'')::uuid,$5,$6,$7,$8,$9::jsonb,$10,$11,$12,$13)
@@ -136,30 +164,61 @@ func (g *GovernanceRuntime) createInteraction(ctx context.Context, actor string,
 	if err != nil {
 		return nil, fmt.Errorf("persist Governance %s: %w", kind, err)
 	}
-	// Delivery state is mutable and therefore lives outside the append-only
-	// interaction record. Related interactions are replies and are surfaced to
-	// the original sender without being dispatched as a new request.
-	deliveryStatus := "pending"
-	if item.RelatedID != "" {
-		deliveryStatus = "skipped"
+	if _, err = tx.ExecContext(ctx, `INSERT INTO public.governance_interaction_dispatch(interaction_id) VALUES($1::uuid) ON CONFLICT DO NOTHING`, item.ID); err != nil {
+		return nil, fmt.Errorf("enqueue Governance %s: %w", kind, err)
 	}
-	if _, err := tx.ExecContext(ctx, `INSERT INTO public.governance_interaction_deliveries(interaction_id,status) VALUES($1::uuid,$2) ON CONFLICT (interaction_id) DO NOTHING`, item.ID, deliveryStatus); err != nil {
-		return nil, fmt.Errorf("enqueue Governance interaction delivery: %w", err)
+	if err = tx.Commit(); err != nil {
+		return nil, fmt.Errorf("commit Governance %s: %w", kind, err)
 	}
-	if err := tx.Commit(); err != nil {
-		return nil, fmt.Errorf("commit Governance interaction and delivery: %w", err)
+	result := map[string]any{"interaction": item, "actor_id": actor}
+	if kind == "request" || kind == "consultation" {
+		aiRecipient, recipientErr := g.isAIInteractionRecipient(ctx, orgID, orgVersion, recipient)
+		if recipientErr != nil {
+			return nil, recipientErr
+		}
+		if !aiRecipient {
+			result["response_pending"] = true
+		} else if depth, _ := ctx.Value(governanceInteractionDepthContextKey{}).(int); depth < 3 {
+			if reply, found, waitErr := g.waitForInteractionReply(ctx, item.ID, actor); waitErr != nil {
+				return nil, waitErr
+			} else if found {
+				result["response"] = reply
+			} else {
+				result["response_pending"] = true
+			}
+		} else {
+			result["response_pending"] = true
+		}
 	}
-	return map[string]any{"interaction": item, "actor_id": actor}, nil
+	return result, nil
+}
+
+func (g *GovernanceRuntime) isAIInteractionRecipient(ctx context.Context, graphID string, version int, recipientID string) (bool, error) {
+	doc, status, err := g.Store.Get(ctx, governance.GraphOrganization, graphID, version)
+	if err != nil {
+		return false, err
+	}
+	if status != "published" {
+		return false, fmt.Errorf("interaction Organization Graph is not published")
+	}
+	var org governance.OrganizationGraph
+	if err = json.Unmarshal(doc.Definition, &org); err != nil {
+		return false, err
+	}
+	for _, participant := range org.Participants {
+		if participant.ID == recipientID && participant.Status == "active" {
+			return participant.Kind == "agent", nil
+		}
+	}
+	return false, fmt.Errorf("interaction recipient %q is missing or inactive", recipientID)
 }
 
 func (g *GovernanceRuntime) listInteractions(ctx context.Context, actor string, limit int) (any, error) {
 	if limit < 1 || limit > 100 {
 		limit = 30
 	}
-	rows, err := g.Store.DB.QueryContext(ctx, `SELECT gi.id::text,gi.interaction_type,
-		CASE WHEN EXISTS (SELECT 1 FROM public.governance_interactions response WHERE response.related_id=gi.id AND response.sender_id=gi.recipient_id) THEN 'responded' ELSE gi.status END,
-		COALESCE(gi.process_id::text,''),COALESCE(gi.related_id::text,''),gi.sender_id,gi.recipient_id,gi.title,gi.body,gi.payload,gi.organization_graph_id,gi.organization_version,gi.policy_graph_id,gi.policy_version,gi.created_at
-		FROM public.governance_interactions gi WHERE gi.sender_id=$1 OR gi.recipient_id=$1 ORDER BY gi.created_at DESC,gi.id DESC LIMIT $2`, actor, limit)
+	rows, err := g.Store.DB.QueryContext(ctx, `SELECT id::text,interaction_type,status,COALESCE(process_id::text,''),COALESCE(related_id::text,''),sender_id,recipient_id,title,body,payload,organization_graph_id,organization_version,policy_graph_id,policy_version,created_at
+		FROM public.governance_interactions WHERE sender_id=$1 OR recipient_id=$1 ORDER BY created_at DESC,id DESC LIMIT $2`, actor, limit)
 	if err != nil {
 		return nil, err
 	}
@@ -180,10 +239,8 @@ func (g *GovernanceRuntime) listInteractions(ctx context.Context, actor string, 
 
 func (g *GovernanceRuntime) getInteraction(ctx context.Context, actor, id string) (any, error) {
 	var v governanceInteraction
-	err := g.Store.DB.QueryRowContext(ctx, `SELECT gi.id::text,gi.interaction_type,
-		CASE WHEN EXISTS (SELECT 1 FROM public.governance_interactions response WHERE response.related_id=gi.id AND response.sender_id=gi.recipient_id) THEN 'responded' ELSE gi.status END,
-		COALESCE(gi.process_id::text,''),COALESCE(gi.related_id::text,''),gi.sender_id,gi.recipient_id,gi.title,gi.body,gi.payload,gi.organization_graph_id,gi.organization_version,gi.policy_graph_id,gi.policy_version,gi.created_at
-		FROM public.governance_interactions gi WHERE gi.id=$1::uuid AND (gi.sender_id=$2 OR gi.recipient_id=$2)`, id, actor).
+	err := g.Store.DB.QueryRowContext(ctx, `SELECT id::text,interaction_type,status,COALESCE(process_id::text,''),COALESCE(related_id::text,''),sender_id,recipient_id,title,body,payload,organization_graph_id,organization_version,policy_graph_id,policy_version,created_at
+		FROM public.governance_interactions WHERE id=$1::uuid AND (sender_id=$2 OR recipient_id=$2)`, id, actor).
 		Scan(&v.ID, &v.Type, &v.Status, &v.ProcessID, &v.RelatedID, &v.From, &v.To, &v.Title, &v.Body, &v.Payload, &v.OrganizationGraphID, &v.OrganizationVersion, &v.PolicyGraphID, &v.PolicyVersion, &v.CreatedAt)
 	if errors.Is(err, sql.ErrNoRows) {
 		return nil, fmt.Errorf("Governance interaction not found or access denied")
@@ -199,4 +256,46 @@ func interactionInitialStatus(kind string) string {
 		return "open"
 	}
 	return "delivered"
+}
+
+// waitForInteractionReply lets a request/consultation tool call resume with the
+// recipient's answer when the delivery worker completes within the caller's
+// deadline. The bounded wait is deliberately skipped for deeply nested calls.
+func (g *GovernanceRuntime) waitForInteractionReply(ctx context.Context, interactionID, senderID string) (governanceInteraction, bool, error) {
+	ticker := time.NewTicker(400 * time.Millisecond)
+	defer ticker.Stop()
+	timeout := time.NewTimer(90 * time.Second)
+	defer timeout.Stop()
+	for {
+		var reply governanceInteraction
+		err := g.Store.DB.QueryRowContext(ctx, `SELECT id::text,interaction_type,status,COALESCE(process_id::text,''),COALESCE(related_id::text,''),sender_id,recipient_id,title,body,payload,organization_graph_id,organization_version,policy_graph_id,policy_version,created_at
+			FROM public.governance_interactions WHERE related_id=$1::uuid AND recipient_id=$2 AND sender_id<>$2 ORDER BY created_at DESC LIMIT 1`, interactionID, senderID).
+			Scan(&reply.ID, &reply.Type, &reply.Status, &reply.ProcessID, &reply.RelatedID, &reply.From, &reply.To, &reply.Title, &reply.Body, &reply.Payload, &reply.OrganizationGraphID, &reply.OrganizationVersion, &reply.PolicyGraphID, &reply.PolicyVersion, &reply.CreatedAt)
+		if err == nil {
+			return reply, true, nil
+		}
+		if !errors.Is(err, sql.ErrNoRows) {
+			return governanceInteraction{}, false, err
+		}
+		var dispatchStatus string
+		statusErr := g.Store.DB.QueryRowContext(ctx, `SELECT status FROM public.governance_interaction_dispatch WHERE interaction_id=$1::uuid`, interactionID).Scan(&dispatchStatus)
+		if statusErr != nil && !errors.Is(statusErr, sql.ErrNoRows) {
+			return governanceInteraction{}, false, statusErr
+		}
+		switch dispatchStatus {
+		case "failed":
+			return governanceInteraction{}, false, fmt.Errorf("recipient AI role failed to process Governance interaction %s", interactionID)
+		case "skipped":
+			return governanceInteraction{}, false, nil
+		case "completed":
+			return governanceInteraction{}, false, fmt.Errorf("Governance interaction %s completed without a reply", interactionID)
+		}
+		select {
+		case <-ctx.Done():
+			return governanceInteraction{}, false, ctx.Err()
+		case <-timeout.C:
+			return governanceInteraction{}, false, nil
+		case <-ticker.C:
+		}
+	}
 }

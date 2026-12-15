@@ -116,6 +116,12 @@ func (s *PromptStore) GovernanceExecutionContract() (string, error) {
 	return s.Load("governance_execution.md")
 }
 
+// GovernanceInteractionContract loads the shared, data-backed contract for
+// receiving and answering inter-role Governance interactions.
+func (s *PromptStore) GovernanceInteractionContract() (string, error) {
+	return s.Load("governance_interaction.md")
+}
+
 // GovernanceRoleContext builds the role-specific part of a Governance
 // execution prompt. Empty role-specific Governance instructions are valid;
 // callers append GovernanceExecutionContract separately.

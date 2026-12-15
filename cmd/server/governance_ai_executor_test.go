@@ -60,3 +60,47 @@ func TestNormalizeGovernanceAIResult(t *testing.T) {
 		t.Fatalf("unexpected wrapped response: %s", got)
 	}
 }
+
+func TestResolveGovernanceAssignmentReviewerMapsLocalUserToOwnerAgent(t *testing.T) {
+	org := governance.OrganizationGraph{
+		ContractVersion: governance.ContractVersion,
+		ID:              "sisflow-organization",
+		Version:         9,
+		Participants: []governance.Participant{
+			{ID: "owner-agent", DisplayName: "Owner Agent", Kind: "agent", Status: "active"},
+			{ID: "trainer-agent", DisplayName: "Trainer Agent", Kind: "agent", Status: "active"},
+		},
+		Roles: []governance.Role{{ID: "owner", Name: "Owner"}, {ID: "trainer", Name: "Trainer"}},
+		RoleAssignments: []governance.RoleAssignment{
+			{ID: "owner-ra", ParticipantID: "owner-agent", RoleID: "owner", Status: "active"},
+			{ID: "trainer-ra", ParticipantID: "trainer-agent", RoleID: "trainer", Status: "active"},
+		},
+	}
+	participantID, roleID, err := resolveGovernanceAssignmentReviewer(org, "local-user", "assignment.test")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if participantID != "owner-agent" || roleID != "owner" {
+		t.Fatalf("expected owner-agent/owner, got %q/%q", participantID, roleID)
+	}
+}
+
+func TestResolveGovernanceAssignmentReviewerKeepsAIAssignmentInitiator(t *testing.T) {
+	org := governance.OrganizationGraph{
+		ContractVersion: governance.ContractVersion,
+		ID:              "sisflow-organization",
+		Version:         9,
+		Participants: []governance.Participant{
+			{ID: "curator-agent", DisplayName: "Curator Agent", Kind: "agent", Status: "active"},
+		},
+		Roles:           []governance.Role{{ID: "curator", Name: "Curator"}},
+		RoleAssignments: []governance.RoleAssignment{{ID: "curator-ra", ParticipantID: "curator-agent", RoleID: "curator", Status: "active"}},
+	}
+	participantID, roleID, err := resolveGovernanceAssignmentReviewer(org, "curator-agent", "assignment.test")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if participantID != "curator-agent" || roleID != "curator" {
+		t.Fatalf("expected curator-agent/curator, got %q/%q", participantID, roleID)
+	}
+}

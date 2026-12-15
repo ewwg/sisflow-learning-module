@@ -86,6 +86,10 @@ func TestRequireRoleGovernancePermission(t *testing.T) {
 	if err := g.requireRoleGovernancePermission(context.Background(), RoleTrainer, "workflow.start"); err == nil {
 		t.Fatal("empty permissions must deny")
 	}
+	mock.ExpectQuery(query).WithArgs("trainer").WillReturnRows(sqlmock.NewRows([]string{"permissions"}).AddRow([]byte(`[]`)))
+	if err := g.requireRoleGovernancePermission(context.Background(), RoleTrainer, "process.read"); err != nil {
+		t.Fatalf("read-only process capability should be available to enabled roles: %v", err)
+	}
 
 	mock.ExpectQuery(query).WithArgs("disabled-role").WillReturnRows(sqlmock.NewRows([]string{"permissions"}))
 	if err := g.requireRoleGovernancePermission(context.Background(), Role("disabled-role"), "workflow.start"); err == nil {

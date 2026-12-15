@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"log"
 	"strings"
 
 	"github.com/sisflow/learning-module/internal/ai"
@@ -80,9 +81,9 @@ func (e governanceAIExecutor) Execute(ctx context.Context, request governance.Ex
 	}
 	rolePrompt = strings.TrimSpace(rolePrompt) + "\n\n" + strings.TrimSpace(sharedContract)
 
-	// One persistent ordinary SisFlow conversation belongs to the assignment across
-	// dispatch cycles. Each cycle still has its own execution ID and result key.
-	conversation, err := e.conversations.CreateGovernanceAssignmentConversation(ctx, "local-user", roleID, assignment.ID, request.ExecutionID)
+	// One persistent ordinary SisFlow conversation belongs to this dispatch
+	// execution. CreateGovernanceExecution is already idempotent by execution ID.
+	conversation, err := e.conversations.CreateGovernanceExecution(ctx, "local-user", roleID, request.ExecutionID)
 	if err != nil {
 		return governance.ExecutionOutcome{}, fmt.Errorf("open Governance execution conversation: %w", err)
 	}
@@ -121,42 +122,14 @@ func (e governanceAIExecutor) Execute(ctx context.Context, request governance.Ex
 	messages := make([]ai.Message, 0, len(history)+1)
 	messages = append(messages, ai.Message{Role: "system", Content: rolePrompt})
 	messages = append(messages, history...)
-	executionCtx := ai.WithGovernanceExecutionAssignment(ctx, assignment.ID)
-	executionCtx = ai.WithGovernanceExecutionProcess(executionCtx, assignment.ProcessID)
-	executionCtx = ai.WithGovernanceActor(executionCtx, assignment.AssignedTo)
+	executionCtx := ai.WithGovernanceParticipant(ctx, assignment.AssignedTo)
+	executionCtx = ai.WithGovernanceExecutionAssignment(executionCtx, assignment.ID)
 	orchestration, err := e.orchestrator.ChatWithDecisionAndEmbeddingForRole(executionCtx, "local-user", role.ID, messages, ai.Decision{}, nil, "", conversation.ID, 0)
 	if err != nil {
 		return governance.ExecutionOutcome{}, fmt.Errorf("execute Governance assignment as role %q: %w", roleID, err)
 	}
-	
-	// A request/consultation remains open until a linked report arrives. Keep
-	// the assignment active instead of submitting a premature terminal result.
-	var pendingInteractionIDs []string
-	rows, queryErr := e.conversations.DB.QueryContext(ctx, `SELECT gi.id::text
-		FROM public.governance_interactions gi
-		WHERE gi.process_id=$1::uuid AND gi.sender_id=$2
-		  AND gi.interaction_type IN ('request','consultation') AND gi.status='open'
-		  AND NOT EXISTS (SELECT 1 FROM public.governance_interactions reply WHERE reply.related_id=gi.id AND reply.sender_id=gi.recipient_id)
-		ORDER BY gi.created_at,gi.id`, assignment.ProcessID, assignment.AssignedTo)
-	if queryErr != nil {
-		return governance.ExecutionOutcome{}, fmt.Errorf("check outstanding inter-role requests: %w", queryErr)
-	}
-	for rows.Next() {
-		var id string
-		if scanErr := rows.Scan(&id); scanErr != nil {
-			rows.Close()
-			return governance.ExecutionOutcome{}, scanErr
-		}
-		pendingInteractionIDs = append(pendingInteractionIDs, id)
-	}
-	if rowsErr := rows.Err(); rowsErr != nil {
-		rows.Close()
-		return governance.ExecutionOutcome{}, rowsErr
-	}
-	rows.Close()
-	if len(pendingInteractionIDs) > 0 {
-		waiting, _ := json.Marshal(map[string]any{"waiting_for_interactions": pendingInteractionIDs})
-		return governance.ExecutionOutcome{Started: waiting}, nil
+	if len(orchestration.GovernanceToolErrors) > 0 {
+		return governance.ExecutionOutcome{}, fmt.Errorf("Governance assignment has unresolved tool failures: %s", strings.Join(orchestration.GovernanceToolErrors, "; "))
 	}
 	result, err := normalizeGovernanceAIResult(orchestration.Answer)
 	if err != nil {
@@ -193,6 +166,38 @@ func resolveGovernanceAIAssigneeRole(org governance.OrganizationGraph, participa
 	return principal.Roles[0], nil
 }
 
+// resolveGovernanceAssignmentReviewer resolves the AI participant that must
+// review a submitted assignment. AI initiators review their own assignments.
+// The trusted local-user API principal is deliberately not treated as an AI
+// agent; in that case the active Owner agent in the pinned Organization Graph
+// performs the review.
+func resolveGovernanceAssignmentReviewer(org governance.OrganizationGraph, initiatorID, resource string) (string, string, error) {
+	if initiatorID != "local-user" {
+		roleID, err := resolveGovernanceAIAssigneeRole(org, initiatorID, resource)
+		if err != nil {
+			return "", "", err
+		}
+		return initiatorID, roleID, nil
+	}
+
+	var reviewers []string
+	for _, assignment := range org.RoleAssignments {
+		if assignment.RoleID != "owner" || assignment.Status != "active" {
+			continue
+		}
+		for _, participant := range org.Participants {
+			if participant.ID == assignment.ParticipantID && participant.Kind == "agent" && participant.Status == "active" {
+				reviewers = append(reviewers, participant.ID)
+				break
+			}
+		}
+	}
+	if len(reviewers) != 1 {
+		return "", "", fmt.Errorf("trusted principal %q requires exactly one active Owner AI participant in the pinned Organization Graph; found %d", initiatorID, len(reviewers))
+	}
+	return reviewers[0], "owner", nil
+}
+
 func normalizeGovernanceAIResult(answer string) (json.RawMessage, error) {
 	value := strings.TrimSpace(answer)
 	if strings.HasPrefix(value, "```") {
@@ -212,4 +217,114 @@ func normalizeGovernanceAIResult(answer string) (json.RawMessage, error) {
 		return nil, fmt.Errorf("encode AI executor result: %w", err)
 	}
 	return json.RawMessage(encoded), nil
+}
+
+// runGovernanceAssignmentReview invokes the pinned initiator role (normally
+// Owner) through the same AI Orchestrator and Governance tool path used by
+// ordinary role execution. The model must perform a real approve/return action;
+// a prose-only response never advances the assignment.
+func runGovernanceAssignmentReview(
+	ctx context.Context,
+	store *governance.GraphStore,
+	roles ai.RoleResolver,
+	prompts governanceAIRolePromptStore,
+	orchestrator *ai.Orchestrator,
+	assignment governance.Assignment,
+) error {
+	if store == nil || roles == nil || prompts == nil || orchestrator == nil {
+		return fmt.Errorf("Governance assignment review dependencies are not configured")
+	}
+	if assignment.Status != "result_submitted" {
+		return fmt.Errorf("assignment %s is not submitted for review (status=%s)", assignment.ID, assignment.Status)
+	}
+	if strings.TrimSpace(assignment.ProcessID) == "" || strings.TrimSpace(assignment.CreatedBy) == "" {
+		return fmt.Errorf("assignment %s has no process or initiator", assignment.ID)
+	}
+
+	process, err := store.GetProcess(ctx, assignment.ProcessID)
+	if err != nil {
+		return fmt.Errorf("load review process: %w", err)
+	}
+	if process.OrganizationGraphID == "" || process.OrganizationVersion < 1 {
+		return fmt.Errorf("review process has no pinned Organization Graph")
+	}
+	orgDoc, status, err := store.Get(ctx, governance.GraphOrganization, process.OrganizationGraphID, process.OrganizationVersion)
+	if err != nil {
+		return fmt.Errorf("load pinned Organization Graph for review: %w", err)
+	}
+	if status != "published" {
+		return fmt.Errorf("pinned Organization Graph for review is not published")
+	}
+	var org governance.OrganizationGraph
+	if err := json.Unmarshal(orgDoc.Definition, &org); err != nil {
+		return fmt.Errorf("decode pinned Organization Graph for review: %w", err)
+	}
+	reviewerParticipantID, roleID, err := resolveGovernanceAssignmentReviewer(org, assignment.CreatedBy, "assignment."+assignment.ID)
+	if err != nil {
+		return fmt.Errorf("resolve assignment reviewer: %w", err)
+	}
+	role, err := roles.ResolveRole(ctx, roleID, "")
+	if err != nil {
+		return fmt.Errorf("resolve initiator AI role %q: %w", roleID, err)
+	}
+	if string(role.ID) != roleID {
+		return fmt.Errorf("AI role resolver returned %q for initiator role %q", role.ID, roleID)
+	}
+	rolePrompt, err := prompts.GovernanceRoleContext(role)
+	if err != nil {
+		return fmt.Errorf("load initiator Governance instructions: %w", err)
+	}
+	resultJSON, err := json.Marshal(assignment.Result)
+	if err != nil {
+		return fmt.Errorf("encode submitted assignment result: %w", err)
+	}
+	reviewInput, err := json.Marshal(map[string]any{
+		"assignment_id": assignment.ID,
+		"process_id":    assignment.ProcessID,
+		"title":         assignment.Title,
+		"instructions":  assignment.Instructions,
+		"assigned_to":   assignment.AssignedTo,
+		"submitted_by":  assignment.AssignedTo,
+		"result":        json.RawMessage(resultJSON),
+	})
+	if err != nil {
+		return fmt.Errorf("encode assignment review input: %w", err)
+	}
+
+	systemPrompt := strings.TrimSpace(rolePrompt) + `
+
+ТЕБЕ АВТОМАТИЧЕСКИ ПЕРЕДАН РЕЗУЛЬТАТ ПОРУЧЕНИЯ, ИНИЦИИРОВАННОГО ТОБОЙ.
+Проверь результат по исходным инструкциям. Выполни ровно одно реальное действие через governance_execute:
+- operation="assignment_action", assignment_id из отчёта, action="approve", если результат полностью соответствует поручению;
+- operation="assignment_action", assignment_id из отчёта, action="return", если результат требует доработки; в этом случае обязательно передай payload.comment с конкретным перечнем недостающего или ошибочного.
+Не ограничивайся текстовой оценкой. Не заявляй о принятии или возврате, пока инструмент не подтвердил действие. Не создавай новое поручение и не отправляй межролевое сообщение вместо проверки.`
+	messages := []ai.Message{
+		{Role: "system", Content: systemPrompt},
+		{Role: "user", Content: "Проверь сданный результат этого поручения:\n" + string(reviewInput)},
+	}
+	// The local Governance API principal is not an AI participant. When it
+	// initiated the process, the Organization Graph's active Owner agent is
+	// the reviewer; Governance actions must execute as that agent.
+	reviewCtx := ai.WithGovernanceParticipant(ctx, reviewerParticipantID)
+	orchestration, err := orchestrator.ChatWithDecisionAndEmbeddingForRole(reviewCtx, "local-user", role.ID, messages, ai.Decision{}, nil, "", "", 0)
+	if err != nil {
+		return fmt.Errorf("initiator AI review failed: %w", err)
+	}
+	if len(orchestration.GovernanceToolErrors) > 0 {
+		return fmt.Errorf("initiator review had Governance tool failures: %s", strings.Join(orchestration.GovernanceToolErrors, "; "))
+	}
+	current, err := store.GetAssignment(ctx, assignment.ID)
+	if err != nil {
+		return fmt.Errorf("verify initiator review action: %w", err)
+	}
+	switch current.Status {
+	case "completed":
+		log.Printf("[Governance][review] event=governance.assignment.approved assignment_id=%q initiator=%q reviewer=%q role=%q model=%q", assignment.ID, assignment.CreatedBy, reviewerParticipantID, roleID, orchestration.Model)
+		return nil
+	case "assigned":
+		log.Printf("[Governance][review] event=governance.assignment.returned assignment_id=%q initiator=%q reviewer=%q role=%q model=%q", assignment.ID, assignment.CreatedBy, reviewerParticipantID, roleID, orchestration.Model)
+		return nil
+	default:
+		return fmt.Errorf("initiator role %q did not approve or return assignment %s (status remains %s); model response: %q", roleID, assignment.ID, current.Status, orchestration.Answer)
+	}
 }

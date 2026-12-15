@@ -10,6 +10,9 @@ import (
 	"strings"
 	"testing"
 	"time"
+
+	sqlmock "github.com/DATA-DOG/go-sqlmock"
+	"github.com/sisflow/learning-module/internal/governance"
 )
 
 type scriptedToolProvider struct {
@@ -85,6 +88,41 @@ func testService(provider Provider) *Service {
 		Models: []string{"test-model"}, Model: "test-model",
 		MaxOutputTokens: 1024, Timeout: 5 * time.Second,
 	}, provider)
+}
+
+func TestOrchestratorReturnsUnresolvedGovernanceToolFailures(t *testing.T) {
+	db, mock, err := sqlmock.New()
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer db.Close()
+	provider := &scriptedToolProvider{responses: []Message{
+		{Role: "assistant", ToolCalls: []ToolCall{{
+			ID: "call-governance-1", Type: "function",
+			Function: ToolCallFunction{Name: "governance_execute", Arguments: `{"operation":"send_request","recipient_id":"owner","title":"Request","body":"Need help"}`},
+		}}},
+		{Role: "assistant", Content: `{"content":"Request sent"}`},
+	}}
+	service := testService(provider)
+	orchestrator := NewOrchestrator(service, nil)
+	orchestrator.Governance = &GovernanceRuntime{Store: governance.NewGraphStore(db)}
+	orchestrator.GovernanceOnly = true
+	mock.ExpectQuery(`(?s)SELECT permissions\s+FROM public\.ai_roles\s+WHERE role_id=\$1 AND enabled=true`).
+		WithArgs("trainer").WillReturnRows(sqlmock.NewRows([]string{"permissions"}).AddRow([]byte(`[]`)))
+
+	result, err := orchestrator.ChatWithDecisionAndEmbeddingForRole(context.Background(), "local-user", RoleTrainer, []Message{{Role: "user", Content: "Send request"}}, Decision{}, nil, "", "", 0)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if result.Answer == "" || len(result.GovernanceToolErrors) != 1 {
+		t.Fatalf("expected answer plus one unresolved Governance tool failure, got %+v", result)
+	}
+	if !strings.Contains(result.GovernanceToolErrors[0], `does not allow command "governance.request.send"`) {
+		t.Fatalf("unexpected captured Governance failure: %q", result.GovernanceToolErrors[0])
+	}
+	if err := mock.ExpectationsWereMet(); err != nil {
+		t.Fatal(err)
+	}
 }
 
 func TestModelCanRequestSharedContextRegardlessOfDecisionOrPhrase(t *testing.T) {

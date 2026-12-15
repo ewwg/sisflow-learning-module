@@ -147,7 +147,8 @@ func (PolicyEngine) EvaluateForRecipient(g PolicyGraph, p Principal, command, re
 		targetRoles[role] = true
 	}
 	for _, r := range g.Rules {
-		if !principalRoles[r.SubjectRole] || r.Command != command || !resourceMatches(r.Resource, resource) || !policyConditionsMatch(r.Conditions, attributes) {
+		roleMatches := r.SubjectRole == "*" && len(principalRoles) > 0 || principalRoles[r.SubjectRole]
+		if !roleMatches || r.Command != command || !resourceMatches(r.Resource, resource) || !policyConditionsMatch(r.Conditions, attributes) {
 			continue
 		}
 		if r.TargetKind != "" && r.TargetKind != recipientKind {

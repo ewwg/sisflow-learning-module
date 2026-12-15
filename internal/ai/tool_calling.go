@@ -136,6 +136,14 @@ func (s *Service) ChatWithToolsForRole(ctx context.Context, role Role, messages 
 	if err != nil {
 		return Message{}, "", err
 	}
+	// Apply the selected role/model timeout to native and structured tool calls,
+	// just as chatWithConfig does for ordinary chat requests. The caller's
+	// deadline remains authoritative when it is shorter.
+	if timeout := roleConfig.EffectiveTimeout(); timeout > 0 {
+		var cancel context.CancelFunc
+		ctx, cancel = context.WithTimeout(ctx, timeout)
+		defer cancel()
+	}
 
 	models := roleConfig.ModelList()
 	if len(models) == 0 {
@@ -295,7 +303,7 @@ func (s *Service) chatWithStructuredToolProtocol(ctx context.Context, cfg Config
 		}
 
 		return Message{Role: "assistant", ToolCalls: []ToolCall{{
-			ID: fmt.Sprintf("structured-%d", time.Now().UnixNano()),
+			ID:   fmt.Sprintf("structured-%d", time.Now().UnixNano()),
 			Type: "function",
 			Function: ToolCallFunction{
 				Name:      decoded.Tool,

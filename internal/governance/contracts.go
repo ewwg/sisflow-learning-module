@@ -545,7 +545,7 @@ func validatePolicy(g PolicyGraph, commands *CommandRegistry) error {
 	ids := make([]string, 0, len(g.Rules))
 	for _, r := range g.Rules {
 		ids = append(ids, r.ID)
-		if !validID(r.SubjectRole) {
+		if r.SubjectRole != "*" && !validID(r.SubjectRole) {
 			return fmt.Errorf("rule %q: invalid subject_role", r.ID)
 		}
 		if _, ok := commands.Lookup(r.Command); !ok {

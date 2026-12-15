@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"io"
 	"log"
+	"sort"
 	"strings"
 	"time"
 )
@@ -20,17 +21,18 @@ const (
 )
 
 type OrchestrationResult struct {
-	Answer             string                 `json:"answer"`
-	Model              string                 `json:"model"`
-	SourcesRequested   []string               `json:"sources_requested,omitempty"`
-	SourcesQueried     []string               `json:"sources_queried,omitempty"`
-	SourcesUsed        []string               `json:"sources_used,omitempty"`
-	SourceWarnings     []ContextSourceWarning `json:"source_warnings,omitempty"`
-	RecordsRead        int                    `json:"records_read"`
-	ToolCalls          int                    `json:"tool_calls"`
-	ContextToolOffered bool                   `json:"context_tool_offered"`
-	ContextUnavailable string                 `json:"context_unavailable,omitempty"`
-	BehaviorAnalysis   *BehaviorAnalysis      `json:"behavior_analysis,omitempty"`
+	Answer               string                 `json:"answer"`
+	Model                string                 `json:"model"`
+	SourcesRequested     []string               `json:"sources_requested,omitempty"`
+	SourcesQueried       []string               `json:"sources_queried,omitempty"`
+	SourcesUsed          []string               `json:"sources_used,omitempty"`
+	SourceWarnings       []ContextSourceWarning `json:"source_warnings,omitempty"`
+	RecordsRead          int                    `json:"records_read"`
+	ToolCalls            int                    `json:"tool_calls"`
+	ContextToolOffered   bool                   `json:"context_tool_offered"`
+	ContextUnavailable   string                 `json:"context_unavailable,omitempty"`
+	BehaviorAnalysis     *BehaviorAnalysis      `json:"behavior_analysis,omitempty"`
+	GovernanceToolErrors []string               `json:"governance_tool_errors,omitempty"`
 }
 
 type ContextSourceWarning struct {
@@ -147,6 +149,24 @@ func (o *Orchestrator) ChatWithDecisionAndEmbeddingForRole(ctx context.Context, 
 	log.Printf("[AI][info] event=ai.orchestrator.started role=%q connector_mode=%t tool_count=%d context_tool=%t", role, connectorMode, len(tools), contextToolOffered)
 	var evidence []DataReadResult
 	lastModel := ""
+	governanceToolErrors := make(map[string]string)
+	setGovernanceToolError := func(raw, message string) {
+		key := governanceToolCallIdentity(raw)
+		governanceToolErrors[key] = message
+	}
+	clearGovernanceToolError := func(raw string) {
+		delete(governanceToolErrors, governanceToolCallIdentity(raw))
+	}
+	attachGovernanceToolErrors := func() {
+		if len(governanceToolErrors) == 0 {
+			return
+		}
+		result.GovernanceToolErrors = make([]string, 0, len(governanceToolErrors))
+		for _, message := range governanceToolErrors {
+			result.GovernanceToolErrors = append(result.GovernanceToolErrors, message)
+		}
+		sort.Strings(result.GovernanceToolErrors)
+	}
 
 	for round := 0; round < maxUserContextToolRounds; round++ {
 		assistant, model, err := o.LLM.ChatWithToolsForRole(ctx, role, conversation, tools)
@@ -161,6 +181,7 @@ func (o *Orchestrator) ChatWithDecisionAndEmbeddingForRole(ctx context.Context, 
 			}
 			result.Answer = answer
 			result.Model = model
+			attachGovernanceToolErrors()
 			behavior := NewBehaviorAnalyzer().Analyze(evidence)
 			if behavior.EvidenceRecords > 0 {
 				result.BehaviorAnalysis = &behavior
@@ -196,14 +217,19 @@ func (o *Orchestrator) ChatWithDecisionAndEmbeddingForRole(ctx context.Context, 
 			}
 			if call.Function.Name == "governance_execute" {
 				if o.Governance == nil {
-					conversation = append(conversation, toolErrorMessageFor(call.ID, "governance_execute", "Governance runtime недоступен."))
+					message := "Governance runtime недоступен."
+					setGovernanceToolError(call.Function.Arguments, message)
+					conversation = append(conversation, toolErrorMessageFor(call.ID, "governance_execute", message))
 					continue
 				}
 				value, executeErr := o.Governance.Execute(ctx, role, call.Function.Arguments)
 				if executeErr != nil {
-					conversation = append(conversation, toolErrorMessageFor(call.ID, "governance_execute", "Governance отклонил команду: "+safeOrchestratorError(executeErr)))
+					message := "Governance отклонил команду: " + safeOrchestratorError(executeErr)
+					setGovernanceToolError(call.Function.Arguments, message)
+					conversation = append(conversation, toolErrorMessageFor(call.ID, "governance_execute", message))
 					continue
 				}
+				clearGovernanceToolError(call.Function.Arguments)
 				encoded, _ := json.Marshal(value)
 				conversation = append(conversation, Message{Role: "tool", ToolCallID: call.ID, Name: "governance_execute", Content: string(encoded)})
 				log.Printf("[AI][info] event=ai.governance.tool_executed role=%q call_id=%q", role, call.ID)
@@ -287,12 +313,33 @@ func (o *Orchestrator) ChatWithDecisionAndEmbeddingForRole(ctx context.Context, 
 	}
 	result.Answer = strings.TrimSpace(answer)
 	result.Model = model
+	attachGovernanceToolErrors()
 	behavior := NewBehaviorAnalyzer().Analyze(evidence)
 	if behavior.EvidenceRecords > 0 {
 		result.BehaviorAnalysis = &behavior
 	}
 	log.Printf("[AI][info] event=ai.orchestrator.completed role=%q tool_calls=%d requested_sources=%q queried_sources=%q sources_with_results=%q records_read=%d model=%q", role, result.ToolCalls, result.SourcesRequested, result.SourcesQueried, result.SourcesUsed, result.RecordsRead, lastModel)
 	return result, nil
+}
+
+// governanceToolCallIdentity gives retries of the same command a stable key.
+// Successful retries clear earlier failures; unresolved failures are returned
+// to the assignment executor and must never be submitted as a successful result.
+func governanceToolCallIdentity(raw string) string {
+	var args governanceToolArgs
+	if err := json.Unmarshal([]byte(raw), &args); err != nil {
+		return strings.TrimSpace(raw)
+	}
+	key, _ := json.Marshal(struct {
+		Operation     string `json:"operation"`
+		ProcessID     string `json:"process_id"`
+		Command       string `json:"command"`
+		AssignmentID  string `json:"assignment_id"`
+		Action        string `json:"action"`
+		RecipientID   string `json:"recipient_id"`
+		InteractionID string `json:"interaction_id"`
+	}{args.Operation, args.ProcessID, args.Command, args.AssignmentID, args.Action, args.RecipientID, args.InteractionID})
+	return string(key)
 }
 
 const universalContextToolInstruction = `У тебя есть общий read-only инструмент search_user_context. Он доступен всем ролям SisFlow и ищет сведения о текущем пользователе во всех разрешённых подсистемах, включая беседы с любыми ролями.

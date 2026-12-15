@@ -517,6 +517,10 @@ func main() {
 	// Start Dispatch only after all executors have been registered.
 	governanceDispatch := governance.NewDispatchEngine(db, governanceExecutors)
 	if db != nil {
+		governanceDispatch.OnResultSubmitted = func(ctx context.Context, assignment governance.Assignment) error {
+			return runGovernanceAssignmentReview(ctx, governance.NewGraphStore(db), aiRoleResolver, aiPrompts, governanceOrchestrator, assignment)
+		}
+		log.Printf("[Governance][review] initiator AI review handoff registered")
 		go func() {
 			if err := governanceDispatch.Run(context.Background(), 2*time.Second); err != nil && err != context.Canceled {
 				log.Printf("governance dispatch worker stopped: %v", err)
@@ -524,18 +528,13 @@ func main() {
 		}()
 	}
 	if db != nil {
-		interactionWorker := &ai.GovernanceInteractionWorker{
-			DB: db, Graphs: governance.NewGraphStore(db), Roles: aiRoleResolver,
-			Prompts: aiPrompts, Conversations: aiConversations,
-			Orchestrator: governanceOrchestrator, Governance: governanceRuntime,
-			PollInterval: 2 * time.Second, LeaseDuration: 2 * time.Minute, MaxAttempts: 8,
-		}
+		interactionWorker := ai.NewGovernanceInteractionWorker(db, governanceRuntime, aiRoleResolver, aiPrompts, aiConversations, governanceOrchestrator)
 		go func() {
-			if err := interactionWorker.Run(context.Background()); err != nil && err != context.Canceled {
-				log.Printf("Governance interaction delivery worker stopped: %v", err)
+			if err := interactionWorker.Run(context.Background(), 2*time.Second); err != nil && err != context.Canceled {
+				log.Printf("governance interaction worker stopped: %v", err)
 			}
 		}()
-		log.Printf("[Governance][interaction-delivery] durable worker started")
+		log.Printf("[Governance][interactions] universal AI interaction worker started")
 	}
 	mux.Handle("/api/v1/governance/", &httpapi.GovernanceHandler{DB: db, Dispatch: governanceDispatch, GraphSelection: cfg.Governance})
 	aiContextBuilder := &ai.ContextBuilder{DB: db}

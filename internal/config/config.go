@@ -94,8 +94,8 @@ func Default() Config {
 		Logging:        LoggingConfig{Level: "info", File: "./data/sisflow.log"},
 		LLM:            ai.DefaultConfig(),
 		Governance: governance.GraphSelection{
-			Organization: governance.GraphReference{GraphID: "sisflow-organization", Version: 3},
-			Policy:       governance.GraphReference{GraphID: "sisflow-ai-governance-policy", Version: 3},
+			Organization: governance.GraphReference{GraphID: "sisflow-organization", Version: 4},
+			Policy:       governance.GraphReference{GraphID: "sisflow-ai-governance-policy", Version: 8},
 			Workflow:     governance.GraphReference{GraphID: "management-assignment-lifecycle", Version: 3},
 		},
 	}

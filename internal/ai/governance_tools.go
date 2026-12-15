@@ -53,7 +53,7 @@ func (g *GovernanceRuntime) Tool() ToolDefinition {
 			"context":        map[string]any{"type": "object"},
 			"reason":         map[string]any{"type": "string"},
 			"recipient_id":   map[string]any{"type": "string"},
-			"related_id":     map[string]any{"type": "string"},
+			"related_id":     map[string]any{"type": []string{"string", "null"}},
 			"interaction_id": map[string]any{"type": "string"},
 			"limit":          map[string]any{"type": "integer", "minimum": 1, "maximum": 100},
 		},
@@ -61,7 +61,7 @@ func (g *GovernanceRuntime) Tool() ToolDefinition {
 	})
 	return ToolDefinition{Type: "function", Function: ToolFunctionSchema{
 		Name:        "governance_execute",
-		Description: "Выполнить команду SisFlow Governance от имени текущей AI-роли. Сервер сам задаёт actor; не передавай actor_id, participant_id или role. Межролевые операции send_message, send_request, send_recommendation, open_consultation и submit_report требуют recipient_id, title и body; process_id необязателен, related_id связывает ответ с предыдущим взаимодействием. list_interactions и read_interaction показывают только взаимодействия текущей роли. Отправка проверяется по Organization и Policy Graph; версии графов сохраняются вместе с записью. Для advance_process context является частичным обновлением контекста до проверки условия Workflow.",
+		Description: "Выполнить команду SisFlow Governance от имени текущей AI-роли. Сервер определяет participant по активному Organization Graph; не передавай actor_id, participant_id или role. Межролевые операции send_message, send_request, send_recommendation, open_consultation и submit_report требуют recipient_id, title и body; process_id необязателен, related_id связывает ответ с предыдущим взаимодействием. send_request и open_consultation ожидают ответ другой AI-роли в пределах доступного времени и возвращают его в результат инструмента; при отсутствии ответа возвращают response_pending. list_interactions и read_interaction показывают только взаимодействия текущей роли. Отправка и ответы проверяются по Organization и Policy Graph; версии графов сохраняются вместе с записью. Для advance_process context является частичным обновлением контекста до проверки условия Workflow.",
 		Parameters:  parameters,
 	}}
 }
@@ -88,15 +88,21 @@ type governanceToolArgs struct {
 	Limit         int                       `json:"limit,omitempty"`
 }
 
-type governanceExecutionAssignmentContextKey struct{}
-type governanceExecutionProcessContextKey struct{}
-type governanceActorContextKey struct{}
+type governanceParticipantContextKey struct{}
+type governanceInteractionDepthContextKey struct{}
 
-// WithGovernanceActor binds a server-resolved Organization participant to a
-// background role execution. It is never populated from model tool arguments.
-func WithGovernanceActor(ctx context.Context, participantID string) context.Context {
-	return context.WithValue(ctx, governanceActorContextKey{}, strings.TrimSpace(participantID))
+// WithGovernanceInteractionDepth bounds nested request/response waits.
+func WithGovernanceInteractionDepth(ctx context.Context, depth int) context.Context {
+	return context.WithValue(ctx, governanceInteractionDepthContextKey{}, depth)
 }
+
+// WithGovernanceParticipant binds tool execution to a participant resolved
+// from the pinned Organization Graph.
+func WithGovernanceParticipant(ctx context.Context, participantID string) context.Context {
+	return context.WithValue(ctx, governanceParticipantContextKey{}, strings.TrimSpace(participantID))
+}
+
+type governanceExecutionAssignmentContextKey struct{}
 
 // WithGovernanceExecutionAssignment marks the assignment currently being
 // completed by Dispatch. The model may work with other Governance objects, but
@@ -105,25 +111,11 @@ func WithGovernanceExecutionAssignment(ctx context.Context, assignmentID string)
 	return context.WithValue(ctx, governanceExecutionAssignmentContextKey{}, strings.TrimSpace(assignmentID))
 }
 
-// WithGovernanceExecutionProcess binds the process of the active assignment so
-// inter-role requests created by its executor remain resumable even when the
-// model omits the optional process_id tool argument.
-func WithGovernanceExecutionProcess(ctx context.Context, processID string) context.Context {
-	return context.WithValue(ctx, governanceExecutionProcessContextKey{}, strings.TrimSpace(processID))
-}
-
 // Execute binds the actor to the role that the server resolved for this chat.
 // Policy evaluation in GraphStore remains authoritative for every operation.
 func (g *GovernanceRuntime) Execute(ctx context.Context, role Role, raw string) (any, error) {
 	if g == nil || g.Store == nil {
 		return nil, fmt.Errorf("Governance runtime is not configured")
-	}
-	actor, _ := ctx.Value(governanceActorContextKey{}).(string)
-	if strings.TrimSpace(actor) == "" {
-		actor = governanceParticipantForRole(role)
-	}
-	if actor == "" {
-		return nil, fmt.Errorf("active AI role %q has no Governance participant mapping", role)
 	}
 	var args governanceToolArgs
 	decoder := json.NewDecoder(bytes.NewBufferString(strings.TrimSpace(raw)))
@@ -134,6 +126,30 @@ func (g *GovernanceRuntime) Execute(ctx context.Context, role Role, raw string) 
 	var extra any
 	if err := decoder.Decode(&extra); err != io.EOF {
 		return nil, fmt.Errorf("Governance command must contain one JSON object")
+	}
+	// Resolve the command once so interaction creation can pass the same
+	// canonical command into createInteraction after actor resolution.
+	// Read-only interaction listing/lookup use their dedicated authorization
+	// path and do not have a role-catalog command here.
+	command := ""
+	if args.Operation != "list_interactions" && args.Operation != "read_interaction" {
+		resolvedCommand, err := governanceCommandForArgs(args)
+		if err != nil {
+			return nil, err
+		}
+		command = resolvedCommand
+
+		// Check the role catalog before resolving an Organization participant.
+		// This makes an explicit role denial deterministic even when the active
+		// graph selection is unavailable, and avoids graph lookups for commands
+		// the role is not permitted to invoke.
+		if err := g.requireRoleGovernancePermission(ctx, role, command); err != nil {
+			return nil, err
+		}
+	}
+	actor, err := g.resolveGovernanceActor(ctx, role, args.ProcessID)
+	if err != nil {
+		return nil, err
 	}
 	if currentAssignmentID, _ := ctx.Value(governanceExecutionAssignmentContextKey{}).(string); currentAssignmentID != "" &&
 		args.Operation == "assignment_action" && args.AssignmentID == currentAssignmentID {
@@ -150,13 +166,6 @@ func (g *GovernanceRuntime) Execute(ctx context.Context, role Role, raw string) 
 			return nil, fmt.Errorf("interaction_id is required")
 		}
 		return g.getInteraction(ctx, actor, args.InteractionID)
-	}
-	command, err := governanceCommandForArgs(args)
-	if err != nil {
-		return nil, err
-	}
-	if err := g.requireRoleGovernancePermission(ctx, role, command); err != nil {
-		return nil, err
 	}
 	switch args.Operation {
 	case "start_process":
@@ -265,10 +274,65 @@ func (g *GovernanceRuntime) Execute(ctx context.Context, role Role, raw string) 
 	}
 }
 
-// governanceParticipantForRole derives the Governance participant ID from the
-// server-resolved AI role ID. The AI role is never accepted from tool arguments.
-// Governance still requires an active matching participant/role assignment in
-// the Organization Graph and an explicit allow in the Policy Graph.
+// resolveGovernanceActor resolves the exact participant for the active role
+// from the Organization Graph. Trusted internal execution paths may provide
+// the participant ID explicitly after resolving it from a pinned process graph.
+func (g *GovernanceRuntime) resolveGovernanceActor(ctx context.Context, role Role, processID string) (string, error) {
+	if participantID, ok := ctx.Value(governanceParticipantContextKey{}).(string); ok && strings.TrimSpace(participantID) != "" {
+		return strings.TrimSpace(participantID), nil
+	}
+	var orgRef governance.GraphReference
+	resource := "interaction.*"
+	if strings.TrimSpace(processID) != "" {
+		process, err := g.Store.GetProcess(ctx, strings.TrimSpace(processID))
+		if err != nil {
+			return "", err
+		}
+		if process.OrganizationGraphID == "" || process.OrganizationVersion < 1 {
+			return "", fmt.Errorf("process has no pinned Organization Graph")
+		}
+		orgRef = governance.GraphReference{GraphID: process.OrganizationGraphID, Version: process.OrganizationVersion}
+		resource = "process." + process.ID
+	} else {
+		if err := g.Selection.Validate(); err != nil {
+			return "", fmt.Errorf("active Governance graph selection is invalid: %w", err)
+		}
+		orgRef = g.Selection.Organization
+	}
+	doc, status, err := g.Store.Get(ctx, governance.GraphOrganization, orgRef.GraphID, orgRef.Version)
+	if err != nil {
+		return "", err
+	}
+	if status != "published" {
+		return "", fmt.Errorf("Organization Graph must be published")
+	}
+	var org governance.OrganizationGraph
+	if err = json.Unmarshal(doc.Definition, &org); err != nil {
+		return "", err
+	}
+	participants := make([]string, 0, 1)
+	for _, participant := range org.Participants {
+		if participant.Kind != "agent" || participant.Status != "active" {
+			continue
+		}
+		principal, resolveErr := (governance.AuthorityEngine{}).ResolvePrincipal(org, participant.ID, resource)
+		if resolveErr != nil {
+			continue
+		}
+		for _, assignedRole := range principal.Roles {
+			if assignedRole == string(role) {
+				participants = append(participants, participant.ID)
+				break
+			}
+		}
+	}
+	if len(participants) != 1 {
+		return "", fmt.Errorf("AI role %q resolves to %d active Organization participants; exactly one is required", role, len(participants))
+	}
+	return participants[0], nil
+}
+
+// governanceParticipantForRole derives the Governance participant ID from the server-resolved AI role.
 func governanceParticipantForRole(role Role) string {
 	roleID := strings.TrimSpace(string(role))
 	if roleID == "" {
@@ -354,28 +418,48 @@ func (g *GovernanceRuntime) requireRoleGovernancePermission(ctx context.Context,
 			return nil
 		}
 	}
+	// Process reads are a baseline read-only capability for enabled AI roles.
+	// The actual process-level authorization below additionally requires an
+	// active assignment to this exact participant and an explicit Policy allow.
+	// This keeps arbitrary catalog roles usable without role-name switches.
+	if command == "process.read" || command == "process.events.read" {
+		return nil
+	}
 	return fmt.Errorf("Governance denied: role %q does not allow command %q", role, command)
 }
 
 // authorizeProcessRead applies the Policy Graph pinned to the process; a read
 // tool is not an implicit Owner bypass and remains default-deny.
 func (g *GovernanceRuntime) authorizeProcessRead(ctx context.Context, p governance.Process, actor, command string) error {
-	if p.OrganizationGraphID == "" || p.PolicyGraphID == "" {
-		return fmt.Errorf("legacy process has no pinned authority graphs")
+	if p.OrganizationGraphID == "" || p.PolicyGraphID == "" || p.OrganizationVersion < 1 || p.PolicyVersion < 1 {
+		return fmt.Errorf("process has no pinned authority graphs")
 	}
-	orgDoc, _, err := g.Store.Get(ctx, governance.GraphOrganization, p.OrganizationGraphID, p.OrganizationVersion)
+	// An AI role may inspect only a process on which its mapped participant
+	// currently has an active assignment. This is narrower than general
+	// process visibility and applies equally to built-in and dynamic roles.
+	var assigned bool
+	err := g.Store.DB.QueryRowContext(ctx, `
+		SELECT EXISTS (
+			SELECT 1 FROM public.governance_assignments
+			WHERE process_id=$1::uuid AND assigned_to=$2
+			  AND status IN ('assigned','accepted')
+		)`, p.ID, actor).Scan(&assigned)
+	if err != nil {
+		return fmt.Errorf("verify process assignment access: %w", err)
+	}
+	if !assigned {
+		return fmt.Errorf("process read denied: participant %q has no active assignment on process %q", actor, p.ID)
+	}
+	orgDoc, orgStatus, err := g.Store.Get(ctx, governance.GraphOrganization, p.OrganizationGraphID, p.OrganizationVersion)
 	if err != nil {
 		return err
 	}
-	if err := g.Selection.Validate(); err != nil {
-		return err
-	}
-	policyDoc, status, err := g.Store.Get(ctx, governance.GraphPolicy, g.Selection.Policy.GraphID, g.Selection.Policy.Version)
-	if err == nil && status != "published" {
-		return fmt.Errorf("active Policy Graph must be published")
-	}
+	policyDoc, policyStatus, err := g.Store.Get(ctx, governance.GraphPolicy, p.PolicyGraphID, p.PolicyVersion)
 	if err != nil {
 		return err
+	}
+	if orgStatus != "published" || policyStatus != "published" {
+		return fmt.Errorf("process authority graphs must be published")
 	}
 	var org governance.OrganizationGraph
 	var policy governance.PolicyGraph
@@ -389,7 +473,16 @@ func (g *GovernanceRuntime) authorizeProcessRead(ctx context.Context, p governan
 	if err != nil {
 		return err
 	}
-	decision := (governance.PolicyEngine{}).Evaluate(policy, principal, command, "workflow."+p.GraphID, map[string]any{"process_id": p.ID})
+	participantKind := ""
+	for _, participant := range org.Participants {
+		if participant.ID == actor {
+			participantKind = participant.Kind
+			break
+		}
+	}
+	decision := (governance.PolicyEngine{}).Evaluate(policy, principal, command, "workflow."+p.GraphID, map[string]any{
+		"process_id": p.ID, "actor": map[string]any{"kind": participantKind},
+	})
 	if !decision.Allowed {
 		return fmt.Errorf("process read denied: %s", decision.Reason)
 	}

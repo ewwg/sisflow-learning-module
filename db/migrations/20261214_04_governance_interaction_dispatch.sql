@@ -26,12 +26,3 @@ CREATE UNIQUE INDEX IF NOT EXISTS uq_governance_interaction_reply_sender
 INSERT INTO public.governance_interaction_dispatch(interaction_id)
 SELECT id FROM public.governance_interactions
 ON CONFLICT (interaction_id) DO NOTHING;
-
--- Durable conversation idempotency for interaction retries.
-CREATE UNIQUE INDEX IF NOT EXISTS uq_ai_conversations_governance_interaction
-    ON public.ai_conversations ((state->'governance_interaction'->>'interaction_id'))
-    WHERE state ? 'governance_interaction';
-
-CREATE UNIQUE INDEX IF NOT EXISTS uq_ai_conversation_messages_idempotency
-    ON public.ai_conversation_messages(conversation_id, (metadata->>'idempotency_key'))
-    WHERE metadata ? 'idempotency_key';

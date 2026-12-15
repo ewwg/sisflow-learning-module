@@ -70,50 +70,6 @@ func (s *ConversationStore) Create(ctx context.Context, userID, role string) (Co
 	return c, nil
 }
 
-// CreateGovernanceAssignmentConversation returns the same ordinary SisFlow
-// conversation for every execution cycle of one Governance assignment.
-// executionID remains cycle-specific and is stored for audit/idempotency.
-func (s *ConversationStore) CreateGovernanceAssignmentConversation(ctx context.Context, userID, role, assignmentID, executionID string) (Conversation, error) {
-	if s == nil || s.DB == nil {
-		return Conversation{}, errors.New("conversation store database is unavailable")
-	}
-	userID = strings.TrimSpace(userID)
-	assignmentID = strings.TrimSpace(assignmentID)
-	executionID = strings.TrimSpace(executionID)
-	if userID == "" || assignmentID == "" || executionID == "" {
-		return Conversation{}, errors.New("user id, Governance assignment id and execution id are required")
-	}
-	resolvedRole, err := s.resolveRole(ctx, role)
-	if err != nil {
-		return Conversation{}, err
-	}
-	state, err := json.Marshal(map[string]any{"governance_assignment": map[string]string{"assignment_id": assignmentID, "execution_id": executionID}})
-	if err != nil {
-		return Conversation{}, err
-	}
-	var c Conversation
-	err = s.DB.QueryRowContext(ctx, `
-		INSERT INTO public.ai_conversations(user_id,active_role,state)
-		VALUES($1,$2,$3::jsonb)
-		ON CONFLICT ((state->'governance_assignment'->>'assignment_id'))
-		WHERE state->'governance_assignment' ? 'assignment_id'
-		DO NOTHING
-		RETURNING id::text,user_id,active_role,title,state,summary,status,created_at,updated_at,last_message_at`,
-		userID, resolvedRole, string(state)).Scan(&c.ID, &c.UserID, &c.Role, &c.Title, &c.State, &c.Summary, &c.Status, &c.CreatedAt, &c.UpdatedAt, &c.LastMessageAt)
-	if errors.Is(err, sql.ErrNoRows) {
-		err = s.DB.QueryRowContext(ctx, `SELECT id::text,user_id,active_role,title,state,summary,status,created_at,updated_at,last_message_at
-			FROM public.ai_conversations WHERE state->'governance_assignment'->>'assignment_id'=$1`, assignmentID).
-			Scan(&c.ID, &c.UserID, &c.Role, &c.Title, &c.State, &c.Summary, &c.Status, &c.CreatedAt, &c.UpdatedAt, &c.LastMessageAt)
-	}
-	if err != nil {
-		return Conversation{}, fmt.Errorf("create or retrieve Governance assignment conversation: %w", err)
-	}
-	if c.UserID != userID || c.Role != resolvedRole {
-		return Conversation{}, fmt.Errorf("Governance assignment conversation is already bound to another user or role")
-	}
-	return c, nil
-}
-
 // CreateGovernanceExecution creates or retrieves the ordinary persistent AI
 // conversation associated with one Governance dispatch execution. The
 // execution ID is the idempotency key across worker retries.

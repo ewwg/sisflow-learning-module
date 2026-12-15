@@ -87,6 +87,23 @@ func TestPolicyDefaultDenyPriorityAndSuperuser(t *testing.T) {
 		t.Fatalf("trusted superuser must be allowed, got %+v", d)
 	}
 }
+func TestPolicyWildcardSubjectRoleIsScopedByConditions(t *testing.T) {
+	policy := PolicyGraph{ContractVersion: 1, ID: "policy", Version: 1, Rules: []PolicyRule{{
+		ID: "agents-read-process", SubjectRole: "*", Command: "process.read", Resource: "workflow.*", Effect: "allow", Priority: 100,
+		Conditions: []PolicyCondition{{Path: "actor.kind", Operator: "equals", Value: "agent"}},
+	}}}
+	if err := validatePolicy(policy, DefaultCommands()); err != nil {
+		t.Fatalf("wildcard subject role should validate: %v", err)
+	}
+	principal := Principal{Role: "arbitrary_runtime_role", Roles: []string{"arbitrary_runtime_role"}, trusted: true}
+	if decision := (PolicyEngine{}).Evaluate(policy, principal, "process.read", "workflow.management", map[string]any{"actor": map[string]any{"kind": "agent"}}); !decision.Allowed {
+		t.Fatalf("dynamic agent role should match scoped wildcard: %+v", decision)
+	}
+	if decision := (PolicyEngine{}).Evaluate(policy, principal, "process.read", "workflow.management", map[string]any{"actor": map[string]any{"kind": "human"}}); decision.Allowed {
+		t.Fatalf("human participant must not match agent-only rule: %+v", decision)
+	}
+}
+
 func TestCommandRegistryIsClosed(t *testing.T) {
 	r := DefaultCommands()
 	if _, ok := r.Lookup("assignment.create"); !ok {

@@ -146,10 +146,14 @@ type DispatchEngine struct {
 	Lease            time.Duration
 	ExecutionTimeout time.Duration
 	MaxTries         int
+	// OnResultSubmitted invokes the assignment initiator's review after Dispatch
+	// has durably submitted an executor result. The callback must perform the
+	// review through the normal Governance authorization path.
+	OnResultSubmitted func(context.Context, Assignment) error
 }
 
 func NewDispatchEngine(db *sql.DB, executors *ExecutorRegistry) *DispatchEngine {
-	return &DispatchEngine{DB: db, Store: NewGraphStore(db), Executors: executors, Lease: 2 * time.Minute, ExecutionTimeout: 90 * time.Second, MaxTries: 5}
+	return &DispatchEngine{DB: db, Store: NewGraphStore(db), Executors: executors, Lease: 5 * time.Minute, ExecutionTimeout: 4 * time.Minute, MaxTries: 5}
 }
 
 // Run polls only for participants with a server-registered Executor. With an
@@ -177,6 +181,11 @@ func (e *DispatchEngine) Run(ctx context.Context, interval time.Duration) error 
 func (e *DispatchEngine) DispatchOnce(ctx context.Context) error {
 	if e == nil || e.DB == nil || e.Store == nil || e.Executors == nil {
 		return fmt.Errorf("dispatch engine is not configured")
+	}
+	if reviewed, err := e.reviewPendingOnce(ctx); err != nil {
+		return err
+	} else if reviewed {
+		return nil
 	}
 	ids := e.Executors.participantIDs()
 
@@ -263,7 +272,11 @@ func (e *DispatchEngine) executeClaim(ctx context.Context, c dispatchClaim) erro
 	case "assigned", "accepted":
 		// Acknowledgement is recorded separately and never changes status.
 	case "result_submitted":
-		return e.finishClaim(ctx, c, "awaiting_review", "") // recovered after submit-before-ack crash
+		if err := e.finishClaim(ctx, c, "awaiting_review", ""); err != nil {
+			return err
+		}
+		e.reviewSubmittedResult(ctx, assignment)
+		return nil // recovered after submit-before-ack crash
 	case "blocked", "clarification_requested":
 		return e.finishClaim(ctx, c, "waiting_resolution", "") // recovered after exception-before-ack crash
 	case "completed":
@@ -308,11 +321,15 @@ func (e *DispatchEngine) executeClaim(ctx context.Context, c dispatchClaim) erro
 		if err = json.Unmarshal(outcome.Result, &value); err != nil {
 			return e.retryClaim(ctx, c, fmt.Errorf("executor result is invalid JSON: %w", err))
 		}
-		_, err = e.Store.AssignmentAction(ctx, assignment.ID, c.ParticipantID, "submit", map[string]any{"result": json.RawMessage(outcome.Result), "execution_id": c.ExecutionID, "source": "dispatch_engine"})
-		if err != nil {
-			return e.retryClaim(ctx, c, fmt.Errorf("submit executor result: %w", err))
+		submitted, submitErr := e.Store.AssignmentAction(ctx, assignment.ID, c.ParticipantID, "submit", map[string]any{"result": json.RawMessage(outcome.Result), "execution_id": c.ExecutionID, "source": "dispatch_engine"})
+		if submitErr != nil {
+			return e.retryClaim(ctx, c, fmt.Errorf("submit executor result: %w", submitErr))
 		}
-		return e.finishClaim(ctx, c, "awaiting_review", "")
+		if err = e.finishClaim(ctx, c, "awaiting_review", ""); err != nil {
+			return err
+		}
+		e.reviewSubmittedResult(ctx, submitted)
+		return nil
 	case strings.TrimSpace(outcome.BlockedReason) != "":
 		_, err = e.Store.AssignmentAction(ctx, assignment.ID, c.ParticipantID, "block", map[string]any{"comment": outcome.BlockedReason, "execution_id": c.ExecutionID, "source": "dispatch_engine"})
 		if err != nil {
@@ -326,6 +343,169 @@ func (e *DispatchEngine) executeClaim(ctx context.Context, c dispatchClaim) erro
 		}
 		return e.finishClaim(ctx, c, "waiting_resolution", "")
 	}
+}
+
+// reviewPendingOnce recovers results that were already awaiting review when the
+// server restarted or when the review callback was added. A short lease prevents
+// duplicate Owner reviews across concurrent Dispatch workers/processes.
+func (e *DispatchEngine) reviewPendingOnce(ctx context.Context) (bool, error) {
+	if e == nil || e.DB == nil || e.Store == nil || e.OnResultSubmitted == nil {
+		return false, nil
+	}
+
+	// Do not treat every submitted assignment as an AI assignment. The queue
+	// also contains learner work (for example, sissy). Only assignments whose
+	// assignee is an active agent with exactly one active role in the process's
+	// pinned Organization Graph may be handed to the AI reviewer.
+	type reviewCandidate struct {
+		assignmentID        string
+		executionID         string
+		participantID       string
+		organizationID      string
+		organizationVersion int
+	}
+	rows, err := e.DB.QueryContext(ctx, `
+		SELECT q.assignment_id::text,q.execution_id::text,a.assigned_to,
+		       p.organization_graph_id,p.organization_version
+		FROM public.governance_assignment_dispatch q
+		JOIN public.governance_assignments a ON a.id=q.assignment_id
+		JOIN public.governance_process_instances p ON p.id=a.process_id
+		WHERE q.status='awaiting_review' AND q.available_at<=now()
+		  AND (q.locked_until IS NULL OR q.locked_until<now())
+		  AND a.status='result_submitted'
+		  AND COALESCE(p.organization_graph_id,'')<>''
+		  AND COALESCE(p.organization_version,0)>0
+		ORDER BY q.available_at,q.updated_at`)
+	if err != nil {
+		return false, err
+	}
+	candidates := make([]reviewCandidate, 0)
+	for rows.Next() {
+		var candidate reviewCandidate
+		if err := rows.Scan(&candidate.assignmentID, &candidate.executionID, &candidate.participantID, &candidate.organizationID, &candidate.organizationVersion); err != nil {
+			rows.Close()
+			return false, err
+		}
+		candidates = append(candidates, candidate)
+	}
+	if err := rows.Err(); err != nil {
+		rows.Close()
+		return false, err
+	}
+	if err := rows.Close(); err != nil {
+		return false, err
+	}
+
+	type graphKey struct {
+		id      string
+		version int
+	}
+	graphCache := make(map[graphKey]OrganizationGraph)
+	graphLoaded := make(map[graphKey]bool)
+	for _, candidate := range candidates {
+		key := graphKey{id: candidate.organizationID, version: candidate.organizationVersion}
+		org := graphCache[key]
+		if !graphLoaded[key] {
+			doc, status, loadErr := e.Store.Get(ctx, GraphOrganization, key.id, key.version)
+			if loadErr != nil {
+				return false, fmt.Errorf("load pinned Organization Graph %s@v%d for assignment review: %w", key.id, key.version, loadErr)
+			}
+			if status == "published" {
+				if decodeErr := json.Unmarshal(doc.Definition, &org); decodeErr != nil {
+					return false, fmt.Errorf("decode pinned Organization Graph %s@v%d for assignment review: %w", key.id, key.version, decodeErr)
+				}
+				graphCache[key] = org
+			}
+			graphLoaded[key] = true
+		}
+		if _, ok := graphCache[key]; !ok || !isActiveAIAssignee(org, candidate.participantID, "assignment."+candidate.assignmentID) {
+			log.Printf("[Governance][review] skip non-AI assignment assignment_id=%q assignee=%q organization=%q version=%d", candidate.assignmentID, candidate.participantID, candidate.organizationID, candidate.organizationVersion)
+			continue
+		}
+
+		// Lock only after the candidate has passed the Organization check. A
+		// human assignment is never leased by the Owner-review recovery loop.
+		tx, err := e.DB.BeginTx(ctx, nil)
+		if err != nil {
+			return false, err
+		}
+		var assignmentID, executionID string
+		err = tx.QueryRowContext(ctx, `
+			SELECT q.assignment_id::text,q.execution_id::text
+			FROM public.governance_assignment_dispatch q
+			JOIN public.governance_assignments a ON a.id=q.assignment_id
+			WHERE q.assignment_id=$1::uuid AND q.execution_id=$2::uuid
+			  AND q.status='awaiting_review' AND q.available_at<=now()
+			  AND (q.locked_until IS NULL OR q.locked_until<now())
+			  AND a.status='result_submitted'
+			LIMIT 1 FOR UPDATE OF q SKIP LOCKED`, candidate.assignmentID, candidate.executionID).Scan(&assignmentID, &executionID)
+		if errors.Is(err, sql.ErrNoRows) {
+			tx.Rollback()
+			continue
+		}
+		if err != nil {
+			tx.Rollback()
+			return false, err
+		}
+		if _, err = tx.ExecContext(ctx, `UPDATE public.governance_assignment_dispatch
+			SET locked_until=now()+interval '5 minutes',updated_at=now()
+			WHERE assignment_id=$1::uuid AND execution_id=$2::uuid AND status='awaiting_review'`, assignmentID, executionID); err != nil {
+			tx.Rollback()
+			return false, err
+		}
+		if err = tx.Commit(); err != nil {
+			return false, err
+		}
+
+		assignment, err := e.Store.GetAssignment(ctx, assignmentID)
+		if err == nil {
+			reviewCtx, cancel := context.WithTimeout(ctx, 4*time.Minute)
+			err = e.OnResultSubmitted(reviewCtx, assignment)
+			cancel()
+		}
+		if err != nil {
+			_, updateErr := e.DB.ExecContext(ctx, `UPDATE public.governance_assignment_dispatch
+				SET locked_until=NULL,available_at=now()+interval '30 seconds',last_error=$3,updated_at=now()
+				WHERE assignment_id=$1::uuid AND execution_id=$2::uuid AND status='awaiting_review'`, assignmentID, executionID, err.Error())
+			if updateErr != nil {
+				return true, fmt.Errorf("assignment review failed (%v) and retry scheduling failed: %w", err, updateErr)
+			}
+			log.Printf("[Governance][review] event=governance.assignment.review_retry_scheduled assignment_id=%q execution_id=%q error=%q", assignmentID, executionID, err)
+			return true, nil
+		}
+		// approve/return changes the dispatch status transactionally. If it did
+		// not, release the lease and retry rather than silently leaving it locked.
+		_, err = e.DB.ExecContext(ctx, `UPDATE public.governance_assignment_dispatch
+			SET locked_until=NULL,available_at=now()+interval '30 seconds',updated_at=now()
+			WHERE assignment_id=$1::uuid AND execution_id=$2::uuid AND status='awaiting_review'`, assignmentID, executionID)
+		if err != nil {
+			return true, err
+		}
+		return true, nil
+	}
+	return false, nil
+}
+
+// reviewSubmittedResult hands a durable result to the assignment initiator.
+// A review failure does not retry the executor or mark its successful result
+// failed; the assignment remains awaiting_review and the reason is logged.
+func (e *DispatchEngine) reviewSubmittedResult(ctx context.Context, assignment Assignment) {
+	if e == nil || e.OnResultSubmitted == nil {
+		log.Printf("[Governance][review] event=governance.assignment.review_not_configured assignment_id=%q initiator=%q status=%q", assignment.ID, assignment.CreatedBy, assignment.Status)
+		return
+	}
+	reviewCtx, cancel := context.WithTimeout(ctx, 4*time.Minute)
+	defer cancel()
+	if err := e.OnResultSubmitted(reviewCtx, assignment); err != nil {
+		if _, scheduleErr := e.DB.ExecContext(ctx, `UPDATE public.governance_assignment_dispatch
+			SET available_at=now()+interval '30 seconds',last_error=$2,updated_at=now()
+			WHERE assignment_id=$1::uuid AND status='awaiting_review'`, assignment.ID, err.Error()); scheduleErr != nil {
+			log.Printf("[Governance][review] event=governance.assignment.review_retry_schedule_failed assignment_id=%q error=%q schedule_error=%q", assignment.ID, err, scheduleErr)
+		}
+		log.Printf("[Governance][review] event=governance.assignment.review_failed assignment_id=%q initiator=%q error=%q; result remains awaiting_review", assignment.ID, assignment.CreatedBy, err)
+		return
+	}
+	log.Printf("[Governance][review] event=governance.assignment.review_handoff_completed assignment_id=%q initiator=%q", assignment.ID, assignment.CreatedBy)
 }
 
 func (e *DispatchEngine) finishClaim(ctx context.Context, c dispatchClaim, status, message string) error {
