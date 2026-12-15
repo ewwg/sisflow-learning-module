@@ -58,3 +58,28 @@ func TestGovernanceRoleMapping(t *testing.T) {
 		t.Fatalf("dynamic role mapped to %q, want custom-role", got)
 	}
 }
+
+func TestBindGovernanceInteractionProcessUsesPinnedAssignmentProcess(t *testing.T) {
+	args := governanceToolArgs{Operation: "send_request"}
+	if err := bindGovernanceInteractionProcess(&args, "process-pinned"); err != nil {
+		t.Fatal(err)
+	}
+	if args.ProcessID != "process-pinned" {
+		t.Fatalf("process_id = %q, want pinned process", args.ProcessID)
+	}
+
+	args.ProcessID = "another-process"
+	if err := bindGovernanceInteractionProcess(&args, "process-pinned"); err == nil {
+		t.Fatal("interaction must not escape the assignment's pinned process")
+	}
+}
+
+func TestBindGovernanceInteractionProcessLeavesNonInteractionCommandsAlone(t *testing.T) {
+	args := governanceToolArgs{Operation: "read_process"}
+	if err := bindGovernanceInteractionProcess(&args, "process-pinned"); err != nil {
+		t.Fatal(err)
+	}
+	if args.ProcessID != "" {
+		t.Fatalf("non-interaction command process_id unexpectedly changed to %q", args.ProcessID)
+	}
+}

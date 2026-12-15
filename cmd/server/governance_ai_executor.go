@@ -80,6 +80,7 @@ func (e governanceAIExecutor) Execute(ctx context.Context, request governance.Ex
 		return governance.ExecutionOutcome{BlockedReason: fmt.Sprintf("load shared Governance execution contract: %v", err)}, nil
 	}
 	rolePrompt = strings.TrimSpace(rolePrompt) + "\n\n" + strings.TrimSpace(sharedContract)
+	rolePrompt += "\n\nFor Governance interactions, use recipient_id exactly as listed in available_governance_participants in the assignment context. Do not use a role name or local API principal unless that exact value is listed as a participant_id. Interaction process_id is bound by the server to this assignment's pinned process."
 
 	// One persistent ordinary SisFlow conversation belongs to this dispatch
 	// execution. CreateGovernanceExecution is already idempotent by execution ID.
@@ -101,7 +102,10 @@ func (e governanceAIExecutor) Execute(ctx context.Context, request governance.Ex
 	}
 
 	assignmentContext, err := json.Marshal(map[string]any{
-		"execution_id": request.ExecutionID,
+		"execution_id":                       request.ExecutionID,
+		"process_id":                         assignment.ProcessID,
+		"available_governance_participants":  governanceParticipantDirectory(org, "process."+assignment.ProcessID),
+		"governance_interaction_instruction": "For Governance interactions, recipient_id must exactly match a participant_id from available_governance_participants. The process_id is bound to this assignment's pinned process.",
 		"assignment": map[string]any{
 			"id": assignment.ID, "directive_id": assignment.DirectiveID,
 			"title": assignment.Title, "instructions": assignment.Instructions,
@@ -124,6 +128,7 @@ func (e governanceAIExecutor) Execute(ctx context.Context, request governance.Ex
 	messages = append(messages, history...)
 	executionCtx := ai.WithGovernanceParticipant(ctx, assignment.AssignedTo)
 	executionCtx = ai.WithGovernanceExecutionAssignment(executionCtx, assignment.ID)
+	executionCtx = ai.WithGovernanceExecutionProcess(executionCtx, assignment.ProcessID)
 	orchestration, err := e.orchestrator.ChatWithDecisionAndEmbeddingForRole(executionCtx, "local-user", role.ID, messages, ai.Decision{}, nil, "", conversation.ID, 0)
 	if err != nil {
 		return governance.ExecutionOutcome{}, fmt.Errorf("execute Governance assignment as role %q: %w", roleID, err)
@@ -166,34 +171,60 @@ func resolveGovernanceAIAssigneeRole(org governance.OrganizationGraph, participa
 	return principal.Roles[0], nil
 }
 
-// resolveGovernanceAssignmentReviewer resolves the AI participant that must
-// review a submitted assignment. AI initiators review their own assignments.
-// The trusted local-user API principal is deliberately not treated as an AI
-// agent; in that case the active Owner agent in the pinned Organization Graph
-// performs the review.
-func resolveGovernanceAssignmentReviewer(org governance.OrganizationGraph, initiatorID, resource string) (string, string, error) {
-	if initiatorID != "local-user" {
+func governanceParticipantDirectory(org governance.OrganizationGraph, resource string) []map[string]any {
+	participants := make([]map[string]any, 0, len(org.Participants))
+	for _, participant := range org.Participants {
+		if participant.Status != "active" {
+			continue
+		}
+		principal, err := (governance.AuthorityEngine{}).ResolvePrincipal(org, participant.ID, resource)
+		if err != nil {
+			continue
+		}
+		participants = append(participants, map[string]any{
+			"participant_id": participant.ID,
+			"display_name":   participant.DisplayName,
+			"kind":           participant.Kind,
+			"role_ids":       principal.Roles,
+		})
+	}
+	return participants
+}
+
+// resolveGovernanceAssignmentReviewer resolves an independent reviewer for a
+// submitted assignment. The initiator reviews it unless that would make the
+// executor review its own result. The local API principal is not an AI agent,
+// so its assignments are reviewed by an active Owner AI participant.
+func resolveGovernanceAssignmentReviewer(org governance.OrganizationGraph, initiatorID, assigneeID, resource string) (string, string, error) {
+	if initiatorID != "local-user" && initiatorID != assigneeID {
 		roleID, err := resolveGovernanceAIAssigneeRole(org, initiatorID, resource)
 		if err != nil {
 			return "", "", err
 		}
 		return initiatorID, roleID, nil
 	}
+	return resolveGovernanceOwnerReviewer(org, assigneeID)
+}
 
-	var reviewers []string
+func resolveGovernanceOwnerReviewer(org governance.OrganizationGraph, excludedParticipantID string) (string, string, error) {
+	seen := make(map[string]struct{})
+	reviewers := make([]string, 0)
 	for _, assignment := range org.RoleAssignments {
-		if assignment.RoleID != "owner" || assignment.Status != "active" {
+		if assignment.RoleID != "owner" || assignment.Status != "active" || assignment.ParticipantID == excludedParticipantID {
 			continue
 		}
 		for _, participant := range org.Participants {
 			if participant.ID == assignment.ParticipantID && participant.Kind == "agent" && participant.Status == "active" {
-				reviewers = append(reviewers, participant.ID)
+				if _, exists := seen[participant.ID]; !exists {
+					reviewers = append(reviewers, participant.ID)
+					seen[participant.ID] = struct{}{}
+				}
 				break
 			}
 		}
 	}
 	if len(reviewers) != 1 {
-		return "", "", fmt.Errorf("trusted principal %q requires exactly one active Owner AI participant in the pinned Organization Graph; found %d", initiatorID, len(reviewers))
+		return "", "", fmt.Errorf("assignment review requires exactly one active Owner AI participant distinct from assignee %q in the pinned Organization Graph; found %d", excludedParticipantID, len(reviewers))
 	}
 	return reviewers[0], "owner", nil
 }
@@ -259,7 +290,7 @@ func runGovernanceAssignmentReview(
 	if err := json.Unmarshal(orgDoc.Definition, &org); err != nil {
 		return fmt.Errorf("decode pinned Organization Graph for review: %w", err)
 	}
-	reviewerParticipantID, roleID, err := resolveGovernanceAssignmentReviewer(org, assignment.CreatedBy, "assignment."+assignment.ID)
+	reviewerParticipantID, roleID, err := resolveGovernanceAssignmentReviewer(org, assignment.CreatedBy, assignment.AssignedTo, "assignment."+assignment.ID)
 	if err != nil {
 		return fmt.Errorf("resolve assignment reviewer: %w", err)
 	}
@@ -293,7 +324,7 @@ func runGovernanceAssignmentReview(
 
 	systemPrompt := strings.TrimSpace(rolePrompt) + `
 
-ТЕБЕ АВТОМАТИЧЕСКИ ПЕРЕДАН РЕЗУЛЬТАТ ПОРУЧЕНИЯ, ИНИЦИИРОВАННОГО ТОБОЙ.
+ТЕБЕ АВТОМАТИЧЕСКИ ПЕРЕДАН РЕЗУЛЬТАТ ПОРУЧЕНИЯ НА НЕЗАВИСИМУЮ ПРОВЕРКУ.
 Проверь результат по исходным инструкциям. Выполни ровно одно реальное действие через governance_execute:
 - operation="assignment_action", assignment_id из отчёта, action="approve", если результат полностью соответствует поручению;
 - operation="assignment_action", assignment_id из отчёта, action="return", если результат требует доработки; в этом случае обязательно передай payload.comment с конкретным перечнем недостающего или ошибочного.
@@ -307,6 +338,7 @@ func runGovernanceAssignmentReview(
 	// the reviewer; Governance actions must execute as that agent.
 	reviewCtx := ai.WithGovernanceParticipant(ctx, reviewerParticipantID)
 	orchestration, err := orchestrator.ChatWithDecisionAndEmbeddingForRole(reviewCtx, "local-user", role.ID, messages, ai.Decision{}, nil, "", "", 0)
+	reviewCtx = ai.WithGovernanceExecutionProcess(reviewCtx, assignment.ProcessID)
 	if err != nil {
 		return fmt.Errorf("initiator AI review failed: %w", err)
 	}

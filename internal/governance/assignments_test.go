@@ -21,6 +21,8 @@ func TestResolveAssignmentActionMapsCommandsWithoutHardcodingNextState(t *testin
 		{"approve", "reviewer", "assignment.review_result", "result_accepted", nil, false},
 		{"return", "reviewer", "assignment.review_result", "result_returned", map[string]any{"comment": "revise"}, false},
 		{"return", "reviewer", "", "", nil, true},
+		{"approve", "agent-1", "", "", nil, true},
+		{"return", "agent-1", "", "", map[string]any{"comment": "revise"}, true},
 		{"accept", "agent-1", "", "", nil, true},
 		{"decline", "agent-1", "", "", nil, true},
 		{"cancel", "agent-1", "", "", nil, true},

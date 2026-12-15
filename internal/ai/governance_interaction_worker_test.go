@@ -31,6 +31,14 @@ func TestWithGovernanceParticipantUsesExactParticipantID(t *testing.T) {
 	}
 }
 
+func TestWithGovernanceExecutionProcessPinsProcessID(t *testing.T) {
+	ctx := WithGovernanceExecutionProcess(context.Background(), "process-338")
+	got, ok := ctx.Value(governanceExecutionProcessContextKey{}).(string)
+	if !ok || got != "process-338" {
+		t.Fatalf("process id = %q, present=%t; want pinned process ID", got, ok)
+	}
+}
+
 func TestGovernanceInteractionRetryDelay(t *testing.T) {
 	tests := []struct {
 		attempt int

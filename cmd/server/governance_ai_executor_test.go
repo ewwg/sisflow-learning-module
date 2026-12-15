@@ -44,6 +44,28 @@ func TestResolveGovernanceAIAssigneeRoleRejectsHuman(t *testing.T) {
 	}
 }
 
+func TestGovernanceParticipantDirectoryUsesExactActiveParticipantIDs(t *testing.T) {
+	org := governance.OrganizationGraph{
+		ContractVersion: governance.ContractVersion,
+		ID:              "sisflow-organization",
+		Version:         9,
+		Participants: []governance.Participant{
+			{ID: "owner", DisplayName: "Owner", Kind: "agent", Status: "active"},
+			{ID: "sissy", DisplayName: "Learner", Kind: "human", Status: "active"},
+			{ID: "disabled", DisplayName: "Disabled", Kind: "agent", Status: "inactive"},
+		},
+		Roles: []governance.Role{{ID: "owner", Name: "Owner"}, {ID: "learner", Name: "Learner"}},
+		RoleAssignments: []governance.RoleAssignment{
+			{ID: "owner-ra", ParticipantID: "owner", RoleID: "owner", Status: "active"},
+			{ID: "learner-ra", ParticipantID: "sissy", RoleID: "learner", Status: "active"},
+		},
+	}
+	got := governanceParticipantDirectory(org, "process.test")
+	if len(got) != 2 || got[0]["participant_id"] != "owner" || got[1]["participant_id"] != "sissy" {
+		t.Fatalf("unexpected participant directory: %#v", got)
+	}
+}
+
 func TestNormalizeGovernanceAIResult(t *testing.T) {
 	got, err := normalizeGovernanceAIResult("```json\n{\"ok\":true}\n```")
 	if err != nil {
@@ -76,7 +98,7 @@ func TestResolveGovernanceAssignmentReviewerMapsLocalUserToOwnerAgent(t *testing
 			{ID: "trainer-ra", ParticipantID: "trainer-agent", RoleID: "trainer", Status: "active"},
 		},
 	}
-	participantID, roleID, err := resolveGovernanceAssignmentReviewer(org, "local-user", "assignment.test")
+	participantID, roleID, err := resolveGovernanceAssignmentReviewer(org, "local-user", "trainer-agent", "assignment.test")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -84,7 +106,6 @@ func TestResolveGovernanceAssignmentReviewerMapsLocalUserToOwnerAgent(t *testing
 		t.Fatalf("expected owner-agent/owner, got %q/%q", participantID, roleID)
 	}
 }
-
 func TestResolveGovernanceAssignmentReviewerKeepsAIAssignmentInitiator(t *testing.T) {
 	org := governance.OrganizationGraph{
 		ContractVersion: governance.ContractVersion,
@@ -96,11 +117,51 @@ func TestResolveGovernanceAssignmentReviewerKeepsAIAssignmentInitiator(t *testin
 		Roles:           []governance.Role{{ID: "curator", Name: "Curator"}},
 		RoleAssignments: []governance.RoleAssignment{{ID: "curator-ra", ParticipantID: "curator-agent", RoleID: "curator", Status: "active"}},
 	}
-	participantID, roleID, err := resolveGovernanceAssignmentReviewer(org, "curator-agent", "assignment.test")
+	participantID, roleID, err := resolveGovernanceAssignmentReviewer(org, "curator-agent", "trainer-agent", "assignment.test")
 	if err != nil {
 		t.Fatal(err)
 	}
 	if participantID != "curator-agent" || roleID != "curator" {
 		t.Fatalf("expected curator-agent/curator, got %q/%q", participantID, roleID)
+	}
+}
+
+func TestResolveGovernanceAssignmentReviewerPreventsSelfReview(t *testing.T) {
+	org := governance.OrganizationGraph{
+		ContractVersion: governance.ContractVersion,
+		ID:              "sisflow-organization",
+		Version:         9,
+		Participants: []governance.Participant{
+			{ID: "owner-agent", Kind: "agent", Status: "active"},
+			{ID: "trainer-agent", Kind: "agent", Status: "active"},
+		},
+		Roles: []governance.Role{{ID: "owner", Name: "Owner"}, {ID: "trainer", Name: "Trainer"}},
+		RoleAssignments: []governance.RoleAssignment{
+			{ID: "owner-ra", ParticipantID: "owner-agent", RoleID: "owner", Status: "active"},
+			{ID: "trainer-ra", ParticipantID: "trainer-agent", RoleID: "trainer", Status: "active"},
+		},
+	}
+	participantID, roleID, err := resolveGovernanceAssignmentReviewer(org, "trainer-agent", "trainer-agent", "assignment.test")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if participantID != "owner-agent" || roleID != "owner" {
+		t.Fatalf("expected independent owner-agent/owner reviewer, got %q/%q", participantID, roleID)
+	}
+}
+
+func TestResolveGovernanceAssignmentReviewerRejectsOwnerAssigneeSelfReview(t *testing.T) {
+	org := governance.OrganizationGraph{
+		ContractVersion: governance.ContractVersion,
+		ID:              "sisflow-organization",
+		Version:         9,
+		Participants: []governance.Participant{
+			{ID: "owner-agent", Kind: "agent", Status: "active"},
+		},
+		Roles:           []governance.Role{{ID: "owner", Name: "Owner"}},
+		RoleAssignments: []governance.RoleAssignment{{ID: "owner-ra", ParticipantID: "owner-agent", RoleID: "owner", Status: "active"}},
+	}
+	if _, _, err := resolveGovernanceAssignmentReviewer(org, "local-user", "owner-agent", "assignment.test"); err == nil {
+		t.Fatal("Owner assigned to itself must not review its own result")
 	}
 }

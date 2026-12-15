@@ -371,7 +371,7 @@ func (s *GraphStore) AssignmentAction(ctx context.Context, assignmentID, actorID
 	if err != nil {
 		return Assignment{}, err
 	}
-	attrs := map[string]any{"assignment_id": a.ID, "process_id": a.ProcessID, "assigned_to": a.AssignedTo, "status": a.Status}
+	attrs := map[string]any{"assignment_id": a.ID, "process_id": a.ProcessID, "assigned_to": a.AssignedTo, "created_by": a.CreatedBy, "status": a.Status}
 	process, _, _, _, authErr := s.loadAuthorizedProcessTx(ctx, tx, a.ProcessID, actorID, command, "assignment."+a.ID, attrs)
 	if authErr != nil {
 		return Assignment{}, authErr
@@ -926,12 +926,18 @@ func resolveAssignmentAction(action string, a Assignment, actorID string, payloa
 		if len(payload) == 0 {
 			err = fmt.Errorf("result payload is required")
 		}
-	case "approve":
-		command, event = "assignment.review_result", "result_accepted"
-	case "return":
+        case "approve":
+                command, event = "assignment.review_result", "result_accepted"
+                if actorID == a.AssignedTo {
+                        err = fmt.Errorf("the assigned executor cannot review its own result")
+                }
+        case "return":
 		command, event = "assignment.review_result", "result_returned"
 		comment, _ := payload["comment"].(string)
-		if strings.TrimSpace(comment) == "" {
+		if actorID == a.AssignedTo {
+			err = fmt.Errorf("the assigned executor cannot review its own result")
+		}
+		if err == nil && strings.TrimSpace(comment) == "" {
 			err = fmt.Errorf("a review comment is required when returning a result")
 		}
 	default:

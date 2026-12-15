@@ -70,32 +70,52 @@ func (g *GovernanceRuntime) interactionAuthority(ctx context.Context, actor, rec
 	if err = json.Unmarshal(policyDoc.Definition, &policy); err != nil {
 		return "", 0, "", 0, err
 	}
+	if _, recipientErr := (governance.AuthorityEngine{}).ResolvePrincipal(org, recipient, resource); recipientErr != nil {
+		validRecipients := activeGovernanceInteractionRecipients(org, resource)
+		return "", 0, "", 0, fmt.Errorf(
+			"recipient_id %q is not an active participant with a role in pinned Organization Graph %s@v%d: %v; valid participant IDs: %s",
+			recipient, orgRef.GraphID, orgRef.Version, recipientErr, strings.Join(validRecipients, ", "),
+		)
+	}
 	log.Printf(
-    "governance interaction authorization: actor=%q recipient=%q command=%q resource=%q process_id=%q org=%s@%d policy=%s@%d",
-    actor,
-    recipient,
-    command,
-    resource,
-    processID,
-    orgRef.GraphID,
-    orgRef.Version,
-    policyRef.GraphID,
-    policyRef.Version,
-)
-	
-log.Printf(
-    "DEBUG organization decoded: graph=%s@%d participants=%+v recipient=%q",
-    orgRef.GraphID,
-    orgRef.Version,
-    org.Participants,
-    recipient,
-)
+		"governance interaction authorization: actor=%q recipient=%q command=%q resource=%q process_id=%q org=%s@%d policy=%s@%d",
+		actor,
+		recipient,
+		command,
+		resource,
+		processID,
+		orgRef.GraphID,
+		orgRef.Version,
+		policyRef.GraphID,
+		policyRef.Version,
+	)
 
-decision := (governance.AuthorityEngine{}).AuthorizeForRecipient(org, policy, actor, recipient, command, resource, attrs)
+	log.Printf(
+		"DEBUG organization decoded: graph=%s@%d participants=%+v recipient=%q",
+		orgRef.GraphID,
+		orgRef.Version,
+		org.Participants,
+		recipient,
+	)
+
+	decision := (governance.AuthorityEngine{}).AuthorizeForRecipient(org, policy, actor, recipient, command, resource, attrs)
 	if !decision.Decision.Allowed {
 		return "", 0, "", 0, fmt.Errorf("Governance interaction denied: %s", decision.Decision.Reason)
 	}
 	return orgRef.GraphID, orgRef.Version, policyRef.GraphID, policyRef.Version, nil
+}
+
+func activeGovernanceInteractionRecipients(org governance.OrganizationGraph, resource string) []string {
+	ids := make([]string, 0, len(org.Participants))
+	for _, participant := range org.Participants {
+		if participant.Status != "active" {
+			continue
+		}
+		if _, err := (governance.AuthorityEngine{}).ResolvePrincipal(org, participant.ID, resource); err == nil {
+			ids = append(ids, participant.ID)
+		}
+	}
+	return ids
 }
 
 func (g *GovernanceRuntime) createInteraction(ctx context.Context, actor string, args governanceToolArgs, kind, command string) (any, error) {

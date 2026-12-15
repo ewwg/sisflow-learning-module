@@ -111,6 +111,28 @@ func WithGovernanceExecutionAssignment(ctx context.Context, assignmentID string)
 	return context.WithValue(ctx, governanceExecutionAssignmentContextKey{}, strings.TrimSpace(assignmentID))
 }
 
+type governanceExecutionProcessContextKey struct{}
+
+// WithGovernanceExecutionProcess pins Governance interactions made during an
+// assignment execution to that assignment's immutable process graph versions.
+func WithGovernanceExecutionProcess(ctx context.Context, processID string) context.Context {
+	return context.WithValue(ctx, governanceExecutionProcessContextKey{}, strings.TrimSpace(processID))
+}
+
+func bindGovernanceInteractionProcess(args *governanceToolArgs, processID string) error {
+	if args == nil || strings.TrimSpace(processID) == "" {
+		return nil
+	}
+	switch args.Operation {
+	case "send_message", "send_request", "send_recommendation", "open_consultation", "submit_report":
+		if current := strings.TrimSpace(args.ProcessID); current != "" && current != processID {
+			return fmt.Errorf("Governance interaction process_id %q does not match the assignment's pinned process %q", current, processID)
+		}
+		args.ProcessID = processID
+	}
+	return nil
+}
+
 // Execute binds the actor to the role that the server resolved for this chat.
 // Policy evaluation in GraphStore remains authoritative for every operation.
 func (g *GovernanceRuntime) Execute(ctx context.Context, role Role, raw string) (any, error) {
@@ -126,6 +148,11 @@ func (g *GovernanceRuntime) Execute(ctx context.Context, role Role, raw string) 
 	var extra any
 	if err := decoder.Decode(&extra); err != io.EOF {
 		return nil, fmt.Errorf("Governance command must contain one JSON object")
+	}
+	if processID, ok := ctx.Value(governanceExecutionProcessContextKey{}).(string); ok {
+		if err := bindGovernanceInteractionProcess(&args, processID); err != nil {
+			return nil, err
+		}
 	}
 	// Resolve the command once so interaction creation can pass the same
 	// canonical command into createInteraction after actor resolution.
