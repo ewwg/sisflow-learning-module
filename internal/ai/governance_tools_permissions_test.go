@@ -100,3 +100,37 @@ func TestRequireRoleGovernancePermission(t *testing.T) {
 		t.Fatal(err)
 	}
 }
+func TestActiveAssignmentLifecycleToolResult(t *testing.T) {
+	const currentID = "assignment-current"
+	tests := []struct {
+		name       string
+		args       governanceToolArgs
+		wantReject bool
+	}{
+		{"reject submit of current assignment", governanceToolArgs{Operation: "assignment_action", AssignmentID: currentID, Action: "submit"}, true},
+		{"reject return of current assignment", governanceToolArgs{Operation: "assignment_action", AssignmentID: currentID, Action: "return"}, true},
+		{"reject any action for current assignment", governanceToolArgs{Operation: "assignment_action", AssignmentID: currentID, Action: "resolve_blocker"}, true},
+		{"allow other assignment to proceed to policy checks", governanceToolArgs{Operation: "assignment_action", AssignmentID: "assignment-other", Action: "submit"}, false},
+		{"do not intercept unrelated operation", governanceToolArgs{Operation: "read_process"}, false},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			result, rejected := activeAssignmentLifecycleToolResult(currentID, tt.args)
+			if rejected != tt.wantReject {
+				t.Fatalf("rejected=%v, want %v", rejected, tt.wantReject)
+			}
+			if !rejected {
+				return
+			}
+			if result["ok"] != false {
+				t.Fatalf("expected ok=false, got %#v", result["ok"])
+			}
+			if result["code"] != "active_assignment_lifecycle_owned_by_dispatch" {
+				t.Fatalf("unexpected code: %#v", result["code"])
+			}
+			if _, ok := result["instruction"].(string); !ok {
+				t.Fatalf("expected recovery instruction, got %#v", result["instruction"])
+			}
+		})
+	}
+}

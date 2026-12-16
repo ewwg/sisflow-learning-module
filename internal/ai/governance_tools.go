@@ -149,6 +149,11 @@ func (g *GovernanceRuntime) Execute(ctx context.Context, role Role, raw string) 
 	if err := decoder.Decode(&extra); err != io.EOF {
 		return nil, fmt.Errorf("Governance command must contain one JSON object")
 	}
+	if currentAssignmentID, _ := ctx.Value(governanceExecutionAssignmentContextKey{}).(string); currentAssignmentID != "" {
+		if result, rejected := activeAssignmentLifecycleToolResult(currentAssignmentID, args); rejected {
+			return result, nil
+		}
+	}
 	if processID, ok := ctx.Value(governanceExecutionProcessContextKey{}).(string); ok {
 		if err := bindGovernanceInteractionProcess(&args, processID); err != nil {
 			return nil, err
@@ -177,13 +182,6 @@ func (g *GovernanceRuntime) Execute(ctx context.Context, role Role, raw string) 
 	actor, err := g.resolveGovernanceActor(ctx, role, args.ProcessID)
 	if err != nil {
 		return nil, err
-	}
-	if currentAssignmentID, _ := ctx.Value(governanceExecutionAssignmentContextKey{}).(string); currentAssignmentID != "" &&
-		args.Operation == "assignment_action" && args.AssignmentID == currentAssignmentID {
-		switch args.Action {
-		case "submit", "block", "clarification", "approve", "return", "resolve_blocker", "resolve_clarification":
-			return nil, fmt.Errorf("the active Governance assignment lifecycle is controlled by Dispatch; report the outcome in your response")
-		}
 	}
 	if args.Operation == "list_interactions" {
 		return g.listInteractions(ctx, actor, args.Limit)
@@ -308,6 +306,24 @@ func (g *GovernanceRuntime) Execute(ctx context.Context, role Role, raw string) 
 	default:
 		return nil, fmt.Errorf("unsupported Governance operation %q", args.Operation)
 	}
+}
+
+// activeAssignmentLifecycleToolResult returns a non-fatal structured tool
+// result when an executor tries to control the Assignment currently owned by
+// Dispatch. The model can recover in the same execution instead of failing
+// the Dispatch attempt.
+func activeAssignmentLifecycleToolResult(currentAssignmentID string, args governanceToolArgs) (map[string]any, bool) {
+	currentAssignmentID = strings.TrimSpace(currentAssignmentID)
+	if currentAssignmentID == "" || args.Operation != "assignment_action" ||
+		strings.TrimSpace(args.AssignmentID) != currentAssignmentID {
+		return nil, false
+	}
+	return map[string]any{
+		"ok":          false,
+		"code":        "active_assignment_lifecycle_owned_by_dispatch",
+		"message":     "Текущее назначение контролируется Dispatch. Не вызывай assignment_action повторно и не меняй его состояние.",
+		"instruction": "Верни результат выполнения, причину блокировки или вопрос на уточнение обычным содержательным ответом. Dispatch сам обработает результат и передаст его Owner на проверку.",
+	}, true
 }
 
 // resolveGovernanceActor resolves the exact participant for the active role
