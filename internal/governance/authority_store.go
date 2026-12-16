@@ -97,9 +97,35 @@ func (s *GraphStore) StartProcessWithAuthority(ctx context.Context, workflowID s
 // AdvanceProcessWithAuthority re-resolves the actor against the immutable
 // Organization and Policy versions pinned when the process was started.
 func (s *GraphStore) AdvanceProcessWithAuthority(ctx context.Context, processID, participantID, command string, contextPatch map[string]any) (Process, error) {
+	return s.advanceProcessWithAuthority(ctx, processID, participantID, command, contextPatch, false)
+}
+
+// advanceProcessWithAuthority permits the assignment-to-execution transition
+// only for the dispatch engine after an explicitly started assignment is claimed.
+func (s *GraphStore) advanceProcessWithAuthority(ctx context.Context, processID, participantID, command string, contextPatch map[string]any, dispatchInternal bool) (Process, error) {
 	p, err := s.GetProcess(ctx, processID)
 	if err != nil {
 		return Process{}, err
+	}
+	if command == "workflow.advance" && p.CurrentNode == "assignment" {
+		if !dispatchInternal {
+			return Process{}, fmt.Errorf("workflow.advance from assignment to execution is reserved for an explicitly started assignment dispatch")
+		}
+		var active bool
+		err = s.DB.QueryRowContext(ctx, `SELECT EXISTS (
+			SELECT 1
+			FROM public.governance_assignments a
+			JOIN public.governance_assignment_dispatch d ON d.assignment_id=a.id
+			WHERE a.process_id=$1::uuid
+			  AND a.started_at IS NOT NULL
+			  AND d.status='processing'
+		)`, processID).Scan(&active)
+		if err != nil {
+			return Process{}, fmt.Errorf("verify active assignment dispatch before execution stage: %w", err)
+		}
+		if !active {
+			return Process{}, fmt.Errorf("Governance Process cannot enter execution without an explicitly started assignment dispatch")
+		}
 	}
 	if p.OrganizationGraphID == "" || p.PolicyGraphID == "" {
 		return Process{}, fmt.Errorf("process has no pinned authority graph versions; legacy process cannot be advanced through Authority Engine")
@@ -147,7 +173,7 @@ func (s *GraphStore) EnsureProcessExecutionStage(ctx context.Context, processID 
 	if strings.TrimSpace(process.CreatedBy) == "" {
 		return fmt.Errorf("Governance Process %s has no trusted creator for dispatch transition", processID)
 	}
-	_, err = s.AdvanceProcessWithAuthority(ctx, processID, process.CreatedBy, "workflow.advance", nil)
+	_, err = s.advanceProcessWithAuthority(ctx, processID, process.CreatedBy, "workflow.advance", nil, true)
 	if err != nil {
 		// Another dispatch retry may have won the transition between the read
 		// and update. Accept only the exact target node as an idempotent result.

@@ -322,8 +322,8 @@ func (s *GraphStore) AssignmentAction(ctx context.Context, assignmentID, actorID
 	defer tx.Rollback()
 	var a Assignment
 	var result, executionRaw sql.NullString
-	var acknowledgedAt, acceptedAt, submittedAt, completedAt sql.NullTime
-	err = tx.QueryRowContext(ctx, `SELECT id::text,directive_id::text,process_id::text,title,instructions,assigned_to,status,result::text,COALESCE(review_comment,''),created_by,created_at,updated_at,acknowledged_at,COALESCE(acknowledged_by,''),accepted_at,submitted_at,completed_at,execution_spec::text FROM public.governance_assignments WHERE id=$1::uuid FOR UPDATE`, assignmentID).Scan(&a.ID, &a.DirectiveID, &a.ProcessID, &a.Title, &a.Instructions, &a.AssignedTo, &a.Status, &result, &a.ReviewComment, &a.CreatedBy, &a.CreatedAt, &a.UpdatedAt, &acknowledgedAt, &a.AcknowledgedBy, &acceptedAt, &submittedAt, &completedAt, &executionRaw)
+	var acknowledgedAt, startedAt, acceptedAt, submittedAt, completedAt sql.NullTime
+	err = tx.QueryRowContext(ctx, `SELECT id::text,directive_id::text,process_id::text,title,instructions,assigned_to,status,result::text,COALESCE(review_comment,''),created_by,created_at,updated_at,acknowledged_at,started_at,COALESCE(acknowledged_by,''),accepted_at,submitted_at,completed_at,execution_spec::text FROM public.governance_assignments WHERE id=$1::uuid FOR UPDATE`, assignmentID).Scan(&a.ID, &a.DirectiveID, &a.ProcessID, &a.Title, &a.Instructions, &a.AssignedTo, &a.Status, &result, &a.ReviewComment, &a.CreatedBy, &a.CreatedAt, &a.UpdatedAt, &acknowledgedAt, &startedAt, &a.AcknowledgedBy, &acceptedAt, &submittedAt, &completedAt, &executionRaw)
 	if errors.Is(err, sql.ErrNoRows) {
 		return Assignment{}, ErrAssignmentNotFound
 	}
@@ -341,14 +341,13 @@ func (s *GraphStore) AssignmentAction(ctx context.Context, assignmentID, actorID
 		a.Execution = &spec
 	}
 	var dispatchExecutionID sql.NullString
+	var dispatchStatus string
 	if action == "submit" {
-		if err := tx.QueryRowContext(ctx, `SELECT execution_id::text FROM public.governance_assignment_dispatch WHERE assignment_id=$1::uuid FOR SHARE`, a.ID).Scan(&dispatchExecutionID); err != nil && !errors.Is(err, sql.ErrNoRows) {
+		if err := tx.QueryRowContext(ctx, `SELECT status,execution_id::text FROM public.governance_assignment_dispatch WHERE assignment_id=$1::uuid FOR UPDATE`, a.ID).Scan(&dispatchStatus, &dispatchExecutionID); err != nil {
 			return Assignment{}, fmt.Errorf("read active assignment execution: %w", err)
 		}
-		if executionID, ok := payload["execution_id"].(string); ok && strings.TrimSpace(executionID) != "" {
-			if !dispatchExecutionID.Valid || dispatchExecutionID.String != executionID {
-				return Assignment{}, fmt.Errorf("stale assignment execution_id %q; active execution is %q", executionID, dispatchExecutionID.String)
-			}
+		if err := validateAssignmentSubmitExecution(startedAt, dispatchStatus, dispatchExecutionID, payload); err != nil {
+			return Assignment{}, err
 		}
 	}
 	if acknowledgedAt.Valid {
@@ -481,7 +480,7 @@ func (s *GraphStore) AssignmentAction(ctx context.Context, assignmentID, actorID
 			return Assignment{}, fmt.Errorf("complete Governance Process after assignment approval: %w", err)
 		}
 	}
-	dispatchStatus := ""
+	dispatchStatus = ""
 	switch action {
 	case "block", "clarification":
 		dispatchStatus = "waiting_resolution"
@@ -527,6 +526,26 @@ func (s *GraphStore) AssignmentAction(ctx context.Context, assignmentID, actorID
 		return Assignment{}, err
 	}
 	return s.GetAssignment(ctx, a.ID)
+}
+
+func validateAssignmentSubmitExecution(startedAt sql.NullTime, dispatchStatus string, dispatchExecutionID sql.NullString, payload map[string]any) error {
+	if !startedAt.Valid {
+		return fmt.Errorf("assignment must be explicitly started before submitting a result")
+	}
+	if !dispatchExecutionID.Valid || strings.TrimSpace(dispatchExecutionID.String) == "" {
+		return fmt.Errorf("assignment has no active dispatch execution")
+	}
+	executionID, ok := payload["execution_id"].(string)
+	if !ok || strings.TrimSpace(executionID) == "" {
+		return fmt.Errorf("execution_id is required when submitting an assignment result")
+	}
+	if dispatchExecutionID.String != executionID {
+		return fmt.Errorf("stale assignment execution_id %q; active execution is %q", executionID, dispatchExecutionID.String)
+	}
+	if dispatchStatus != "processing" && dispatchStatus != "execution_started" {
+		return fmt.Errorf("assignment execution is not active (dispatch_status=%q)", dispatchStatus)
+	}
+	return nil
 }
 
 // CreateAssignmentScheduleSlot adds a calendar slot without mutating assignment identity.

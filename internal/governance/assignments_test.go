@@ -1,6 +1,7 @@
 package governance
 
 import (
+	"database/sql"
 	"testing"
 	"time"
 )
@@ -47,6 +48,33 @@ func TestAssignmentActionMappingIsSeparateFromUserStartGate(t *testing.T) {
 	}
 	if _, _, err := resolveAssignmentAction("block", a, "agent-1", nil); err != nil {
 		t.Fatalf("blockage report must not depend on acknowledgement: %v", err)
+	}
+}
+
+func TestValidateAssignmentSubmitExecutionRequiresExplicitActiveStart(t *testing.T) {
+	started := sql.NullTime{Valid: true}
+	execution := sql.NullString{String: "execution-1", Valid: true}
+	cases := []struct {
+		name, status, executionID string
+		started                   sql.NullTime
+		dispatchID                sql.NullString
+		wantErr                   bool
+	}{
+		{name: "not started", status: "processing", dispatchID: execution, wantErr: true},
+		{name: "awaiting rework", started: started, status: "awaiting_rework", executionID: "execution-1", dispatchID: execution, wantErr: true},
+		{name: "pending", started: started, status: "pending", executionID: "execution-1", dispatchID: execution, wantErr: true},
+		{name: "missing execution id", started: started, status: "processing", dispatchID: execution, wantErr: true},
+		{name: "stale execution id", started: started, status: "processing", executionID: "old", dispatchID: execution, wantErr: true},
+		{name: "valid synchronous", started: started, status: "processing", executionID: "execution-1", dispatchID: execution},
+		{name: "valid interactive", started: started, status: "execution_started", executionID: "execution-1", dispatchID: execution},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			err := validateAssignmentSubmitExecution(tc.started, tc.status, tc.dispatchID, map[string]any{"execution_id": tc.executionID})
+			if (err != nil) != tc.wantErr {
+				t.Fatalf("error=%v wantErr=%t", err, tc.wantErr)
+			}
+		})
 	}
 }
 
