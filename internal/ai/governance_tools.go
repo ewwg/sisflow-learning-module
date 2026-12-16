@@ -33,7 +33,7 @@ func (g *GovernanceRuntime) Tool() ToolDefinition {
 		"type":                 "object",
 		"additionalProperties": false,
 		"properties": map[string]any{
-			"operation":    map[string]any{"type": "string", "enum": []string{"start_process", "create_directive", "create_assignment", "assignment_action", "advance_process", "reauthorize_process_policy", "read_process", "read_process_events", "send_message", "send_request", "send_recommendation", "open_consultation", "submit_report", "list_interactions", "read_interaction"}},
+			"operation":    map[string]any{"type": "string", "enum": []string{"start_process", "create_directive", "create_assignment", "assignment_action", "start_assignment", "advance_process", "reauthorize_process_policy", "read_process", "read_process_events", "send_message", "send_request", "send_recommendation", "open_consultation", "submit_report", "list_interactions", "read_interaction"}},
 			"process_id":   map[string]any{"type": "string"},
 			"workflow_id":  map[string]any{"type": "string"},
 			"title":        map[string]any{"type": "string"},
@@ -61,7 +61,7 @@ func (g *GovernanceRuntime) Tool() ToolDefinition {
 	})
 	return ToolDefinition{Type: "function", Function: ToolFunctionSchema{
 		Name:        "governance_execute",
-		Description: "Выполнить команду SisFlow Governance от имени текущей AI-роли. Сервер определяет participant по активному Organization Graph; не передавай actor_id, participant_id или role. Межролевые операции send_message, send_request, send_recommendation, open_consultation и submit_report требуют recipient_id, title и body; process_id необязателен, related_id связывает ответ с предыдущим взаимодействием. send_request и open_consultation ожидают ответ другой AI-роли в пределах доступного времени и возвращают его в результат инструмента; при отсутствии ответа возвращают response_pending. list_interactions и read_interaction показывают только взаимодействия текущей роли. Отправка и ответы проверяются по Organization и Policy Graph; версии графов сохраняются вместе с записью. Для advance_process context является частичным обновлением контекста до проверки условия Workflow.",
+		Description: "Выполнить команду SisFlow Governance от имени текущей AI-роли. Сервер определяет participant по активному Organization Graph; не передавай actor_id, participant_id или role. Межролевые операции send_message, send_request, send_recommendation, open_consultation и submit_report требуют recipient_id, title и body; process_id необязателен, related_id связывает ответ с предыдущим взаимодействием. send_request и open_consultation ожидают ответ другой AI-роли в пределах доступного времени и возвращают его в результат инструмента; при отсутствии ответа возвращают response_pending. list_interactions и read_interaction показывают только взаимодействия текущей роли. Отправка и ответы проверяются по Organization и Policy Graph; версии графов сохраняются вместе с записью. Возвращённое поручение не запускается автоматически: после явного решения о доработке назначенный исполнитель вызывает operation=\"start_assignment\" с assignment_id. Для advance_process context является частичным обновлением контекста до проверки условия Workflow.",
 		Parameters:  parameters,
 	}}
 }
@@ -237,6 +237,15 @@ func (g *GovernanceRuntime) Execute(ctx context.Context, role Role, raw string) 
 			return nil, err
 		}
 		return map[string]any{"assignment": assignment, "actor_id": actor}, nil
+	case "start_assignment":
+		if strings.TrimSpace(args.AssignmentID) == "" {
+			return nil, fmt.Errorf("assignment_id is required")
+		}
+		assignment, err := g.Store.StartAssignment(ctx, args.AssignmentID, actor, actor)
+		if err != nil {
+			return nil, err
+		}
+		return map[string]any{"assignment": assignment, "actor_id": actor}, nil
 	case "advance_process":
 		if strings.TrimSpace(args.ProcessID) == "" || strings.TrimSpace(args.Command) == "" {
 			return nil, fmt.Errorf("process_id and command are required")
@@ -376,6 +385,8 @@ func governanceCommandForArgs(args governanceToolArgs) (string, error) {
 		return "directive.issue", nil
 	case "create_assignment":
 		return "assignment.create", nil
+	case "start_assignment":
+		return "assignment.start", nil
 	case "assignment_action":
 		commands := map[string]string{
 			"block":                 "assignment.report_blocked",

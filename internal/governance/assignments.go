@@ -292,13 +292,13 @@ func (s *GraphStore) StartAssignment(ctx context.Context, assignmentID, actorID,
 		}
 		return s.GetAssignment(ctx, a.ID)
 	}
-	if dispatchStatus != "awaiting_user" {
+	if dispatchStatus != "awaiting_user" && dispatchStatus != "awaiting_rework" {
 		return Assignment{}, fmt.Errorf("assignment dispatch is %s; it cannot be started from this state", dispatchStatus)
 	}
 	if _, err = tx.ExecContext(ctx, `UPDATE public.governance_assignments SET started_at=now(),started_by=$2,updated_at=now() WHERE id=$1::uuid`, a.ID, actorID); err != nil {
 		return Assignment{}, err
 	}
-	if _, err = tx.ExecContext(ctx, `UPDATE public.governance_assignment_dispatch SET status='pending',available_at=now(),locked_until=NULL,last_error=NULL,updated_at=now() WHERE assignment_id=$1::uuid AND status='awaiting_user'`, a.ID); err != nil {
+	if _, err = tx.ExecContext(ctx, `UPDATE public.governance_assignment_dispatch SET status='pending',available_at=now(),locked_until=NULL,last_error=NULL,updated_at=now() WHERE assignment_id=$1::uuid AND status IN ('awaiting_user','awaiting_rework')`, a.ID); err != nil {
 		return Assignment{}, err
 	}
 	if err = s.assignmentEventTx(ctx, tx, a.ID, "assignment_started", actorID, map[string]any{"participant_id": participantID, "execution_id": executionID}); err != nil {
@@ -805,6 +805,13 @@ func (s *GraphStore) loadAuthorizedProcessTx(ctx context.Context, tx *sql.Tx, pr
 
 // restartAssignmentDispatchCycleTx creates a new Runtime execution identity
 // while preserving the previous cycle in append-only dispatch history.
+func assignmentRestartDispatchStatus(reason string) string {
+	if reason == "return" {
+		return "awaiting_rework"
+	}
+	return "awaiting_user"
+}
+
 func restartAssignmentDispatchCycleTx(ctx context.Context, tx *sql.Tx, assignmentID, reason string) error {
 	var previousExecutionID, nextExecutionID string
 	if err := tx.QueryRowContext(ctx, `SELECT execution_id::text FROM public.governance_assignment_dispatch WHERE assignment_id=$1::uuid FOR UPDATE`, assignmentID).Scan(&previousExecutionID); err != nil {
@@ -816,9 +823,9 @@ func restartAssignmentDispatchCycleTx(ctx context.Context, tx *sql.Tx, assignmen
 		return fmt.Errorf("reset user start for new execution cycle: %w", err)
 	}
 	if err := tx.QueryRowContext(ctx, `UPDATE public.governance_assignment_dispatch
-		SET status='awaiting_user', execution_id=gen_random_uuid(), attempts=0,
+		SET status=$2, execution_id=gen_random_uuid(), attempts=0,
 		    available_at=now(), locked_until=NULL, last_error=NULL, updated_at=now()
-		WHERE assignment_id=$1::uuid RETURNING execution_id::text`, assignmentID).Scan(&nextExecutionID); err != nil {
+		WHERE assignment_id=$1::uuid RETURNING execution_id::text`, assignmentID, assignmentRestartDispatchStatus(reason)).Scan(&nextExecutionID); err != nil {
 		return fmt.Errorf("start a new assignment execution cycle: %w", err)
 	}
 	if _, err := tx.ExecContext(ctx, `INSERT INTO public.governance_assignment_dispatch_events(assignment_id,execution_id,event_type,payload)
@@ -926,12 +933,12 @@ func resolveAssignmentAction(action string, a Assignment, actorID string, payloa
 		if len(payload) == 0 {
 			err = fmt.Errorf("result payload is required")
 		}
-        case "approve":
-                command, event = "assignment.review_result", "result_accepted"
-                if actorID == a.AssignedTo {
-                        err = fmt.Errorf("the assigned executor cannot review its own result")
-                }
-        case "return":
+	case "approve":
+		command, event = "assignment.review_result", "result_accepted"
+		if actorID == a.AssignedTo {
+			err = fmt.Errorf("the assigned executor cannot review its own result")
+		}
+	case "return":
 		command, event = "assignment.review_result", "result_returned"
 		comment, _ := payload["comment"].(string)
 		if actorID == a.AssignedTo {

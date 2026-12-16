@@ -8,6 +8,17 @@ import (
 	sqlmock "github.com/DATA-DOG/go-sqlmock"
 )
 
+func TestAssignmentRestartDispatchStatusSeparatesReturnFromResolution(t *testing.T) {
+	if got := assignmentRestartDispatchStatus("return"); got != "awaiting_rework" {
+		t.Fatalf("return must wait for an explicit rework start, got %q", got)
+	}
+	for _, reason := range []string{"resolve_blocker", "resolve_clarification"} {
+		if got := assignmentRestartDispatchStatus(reason); got != "awaiting_user" {
+			t.Fatalf("%s must preserve the normal start gate, got %q", reason, got)
+		}
+	}
+}
+
 func TestRestartAssignmentDispatchCycleAllocatesFreshExecutionID(t *testing.T) {
 	db, mock, err := sqlmock.New()
 	if err != nil {
@@ -24,10 +35,10 @@ func TestRestartAssignmentDispatchCycleAllocatesFreshExecutionID(t *testing.T) {
 		WithArgs("assignment-1").
 		WillReturnResult(sqlmock.NewResult(0, 1))
 	mock.ExpectQuery(regexp.QuoteMeta(`UPDATE public.governance_assignment_dispatch
-		SET status='awaiting_user', execution_id=gen_random_uuid(), attempts=0,
+		SET status=$2, execution_id=gen_random_uuid(), attempts=0,
 		    available_at=now(), locked_until=NULL, last_error=NULL, updated_at=now()
 		WHERE assignment_id=$1::uuid RETURNING execution_id::text`)).
-		WithArgs("assignment-1").
+		WithArgs("assignment-1", "awaiting_rework").
 		WillReturnRows(sqlmock.NewRows([]string{"execution_id"}).AddRow("new-execution"))
 	mock.ExpectExec(regexp.QuoteMeta(`INSERT INTO public.governance_assignment_dispatch_events(assignment_id,execution_id,event_type,payload)
 		VALUES($1::uuid,$2::uuid,'dispatch_execution_restarted',$3::jsonb)`)).
