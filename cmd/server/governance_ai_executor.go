@@ -342,18 +342,24 @@ func runGovernanceAssignmentReview(
 	if err != nil {
 		return fmt.Errorf("initiator AI review failed: %w", err)
 	}
-	if len(orchestration.GovernanceToolErrors) > 0 {
-		return fmt.Errorf("initiator review had Governance tool failures: %s", strings.Join(orchestration.GovernanceToolErrors, "; "))
-	}
 	current, err := store.GetAssignment(ctx, assignment.ID)
 	if err != nil {
 		return fmt.Errorf("verify initiator review action: %w", err)
+	}
+	// A tool call can commit the assignment transition and then report an
+	// ancillary failure. The persisted assignment is the source of truth.
+	if len(orchestration.GovernanceToolErrors) > 0 && current.Status != "completed" &&
+		!(current.Status == "assigned" && strings.TrimSpace(current.ReviewComment) != "") {
+		return fmt.Errorf("initiator review had Governance tool failures: %s", strings.Join(orchestration.GovernanceToolErrors, "; "))
 	}
 	switch current.Status {
 	case "completed":
 		log.Printf("[Governance][review] event=governance.assignment.approved assignment_id=%q initiator=%q reviewer=%q role=%q model=%q", assignment.ID, assignment.CreatedBy, reviewerParticipantID, roleID, orchestration.Model)
 		return nil
 	case "assigned":
+		if strings.TrimSpace(current.ReviewComment) == "" {
+			return fmt.Errorf("initiator role %q returned assignment %s without a review comment", roleID, assignment.ID)
+		}
 		log.Printf("[Governance][review] event=governance.assignment.returned assignment_id=%q initiator=%q reviewer=%q role=%q model=%q", assignment.ID, assignment.CreatedBy, reviewerParticipantID, roleID, orchestration.Model)
 		return nil
 	default:

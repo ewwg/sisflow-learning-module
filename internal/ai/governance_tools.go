@@ -472,22 +472,34 @@ func (g *GovernanceRuntime) authorizeProcessRead(ctx context.Context, p governan
 	if p.OrganizationGraphID == "" || p.PolicyGraphID == "" || p.OrganizationVersion < 1 || p.PolicyVersion < 1 {
 		return fmt.Errorf("process has no pinned authority graphs")
 	}
-	// An AI role may inspect only a process on which its mapped participant
-	// currently has an active assignment. This is narrower than general
-	// process visibility and applies equally to built-in and dynamic roles.
-	var assigned bool
+
+	// Process reads are limited to the active assignee, the assignment
+	// initiator, or the Owner reviewer when local-user initiated the assignment.
+	// The pinned Policy Graph is evaluated for every authorized path.
+	var assigned, initiated, localInitiated, processInitiator bool
 	err := g.Store.DB.QueryRowContext(ctx, `
-		SELECT EXISTS (
-			SELECT 1 FROM public.governance_assignments
-			WHERE process_id=$1::uuid AND assigned_to=$2
-			  AND status IN ('assigned','accepted')
-		)`, p.ID, actor).Scan(&assigned)
+		SELECT
+		  EXISTS (
+		    SELECT 1 FROM public.governance_assignments
+		    WHERE process_id=$1::uuid AND assigned_to=$2
+		      AND status IN ('assigned','accepted')
+		  ),
+		  EXISTS (
+		    SELECT 1 FROM public.governance_assignments
+		    WHERE process_id=$1::uuid AND created_by=$2
+		  ),
+		  EXISTS (
+		    SELECT 1 FROM public.governance_assignments
+		    WHERE process_id=$1::uuid AND created_by='local-user'
+		  ),
+		  EXISTS (
+		    SELECT 1 FROM public.governance_process_instances
+		    WHERE id=$1::uuid AND created_by=$2
+		  )`, p.ID, actor).Scan(&assigned, &initiated, &localInitiated, &processInitiator)
 	if err != nil {
 		return fmt.Errorf("verify process assignment access: %w", err)
 	}
-	if !assigned {
-		return fmt.Errorf("process read denied: participant %q has no active assignment on process %q", actor, p.ID)
-	}
+
 	orgDoc, orgStatus, err := g.Store.Get(ctx, governance.GraphOrganization, p.OrganizationGraphID, p.OrganizationVersion)
 	if err != nil {
 		return err
@@ -499,6 +511,7 @@ func (g *GovernanceRuntime) authorizeProcessRead(ctx context.Context, p governan
 	if orgStatus != "published" || policyStatus != "published" {
 		return fmt.Errorf("process authority graphs must be published")
 	}
+
 	var org governance.OrganizationGraph
 	var policy governance.PolicyGraph
 	if err = json.Unmarshal(orgDoc.Definition, &org); err != nil {
@@ -507,10 +520,34 @@ func (g *GovernanceRuntime) authorizeProcessRead(ctx context.Context, p governan
 	if err = json.Unmarshal(policyDoc.Definition, &policy); err != nil {
 		return err
 	}
+
 	principal, err := (governance.AuthorityEngine{}).ResolvePrincipal(org, actor, "workflow."+p.GraphID)
 	if err != nil {
 		return err
 	}
+
+	if !assigned && !initiated && localInitiated {
+		for _, roleID := range principal.Roles {
+			if roleID == "owner" {
+				initiated = true
+				break
+			}
+		}
+	}
+	// The process creator is authorized before the first Assignment exists,
+	// but only when the pinned Organization Graph resolves this actor as Owner.
+	if !assigned && !initiated && processInitiator {
+		for _, roleID := range principal.Roles {
+			if roleID == "owner" {
+				initiated = true
+				break
+			}
+		}
+	}
+	if !assigned && !initiated {
+		return fmt.Errorf("process read denied: participant %q is neither an active assignee nor an authorized initiator/reviewer on process %q", actor, p.ID)
+	}
+
 	participantKind := ""
 	for _, participant := range org.Participants {
 		if participant.ID == actor {
@@ -518,11 +555,14 @@ func (g *GovernanceRuntime) authorizeProcessRead(ctx context.Context, p governan
 			break
 		}
 	}
+
 	decision := (governance.PolicyEngine{}).Evaluate(policy, principal, command, "workflow."+p.GraphID, map[string]any{
-		"process_id": p.ID, "actor": map[string]any{"kind": participantKind},
+		"process_id": p.ID,
+		"actor":      map[string]any{"kind": participantKind},
 	})
 	if !decision.Allowed {
 		return fmt.Errorf("process read denied: %s", decision.Reason)
 	}
+
 	return nil
 }

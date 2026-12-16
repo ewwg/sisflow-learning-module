@@ -129,10 +129,6 @@ func (g *GovernanceRuntime) createInteraction(ctx context.Context, actor string,
 		return nil, fmt.Errorf("title must be at most 240 characters and body at most 20000 characters")
 	}
 	attrs := map[string]any{"interaction_type": kind, "recipient_id": recipient, "process_id": strings.TrimSpace(args.ProcessID)}
-	orgID, orgVersion, policyID, policyVersion, err := g.interactionAuthority(ctx, actor, recipient, args.ProcessID, command, attrs)
-	if err != nil {
-		return nil, err
-	}
 	if relatedID := strings.TrimSpace(args.RelatedID); relatedID != "" {
 		var otherParty string
 		var relatedProcess sql.NullString
@@ -152,9 +148,16 @@ func (g *GovernanceRuntime) createInteraction(ctx context.Context, actor string,
 		if relatedProcess.Valid {
 			previousProcess = relatedProcess.String
 		}
-		if previousProcess != currentProcess {
+		if currentProcess == "" && previousProcess != "" {
+			args.ProcessID = previousProcess
+			attrs["process_id"] = previousProcess
+		} else if previousProcess != currentProcess {
 			return nil, fmt.Errorf("related interaction belongs to another process")
 		}
+	}
+	orgID, orgVersion, policyID, policyVersion, err := g.interactionAuthority(ctx, actor, recipient, args.ProcessID, command, attrs)
+	if err != nil {
+		return nil, err
 	}
 	payloadValues := map[string]any{}
 	for key, value := range args.Payload {
