@@ -27,6 +27,7 @@ type ExecutionSpec struct {
 	AssignmentItemID string `json:"assignment_item_id"`
 	CourseID         string `json:"course_id"`
 	CourseVersion    string `json:"course_version"`
+	Mode             string `json:"mode,omitempty"`
 }
 
 type Assignment struct {
@@ -176,7 +177,16 @@ func (s *GraphStore) CreateAssignmentWithExecution(ctx context.Context, directiv
 		execution.CourseID = strings.TrimSpace(execution.CourseID)
 		execution.CourseVersion = strings.TrimSpace(execution.CourseVersion)
 		execution.AssignmentItemID = strings.TrimSpace(execution.AssignmentItemID)
-		if execution.CourseID == "" || execution.CourseVersion == "" || execution.AssignmentItemID == "" {
+		switch execution.Mode {
+		case "", "learning", "user_dialogue":
+		default:
+			return Assignment{}, fmt.Errorf("unsupported assignment execution mode %q", execution.Mode)
+		}
+		if execution.Mode == "user_dialogue" {
+			if execution.CourseID != "" || execution.CourseVersion != "" || execution.AssignmentItemID != "" {
+				return Assignment{}, fmt.Errorf("user_dialogue execution must not specify course fields")
+			}
+		} else if execution.CourseID == "" || execution.CourseVersion == "" || execution.AssignmentItemID == "" {
 			return Assignment{}, fmt.Errorf("execution.assignment_item_id, course_id and course_version are required")
 		}
 	}
