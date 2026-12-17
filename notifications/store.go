@@ -22,7 +22,7 @@ type Notification struct {
 	Title         string                 `json:"title"`
 	Body          string                 `json:"body"`
 	SourceEventID *string                `json:"source_event_id,omitempty"`
-	Metadata      map[string]interface{} `json:"-"`
+	Metadata      map[string]interface{} `json:"metadata,omitempty"`
 	CreatedAt     time.Time              `json:"created_at"`
 	ReadAt        *time.Time             `json:"read_at,omitempty"`
 }
@@ -75,7 +75,7 @@ func (s *Store) Create(ctx context.Context, n Notification) (Notification, bool,
 		ON CONFLICT (recipient_key, source_event_id)
 		WHERE recipient_key IS NOT NULL AND source_event_id IS NOT NULL
 		DO NOTHING
-		RETURNING id, COALESCE(recipient_key, user_id::text), notification_type, title, body, source_event_id, created_at, read_at`
+		RETURNING id, COALESCE(recipient_key, user_id::text), notification_type, title, body, source_event_id, created_at, read_at, delivery_metadata`
 
 	created, err := scanNotification(s.db.QueryRowContext(ctx, insert,
 		n.UserID, n.Type, n.Title, n.Body, nullableString(n.SourceEventID), n.CreatedAt, string(metadata)))
@@ -88,7 +88,7 @@ func (s *Store) Create(ctx context.Context, n Notification) (Notification, bool,
 	if n.SourceEventID == nil || strings.TrimSpace(*n.SourceEventID) == "" {
 		return Notification{}, false, errors.New("create notification: insert returned no row without an idempotency key")
 	}
-	const selectExisting = `SELECT id, COALESCE(recipient_key, user_id::text), notification_type, title, body, source_event_id, created_at, read_at
+	const selectExisting = `SELECT id, COALESCE(recipient_key, user_id::text), notification_type, title, body, source_event_id, created_at, read_at, delivery_metadata
 		FROM public.notifications WHERE recipient_key = $1 AND source_event_id = $2`
 	existing, err := scanNotification(s.db.QueryRowContext(ctx, selectExisting, n.UserID, *n.SourceEventID))
 	if err != nil {
@@ -111,7 +111,7 @@ func (s *Store) List(ctx context.Context, userID string, limit, offset int, unre
 	if offset < 0 {
 		offset = 0
 	}
-	query := `SELECT id, COALESCE(recipient_key, user_id::text), notification_type, title, body, source_event_id, created_at, read_at
+	query := `SELECT id, COALESCE(recipient_key, user_id::text), notification_type, title, body, source_event_id, created_at, read_at, delivery_metadata
 		FROM public.notifications WHERE (recipient_key = $1 OR (recipient_key IS NULL AND user_id::text = $1))`
 	if unreadOnly {
 		query += ` AND read_at IS NULL`
@@ -197,12 +197,18 @@ func scanNotification(row rowScanner) (Notification, error) {
 	var n Notification
 	var source sql.NullString
 	var readAt sql.NullTime
-	err := row.Scan(&n.ID, &n.UserID, &n.Type, &n.Title, &n.Body, &source, &n.CreatedAt, &readAt)
+	var metadata []byte
+	err := row.Scan(&n.ID, &n.UserID, &n.Type, &n.Title, &n.Body, &source, &n.CreatedAt, &readAt, &metadata)
 	if source.Valid {
 		n.SourceEventID = &source.String
 	}
 	if readAt.Valid {
 		n.ReadAt = &readAt.Time
+	}
+	if err == nil && len(metadata) > 0 && string(metadata) != "null" {
+		if decodeErr := json.Unmarshal(metadata, &n.Metadata); decodeErr != nil {
+			return Notification{}, fmt.Errorf("decode notification metadata: %w", decodeErr)
+		}
 	}
 	return n, err
 }

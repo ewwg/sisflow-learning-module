@@ -663,3 +663,132 @@ body {
 .app__nav-item:focus-visible,
 .app__icon-btn:focus-visible { outline: 2px solid var(--accent-dark); outline-offset: 2px; }
 .app__nav-group-chevron { font-size: 12px; }
+
+/* ─── In-app notifications ─────────────────────────── */
+.app__notification-wrap {
+    position: relative;
+}
+
+.app__notification-toggle {
+    position: relative;
+}
+
+.app__notification-count {
+    position: absolute;
+    top: -5px;
+    right: -5px;
+    min-width: 18px;
+    height: 18px;
+    padding: 0 4px;
+    border-radius: 999px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--accent-dark);
+    color: #fff;
+    font-size: 10px;
+    line-height: 1;
+    font-weight: 700;
+}
+
+.app__notification-panel {
+    position: absolute;
+    z-index: 1000;
+    top: calc(100% + 10px);
+    right: 0;
+    width: min(380px, calc(100vw - 32px));
+    max-height: min(70vh, 560px);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    border: 1px solid var(--line-strong);
+    border-radius: 16px;
+    background: #fff;
+    box-shadow: 0 16px 40px rgba(61, 47, 42, 0.16);
+}
+
+.app__notification-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 14px 16px;
+    border-bottom: 1px solid var(--line);
+    color: var(--ink);
+}
+
+.app__notification-heading button {
+    border: 0;
+    background: transparent;
+    color: var(--accent-dark);
+    font: inherit;
+    font-size: 12px;
+    cursor: pointer;
+}
+
+.app__notification-list {
+    overflow-y: auto;
+}
+
+.app__notification-item {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 13px 16px;
+    border: 0;
+    border-bottom: 1px solid var(--line);
+    background: #fff;
+    color: var(--ink-2);
+    text-align: left;
+    font: inherit;
+    cursor: pointer;
+}
+
+.app__notification-item:hover {
+    background: var(--soft);
+}
+
+.app__notification-item.is-unread {
+    background: var(--accent-soft);
+}
+
+.app__notification-item-title {
+    color: var(--ink);
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.app__notification-item-body {
+    color: var(--sub);
+    font-size: 12px;
+    line-height: 1.45;
+}
+
+.app__notification-item-meta {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    color: var(--sub-2);
+    font-size: 10px;
+}
+
+.app__notification-empty,
+.app__notification-error {
+    padding: 22px 16px;
+    color: var(--sub);
+    font-size: 13px;
+}
+
+.app__notification-error {
+    color: #a33d32;
+}
+
+@media (max-width: 520px) {
+    .app__notification-panel {
+        position: fixed;
+        top: 76px;
+        right: 12px;
+        width: calc(100vw - 24px);
+    }
+}

@@ -19,14 +19,14 @@ func TestStoreCreateIsIdempotent(t *testing.T) {
 	source := "runtime-event-123"
 	created := time.Date(2026, 11, 28, 10, 0, 0, 0, time.UTC)
 	mock.ExpectQuery("INSERT INTO public\\.notifications").
-		WithArgs("local-user", "course", "Course complete", "Done", source, created, "null").
-		WillReturnRows(sqlmock.NewRows([]string{"id", "user_id", "notification_type", "title", "body", "source_event_id", "created_at", "read_at"}).
-			AddRow(int64(11), "local-user", "course", "Course complete", "Done", source, created, nil))
-	item, inserted, err := NewStore(db).Create(context.Background(), Notification{UserID: "local-user", Type: "course", Title: "Course complete", Body: "Done", SourceEventID: &source, CreatedAt: created})
+		WithArgs("local-user", "course", "Course complete", "Done", source, created, `{"url":"/ai?conversation_id=abc\u0026role=trainer"}`).
+		WillReturnRows(sqlmock.NewRows([]string{"id", "user_id", "notification_type", "title", "body", "source_event_id", "created_at", "read_at", "delivery_metadata"}).
+			AddRow(int64(11), "local-user", "course", "Course complete", "Done", source, created, nil, `{"url":"/ai?conversation_id=abc\u0026role=trainer"}`))
+	item, inserted, err := NewStore(db).Create(context.Background(), Notification{UserID: "local-user", Type: "course", Title: "Course complete", Body: "Done", SourceEventID: &source, CreatedAt: created, Metadata: map[string]interface{}{"url": "/ai?conversation_id=abc&role=trainer"}})
 	if err != nil {
 		t.Fatal(err)
 	}
-	if !inserted || item.ID != 11 || item.SourceEventID == nil || *item.SourceEventID != source {
+	if !inserted || item.ID != 11 || item.SourceEventID == nil || *item.SourceEventID != source || item.Metadata["url"] != "/ai?conversation_id=abc&role=trainer" {
 		t.Fatalf("unexpected result: %#v inserted=%v", item, inserted)
 	}
 	if err := mock.ExpectationsWereMet(); err != nil {
@@ -47,8 +47,8 @@ func TestStoreCreateReturnsExistingOnDuplicate(t *testing.T) {
 		WillReturnError(sql.ErrNoRows)
 	mock.ExpectQuery("SELECT id, COALESCE\\(recipient_key, user_id::text\\), notification_type").
 		WithArgs("local-user", source).
-		WillReturnRows(sqlmock.NewRows([]string{"id", "user_id", "notification_type", "title", "body", "source_event_id", "created_at", "read_at"}).
-			AddRow(int64(5), "local-user", "general", "Title", "Body", source, created, nil))
+		WillReturnRows(sqlmock.NewRows([]string{"id", "user_id", "notification_type", "title", "body", "source_event_id", "created_at", "read_at", "delivery_metadata"}).
+			AddRow(int64(5), "local-user", "general", "Title", "Body", source, created, nil, `{}`))
 	item, inserted, err := NewStore(db).Create(context.Background(), Notification{UserID: "local-user", Title: "Title", Body: "Body", SourceEventID: &source})
 	if err != nil {
 		t.Fatal(err)

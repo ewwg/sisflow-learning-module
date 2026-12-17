@@ -1,34 +1,81 @@
-import React from "react";
-import { useLocation } from "react-router-dom";
+import React, { useCallback, useEffect, useState } from "react";
+import { useLocation, useNavigate } from "react-router-dom";
 import Icon from "./Icon";
 import { useLearning } from "./LearningContext";
-
-import { useNavigate } from "react-router-dom";
-
-
 import { sectionForPath } from "./navConfig";
+import { apiFetch } from "../lib/api";
 
 function headerInfo(pathname) {
     return { title: sectionForPath(pathname) };
 }
 
+function notificationTime(value) {
+    if (!value) return "";
+    const date = new Date(value);
+    if (Number.isNaN(date.getTime())) return "";
+    return new Intl.DateTimeFormat("ru-RU", { dateStyle: "short", timeStyle: "short" }).format(date);
+}
+
 export default function Header() {
     const location = useLocation();
+    const navigate = useNavigate();
     const { unit, courseID, headerOverride } = useLearning();
+    const [notificationsOpen, setNotificationsOpen] = useState(false);
+    const [notifications, setNotifications] = useState([]);
+    const [notificationsLoading, setNotificationsLoading] = useState(false);
+    const [notificationsError, setNotificationsError] = useState("");
+    const [openingNotification, setOpeningNotification] = useState(null);
 
     const learnMatch = /^\/learning\/([^/]+)/.exec(location.pathname);
-    // внутри компонента Header:
-    const navigate = useNavigate();
     let info;
     if (headerOverride) {
         info = headerOverride;
     } else if (learnMatch) {
-        info = {
-            title: unit?.title || "Learning",
-            badge: courseID || learnMatch[1],
-        };
+        info = { title: unit?.title || "Learning", badge: courseID || learnMatch[1] };
     } else {
         info = headerInfo(location.pathname);
+    }
+
+    const loadNotifications = useCallback(async () => {
+        setNotificationsLoading(true);
+        setNotificationsError("");
+        try {
+            const result = await apiFetch("/api/v1/notifications?limit=30&offset=0");
+            setNotifications(Array.isArray(result.notifications) ? result.notifications : []);
+        } catch (error) {
+            setNotificationsError(error.message || "Не удалось загрузить уведомления.");
+        } finally {
+            setNotificationsLoading(false);
+        }
+    }, []);
+
+    useEffect(() => {
+        if (notificationsOpen) void loadNotifications();
+    }, [notificationsOpen, loadNotifications]);
+
+    const unreadCount = notifications.filter((item) => !item.read_at).length;
+
+    async function openNotification(item) {
+        if (!item || openingNotification === item.id) return;
+        setOpeningNotification(item.id);
+        try {
+            if (!item.read_at) {
+                await apiFetch(`/api/v1/notifications/${item.id}/read`, { method: "POST" });
+                setNotifications((current) => current.map((entry) => entry.id === item.id
+                    ? { ...entry, read_at: new Date().toISOString() }
+                    : entry));
+            }
+        } catch {
+            // Navigation to the task remains available even if read-state sync fails.
+        } finally {
+            setOpeningNotification(null);
+        }
+
+        const target = item.metadata?.url;
+        setNotificationsOpen(false);
+        if (typeof target === "string" && target.startsWith("/") && !target.startsWith("//")) {
+            navigate(target);
+        }
     }
 
     return (
@@ -48,9 +95,57 @@ export default function Header() {
                 >
                     <Icon name="library" size={20} />
                 </button>
-                <button type="button" className="app__icon-btn" title="Уведомления" aria-label="Уведомления">
-                    <Icon name="bell" size={20} />
-                </button>
+                <div className="app__notification-wrap">
+                    <button
+                        type="button"
+                        className="app__icon-btn app__notification-toggle"
+                        title="Уведомления"
+                        aria-label={`Уведомления${unreadCount ? `, непрочитанных: ${unreadCount}` : ""}`}
+                        aria-expanded={notificationsOpen}
+                        aria-controls="app-notification-panel"
+                        onClick={() => setNotificationsOpen((open) => !open)}
+                    >
+                        <Icon name="bell" size={20} />
+                        {unreadCount > 0 && <span className="app__notification-count">{unreadCount > 99 ? "99+" : unreadCount}</span>}
+                    </button>
+                    {notificationsOpen && (
+                        <section className="app__notification-panel" id="app-notification-panel" aria-label="Уведомления">
+                            <div className="app__notification-heading">
+                                <strong>Уведомления</strong>
+                                <button type="button" onClick={() => void loadNotifications()} disabled={notificationsLoading}>Обновить</button>
+                            </div>
+                            {notificationsLoading && <div className="app__notification-empty">Загрузка…</div>}
+                            {!notificationsLoading && notificationsError && <div className="app__notification-error">{notificationsError}</div>}
+                            {!notificationsLoading && !notificationsError && notifications.length === 0 && (
+                                <div className="app__notification-empty">Новых уведомлений пока нет.</div>
+                            )}
+                            {!notificationsLoading && !notificationsError && notifications.length > 0 && (
+                                <div className="app__notification-list">
+                                    {notifications.map((item) => {
+                                        const target = item.metadata?.url;
+                                        const actionable = typeof target === "string" && target.startsWith("/") && !target.startsWith("//");
+                                        return (
+                                            <button
+                                                type="button"
+                                                key={item.id}
+                                                className={`app__notification-item${item.read_at ? " is-read" : " is-unread"}`}
+                                                onClick={() => void openNotification(item)}
+                                                disabled={openingNotification === item.id}
+                                            >
+                                                <span className="app__notification-item-title">{item.title}</span>
+                                                {item.body && <span className="app__notification-item-body">{item.body}</span>}
+                                                <span className="app__notification-item-meta">
+                                                    <span>{notificationTime(item.created_at)}</span>
+                                                    {actionable && <span>Открыть беседу →</span>}
+                                                </span>
+                                            </button>
+                                        );
+                                    })}
+                                </div>
+                            )}
+                        </section>
+                    )}
+                </div>
                 <button type="button" className="app__icon-btn" title="Профиль" aria-label="Профиль">
                     <Icon name="user" size={20} />
                 </button>

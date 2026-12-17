@@ -24,8 +24,8 @@ func TestInAppSenderPersistsNotificationAndDelivery(t *testing.T) {
 	createdAt := &capturedArg{}
 	mock.ExpectQuery("INSERT INTO public\\.notifications").
 		WithArgs("local-user", "general", "Напоминание", "Текст уведомления", nil, createdAt, "null").
-		WillReturnRows(sqlmock.NewRows([]string{"id", "user_id", "notification_type", "title", "body", "source_event_id", "created_at", "read_at"}).
-			AddRow(int64(7), "local-user", "general", "Напоминание", "Текст уведомления", nil, time.Now().UTC(), nil))
+		WillReturnRows(sqlmock.NewRows([]string{"id", "user_id", "notification_type", "title", "body", "source_event_id", "created_at", "read_at", "delivery_metadata"}).
+			AddRow(int64(7), "local-user", "general", "Напоминание", "Текст уведомления", nil, time.Now().UTC(), nil, `null`))
 	mock.ExpectQuery("INSERT INTO public\\.notification_deliveries").
 		WithArgs(int64(7), "inapp", "sent", 1, nil, sqlmock.AnyArg()).
 		WillReturnRows(sqlmock.NewRows([]string{"id", "notification_id", "channel", "status", "attempt_count", "last_error", "sent_at", "created_at", "updated_at"}).

@@ -34,7 +34,7 @@ func (i *InAppSender) Send(ctx context.Context, msg Message) error {
 	store := NewStore(i.db)
 	notification, _, err := store.Create(ctx, Notification{
 		UserID: userID, Type: msg.Type, Title: msg.Title, Body: msg.Body,
-		SourceEventID: sourceEventID, CreatedAt: time.Now().UTC(),
+		SourceEventID: sourceEventID, CreatedAt: time.Now().UTC(), Metadata: msg.Metadata,
 	})
 	if err != nil {
 		return fmt.Errorf("inapp save failed: %w", err)

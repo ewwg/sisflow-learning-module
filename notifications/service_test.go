@@ -243,8 +243,8 @@ func TestServicePersistsExternalChannelDeliveryLifecycle(t *testing.T) {
 	now := time.Now().UTC()
 	mock.ExpectQuery("INSERT INTO public\\.notifications").
 		WithArgs("local-user", "course", "Title", "Body", nil, sqlmock.AnyArg(), `{"email":"person@example.com"}`).
-		WillReturnRows(sqlmock.NewRows([]string{"id", "user_id", "notification_type", "title", "body", "source_event_id", "created_at", "read_at"}).
-			AddRow(int64(91), "local-user", "course", "Title", "Body", nil, now, nil))
+		WillReturnRows(sqlmock.NewRows([]string{"id", "user_id", "notification_type", "title", "body", "source_event_id", "created_at", "read_at", "delivery_metadata"}).
+			AddRow(int64(91), "local-user", "course", "Title", "Body", nil, now, nil, `{"email":"person@example.com"}`))
 	mock.ExpectQuery("INSERT INTO public\\.notification_deliveries").
 		WithArgs(int64(91), "email").
 		WillReturnRows(sqlmock.NewRows([]string{"id", "notification_id", "channel", "status", "attempt_count", "last_error", "sent_at", "created_at", "updated_at"}).
@@ -375,8 +375,8 @@ func TestNotificationPolicyAllPersistsWindowsAndInAppIndependently(t *testing.T)
 
 	mock.ExpectQuery("INSERT INTO public\\.notifications").
 		WithArgs("local-user", "course", "Title", "Body", nil, sqlmock.AnyArg(), "null").
-		WillReturnRows(sqlmock.NewRows([]string{"id", "user_id", "notification_type", "title", "body", "source_event_id", "created_at", "read_at"}).
-			AddRow(int64(101), "local-user", "course", "Title", "Body", nil, now, nil))
+		WillReturnRows(sqlmock.NewRows([]string{"id", "user_id", "notification_type", "title", "body", "source_event_id", "created_at", "read_at", "delivery_metadata"}).
+			AddRow(int64(101), "local-user", "course", "Title", "Body", nil, now, nil, `null`))
 
 	mock.ExpectQuery("INSERT INTO public\\.notification_deliveries").
 		WithArgs(int64(101), "windows").
