@@ -32,7 +32,7 @@ func TestRoleEngineResolvesAllRolesAndOwnerSuperuser(t *testing.T) {
 	if !strings.Contains(ownerPrompt, "Не заявляй") {
 		t.Fatalf("Owner prompt lacks action boundary: %s", ownerPrompt)
 	}
-	for _, required := range []string{"context_equals", `"analysis":{"approved":true}`, "директиву только на узле `directive`"} {
+	for _, required := range []string{"`decide_analysis`", "`analysis.approved`", "Не передавай `analysis.approved` через `advance_process.context`", "директиву только на узле `directive`"} {
 		if !strings.Contains(ownerPrompt, required) {
 			t.Errorf("Owner prompt missing mandatory Governance instruction %q", required)
 		}
@@ -92,8 +92,13 @@ func TestOwnerGovernanceInstructionsCannotBeOverridden(t *testing.T) {
 	if !strings.Contains(prompt, "custom runtime owner prompt") {
 		t.Fatalf("runtime Owner prompt was not retained: %s", prompt)
 	}
-	if !strings.Contains(prompt, `"analysis":{"approved":true}`) {
-		t.Fatalf("mandatory Governance instructions were shadowed by runtime override: %s", prompt)
+	for _, required := range []string{"Обязательный порядок Governance-делегирования", "`decide_analysis`", "`analysis.approved`"} {
+		if !strings.Contains(prompt, required) {
+			t.Errorf("mandatory Governance instruction %q was shadowed by runtime override: %s", required, prompt)
+		}
+	}
+	if strings.Contains(prompt, `"analysis":{"approved":true}`) || strings.Contains(prompt, "context_equals") {
+		t.Fatalf("runtime Owner prompt contains obsolete v3 decision instructions: %s", prompt)
 	}
 }
 

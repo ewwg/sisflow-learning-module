@@ -37,11 +37,20 @@ func TestPromptStoreLoadsExternalOverride(t *testing.T) {
 	}
 	for _, required := range []string{
 		"Обязательный порядок Governance-делегирования",
-		"context_equals",
-		`"analysis":{"approved":true}`,
+		"`decide_analysis`",
+		"`analysis.approved`",
+		"Не передавай `analysis.approved` через `advance_process.context`",
 	} {
 		if !strings.Contains(got, required) {
 			t.Errorf("Owner prompt is missing mandatory Governance instruction %q", required)
+		}
+	}
+	for _, forbidden := range []string{
+		"{\"analysis\":{\"approved\":true}",
+		"command: \"workflow.advance\"",
+	} {
+		if strings.Contains(got, forbidden) {
+			t.Errorf("Owner prompt still contains obsolete Governance instruction %q", forbidden)
 		}
 	}
 }

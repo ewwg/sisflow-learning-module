@@ -268,6 +268,9 @@ func (s *GraphStore) StartProcess(ctx context.Context, kind GraphType, id string
 	if processContext == nil {
 		processContext = map[string]any{}
 	}
+	if err := validateProcessContextInput(processContext); err != nil {
+		return Process{}, err
+	}
 	tx, err := s.DB.BeginTx(ctx, nil)
 	if err != nil {
 		return Process{}, err
@@ -341,6 +344,9 @@ func (s *GraphStore) AdvanceProcess(ctx context.Context, processID, command stri
 	}
 	if contextPatch == nil {
 		contextPatch = map[string]any{}
+	}
+	if err := validateProcessContextInput(contextPatch); err != nil {
+		return Process{}, err
 	}
 	tx, err := s.DB.BeginTx(ctx, nil)
 	if err != nil {
@@ -416,6 +422,21 @@ func (s *GraphStore) AdvanceProcess(ctx context.Context, processID, command stri
 		return Process{}, err
 	}
 	return p, nil
+}
+
+// analysis is a reserved Governance namespace. It may only be changed
+// by the explicit Owner decision operation, never through generic context.
+func validateProcessContextInput(input map[string]any) error {
+	if input == nil {
+		return nil
+	}
+	if _, exists := input["analysis"]; exists {
+		return fmt.Errorf("analysis context is reserved; use the explicit analysis decision operation")
+	}
+	if _, exists := input["analysis.approved"]; exists {
+		return fmt.Errorf("analysis.approved cannot be supplied through generic process context")
+	}
+	return nil
 }
 
 func (s *GraphStore) GetProcess(ctx context.Context, id string) (Process, error) {

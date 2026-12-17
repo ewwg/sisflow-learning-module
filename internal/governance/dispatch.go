@@ -228,6 +228,22 @@ type dispatchClaim struct {
 	Attempts                                 int
 }
 
+const maxOwnerReviewAttempts = 5
+
+func ownerReviewRetryDelay(attempt int) time.Duration {
+	if attempt < 1 {
+		attempt = 1
+	}
+	delay := 30 * time.Second
+	for i := 1; i < attempt && delay < 4*time.Minute; i++ {
+		delay *= 2
+	}
+	if delay > 4*time.Minute {
+		return 4 * time.Minute
+	}
+	return delay
+}
+
 func (e *DispatchEngine) claim(ctx context.Context, participantID string) (dispatchClaim, error) {
 	lease := e.Lease
 	if lease <= 0 {
@@ -272,11 +288,7 @@ func (e *DispatchEngine) executeClaim(ctx context.Context, c dispatchClaim) erro
 	case "assigned", "accepted":
 		// Acknowledgement is recorded separately and never changes status.
 	case "result_submitted":
-		if err := e.finishClaim(ctx, c, "awaiting_review", ""); err != nil {
-			return err
-		}
-		e.reviewSubmittedResult(ctx, assignment)
-		return nil // recovered after submit-before-ack crash
+		return e.finishClaim(ctx, c, "awaiting_review", "") // recovered by the durable review queue
 	case "blocked", "clarification_requested":
 		return e.finishClaim(ctx, c, "waiting_resolution", "") // recovered after exception-before-ack crash
 	case "completed":
@@ -290,7 +302,7 @@ func (e *DispatchEngine) executeClaim(ctx context.Context, c dispatchClaim) erro
 	}
 	executor, ok := e.Executors.lookup(c.ParticipantID)
 	if !ok {
-		return e.releaseClaim(ctx, c, fmt.Errorf("executor is no longer registered"))
+		return e.failClaim(ctx, c, fmt.Errorf("executor is no longer registered"))
 	}
 	timeout := e.ExecutionTimeout
 	if timeout <= 0 {
@@ -321,15 +333,11 @@ func (e *DispatchEngine) executeClaim(ctx context.Context, c dispatchClaim) erro
 		if err = json.Unmarshal(outcome.Result, &value); err != nil {
 			return e.retryClaim(ctx, c, fmt.Errorf("executor result is invalid JSON: %w", err))
 		}
-		submitted, submitErr := e.Store.AssignmentAction(ctx, assignment.ID, c.ParticipantID, "submit", map[string]any{"result": json.RawMessage(outcome.Result), "execution_id": c.ExecutionID, "source": "dispatch_engine"})
+		_, submitErr := e.Store.AssignmentAction(ctx, assignment.ID, c.ParticipantID, "submit", map[string]any{"result": json.RawMessage(outcome.Result), "execution_id": c.ExecutionID, "source": "dispatch_engine"})
 		if submitErr != nil {
 			return e.retryClaim(ctx, c, fmt.Errorf("submit executor result: %w", submitErr))
 		}
-		if err = e.finishClaim(ctx, c, "awaiting_review", ""); err != nil {
-			return err
-		}
-		e.reviewSubmittedResult(ctx, submitted)
-		return nil
+		return e.finishClaim(ctx, c, "awaiting_review", "")
 	case strings.TrimSpace(outcome.BlockedReason) != "":
 		_, err = e.Store.AssignmentAction(ctx, assignment.ID, c.ParticipantID, "block", map[string]any{"comment": outcome.BlockedReason, "execution_id": c.ExecutionID, "source": "dispatch_engine"})
 		if err != nil {
@@ -447,9 +455,27 @@ func (e *DispatchEngine) reviewPendingOnce(ctx context.Context) (bool, error) {
 			tx.Rollback()
 			return false, err
 		}
-		if _, err = tx.ExecContext(ctx, `UPDATE public.governance_assignment_dispatch
-			SET locked_until=now()+interval '5 minutes',updated_at=now()
-			WHERE assignment_id=$1::uuid AND execution_id=$2::uuid AND status='awaiting_review'`, assignmentID, executionID); err != nil {
+		var reviewAttempt int
+		if err = tx.QueryRowContext(ctx, `SELECT review_attempts FROM public.governance_assignment_dispatch
+			WHERE assignment_id=$1::uuid AND execution_id=$2::uuid AND status='awaiting_review' FOR UPDATE`, assignmentID, executionID).Scan(&reviewAttempt); err != nil {
+			tx.Rollback()
+			return false, err
+		}
+		if reviewAttempt >= maxOwnerReviewAttempts {
+			if err = markOwnerReviewFailedTx(ctx, tx, assignmentID, executionID, reviewAttempt, "Owner review retry limit reached after worker recovery"); err != nil {
+				tx.Rollback()
+				return false, err
+			}
+			if err = tx.Commit(); err != nil {
+				return false, err
+			}
+			log.Printf("[Governance][review] event=governance.assignment.review_failed assignment_id=%q execution_id=%q attempts=%d reason=%q", assignmentID, executionID, reviewAttempt, "retry limit reached")
+			return true, nil
+		}
+		if err = tx.QueryRowContext(ctx, `UPDATE public.governance_assignment_dispatch
+			SET review_attempts=review_attempts+1,locked_until=now()+interval '5 minutes',updated_at=now()
+			WHERE assignment_id=$1::uuid AND execution_id=$2::uuid AND status='awaiting_review'
+			RETURNING review_attempts`, assignmentID, executionID).Scan(&reviewAttempt); err != nil {
 			tx.Rollback()
 			return false, err
 		}
@@ -463,49 +489,79 @@ func (e *DispatchEngine) reviewPendingOnce(ctx context.Context) (bool, error) {
 			err = e.OnResultSubmitted(reviewCtx, assignment)
 			cancel()
 		}
-		if err != nil {
-			_, updateErr := e.DB.ExecContext(ctx, `UPDATE public.governance_assignment_dispatch
-				SET locked_until=NULL,available_at=now()+interval '30 seconds',last_error=$3,updated_at=now()
-				WHERE assignment_id=$1::uuid AND execution_id=$2::uuid AND status='awaiting_review'`, assignmentID, executionID, err.Error())
-			if updateErr != nil {
-				return true, fmt.Errorf("assignment review failed (%v) and retry scheduling failed: %w", err, updateErr)
+		if err == nil {
+			// A successful review must have committed approve/return and changed
+			// the dispatch state. A no-op callback is a failed review attempt.
+			var currentStatus string
+			statusErr := e.DB.QueryRowContext(ctx, `SELECT status FROM public.governance_assignment_dispatch WHERE assignment_id=$1::uuid AND execution_id=$2::uuid`, assignmentID, executionID).Scan(&currentStatus)
+			if statusErr != nil {
+				err = fmt.Errorf("verify Owner review outcome: %w", statusErr)
+			} else if currentStatus == "awaiting_review" {
+				err = fmt.Errorf("Owner review returned without approving or returning the assignment")
 			}
-			log.Printf("[Governance][review] event=governance.assignment.review_retry_scheduled assignment_id=%q execution_id=%q error=%q", assignmentID, executionID, err)
-			return true, nil
 		}
-		// approve/return changes the dispatch status transactionally. If it did
-		// not, release the lease and retry rather than silently leaving it locked.
-		_, err = e.DB.ExecContext(ctx, `UPDATE public.governance_assignment_dispatch
-			SET locked_until=NULL,available_at=now()+interval '30 seconds',updated_at=now()
-			WHERE assignment_id=$1::uuid AND execution_id=$2::uuid AND status='awaiting_review'`, assignmentID, executionID)
 		if err != nil {
-			return true, err
+			if updateErr := recordOwnerReviewFailure(ctx, e.DB, assignmentID, executionID, reviewAttempt, err); updateErr != nil {
+				return true, fmt.Errorf("assignment review failed (%v) and failure recording failed: %w", err, updateErr)
+			}
+			if reviewAttempt >= maxOwnerReviewAttempts {
+				log.Printf("[Governance][review] event=governance.assignment.review_failed assignment_id=%q execution_id=%q attempts=%d error=%q; result remains submitted", assignmentID, executionID, reviewAttempt, err)
+			} else {
+				log.Printf("[Governance][review] event=governance.assignment.review_retry_scheduled assignment_id=%q execution_id=%q attempt=%d next_delay=%s error=%q", assignmentID, executionID, reviewAttempt, ownerReviewRetryDelay(reviewAttempt), err)
+			}
+			return true, nil
 		}
 		return true, nil
 	}
 	return false, nil
 }
 
-// reviewSubmittedResult hands a durable result to the assignment initiator.
-// A review failure does not retry the executor or mark its successful result
-// failed; the assignment remains awaiting_review and the reason is logged.
-func (e *DispatchEngine) reviewSubmittedResult(ctx context.Context, assignment Assignment) {
-	if e == nil || e.OnResultSubmitted == nil {
-		log.Printf("[Governance][review] event=governance.assignment.review_not_configured assignment_id=%q initiator=%q status=%q", assignment.ID, assignment.CreatedBy, assignment.Status)
-		return
+func markOwnerReviewFailedTx(ctx context.Context, tx *sql.Tx, assignmentID, executionID string, attempts int, reason string) error {
+	result, err := tx.ExecContext(ctx, `UPDATE public.governance_assignment_dispatch
+		SET status='review_failed',locked_until=NULL,last_error=$3,updated_at=now()
+		WHERE assignment_id=$1::uuid AND execution_id=$2::uuid AND status='awaiting_review'`, assignmentID, executionID, reason)
+	if err != nil {
+		return err
 	}
-	reviewCtx, cancel := context.WithTimeout(ctx, 4*time.Minute)
-	defer cancel()
-	if err := e.OnResultSubmitted(reviewCtx, assignment); err != nil {
-		if _, scheduleErr := e.DB.ExecContext(ctx, `UPDATE public.governance_assignment_dispatch
-			SET available_at=now()+interval '30 seconds',last_error=$2,updated_at=now()
-			WHERE assignment_id=$1::uuid AND status='awaiting_review'`, assignment.ID, err.Error()); scheduleErr != nil {
-			log.Printf("[Governance][review] event=governance.assignment.review_retry_schedule_failed assignment_id=%q error=%q schedule_error=%q", assignment.ID, err, scheduleErr)
+	updated, err := result.RowsAffected()
+	if err != nil || updated == 0 {
+		return err
+	}
+	_, err = tx.ExecContext(ctx, `INSERT INTO public.governance_assignment_dispatch_events(assignment_id,execution_id,event_type,payload)
+		VALUES($1::uuid,$2::uuid,'dispatch_review_failed',$3::jsonb)`, assignmentID, executionID,
+		mustJSON(map[string]any{"attempts": attempts, "reason": reason, "result_preserved": true}))
+	return err
+}
+
+func recordOwnerReviewFailure(ctx context.Context, db *sql.DB, assignmentID, executionID string, attempts int, cause error) error {
+	tx, err := db.BeginTx(ctx, nil)
+	if err != nil {
+		return err
+	}
+	defer tx.Rollback()
+	if attempts >= maxOwnerReviewAttempts {
+		if err = markOwnerReviewFailedTx(ctx, tx, assignmentID, executionID, attempts, cause.Error()); err != nil {
+			return err
 		}
-		log.Printf("[Governance][review] event=governance.assignment.review_failed assignment_id=%q initiator=%q error=%q; result remains awaiting_review", assignment.ID, assignment.CreatedBy, err)
-		return
+	} else {
+		delay := ownerReviewRetryDelay(attempts)
+		result, updateErr := tx.ExecContext(ctx, `UPDATE public.governance_assignment_dispatch
+			SET locked_until=NULL,available_at=now()+($3 * interval '1 second'),last_error=$4,updated_at=now()
+			WHERE assignment_id=$1::uuid AND execution_id=$2::uuid AND status='awaiting_review'`, assignmentID, executionID, int(delay.Seconds()), cause.Error())
+		if updateErr != nil {
+			return updateErr
+		}
+		updated, rowsErr := result.RowsAffected()
+		if rowsErr != nil || updated == 0 {
+			return rowsErr
+		}
+		if _, err = tx.ExecContext(ctx, `INSERT INTO public.governance_assignment_dispatch_events(assignment_id,execution_id,event_type,payload)
+			VALUES($1::uuid,$2::uuid,'dispatch_review_retry_scheduled',$3::jsonb)`, assignmentID, executionID,
+			mustJSON(map[string]any{"attempt": attempts, "next_delay_seconds": int(delay.Seconds()), "error": cause.Error()})); err != nil {
+			return err
+		}
 	}
-	log.Printf("[Governance][review] event=governance.assignment.review_handoff_completed assignment_id=%q initiator=%q", assignment.ID, assignment.CreatedBy)
+	return tx.Commit()
 }
 
 func (e *DispatchEngine) finishClaim(ctx context.Context, c dispatchClaim, status, message string) error {
@@ -541,44 +597,10 @@ func (e *DispatchEngine) finishClaim(ctx context.Context, c dispatchClaim, statu
 	}
 	return tx.Commit()
 }
-func (e *DispatchEngine) releaseClaim(ctx context.Context, c dispatchClaim, cause error) error {
-	_, err := e.DB.ExecContext(ctx, `UPDATE public.governance_assignment_dispatch
-		SET status='pending',locked_until=NULL,last_error=$2,updated_at=now()
-		WHERE assignment_id=$1::uuid AND execution_id=$3::uuid AND status='processing'`, c.AssignmentID, cause.Error(), c.ExecutionID)
-	return err
-}
 func (e *DispatchEngine) retryClaim(ctx context.Context, c dispatchClaim, cause error) error {
-	max := e.MaxTries
-	if max <= 0 {
-		max = 5
-	}
-	if c.Attempts >= max {
-		return e.finishClaim(ctx, c, "failed", cause.Error())
-	}
-	delay := time.Duration(1<<minInt(c.Attempts, 8)) * time.Second
-	tx, err := e.DB.BeginTx(ctx, nil)
-	if err != nil {
-		return err
-	}
-	defer tx.Rollback()
-	result, err := tx.ExecContext(ctx, `UPDATE public.governance_assignment_dispatch
-		SET status='pending',available_at=now()+($2 * interval '1 second'),locked_until=NULL,last_error=$3,updated_at=now()
-		WHERE assignment_id=$1::uuid AND execution_id=$4::uuid AND status='processing'`, c.AssignmentID, int(delay.Seconds()), cause.Error(), c.ExecutionID)
-	if err != nil {
-		return err
-	}
-	updated, err := result.RowsAffected()
-	if err != nil {
-		return err
-	}
-	if updated == 0 {
-		return tx.Commit()
-	}
-	_, err = tx.ExecContext(ctx, `INSERT INTO public.governance_assignment_dispatch_events(assignment_id,execution_id,event_type,payload) VALUES($1::uuid,$2::uuid,'dispatch_retry_scheduled',$3::jsonb)`, c.AssignmentID, c.ExecutionID, mustJSON(map[string]any{"error": cause.Error(), "attempt": c.Attempts, "delay_seconds": int(delay.Seconds())}))
-	if err != nil {
-		return err
-	}
-	return tx.Commit()
+	// Execution errors are terminal for this execution_id.
+	// A new execution cycle requires an explicit Governance action.
+	return e.finishClaim(ctx, c, "failed", cause.Error())
 }
 func (e *DispatchEngine) failClaim(ctx context.Context, c dispatchClaim, cause error) error {
 	return e.finishClaim(ctx, c, "failed", cause.Error())
@@ -594,14 +616,15 @@ func minInt(a, b int) int {
 func (e *DispatchEngine) GetStatus(ctx context.Context, assignmentID string) (map[string]any, error) {
 	var status string
 	var attempts int
+	var reviewAttempts int
 	var executionID string
 	var available, updated time.Time
 	var lastErr sql.NullString
-	err := e.DB.QueryRowContext(ctx, `SELECT status,attempts,execution_id::text,available_at,updated_at,last_error FROM public.governance_assignment_dispatch WHERE assignment_id=$1::uuid`, assignmentID).Scan(&status, &attempts, &executionID, &available, &updated, &lastErr)
+	err := e.DB.QueryRowContext(ctx, `SELECT status,attempts,review_attempts,execution_id::text,available_at,updated_at,last_error FROM public.governance_assignment_dispatch WHERE assignment_id=$1::uuid`, assignmentID).Scan(&status, &attempts, &reviewAttempts, &executionID, &available, &updated, &lastErr)
 	if err != nil {
 		return nil, err
 	}
-	out := map[string]any{"assignment_id": assignmentID, "status": status, "attempts": attempts, "execution_id": executionID, "available_at": available, "updated_at": updated}
+	out := map[string]any{"assignment_id": assignmentID, "status": status, "attempts": attempts, "review_attempts": reviewAttempts, "execution_id": executionID, "available_at": available, "updated_at": updated}
 	if lastErr.Valid {
 		out["last_error"] = lastErr.String
 	}

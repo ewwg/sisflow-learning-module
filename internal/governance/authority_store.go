@@ -20,6 +20,9 @@ func (s *GraphStore) StartProcessWithAuthority(ctx context.Context, workflowID s
 	if participantID == "" {
 		return Process{}, fmt.Errorf("server-resolved participant identity is required")
 	}
+	if err := validateProcessContextInput(processContext); err != nil {
+		return Process{}, err
+	}
 	tx, err := s.DB.BeginTx(ctx, nil)
 	if err != nil {
 		return Process{}, err

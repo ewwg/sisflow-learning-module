@@ -19,6 +19,8 @@ func TestGovernanceCommandForArgs(t *testing.T) {
 		{"start process", governanceToolArgs{Operation: "start_process"}, "workflow.start"},
 		{"create directive", governanceToolArgs{Operation: "create_directive"}, "directive.issue"},
 		{"create assignment", governanceToolArgs{Operation: "create_assignment"}, "assignment.create"},
+		{"retry failed execution", governanceToolArgs{Operation: "retry_execution"}, "assignment.retry_execution"},
+		{"retry failed review", governanceToolArgs{Operation: "retry_review"}, "assignment.retry_review"},
 		{"submit result", governanceToolArgs{Operation: "assignment_action", Action: "submit"}, "assignment.submit_result"},
 		{"advance process", governanceToolArgs{Operation: "advance_process", Command: "workflow.advance"}, "workflow.advance"},
 		{"reauthorize", governanceToolArgs{Operation: "reauthorize_process_policy"}, "process.policy.reauthorize"},
@@ -110,6 +112,8 @@ func TestActiveAssignmentLifecycleToolResult(t *testing.T) {
 		{"reject submit of current assignment", governanceToolArgs{Operation: "assignment_action", AssignmentID: currentID, Action: "submit"}, true},
 		{"reject return of current assignment", governanceToolArgs{Operation: "assignment_action", AssignmentID: currentID, Action: "return"}, true},
 		{"reject any action for current assignment", governanceToolArgs{Operation: "assignment_action", AssignmentID: currentID, Action: "resolve_blocker"}, true},
+		{"reject retry of current assignment", governanceToolArgs{Operation: "retry_execution", AssignmentID: currentID}, true},
+		{"reject review retry of current assignment", governanceToolArgs{Operation: "retry_review", AssignmentID: currentID}, true},
 		{"allow other assignment to proceed to policy checks", governanceToolArgs{Operation: "assignment_action", AssignmentID: "assignment-other", Action: "submit"}, false},
 		{"do not intercept unrelated operation", governanceToolArgs{Operation: "read_process"}, false},
 	}

@@ -86,6 +86,9 @@ func (s *GraphStore) CreateDirective(ctx context.Context, processID, actorID, ti
 	if process.CurrentNode != "directive" {
 		return Directive{}, fmt.Errorf("directive can only be issued while the pinned Workflow Process is at node directive (current=%q)", process.CurrentNode)
 	}
+	if err = requireApprovedAnalysisTx(ctx, tx, process); err != nil {
+		return Directive{}, err
+	}
 	var d Directive
 	err = tx.QueryRowContext(ctx, `INSERT INTO public.governance_directives(process_id,title,body,created_by) VALUES($1::uuid,$2,$3,$4) RETURNING id::text,process_id::text,title,body,status,created_by,created_at`, processID, strings.TrimSpace(title), strings.TrimSpace(body), actorID).Scan(&d.ID, &d.ProcessID, &d.Title, &d.Body, &d.Status, &d.CreatedBy, &d.CreatedAt)
 	if err != nil {
@@ -128,6 +131,9 @@ func (s *GraphStore) CreateAssignmentWithExecution(ctx context.Context, directiv
 	}
 	process, org, _, _, err := s.loadAuthorizedProcessTx(ctx, tx, processID, actorID, "assignment.create", "assignment.*", map[string]any{"process_id": processID, "directive_id": directiveID, "assignee_id": assigneeID})
 	if err != nil {
+		return Assignment{}, err
+	}
+	if err = requireApprovedAnalysisTx(ctx, tx, process); err != nil {
 		return Assignment{}, err
 	}
 	workflowDoc, err := loadGraphTx(ctx, tx, GraphWorkflow, process.GraphID, process.GraphVersion, true, s)
@@ -308,6 +314,130 @@ func (s *GraphStore) StartAssignment(ctx context.Context, assignmentID, actorID,
 		return Assignment{}, err
 	}
 	return s.GetAssignment(ctx, a.ID)
+}
+
+// RetryFailedAssignmentExecution is an explicit Owner action. It creates a new
+// execution_id only for a terminally failed cycle; the assigned participant
+// must acknowledge and start the new cycle separately.
+func (s *GraphStore) RetryFailedAssignmentExecution(ctx context.Context, assignmentID, actorID string) (Assignment, error) {
+	if strings.TrimSpace(actorID) == "" {
+		return Assignment{}, fmt.Errorf("server-resolved actor is required")
+	}
+	tx, err := s.DB.BeginTx(ctx, nil)
+	if err != nil {
+		return Assignment{}, err
+	}
+	defer tx.Rollback()
+
+	var a Assignment
+	err = tx.QueryRowContext(ctx, `SELECT id::text,process_id::text,status,assigned_to
+		FROM public.governance_assignments WHERE id=$1::uuid FOR UPDATE`, assignmentID).
+		Scan(&a.ID, &a.ProcessID, &a.Status, &a.AssignedTo)
+	if errors.Is(err, sql.ErrNoRows) {
+		return Assignment{}, ErrAssignmentNotFound
+	}
+	if err != nil {
+		return Assignment{}, err
+	}
+	if a.Status != "assigned" && a.Status != "accepted" {
+		return Assignment{}, fmt.Errorf("only an active assignment can be retried (status=%s)", a.Status)
+	}
+
+	var dispatchStatus string
+	if err = tx.QueryRowContext(ctx, `SELECT status FROM public.governance_assignment_dispatch
+		WHERE assignment_id=$1::uuid FOR UPDATE`, a.ID).Scan(&dispatchStatus); err != nil {
+		return Assignment{}, fmt.Errorf("read assignment dispatch state: %w", err)
+	}
+	if dispatchStatus != "failed" {
+		return Assignment{}, fmt.Errorf("assignment execution can be retried only from failed state (dispatch_status=%s)", dispatchStatus)
+	}
+
+	process, _, _, _, err := s.loadAuthorizedProcessTx(ctx, tx, a.ProcessID, actorID,
+		"assignment.retry_execution", "assignment."+a.ID,
+		map[string]any{"assignment_id": a.ID, "process_id": a.ProcessID, "assigned_to": a.AssignedTo, "dispatch_status": dispatchStatus})
+	if err != nil {
+		return Assignment{}, err
+	}
+	if err = validateFailedAssignmentRetry(a.Status, dispatchStatus, process.Status, process.CurrentNode); err != nil {
+		return Assignment{}, err
+	}
+	if err = restartAssignmentDispatchCycleTx(ctx, tx, a.ID, "retry_execution", actorID); err != nil {
+		return Assignment{}, err
+	}
+	if err = tx.Commit(); err != nil {
+		return Assignment{}, err
+	}
+	return s.GetAssignment(ctx, a.ID)
+}
+
+// RetryFailedAssignmentReview is an explicit Owner action. It retries only the
+// review handoff for an already-submitted result and never creates a new execution.
+func (s *GraphStore) RetryFailedAssignmentReview(ctx context.Context, assignmentID, actorID string) (Assignment, error) {
+	if strings.TrimSpace(actorID) == "" {
+		return Assignment{}, fmt.Errorf("server-resolved actor is required")
+	}
+	tx, err := s.DB.BeginTx(ctx, nil)
+	if err != nil {
+		return Assignment{}, err
+	}
+	defer tx.Rollback()
+	var a Assignment
+	err = tx.QueryRowContext(ctx, `SELECT id::text,process_id::text,status,assigned_to
+		FROM public.governance_assignments WHERE id=$1::uuid FOR UPDATE`, assignmentID).
+		Scan(&a.ID, &a.ProcessID, &a.Status, &a.AssignedTo)
+	if errors.Is(err, sql.ErrNoRows) {
+		return Assignment{}, ErrAssignmentNotFound
+	}
+	if err != nil {
+		return Assignment{}, err
+	}
+	if a.Status != "result_submitted" {
+		return Assignment{}, fmt.Errorf("only a submitted result can be returned to Owner review (assignment_status=%s)", a.Status)
+	}
+	var dispatchStatus string
+	var executionID string
+	var previousAttempts int
+	err = tx.QueryRowContext(ctx, `SELECT status,execution_id::text,review_attempts
+		FROM public.governance_assignment_dispatch WHERE assignment_id=$1::uuid FOR UPDATE`, a.ID).
+		Scan(&dispatchStatus, &executionID, &previousAttempts)
+	if err != nil {
+		return Assignment{}, fmt.Errorf("read assignment review state: %w", err)
+	}
+	if dispatchStatus != "review_failed" {
+		return Assignment{}, fmt.Errorf("Owner review can be retried only from review_failed (dispatch_status=%s)", dispatchStatus)
+	}
+	if _, _, _, _, err = s.loadAuthorizedProcessTx(ctx, tx, a.ProcessID, actorID,
+		"assignment.retry_review", "assignment."+a.ID,
+		map[string]any{"assignment_id": a.ID, "process_id": a.ProcessID, "dispatch_status": dispatchStatus, "execution_id": executionID}); err != nil {
+		return Assignment{}, err
+	}
+	if err = restartFailedAssignmentReviewTx(ctx, tx, a.ID, executionID, actorID, previousAttempts); err != nil {
+		return Assignment{}, err
+	}
+	if err = tx.Commit(); err != nil {
+		return Assignment{}, err
+	}
+	return s.GetAssignment(ctx, a.ID)
+}
+
+func restartFailedAssignmentReviewTx(ctx context.Context, tx *sql.Tx, assignmentID, executionID, actorID string, previousAttempts int) error {
+	result, err := tx.ExecContext(ctx, `UPDATE public.governance_assignment_dispatch
+		SET status='awaiting_review',review_attempts=0,available_at=now(),locked_until=NULL,last_error=NULL,updated_at=now()
+		WHERE assignment_id=$1::uuid AND execution_id=$2::uuid AND status='review_failed'`, assignmentID, executionID)
+	if err != nil {
+		return err
+	}
+	updated, err := result.RowsAffected()
+	if err != nil {
+		return err
+	}
+	if updated != 1 {
+		return fmt.Errorf("review retry state changed concurrently; expected one review_failed dispatch row, updated %d", updated)
+	}
+	_, err = tx.ExecContext(ctx, `INSERT INTO public.governance_assignment_dispatch_events(assignment_id,execution_id,event_type,payload)
+		VALUES($1::uuid,$2::uuid,'dispatch_review_restarted',$3::jsonb)`, assignmentID, executionID,
+		mustJSON(map[string]any{"actor_id": actorID, "previous_review_attempts": previousAttempts, "execution_id_unchanged": true}))
+	return err
 }
 
 // AssignmentAction is a closed state transition. Actor identity must come from the server.
@@ -493,7 +623,7 @@ func (s *GraphStore) AssignmentAction(ctx context.Context, assignmentID, actorID
 	}
 	if dispatchStatus != "" {
 		if dispatchStatus == "pending" {
-			if err = restartAssignmentDispatchCycleTx(ctx, tx, a.ID, action); err != nil {
+			if err = restartAssignmentDispatchCycleTx(ctx, tx, a.ID, action, actorID); err != nil {
 				return Assignment{}, err
 			}
 		} else if action == "submit" && dispatchExecutionID.Valid {
@@ -739,6 +869,30 @@ func (s *GraphStore) GetAssignment(ctx context.Context, id string) (Assignment, 
 	return a, nil
 }
 
+// requireApprovedAnalysisTx prevents a Directive or Assignment from being
+// created in Workflow v4 unless the explicit Owner decision was persisted.
+func requireApprovedAnalysisTx(ctx context.Context, tx *sql.Tx, process Process) error {
+	if process.GraphID != "management-assignment-lifecycle" || process.GraphVersion < 4 {
+		return nil // Preserve already-running legacy Workflow instances.
+	}
+	var approved bool
+	var authorID, reason, decidedAt string
+	err := tx.QueryRowContext(ctx, `SELECT
+		COALESCE(context #>> '{analysis,approved}', 'false') = 'true',
+		COALESCE(context #>> '{analysis,author_id}', ''),
+		COALESCE(context #>> '{analysis,reason}', ''),
+		COALESCE(context #>> '{analysis,decided_at}', '')
+		FROM public.governance_process_instances WHERE id=$1::uuid`, process.ID).
+		Scan(&approved, &authorID, &reason, &decidedAt)
+	if err != nil {
+		return fmt.Errorf("verify persisted Owner analysis decision: %w", err)
+	}
+	if !approved || strings.TrimSpace(authorID) == "" || strings.TrimSpace(reason) == "" || strings.TrimSpace(decidedAt) == "" {
+		return fmt.Errorf("Workflow v4 requires an explicit approved Owner analysis decision before issuing a Directive or Assignment")
+	}
+	return nil
+}
+
 func (s *GraphStore) loadAuthorizedProcessTx(ctx context.Context, tx *sql.Tx, processID, actorID, command, resource string, attrs map[string]any) (Process, OrganizationGraph, PolicyGraph, Principal, error) {
 	var p Process
 	var ctxRaw []byte
@@ -822,6 +976,22 @@ func (s *GraphStore) loadAuthorizedProcessTx(ctx context.Context, tx *sql.Tx, pr
 	return p, org, policy, principal, nil
 }
 
+// validateFailedAssignmentRetry prevents retrying a non-terminal or already
+// completed assignment. The parent may still be at assignment if advancing to
+// execution itself failed; Dispatch will retry that stage after the new Start.
+func validateFailedAssignmentRetry(assignmentStatus, dispatchStatus, processStatus, currentNode string) error {
+	if assignmentStatus != "assigned" && assignmentStatus != "accepted" {
+		return fmt.Errorf("only an active assignment can be retried (status=%s)", assignmentStatus)
+	}
+	if dispatchStatus != "failed" {
+		return fmt.Errorf("assignment execution can be retried only from failed state (dispatch_status=%s)", dispatchStatus)
+	}
+	if processStatus != "running" || (currentNode != "assignment" && currentNode != "execution") {
+		return fmt.Errorf("failed execution can be retried only while the parent process is running at assignment or execution (status=%s node=%s)", processStatus, currentNode)
+	}
+	return nil
+}
+
 // restartAssignmentDispatchCycleTx creates a new Runtime execution identity
 // while preserving the previous cycle in append-only dispatch history.
 func assignmentRestartDispatchStatus(reason string) string {
@@ -831,7 +1001,7 @@ func assignmentRestartDispatchStatus(reason string) string {
 	return "awaiting_user"
 }
 
-func restartAssignmentDispatchCycleTx(ctx context.Context, tx *sql.Tx, assignmentID, reason string) error {
+func restartAssignmentDispatchCycleTx(ctx context.Context, tx *sql.Tx, assignmentID, reason, actorID string) error {
 	var previousExecutionID, nextExecutionID string
 	if err := tx.QueryRowContext(ctx, `SELECT execution_id::text FROM public.governance_assignment_dispatch WHERE assignment_id=$1::uuid FOR UPDATE`, assignmentID).Scan(&previousExecutionID); err != nil {
 		return fmt.Errorf("read previous assignment execution cycle: %w", err)
@@ -842,13 +1012,13 @@ func restartAssignmentDispatchCycleTx(ctx context.Context, tx *sql.Tx, assignmen
 		return fmt.Errorf("reset user start for new execution cycle: %w", err)
 	}
 	if err := tx.QueryRowContext(ctx, `UPDATE public.governance_assignment_dispatch
-		SET status=$2, execution_id=gen_random_uuid(), attempts=0,
+		SET status=$2, execution_id=gen_random_uuid(), attempts=0, review_attempts=0,
 		    available_at=now(), locked_until=NULL, last_error=NULL, updated_at=now()
 		WHERE assignment_id=$1::uuid RETURNING execution_id::text`, assignmentID, assignmentRestartDispatchStatus(reason)).Scan(&nextExecutionID); err != nil {
 		return fmt.Errorf("start a new assignment execution cycle: %w", err)
 	}
 	if _, err := tx.ExecContext(ctx, `INSERT INTO public.governance_assignment_dispatch_events(assignment_id,execution_id,event_type,payload)
-		VALUES($1::uuid,$2::uuid,'dispatch_execution_restarted',$3::jsonb)`, assignmentID, nextExecutionID, mustJSON(map[string]any{"reason": reason, "previous_execution_id": previousExecutionID})); err != nil {
+		VALUES($1::uuid,$2::uuid,'dispatch_execution_restarted',$3::jsonb)`, assignmentID, nextExecutionID, mustJSON(map[string]any{"reason": reason, "actor_id": actorID, "previous_execution_id": previousExecutionID})); err != nil {
 		return err
 	}
 	return nil

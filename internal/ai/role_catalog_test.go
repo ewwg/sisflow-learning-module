@@ -129,8 +129,9 @@ func TestOwnerGovernanceContextAlwaysContainsImmutableContract(t *testing.T) {
 	for _, required := range []string{
 		"custom runtime owner Governance instructions",
 		"Обязательный порядок Governance-делегирования",
-		"context_equals",
-		`"analysis":{"approved":true}`,
+		"`decide_analysis`",
+		"`analysis.approved`",
+		"Не передавай `analysis.approved` через `advance_process.context`",
 		"директиву только на узле `directive`",
 	} {
 		if !strings.Contains(prompt, required) {
@@ -158,7 +159,7 @@ func TestLegacyOwnerPromptRetainsMandatoryGovernanceInstructions(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	for _, required := range []string{"Обязательный порядок Governance-делегирования", "context_equals", `"analysis":{"approved":true}`} {
+	for _, required := range []string{"Обязательный порядок Governance-делегирования", "`decide_analysis`", "`analysis.approved`", "Не передавай `analysis.approved` через `advance_process.context`"} {
 		if !strings.Contains(prompt, required) {
 			t.Errorf("legacy Owner prompt is missing mandatory instruction %q", required)
 		}
