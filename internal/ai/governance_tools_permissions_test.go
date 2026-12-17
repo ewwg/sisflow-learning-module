@@ -22,6 +22,7 @@ func TestGovernanceCommandForArgs(t *testing.T) {
 		{"retry failed execution", governanceToolArgs{Operation: "retry_execution"}, "assignment.retry_execution"},
 		{"retry failed review", governanceToolArgs{Operation: "retry_review"}, "assignment.retry_review"},
 		{"submit result", governanceToolArgs{Operation: "assignment_action", Action: "submit"}, "assignment.submit_result"},
+		{"complete user dialogue", governanceToolArgs{Operation: "complete_user_dialogue"}, "assignment.submit_result"},
 		{"advance process", governanceToolArgs{Operation: "advance_process", Command: "workflow.advance"}, "workflow.advance"},
 		{"reauthorize", governanceToolArgs{Operation: "reauthorize_process_policy"}, "process.policy.reauthorize"},
 		{"read process", governanceToolArgs{Operation: "read_process"}, "process.read"},
@@ -116,6 +117,7 @@ func TestActiveAssignmentLifecycleToolResult(t *testing.T) {
 		{"reject review retry of current assignment", governanceToolArgs{Operation: "retry_review", AssignmentID: currentID}, true},
 		{"allow other assignment to proceed to policy checks", governanceToolArgs{Operation: "assignment_action", AssignmentID: "assignment-other", Action: "submit"}, false},
 		{"do not intercept unrelated operation", governanceToolArgs{Operation: "read_process"}, false},
+		{"allow explicit dialogue completion", governanceToolArgs{Operation: "complete_user_dialogue", AssignmentID: currentID}, false},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {

@@ -94,6 +94,7 @@ func (s *ConversationStore) CreateGovernanceAssignmentConversation(
 		"governance_assignment": map[string]string{
 			"assignment_id": assignmentID,
 			"execution_id":  executionID,
+			"role_id":       resolvedRole,
 		},
 	})
 	if err != nil {
@@ -103,9 +104,13 @@ func (s *ConversationStore) CreateGovernanceAssignmentConversation(
 	err = s.DB.QueryRowContext(ctx, `
 		INSERT INTO public.ai_conversations(user_id,active_role,state)
 		VALUES($1,$2,$3::jsonb)
-		ON CONFLICT ((state->'governance_assignment'->>'execution_id'))
-		WHERE state ? 'governance_assignment'
-		DO NOTHING
+		ON CONFLICT ((state->'governance_assignment'->>'assignment_id'))
+		WHERE state->'governance_assignment' ? 'assignment_id'
+		DO UPDATE SET state=EXCLUDED.state,updated_at=now()
+		WHERE public.ai_conversations.user_id=EXCLUDED.user_id
+		  AND public.ai_conversations.active_role=EXCLUDED.active_role
+		  AND public.ai_conversations.state->'governance_assignment'->>'assignment_id'=
+		      EXCLUDED.state->'governance_assignment'->>'assignment_id'
 		RETURNING id::text,user_id,active_role,title,state,summary,status,created_at,updated_at,last_message_at`,
 		userID, resolvedRole, string(state)).Scan(
 		&c.ID, &c.UserID, &c.Role, &c.Title, &c.State, &c.Summary,
@@ -114,8 +119,8 @@ func (s *ConversationStore) CreateGovernanceAssignmentConversation(
 		err = s.DB.QueryRowContext(ctx, `
 			SELECT id::text,user_id,active_role,title,state,summary,status,created_at,updated_at,last_message_at
 			FROM public.ai_conversations
-			WHERE state->'governance_assignment'->>'execution_id'=$1`,
-			executionID).Scan(
+			WHERE state->'governance_assignment'->>'assignment_id'=$1`,
+			assignmentID).Scan(
 			&c.ID, &c.UserID, &c.Role, &c.Title, &c.State, &c.Summary,
 			&c.Status, &c.CreatedAt, &c.UpdatedAt, &c.LastMessageAt)
 	}
@@ -126,6 +131,7 @@ func (s *ConversationStore) CreateGovernanceAssignmentConversation(
 		GovernanceAssignment struct {
 			AssignmentID string `json:"assignment_id"`
 			ExecutionID  string `json:"execution_id"`
+			RoleID       string `json:"role_id"`
 		} `json:"governance_assignment"`
 	}
 	if err := json.Unmarshal(c.State, &stateData); err != nil {
@@ -133,7 +139,8 @@ func (s *ConversationStore) CreateGovernanceAssignmentConversation(
 	}
 	binding := stateData.GovernanceAssignment
 	if c.UserID != userID || c.Role != resolvedRole ||
-		binding.AssignmentID != assignmentID || binding.ExecutionID != executionID {
+		binding.AssignmentID != assignmentID || binding.ExecutionID != executionID ||
+		(binding.RoleID != "" && binding.RoleID != resolvedRole) {
 		return Conversation{}, errors.New("Governance conversation is already bound to another user, assignment, execution or role")
 	}
 	return c, nil

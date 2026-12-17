@@ -8,6 +8,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"reflect"
 	"strings"
 
 	"github.com/sisflow/learning-module/internal/governance"
@@ -33,7 +34,7 @@ func (g *GovernanceRuntime) Tool() ToolDefinition {
 		"type":                 "object",
 		"additionalProperties": false,
 		"properties": map[string]any{
-			"operation":    map[string]any{"type": "string", "enum": []string{"start_process", "decide_analysis", "create_directive", "create_assignment", "assignment_action", "start_assignment", "retry_execution", "retry_review", "advance_process", "reauthorize_process_policy", "read_process", "read_process_events", "send_message", "send_request", "send_recommendation", "open_consultation", "submit_report", "list_interactions", "read_interaction"}},
+			"operation":    map[string]any{"type": "string", "enum": []string{"start_process", "decide_analysis", "create_directive", "create_assignment", "assignment_action", "complete_user_dialogue", "start_assignment", "retry_execution", "retry_review", "advance_process", "reauthorize_process_policy", "read_process", "read_process_events", "send_message", "send_request", "send_recommendation", "open_consultation", "submit_report", "list_interactions", "read_interaction"}},
 			"process_id":   map[string]any{"type": "string"},
 			"approved":     map[string]any{"type": "boolean"},
 			"workflow_id":  map[string]any{"type": "string"},
@@ -50,6 +51,7 @@ func (g *GovernanceRuntime) Tool() ToolDefinition {
 			"assignment_id":  map[string]any{"type": "string"},
 			"action":         map[string]any{"type": "string", "enum": []string{"submit", "block", "clarification", "approve", "return", "resolve_blocker", "resolve_clarification"}},
 			"payload":        map[string]any{"type": "object"},
+			"result":         map[string]any{"type": "object", "description": "Структурированный итог беседы для проверки Owner."},
 			"command":        map[string]any{"type": "string"},
 			"context":        map[string]any{"type": "object"},
 			"reason":         map[string]any{"type": "string"},
@@ -81,6 +83,7 @@ type governanceToolArgs struct {
 	AssignmentID  string                    `json:"assignment_id,omitempty"`
 	Action        string                    `json:"action,omitempty"`
 	Payload       map[string]any            `json:"payload,omitempty"`
+	Result        map[string]any            `json:"result,omitempty"`
 	Command       string                    `json:"command,omitempty"`
 	Context       map[string]any            `json:"context,omitempty"`
 	Reason        string                    `json:"reason,omitempty"`
@@ -111,6 +114,13 @@ type governanceExecutionAssignmentContextKey struct{}
 // Dispatch alone owns the terminal transition of this assignment.
 func WithGovernanceExecutionAssignment(ctx context.Context, assignmentID string) context.Context {
 	return context.WithValue(ctx, governanceExecutionAssignmentContextKey{}, strings.TrimSpace(assignmentID))
+}
+
+type governanceExecutionIDContextKey struct{}
+
+// WithGovernanceExecutionID binds a chat turn to the current dispatch cycle.
+func WithGovernanceExecutionID(ctx context.Context, executionID string) context.Context {
+	return context.WithValue(ctx, governanceExecutionIDContextKey{}, strings.TrimSpace(executionID))
 }
 
 type governanceExecutionProcessContextKey struct{}
@@ -246,6 +256,38 @@ func (g *GovernanceRuntime) Execute(ctx context.Context, role Role, raw string) 
 			return nil, err
 		}
 		return map[string]any{"assignment": assignment, "actor_id": actor}, nil
+	case "complete_user_dialogue":
+		boundAssignment, _ := ctx.Value(governanceExecutionAssignmentContextKey{}).(string)
+		executionID, _ := ctx.Value(governanceExecutionIDContextKey{}).(string)
+		processID, _ := ctx.Value(governanceExecutionProcessContextKey{}).(string)
+		participantID, _ := ctx.Value(governanceParticipantContextKey{}).(string)
+		if boundAssignment == "" || executionID == "" || processID == "" || participantID == "" {
+			return nil, fmt.Errorf("complete_user_dialogue is available only inside an active assigned user dialogue")
+		}
+		if args.AssignmentID != "" && args.AssignmentID != boundAssignment {
+			return nil, fmt.Errorf("assignment_id does not match the active user dialogue")
+		}
+		if len(args.Result) == 0 {
+			return nil, fmt.Errorf("result object is required to complete the user dialogue")
+		}
+		existing, lookupErr := g.Store.GetAssignment(ctx, boundAssignment)
+		if lookupErr != nil {
+			return nil, lookupErr
+		}
+		if existing.Status == "result_submitted" && existing.DispatchStatus == "awaiting_review" && existing.ExecutionID == executionID {
+			var previous map[string]any
+			if json.Unmarshal(existing.Result, &previous) == nil && reflect.DeepEqual(previous, args.Result) {
+				return map[string]any{"ok": true, "submitted": true, "idempotent": true, "assignment": existing, "execution_id": executionID}, nil
+			}
+			return nil, fmt.Errorf("a different report has already been submitted for this execution")
+		}
+		assignment, err := g.Store.AssignmentAction(ctx, boundAssignment, participantID, "submit", map[string]any{
+			"result": args.Result, "execution_id": executionID, "source": "ai_user_dialogue",
+		})
+		if err != nil {
+			return nil, err
+		}
+		return map[string]any{"ok": true, "submitted": true, "assignment": assignment, "execution_id": executionID}, nil
 	case "start_assignment":
 		if strings.TrimSpace(args.AssignmentID) == "" {
 			return nil, fmt.Errorf("assignment_id is required")
@@ -453,6 +495,8 @@ func governanceCommandForArgs(args governanceToolArgs) (string, error) {
 			return command, nil
 		}
 		return "", fmt.Errorf("unsupported assignment action %q", args.Action)
+	case "complete_user_dialogue":
+		return "assignment.submit_result", nil
 	case "advance_process":
 		command := strings.TrimSpace(args.Command)
 		if command == "" {

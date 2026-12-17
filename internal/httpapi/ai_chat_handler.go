@@ -26,11 +26,12 @@ const (
 	maxAIMessageChars       = 8000
 	maxAIContextChars       = 32000
 	maxAIEmbeddingBatchSize = 20
-	aiPromptTraceMarker = "SISFLOW_TRAINER_PROMPT_OK_20261214"
+	aiPromptTraceMarker     = "SISFLOW_TRAINER_PROMPT_OK_20261214"
 )
 
 type AIChatHandler struct {
 	Service           *ai.Service
+	DB                *sql.DB
 	ContextBuilder    *ai.ContextBuilder
 	Conversations     *ai.ConversationStore
 	Memories          *ai.MemoryStore
@@ -152,6 +153,7 @@ func (h *AIChatHandler) chat(w http.ResponseWriter, r *http.Request) {
 
 	conversationID := strings.TrimSpace(input.ConversationID)
 	activeRole := "curator"
+	var dialogueBinding *governanceDialogueBinding
 	latestMessageID := int64(0)
 
 	var queryEmbedding []float64
@@ -167,13 +169,25 @@ func (h *AIChatHandler) chat(w http.ResponseWriter, r *http.Request) {
 			conversationID = conversation.ID
 		} else {
 			conversation, storeErr = h.Conversations.Get(ctx, userID, conversationID)
-			if storeErr == nil && strings.TrimSpace(input.Role) != "" {
+			if storeErr == nil {
+				dialogueBinding, storeErr = h.resolveGovernanceDialogueBinding(ctx, conversation)
+			}
+			if storeErr == nil && dialogueBinding != nil {
+				if requested := strings.TrimSpace(input.Role); requested != "" && requested != conversation.Role {
+					writeAIError(w, http.StatusConflict, "Роль этой беседы закреплена Governance-поручением и не может быть изменена.")
+					return
+				}
+			} else if storeErr == nil && strings.TrimSpace(input.Role) != "" {
 				conversation.Role, storeErr = h.Conversations.SetRole(ctx, userID, conversationID, input.Role)
 			}
 		}
 
 		if storeErr != nil {
 			log.Printf("[AI][error] event=ai.conversation.resolve_failed error=%q", storeErr)
+			if errors.Is(storeErr, errGovernanceDialogueInactive) {
+				writeAIError(w, http.StatusConflict, "Это Governance-поручение больше не активно. Обновите страницу и проверьте его состояние.")
+				return
+			}
 			writeAIError(w, http.StatusInternalServerError, "Не удалось открыть диалог.")
 			return
 		}
@@ -336,6 +350,14 @@ func (h *AIChatHandler) chat(w http.ResponseWriter, r *http.Request) {
 	orchestration.ConnectorAssignments = h.ConnectorResolver
 	orchestration.ConnectorHandlers = h.ConnectorHandlers
 
+	if dialogueBinding != nil {
+		ctx = ai.WithGovernanceParticipant(ctx, dialogueBinding.ParticipantID)
+		ctx = ai.WithGovernanceExecutionAssignment(ctx, dialogueBinding.AssignmentID)
+		ctx = ai.WithGovernanceExecutionProcess(ctx, dialogueBinding.ProcessID)
+		ctx = ai.WithGovernanceExecutionID(ctx, dialogueBinding.ExecutionID)
+		messages = append([]ai.Message{{Role: "system", Content: "Ты ведёшь многотуровую беседу по активному Governance-поручению. Продолжай диалог по существу. Не объявляй поручение завершённым по фразе или предположению. Только когда все пункты поручения действительно выполнены и диалог завершён, сформируй объективный структурированный отчёт и вызови governance_execute с operation=complete_user_dialogue и полем result. Не вызывай assignment_action для этого поручения. После успешной отправки сообщи пользователю, что результат передан Owner на проверку."}}, messages...)
+	}
+
 	chatResult, err := orchestration.ChatWithDecisionAndEmbeddingForRole(
 		ctx,
 		userID,
@@ -396,21 +418,21 @@ func (h *AIChatHandler) chat(w http.ResponseWriter, r *http.Request) {
 			"assistant",
 			answer,
 			map[string]any{
-				"provider":                h.Service.PublicStatus()["provider"],
-				"model":                   usedModel,
-				"active_role":             roleContext.ID,
-				"role_authority":          roleContext.Authority,
-				"decision":                decision,
-				"data_sources_requested":  chatResult.SourcesRequested,
-				"data_sources_queried":    chatResult.SourcesQueried,
-				"data_sources_used":       chatResult.SourcesUsed,
-				"data_source_warnings":    chatResult.SourceWarnings,
-				"data_records_read":       chatResult.RecordsRead,
-				"context_tool_calls":      chatResult.ToolCalls,
-				"context_tool_offered":    chatResult.ContextToolOffered,
-				"context_unavailable":     chatResult.ContextUnavailable,
-				"behavior_analysis":       chatResult.BehaviorAnalysis,
-				"interventions":           interventionItems,
+				"provider":               h.Service.PublicStatus()["provider"],
+				"model":                  usedModel,
+				"active_role":            roleContext.ID,
+				"role_authority":         roleContext.Authority,
+				"decision":               decision,
+				"data_sources_requested": chatResult.SourcesRequested,
+				"data_sources_queried":   chatResult.SourcesQueried,
+				"data_sources_used":      chatResult.SourcesUsed,
+				"data_source_warnings":   chatResult.SourceWarnings,
+				"data_records_read":      chatResult.RecordsRead,
+				"context_tool_calls":     chatResult.ToolCalls,
+				"context_tool_offered":   chatResult.ContextToolOffered,
+				"context_unavailable":    chatResult.ContextUnavailable,
+				"behavior_analysis":      chatResult.BehaviorAnalysis,
+				"interventions":          interventionItems,
 			},
 		); saveErr != nil {
 			log.Printf("[AI][error] event=ai.conversation.assistant_save_failed error=%q", saveErr)
@@ -527,6 +549,66 @@ func (h *AIChatHandler) conversation(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	writeAIJSON(w, http.StatusOK, map[string]any{"conversation": c, "messages": msgs})
+}
+
+var errGovernanceDialogueInactive = errors.New("Governance dialogue execution is no longer active")
+
+type governanceDialogueBinding struct {
+	AssignmentID  string
+	ProcessID     string
+	ExecutionID   string
+	ParticipantID string
+	RoleID        string
+}
+
+func (h *AIChatHandler) resolveGovernanceDialogueBinding(ctx context.Context, conversation ai.Conversation) (*governanceDialogueBinding, error) {
+	var state struct {
+		GovernanceAssignment struct {
+			AssignmentID string `json:"assignment_id"`
+			ExecutionID  string `json:"execution_id"`
+			RoleID       string `json:"role_id"`
+		} `json:"governance_assignment"`
+	}
+	if len(conversation.State) == 0 || string(conversation.State) == "null" {
+		return nil, nil
+	}
+	if err := json.Unmarshal(conversation.State, &state); err != nil {
+		return nil, fmt.Errorf("decode conversation state: %w", err)
+	}
+	b := state.GovernanceAssignment
+	if b.AssignmentID == "" {
+		return nil, nil
+	}
+	if h.DB == nil {
+		return nil, fmt.Errorf("Governance dialogue validation database is unavailable")
+	}
+	var binding governanceDialogueBinding
+	var assignmentStatus, dispatchStatus, processStatus, mode string
+	err := h.DB.QueryRowContext(ctx, `
+		SELECT a.id::text,a.process_id::text,a.assigned_to,a.status,
+		       d.execution_id::text,d.status,p.status,COALESCE(a.execution_spec->>'mode','')
+		FROM public.governance_assignments a
+		JOIN public.governance_assignment_dispatch d ON d.assignment_id=a.id
+		JOIN public.governance_process_instances p ON p.id=a.process_id
+		WHERE a.id=$1::uuid`,
+		b.AssignmentID).Scan(&binding.AssignmentID, &binding.ProcessID, &binding.ParticipantID,
+		&assignmentStatus, &binding.ExecutionID, &dispatchStatus, &processStatus, &mode)
+	if err != nil {
+		return nil, fmt.Errorf("load active Governance dialogue binding: %w", err)
+	}
+	if mode != "user_dialogue" || processStatus != "running" ||
+		(assignmentStatus != "assigned" && assignmentStatus != "accepted") ||
+		dispatchStatus != "execution_started" || binding.ExecutionID != b.ExecutionID {
+		return nil, errGovernanceDialogueInactive
+	}
+	binding.RoleID = strings.TrimSpace(b.RoleID)
+	if binding.RoleID == "" {
+		binding.RoleID = conversation.Role
+	}
+	if binding.RoleID != conversation.Role {
+		return nil, errGovernanceDialogueInactive
+	}
+	return &binding, nil
 }
 
 // reindexConversationEmbeddings backfills old conversation messages in small,

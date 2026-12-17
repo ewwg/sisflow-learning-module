@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"log"
+	"net/url"
 	"strings"
 
 	"github.com/sisflow/learning-module/internal/ai"
@@ -163,6 +164,9 @@ func (e governanceAIExecutor) executeUserDialogue(
 	rolePrompt string,
 ) (governance.ExecutionOutcome, error) {
 	assignment := request.Assignment
+	if strings.EqualFold(string(role.ID), "content_provider") || strings.EqualFold(string(role.ID), "content-provider") {
+		return governance.ExecutionOutcome{}, fmt.Errorf("technical AI role %q cannot be assigned a user-facing dialogue", role.ID)
+	}
 	conversation, err := e.conversations.CreateGovernanceAssignmentConversation(
 		ctx, "local-user", string(role.ID), assignment.ID, request.ExecutionID,
 	)
@@ -242,6 +246,7 @@ func (e governanceAIExecutor) executeUserDialogue(
 				"process_id":      assignment.ProcessID,
 				"execution_id":    request.ExecutionID,
 				"role":            string(role.ID),
+				"url":             "/ai?conversation_id=" + url.QueryEscape(conversation.ID) + "&role=" + url.QueryEscape(string(role.ID)),
 			},
 		}); err != nil {
 			return governance.ExecutionOutcome{}, fmt.Errorf("notify user about Governance dialogue: %w", err)

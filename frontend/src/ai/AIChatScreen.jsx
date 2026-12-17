@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
@@ -94,6 +94,7 @@ function dynamicRoleProfile(role, name) {
 
 export default function AIChatScreen() {
     const [params, setParams] = useSearchParams();
+    const forcedConversationId = params.get("conversation_id") || "";
     const [roleCatalog, setRoleCatalog] = useState(FALLBACK_ROLES);
     useEffect(() => {
         let active = true;
@@ -117,14 +118,15 @@ export default function AIChatScreen() {
         setParams({ role: next }, { replace: true });
     }
 
-    return <ChatPanel key={role} role={role} roleName={roleName} roleCatalog={roleCatalog} onSelectRole={selectRole} />;
+    return <ChatPanel key={`${role}:${forcedConversationId}`} role={role} roleName={roleName} roleCatalog={roleCatalog} onSelectRole={selectRole} forcedConversationId={forcedConversationId} />;
 }
 
-function ChatPanel({ role, roleName, roleCatalog, onSelectRole }) {
-    const profile = dynamicRoleProfile(role, roleName);
+function ChatPanel({ role, roleName, roleCatalog, onSelectRole, forcedConversationId }) {
+    const profile = useMemo(() => dynamicRoleProfile(role, roleName), [role, roleName]);
     const storageKey = conversationKey(role);
     const [messages, setMessages] = useState([profile.welcome]);
     const [conversationId, setConversationId] = useState(() => readStorage(storageKey));
+    const [taskPinned, setTaskPinned] = useState(false);
     const [conversations, setConversations] = useState([]);
     const [draft, setDraft] = useState("");
     const [status, setStatus] = useState({ loading: true, enabled: false, provider: "", model: "" });
@@ -146,6 +148,31 @@ function ChatPanel({ role, roleName, roleCatalog, onSelectRole }) {
         apiFetch("/api/v1/ai/status")
             .then((result) => { if (active) setStatus({ loading: false, ...result }); })
             .catch(() => { if (active) setStatus({ loading: false, enabled: false, provider: "", model: "" }); });
+
+        if (forcedConversationId) {
+            setTaskPinned(true);
+            setConversations([]);
+            apiFetch(`/api/v1/ai/conversations/${forcedConversationId}`)
+                .then((data) => {
+                    if (!active) return;
+                    if (data.conversation?.role !== role) throw new Error("Роль беседы не совпадает с назначенной ролью.");
+                    const binding = data.conversation?.state?.governance_assignment;
+                    if (!binding?.assignment_id || !binding?.execution_id) throw new Error("Ссылка не ведёт на Governance-беседу.");
+                    setConversationId(forcedConversationId);
+                    writeStorage(storageKey, forcedConversationId);
+                    setMessages(data.messages?.length ? data.messages : [profile.welcome]);
+                    setError("");
+                })
+                .catch((requestError) => {
+                    if (!active) return;
+                    setTaskPinned(false);
+                    setConversationId("");
+                    setError(requestError.message || "Не удалось открыть назначенную беседу.");
+                });
+            return () => { active = false; };
+        }
+
+        setTaskPinned(false);
         apiFetch("/api/v1/ai/conversations")
             .then(async (history) => {
                 if (!active) return;
@@ -175,7 +202,7 @@ function ChatPanel({ role, roleName, roleCatalog, onSelectRole }) {
             })
             .catch(() => { if (active) setConversations([]); });
         return () => { active = false; };
-    }, [role, storageKey, profile.welcome]);
+    }, [role, storageKey, profile.welcome, forcedConversationId]);
 
     useEffect(() => {
         const list = listRef.current;
@@ -183,7 +210,7 @@ function ChatPanel({ role, roleName, roleCatalog, onSelectRole }) {
     }, [messages, sending]);
 
     function startNewConversation() {
-        if (sending) return;
+        if (sending || taskPinned) return;
         removeStorage(storageKey);
         setConversationId("");
         setMessages([profile.welcome]);
@@ -304,7 +331,7 @@ function ChatPanel({ role, roleName, roleCatalog, onSelectRole }) {
         <section className="ai-chat" data-ai-role={role}>
             <h1 className="ai-chat__sr">AI-чат SisFlow: {profile.title}</h1>
             <header className="ai-chat__top">
-                <div className="ai-chat__roles" role="group" aria-label="Роль AI">
+                {!taskPinned && <div className="ai-chat__roles" role="group" aria-label="Роль AI">
                     {roleCatalog.map(({ id, name }) => (
                         <button
                             type="button"
@@ -317,13 +344,13 @@ function ChatPanel({ role, roleName, roleCatalog, onSelectRole }) {
                             {dynamicRoleProfile(id, name).tabLabel}
                         </button>
                     ))}
-                </div>
+                </div>}
                 <div className="ai-chat__top-actions">
                     <span className={`ai-chat__connection ${status.enabled ? "is-online" : "is-offline"}`} title={connectionTitle}>
                         <span aria-hidden="true" />
                         {connectionLabel}
                     </span>
-                    <button type="button" className="ai-chat__new" onClick={startNewConversation} disabled={sending}>Новый диалог</button>
+                    {!taskPinned && <button type="button" className="ai-chat__new" onClick={startNewConversation} disabled={sending}>Новый диалог</button>}
                 </div>
             </header>
 
@@ -337,7 +364,7 @@ function ChatPanel({ role, roleName, roleCatalog, onSelectRole }) {
                 </div>
             )}
 
-            {conversations.length > 0 && (
+            {!taskPinned && conversations.length > 0 && (
                 <nav className="ai-chat__history" aria-label={`История диалогов: ${profile.title}`}>
                     {conversations.slice(0, 12).map((item) => (
                         <button type="button" key={item.id} className={item.id === conversationId ? "is-active" : ""} onClick={() => void openConversation(item.id)} disabled={sending}>
