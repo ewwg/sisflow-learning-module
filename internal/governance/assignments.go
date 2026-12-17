@@ -261,6 +261,13 @@ func (s *GraphStore) AcknowledgeAssignment(ctx context.Context, assignmentID, ac
 	return s.GetAssignment(ctx, a.ID)
 }
 
+// assignmentDispatchCanStart identifies queue states that may be released by
+// the assigned participant. A newly created assignment is enqueued as pending;
+// returned/restarted assignments use the explicit awaiting_* gates.
+func assignmentDispatchCanStart(status string) bool {
+	return status == "pending" || status == "awaiting_user" || status == "awaiting_rework"
+}
+
 // StartAssignment is the explicit user action that releases a queued assignment
 // to Governance Dispatch. Actor and participant identities are intentionally
 // separate: the trusted AI actor and the assigned participant identity are distinct;
@@ -308,13 +315,13 @@ func (s *GraphStore) StartAssignment(ctx context.Context, assignmentID, actorID,
 		}
 		return s.GetAssignment(ctx, a.ID)
 	}
-	if dispatchStatus != "awaiting_user" && dispatchStatus != "awaiting_rework" {
+	if !assignmentDispatchCanStart(dispatchStatus) {
 		return Assignment{}, fmt.Errorf("assignment dispatch is %s; it cannot be started from this state", dispatchStatus)
 	}
 	if _, err = tx.ExecContext(ctx, `UPDATE public.governance_assignments SET started_at=now(),started_by=$2,updated_at=now() WHERE id=$1::uuid`, a.ID, actorID); err != nil {
 		return Assignment{}, err
 	}
-	if _, err = tx.ExecContext(ctx, `UPDATE public.governance_assignment_dispatch SET status='pending',available_at=now(),locked_until=NULL,last_error=NULL,updated_at=now() WHERE assignment_id=$1::uuid AND status IN ('awaiting_user','awaiting_rework')`, a.ID); err != nil {
+	if _, err = tx.ExecContext(ctx, `UPDATE public.governance_assignment_dispatch SET status='pending',available_at=now(),locked_until=NULL,last_error=NULL,updated_at=now() WHERE assignment_id=$1::uuid AND status IN ('pending','awaiting_user','awaiting_rework')`, a.ID); err != nil {
 		return Assignment{}, err
 	}
 	if err = s.assignmentEventTx(ctx, tx, a.ID, "assignment_started", actorID, map[string]any{"participant_id": participantID, "execution_id": executionID}); err != nil {

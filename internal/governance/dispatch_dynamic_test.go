@@ -26,3 +26,24 @@ func TestIsActiveAIAssignee(t *testing.T) {
 		t.Fatal("inactive agent must not be discovered")
 	}
 }
+
+func TestAssignmentDispatchCanStartIncludesNewlyCreatedQueueItem(t *testing.T) {
+	cases := []struct {
+		status string
+		want   bool
+	}{
+		{status: "pending", want: true},
+		{status: "awaiting_user", want: true},
+		{status: "awaiting_rework", want: true},
+		{status: "processing", want: false},
+		{status: "awaiting_review", want: false},
+		{status: "failed", want: false},
+	}
+	for _, tc := range cases {
+		t.Run(tc.status, func(t *testing.T) {
+			if got := assignmentDispatchCanStart(tc.status); got != tc.want {
+				t.Fatalf("assignmentDispatchCanStart(%q) = %t, want %t", tc.status, got, tc.want)
+			}
+		})
+	}
+}

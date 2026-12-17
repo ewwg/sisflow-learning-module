@@ -90,7 +90,7 @@ ORDER BY a.assigned_to, p.organization_graph_id, p.organization_version, a.id::t
 		}
 		log.Printf("[Governance][dispatch] AI assignment discovered assignment_id=%q participant_id=%q dispatch_status=%q started=%t organization=%q version=%d", candidate.AssignmentID, candidate.ParticipantID, candidate.DispatchStatus, candidate.Started, candidate.OrganizationID, candidate.OrganizationVersion)
 		if !candidate.Started {
-			if candidate.DispatchStatus != "awaiting_user" {
+			if !assignmentDispatchCanStart(candidate.DispatchStatus) {
 				continue
 			}
 			// AI participants acknowledge and start their own assignments through
