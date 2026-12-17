@@ -8,11 +8,12 @@ import (
 	"unicode/utf16"
 )
 
-func TestBuildWindowsToastCommandPreservesUnicodeAndUsesDesktopToastTemplate(t *testing.T) {
+func TestBuildWindowsToastCommandPreservesUnicodeAndLaunchesURL(t *testing.T) {
 	const title = "Смоук-тест уведомлений"
 	const body = `Проверка кириллицы: Евгения & SisFlow <OK>`
+	const launchURL = "http://localhost:8081/ai?conversation_id=abc&role=trainer"
 
-	encoded := buildWindowsToastCommand("SisFlow", title, body)
+	encoded := buildWindowsToastCommand("SisFlow", title, body, launchURL)
 	commandBytes, err := base64.StdEncoding.DecodeString(encoded)
 	if err != nil {
 		t.Fatalf("decode PowerShell command: %v", err)
@@ -46,11 +47,25 @@ func TestBuildWindowsToastCommandPreservesUnicodeAndUsesDesktopToastTemplate(t *
 	for _, want := range []string{
 		title,
 		"Проверка кириллицы: Евгения &amp; SisFlow &lt;OK&gt;",
-		`activationType="protocol" launch="" duration="short"`,
+		`activationType="protocol" launch="http://localhost:8081/ai?conversation_id=abc&amp;role=trainer" duration="short"`,
 		`<audio src="ms-winsoundevent:Notification.Default" loop="false" />`,
 	} {
 		if !strings.Contains(xmlText, want) {
 			t.Errorf("XML payload does not contain %q: %s", want, xmlText)
 		}
+	}
+}
+
+func TestWindowsToastLaunchURLResolvesLocalDeepLink(t *testing.T) {
+	got := windowsToastLaunchURL("http://localhost:8081", "/ai?conversation_id=abc&role=trainer")
+	want := "http://localhost:8081/ai?conversation_id=abc&role=trainer"
+	if got != want {
+		t.Fatalf("got %q, want %q", got, want)
+	}
+	if got := windowsToastLaunchURL("http://localhost:8081", "//evil.example/path"); got != "" {
+		t.Fatalf("protocol-relative target must be rejected, got %q", got)
+	}
+	if got := windowsToastLaunchURL("http://localhost:8081", "javascript:alert(1)"); got != "" {
+		t.Fatalf("non-HTTP protocol must be rejected, got %q", got)
 	}
 }

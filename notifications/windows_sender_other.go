@@ -8,10 +8,15 @@ import (
 )
 
 // WindowsSender is a platform stub so the application remains buildable off Windows.
-type WindowsSender struct{ appID string }
+type WindowsSender struct {
+	appID   string
+	baseURL string
+}
 
-func NewWindowsSender(appID string) *WindowsSender { return &WindowsSender{appID: appID} }
-func (s *WindowsSender) Channel() Channel          { return ChannelWindows }
+func NewWindowsSender(appID, baseURL string) *WindowsSender {
+	return &WindowsSender{appID: appID, baseURL: baseURL}
+}
+func (s *WindowsSender) Channel() Channel { return ChannelWindows }
 func (s *WindowsSender) Send(context.Context, Message) error {
 	return errors.New("Windows notifications are supported only on Windows")
 }

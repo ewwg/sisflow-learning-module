@@ -4,15 +4,45 @@ import (
 	"bytes"
 	"encoding/base64"
 	"encoding/xml"
+	"net/url"
 	"strings"
 	"unicode/utf16"
 )
 
+// windowsToastLaunchURL resolves an in-app relative URL to an absolute HTTP URL.
+// Windows protocol-activated toasts require an absolute URI to launch.
+func windowsToastLaunchURL(baseURL, target string) string {
+	target = strings.TrimSpace(target)
+	if target == "" || strings.HasPrefix(target, "//") {
+		return ""
+	}
+	parsedTarget, err := url.Parse(target)
+	if err != nil {
+		return ""
+	}
+	if parsedTarget.IsAbs() {
+		if parsedTarget.Scheme == "http" || parsedTarget.Scheme == "https" {
+			return parsedTarget.String()
+		}
+		return ""
+	}
+	if !strings.HasPrefix(target, "/") {
+		return ""
+	}
+	base, err := url.Parse(strings.TrimSpace(baseURL))
+	if err != nil || (base.Scheme != "http" && base.Scheme != "https") || base.Host == "" {
+		return ""
+	}
+	return base.ResolveReference(parsedTarget).String()
+}
+
 // buildWindowsToastCommand creates the same ToastGeneric structure used by
 // go-toast, but transports the script and payload without a legacy code page.
-func buildWindowsToastCommand(appID, title, body string) string {
+func buildWindowsToastCommand(appID, title, body, launchURL string) string {
 	var toastXML strings.Builder
-	toastXML.WriteString(`<toast activationType="protocol" launch="" duration="short"><visual><binding template="ToastGeneric">`)
+	toastXML.WriteString(`<toast activationType="protocol" launch="`)
+	toastXML.WriteString(escapeToastXML(launchURL))
+	toastXML.WriteString(`" duration="short"><visual><binding template="ToastGeneric">`)
 	if title != "" {
 		toastXML.WriteString(`<text>`)
 		toastXML.WriteString(escapeToastXML(title))

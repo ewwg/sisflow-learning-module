@@ -93,18 +93,15 @@ ORDER BY a.assigned_to, p.organization_graph_id, p.organization_version, a.id::t
 			if !assignmentDispatchCanStart(candidate.DispatchStatus) {
 				continue
 			}
-			// AI participants acknowledge and start their own assignments through
-			// the same pinned Governance Policy checks as every other participant.
-			if _, startErr := e.Store.AcknowledgeAssignment(ctx, candidate.AssignmentID, candidate.ParticipantID, candidate.ParticipantID); startErr != nil {
-				log.Printf("[Governance][dispatch] AI assignment %s was not acknowledged for %s: %v", candidate.AssignmentID, candidate.ParticipantID, startErr)
+			// Dispatch has already verified the assignee against the process-pinned
+			// Organization Graph. Complete acknowledgement and start atomically;
+			// do not route this server-side action through the participant Policy
+			// gate, which is intended for explicit user actions.
+			if _, startErr := e.Store.AutoStartAIAssignment(ctx, candidate.AssignmentID, candidate.ParticipantID, org); startErr != nil {
+				log.Printf("[Governance][dispatch] AI assignment %s was not automatically started for %s: %v", candidate.AssignmentID, candidate.ParticipantID, startErr)
 				continue
 			}
-			log.Printf("[Governance][dispatch] AI assignment acknowledged assignment_id=%q participant_id=%q", candidate.AssignmentID, candidate.ParticipantID)
-			if _, startErr := e.Store.StartAssignment(ctx, candidate.AssignmentID, candidate.ParticipantID, candidate.ParticipantID); startErr != nil {
-				log.Printf("[Governance][dispatch] AI assignment %s was not started for %s: %v", candidate.AssignmentID, candidate.ParticipantID, startErr)
-				continue
-			}
-			log.Printf("[Governance][dispatch] AI assignment started assignment_id=%q participant_id=%q", candidate.AssignmentID, candidate.ParticipantID)
+			log.Printf("[Governance][dispatch] AI assignment automatically started assignment_id=%q participant_id=%q", candidate.AssignmentID, candidate.ParticipantID)
 		}
 		eligible[candidate.ParticipantID] = struct{}{}
 	}

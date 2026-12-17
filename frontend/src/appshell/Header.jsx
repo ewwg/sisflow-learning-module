@@ -24,7 +24,6 @@ export default function Header() {
     const [notifications, setNotifications] = useState([]);
     const [notificationsLoading, setNotificationsLoading] = useState(false);
     const [notificationsError, setNotificationsError] = useState("");
-    const [openingNotification, setOpeningNotification] = useState(null);
 
     const learnMatch = /^\/learning\/([^/]+)/.exec(location.pathname);
     let info;
@@ -55,26 +54,33 @@ export default function Header() {
 
     const unreadCount = notifications.filter((item) => !item.read_at).length;
 
-    async function openNotification(item) {
-        if (!item || openingNotification === item.id) return;
-        setOpeningNotification(item.id);
-        try {
-            if (!item.read_at) {
-                await apiFetch(`/api/v1/notifications/${item.id}/read`, { method: "POST" });
-                setNotifications((current) => current.map((entry) => entry.id === item.id
-                    ? { ...entry, read_at: new Date().toISOString() }
-                    : entry));
-            }
-        } catch {
-            // Navigation to the task remains available even if read-state sync fails.
-        } finally {
-            setOpeningNotification(null);
-        }
+    function openNotification(item) {
+        if (!item) return;
+        const metadata = item.metadata || {};
+        // A started user dialogue has its own deep link. Keep a fallback for
+        // notifications created before the explicit URL was persisted.
+        const target = metadata.url
+            || (metadata.conversation_id && metadata.role
+                ? `/ai?conversation_id=${encodeURIComponent(metadata.conversation_id)}&role=${encodeURIComponent(metadata.role)}`
+                : "");
 
-        const target = item.metadata?.url;
         setNotificationsOpen(false);
         if (typeof target === "string" && target.startsWith("/") && !target.startsWith("//")) {
             navigate(target);
+        }
+
+        // Mark as read in the background. Navigation must never wait for this
+        // secondary request (which may be slow or temporarily unavailable).
+        if (!item.read_at) {
+            void apiFetch(`/api/v1/notifications/${item.id}/read`, { method: "POST" })
+                .then(() => {
+                    setNotifications((current) => current.map((entry) => entry.id === item.id
+                        ? { ...entry, read_at: new Date().toISOString() }
+                        : entry));
+                })
+                .catch(() => {
+                    // Opening the linked resource is independent of read-state sync.
+                });
         }
     }
 
@@ -122,21 +128,29 @@ export default function Header() {
                             {!notificationsLoading && !notificationsError && notifications.length > 0 && (
                                 <div className="app__notification-list">
                                     {notifications.map((item) => {
-                                        const target = item.metadata?.url;
+                                        const metadata = item.metadata || {};
+                                        const target = metadata.url
+                                            || (metadata.conversation_id && metadata.role
+                                                ? `/ai?conversation_id=${encodeURIComponent(metadata.conversation_id)}&role=${encodeURIComponent(metadata.role)}`
+                                                : "");
                                         const actionable = typeof target === "string" && target.startsWith("/") && !target.startsWith("//");
+                                        const actionLabel = metadata.source === "governance_user_dialogue" || metadata.conversation_id
+                                            ? "Открыть беседу →"
+                                            : metadata.resource_type === "governance_assignment"
+                                                ? "Открыть назначение →"
+                                                : "Открыть →";
                                         return (
                                             <button
                                                 type="button"
                                                 key={item.id}
                                                 className={`app__notification-item${item.read_at ? " is-read" : " is-unread"}`}
                                                 onClick={() => void openNotification(item)}
-                                                disabled={openingNotification === item.id}
                                             >
                                                 <span className="app__notification-item-title">{item.title}</span>
                                                 {item.body && <span className="app__notification-item-body">{item.body}</span>}
                                                 <span className="app__notification-item-meta">
                                                     <span>{notificationTime(item.created_at)}</span>
-                                                    {actionable && <span>{item.metadata?.resource_type === "governance_assignment" ? "Открыть назначение →" : "Открыть →"}</span>}
+                                                    {actionable && <span>{actionLabel}</span>}
                                                 </span>
                                             </button>
                                         );

@@ -232,6 +232,110 @@ func (s *GraphStore) CreateAssignmentWithExecution(ctx context.Context, directiv
 	return a, nil
 }
 
+// AutoStartAIAssignment releases an assignment for a verified active AI participant.
+// Unlike the user-facing acknowledge/start operations, this is a trusted Dispatch
+// operation: the immutable Organization Graph pinned to the process is checked
+// here, and the normal participant Policy gate is not re-entered. Human participants
+// (including sissy) can never pass isActiveAIAssignee.
+func (s *GraphStore) AutoStartAIAssignment(ctx context.Context, assignmentID, participantID string, org OrganizationGraph) (Assignment, error) {
+	if s == nil || s.DB == nil {
+		return Assignment{}, fmt.Errorf("governance database is not configured")
+	}
+	if strings.TrimSpace(participantID) == "" {
+		return Assignment{}, fmt.Errorf("AI participant is required")
+	}
+	tx, err := s.DB.BeginTx(ctx, nil)
+	if err != nil {
+		return Assignment{}, err
+	}
+	defer tx.Rollback()
+
+	var a Assignment
+	var acknowledgedAt, startedAt sql.NullTime
+	var organizationID string
+	var organizationVersion int
+	var dispatchStatus, executionID string
+	err = tx.QueryRowContext(ctx, `
+		SELECT a.id::text,a.process_id::text,a.assigned_to,a.status,
+		       a.acknowledged_at,a.started_at,
+		       COALESCE(p.organization_graph_id,''),COALESCE(p.organization_version,0),
+		       d.status,d.execution_id::text
+		FROM public.governance_assignments a
+		JOIN public.governance_process_instances p ON p.id=a.process_id
+		JOIN public.governance_assignment_dispatch d ON d.assignment_id=a.id
+		WHERE a.id=$1::uuid
+		FOR UPDATE OF a,d`, assignmentID).Scan(
+		&a.ID, &a.ProcessID, &a.AssignedTo, &a.Status,
+		&acknowledgedAt, &startedAt, &organizationID, &organizationVersion,
+		&dispatchStatus, &executionID,
+	)
+	if errors.Is(err, sql.ErrNoRows) {
+		return Assignment{}, ErrAssignmentNotFound
+	}
+	if err != nil {
+		return Assignment{}, fmt.Errorf("lock AI assignment for automatic start: %w", err)
+	}
+	if a.AssignedTo != participantID {
+		return Assignment{}, fmt.Errorf("assignment does not belong to the discovered AI participant")
+	}
+	if organizationID != org.ID || organizationVersion != org.Version {
+		return Assignment{}, fmt.Errorf("assignment Organization Graph pin does not match the discovered snapshot")
+	}
+	if !isActiveAIAssignee(org, participantID, "assignment."+a.ID) {
+		return Assignment{}, fmt.Errorf("participant %q is not an active AI assignee for assignment %q", participantID, a.ID)
+	}
+	if a.Status != "assigned" && a.Status != "accepted" {
+		return Assignment{}, fmt.Errorf("only an active AI assignment may be started (status=%s)", a.Status)
+	}
+	if startedAt.Valid {
+		if err = tx.Commit(); err != nil {
+			return Assignment{}, err
+		}
+		return s.GetAssignment(ctx, a.ID)
+	}
+	if !assignmentDispatchCanStart(dispatchStatus) {
+		return Assignment{}, fmt.Errorf("AI assignment dispatch is %s; it cannot be automatically started", dispatchStatus)
+	}
+
+	if !acknowledgedAt.Valid {
+		if _, err = tx.ExecContext(ctx, `
+			UPDATE public.governance_assignments
+			SET acknowledged_at=now(),acknowledged_by=$2,updated_at=now()
+			WHERE id=$1::uuid`, a.ID, participantID); err != nil {
+			return Assignment{}, err
+		}
+		if err = s.assignmentEventTx(ctx, tx, a.ID, "assignment_acknowledged", participantID, map[string]any{
+			"source": "governance_dispatch", "automatic": true,
+		}); err != nil {
+			return Assignment{}, err
+		}
+	}
+	if _, err = tx.ExecContext(ctx, `
+		UPDATE public.governance_assignments
+		SET started_at=now(),started_by=$2,updated_at=now()
+		WHERE id=$1::uuid AND started_at IS NULL`, a.ID, participantID); err != nil {
+		return Assignment{}, err
+	}
+	if _, err = tx.ExecContext(ctx, `
+		UPDATE public.governance_assignment_dispatch
+		SET status='pending',available_at=now(),locked_until=NULL,last_error=NULL,updated_at=now()
+		WHERE assignment_id=$1::uuid AND status IN ('pending','awaiting_user','awaiting_rework')`, a.ID); err != nil {
+		return Assignment{}, err
+	}
+	if err = s.assignmentEventTx(ctx, tx, a.ID, "assignment_started", participantID, map[string]any{
+		"participant_id": participantID,
+		"execution_id":   executionID,
+		"source":         "governance_dispatch",
+		"automatic":      true,
+	}); err != nil {
+		return Assignment{}, err
+	}
+	if err = tx.Commit(); err != nil {
+		return Assignment{}, err
+	}
+	return s.GetAssignment(ctx, a.ID)
+}
+
 // AcknowledgeAssignment records that the assigned participant has seen the assignment.
 // It deliberately does not change the assignment status.
 func (s *GraphStore) AcknowledgeAssignment(ctx context.Context, assignmentID, actorID, participantID string) (Assignment, error) {

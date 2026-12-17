@@ -93,7 +93,7 @@ func main() {
 	// Windows Toast (requires the Windows sender registered by InitService support).
 	if os.Getenv("WINDOWS_TOAST") == "1" {
 		appID := os.Getenv("WINDOWS_APP_ID")
-		svc.Register(notifications.NewWindowsSender(appID))
+		svc.Register(notifications.NewWindowsSender(appID, ""))
 		channels = append(channels, notifications.ChannelWindows)
 	}
 

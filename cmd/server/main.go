@@ -11,6 +11,7 @@ import (
 	"fmt"
 	"io"
 	"log"
+	"net"
 	"net/http"
 	"net/http/httptest"
 	"net/url"
@@ -424,6 +425,17 @@ func main() {
 	}
 
 	// ─── Notifications ─────────────────────────────────
+
+	if cfg.Notifications.Windows.BaseURL == "" {
+		host, port, splitErr := net.SplitHostPort(strings.TrimSpace(cfg.Addr))
+		if splitErr != nil {
+			log.Fatalf("derive Windows notification base URL from listen address %q: %v", cfg.Addr, splitErr)
+		}
+		if host == "" || host == "0.0.0.0" || host == "::" {
+			host = "localhost"
+		}
+		cfg.Notifications.Windows.BaseURL = "http://" + net.JoinHostPort(host, port)
+	}
 
 	notificationService, err := notifications.InitService(context.Background(), cfg.Notifications, db)
 	if err != nil {
