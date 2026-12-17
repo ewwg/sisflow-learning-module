@@ -9,6 +9,7 @@ import (
 
 	"github.com/sisflow/learning-module/internal/ai"
 	"github.com/sisflow/learning-module/internal/governance"
+	"github.com/sisflow/learning-module/notifications"
 )
 
 type governanceAIProcessStore interface {
@@ -30,6 +31,7 @@ type governanceAIExecutor struct {
 	prompts       governanceAIRolePromptStore
 	conversations *ai.ConversationStore
 	orchestrator  *ai.Orchestrator
+	notifications notifications.Service
 }
 
 func (e governanceAIExecutor) Execute(ctx context.Context, request governance.ExecutionRequest) (governance.ExecutionOutcome, error) {
@@ -81,6 +83,10 @@ func (e governanceAIExecutor) Execute(ctx context.Context, request governance.Ex
 	}
 	rolePrompt = strings.TrimSpace(rolePrompt) + "\n\n" + strings.TrimSpace(sharedContract)
 	rolePrompt += "\n\nFor Governance interactions, use recipient_id exactly as listed in available_governance_participants in the assignment context. Do not use a role name or local API principal unless that exact value is listed as a participant_id. Interaction process_id is bound by the server to this assignment's pinned process."
+
+	if assignment.Execution != nil && assignment.Execution.Mode == "user_dialogue" {
+		return e.executeUserDialogue(ctx, request, role, rolePrompt)
+	}
 
 	// One persistent ordinary SisFlow conversation belongs to this dispatch
 	// execution. CreateGovernanceExecution is already idempotent by execution ID.
@@ -145,6 +151,118 @@ func (e governanceAIExecutor) Execute(ctx context.Context, request governance.Ex
 		return governance.ExecutionOutcome{}, fmt.Errorf("persist Governance execution result: %w", err)
 	}
 	return governance.ExecutionOutcome{Result: result}, nil
+}
+
+// executeUserDialogue opens a normal user-facing conversation for the
+// assignment. Dispatch receives Started, so it keeps the assignment active
+// until the dialogue explicitly submits its final report.
+func (e governanceAIExecutor) executeUserDialogue(
+	ctx context.Context,
+	request governance.ExecutionRequest,
+	role ai.RoleContext,
+	rolePrompt string,
+) (governance.ExecutionOutcome, error) {
+	assignment := request.Assignment
+	conversation, err := e.conversations.CreateGovernanceAssignmentConversation(
+		ctx, "local-user", string(role.ID), assignment.ID, request.ExecutionID,
+	)
+	if err != nil {
+		return governance.ExecutionOutcome{}, fmt.Errorf("create Governance user dialogue: %w", err)
+	}
+
+	openingKey := "governance-user-dialogue-opening:" + request.ExecutionID
+	if _, found, lookupErr := e.conversations.MessageByIdempotencyKey(ctx, conversation.ID, openingKey); lookupErr != nil {
+		return governance.ExecutionOutcome{}, fmt.Errorf("check persisted user-dialogue opening: %w", lookupErr)
+	} else if !found {
+		dialoguePrompt := strings.TrimSpace(rolePrompt) + `
+
+ТЕБЕ НАЗНАЧЕНА ПОЛЬЗОВАТЕЛЬСКАЯ БЕСЕДА В РАМКАХ GOVERNANCE-ПОРУЧЕНИЯ.
+Ты общаешься непосредственно с пользователем в обычном чате SisFlow от имени своей назначенной роли.
+Начни разговор с ясного, естественного сообщения: кратко обозначь цель беседы и предложи пользователю начать.
+Не упоминай внутренние идентификаторы, Dispatch, execution, модели или техническую реализацию.
+Не утверждай, что поручение уже выполнено. Не выдавай предположения за факты.
+Уважай самостоятельность пользователя: не принуждай, не манипулируй, не ставь диагнозов и не обещай клиническую помощь.
+Это начало многотурового диалога. Не формируй итоговый отчёт и не вызывай операцию завершения поручения.`
+		assignmentInput, marshalErr := json.Marshal(map[string]any{
+			"assignment_id": assignment.ID,
+			"process_id":    assignment.ProcessID,
+			"execution_id":  request.ExecutionID,
+			"title":         assignment.Title,
+			"instructions":  assignment.Instructions,
+		})
+		if marshalErr != nil {
+			return governance.ExecutionOutcome{}, fmt.Errorf("encode user-dialogue assignment: %w", marshalErr)
+		}
+		messages := []ai.Message{
+			{Role: "system", Content: dialoguePrompt},
+			{Role: "user", Content: "Начни назначенную беседу. Контекст поручения:\n" + string(assignmentInput)},
+		}
+		executionCtx := ai.WithGovernanceParticipant(ctx, assignment.AssignedTo)
+		executionCtx = ai.WithGovernanceExecutionAssignment(executionCtx, assignment.ID)
+		executionCtx = ai.WithGovernanceExecutionProcess(executionCtx, assignment.ProcessID)
+		openingResult, chatErr := e.orchestrator.ChatWithDecisionAndEmbeddingForRole(
+			executionCtx, "local-user", role.ID, messages, ai.Decision{}, nil, "", conversation.ID, 0,
+		)
+		if chatErr != nil {
+			return governance.ExecutionOutcome{}, fmt.Errorf("generate user-dialogue opening as role %q: %w", role.ID, chatErr)
+		}
+		if len(openingResult.GovernanceToolErrors) > 0 {
+			return governance.ExecutionOutcome{}, fmt.Errorf("user-dialogue opening has unresolved Governance tool failures: %s", strings.Join(openingResult.GovernanceToolErrors, "; "))
+		}
+		opening := strings.TrimSpace(openingResult.Answer)
+		if opening == "" {
+			return governance.ExecutionOutcome{}, fmt.Errorf("AI role %q generated an empty user-dialogue opening", role.ID)
+		}
+		if _, appendErr := e.conversations.AppendOnce(
+			ctx, conversation.ID, "assistant", opening, openingKey,
+			map[string]any{
+				"kind":          "governance_user_dialogue_opening",
+				"assignment_id": assignment.ID,
+				"execution_id":  request.ExecutionID,
+				"role_id":       string(role.ID),
+				"model":         openingResult.Model,
+			},
+		); appendErr != nil {
+			return governance.ExecutionOutcome{}, fmt.Errorf("persist user-dialogue opening: %w", appendErr)
+		}
+	}
+
+	if e.notifications != nil {
+		if err := e.notifications.Send(ctx, notifications.Message{
+			UserKey:       "local-user",
+			Type:          "info",
+			SourceEventID: "governance-user-dialogue:" + request.ExecutionID,
+			Title:         role.Title + " начал беседу по поручению",
+			Body:          "Открыта беседа по поручению «" + assignment.Title + "».",
+			Channels:      []notifications.Channel{notifications.ChannelInApp},
+			Metadata: map[string]interface{}{
+				"source":          "governance_user_dialogue",
+				"conversation_id": conversation.ID,
+				"assignment_id":   assignment.ID,
+				"process_id":      assignment.ProcessID,
+				"execution_id":    request.ExecutionID,
+				"role":            string(role.ID),
+			},
+		}); err != nil {
+			return governance.ExecutionOutcome{}, fmt.Errorf("notify user about Governance dialogue: %w", err)
+		}
+	}
+
+	started, err := json.Marshal(map[string]string{
+		"mode":            "user_dialogue",
+		"conversation_id": conversation.ID,
+		"assignment_id":   assignment.ID,
+		"process_id":      assignment.ProcessID,
+		"execution_id":    request.ExecutionID,
+		"role_id":         string(role.ID),
+		"status":          "started",
+	})
+	if err != nil {
+		return governance.ExecutionOutcome{}, fmt.Errorf("encode started user dialogue: %w", err)
+	}
+	log.Printf("[Governance][dispatch] user dialogue started assignment_id=%q execution_id=%q conversation_id=%q role=%q",
+		assignment.ID, request.ExecutionID, conversation.ID, role.ID)
+	return governance.ExecutionOutcome{Started: started}, nil
 }
 
 func resolveGovernanceAIAssigneeRole(org governance.OrganizationGraph, participantID, resource string) (string, error) {

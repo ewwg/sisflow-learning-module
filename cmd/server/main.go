@@ -508,6 +508,7 @@ func main() {
 			graphs: governance.NewGraphStore(db), roles: aiRoleResolver,
 			prompts:       aiPrompts,
 			conversations: aiConversations, orchestrator: governanceOrchestrator,
+			notifications: notificationService,
 		}); err != nil {
 			log.Fatalf("register universal Governance AI executor: %v", err)
 		}

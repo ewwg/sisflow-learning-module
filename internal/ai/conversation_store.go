@@ -322,6 +322,30 @@ func (s *ConversationStore) GovernanceExecutionResult(ctx context.Context, conve
 	return m, true, nil
 }
 
+// MessageByIdempotencyKey returns a persisted message for a stable key.
+func (s *ConversationStore) MessageByIdempotencyKey(ctx context.Context, conversationID, key string) (StoredMessage, bool, error) {
+	if s == nil || s.DB == nil {
+		return StoredMessage{}, false, errors.New("conversation store database is unavailable")
+	}
+	key = strings.TrimSpace(key)
+	if key == "" {
+		return StoredMessage{}, false, errors.New("message idempotency key is required")
+	}
+	var message StoredMessage
+	err := s.DB.QueryRowContext(ctx, `
+		SELECT id,role,content,created_at
+		FROM public.ai_conversation_messages
+		WHERE conversation_id=$1::uuid AND metadata->>'idempotency_key'=$2
+		LIMIT 1`, conversationID, key).Scan(&message.ID, &message.Role, &message.Content, &message.CreatedAt)
+	if errors.Is(err, sql.ErrNoRows) {
+		return StoredMessage{}, false, nil
+	}
+	if err != nil {
+		return StoredMessage{}, false, fmt.Errorf("find AI conversation message by idempotency key: %w", err)
+	}
+	return message, true, nil
+}
+
 func (s *ConversationStore) History(ctx context.Context, conversationID string, limit int) ([]Message, error) {
 	if limit < 1 || limit > 100 {
 		limit = 30
