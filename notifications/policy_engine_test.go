@@ -104,3 +104,27 @@ func TestPolicyEngineContinuesAfterRuleDispatchFailure(t *testing.T) {
 		t.Fatalf("sent %d messages, want 2", len(service.messages))
 	}
 }
+
+func TestPolicyEnginePreservesAssignmentResourceMetadata(t *testing.T) {
+	engine, err := NewPolicyEngine(PolicyConfig{Rules: []NotificationRule{{
+		ID: "user-assignment", Enabled: true, EventTypes: []string{EventGovernanceUserAssignmentCreated},
+		Conditions: []RuleCondition{{Field: "assignee_type", Operator: "eq", Value: "user"}},
+		Title:      "Новое назначение", Channels: []Channel{ChannelInApp},
+	}}}, &policyTestService{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	messages, err := engine.Evaluate(GovernanceUserAssignmentCreatedEvent(
+		"governance-assignment-created:a-1", "a-1", "Беседа", "Инструкции", "user_dialogue"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(messages) != 1 {
+		t.Fatalf("messages = %d, want 1", len(messages))
+	}
+	if messages[0].Metadata["assignment_id"] != "a-1" ||
+		messages[0].Metadata["resource_type"] != "governance_assignment" ||
+		messages[0].Metadata["resource_id"] != "a-1" || messages[0].Metadata["url"] != "/assignments?assignment_id=a-1" {
+		t.Fatalf("assignment routing metadata missing: %#v", messages[0].Metadata)
+	}
+}

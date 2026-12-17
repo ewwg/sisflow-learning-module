@@ -10,19 +10,26 @@ import (
 	"fmt"
 	"strings"
 	"time"
+
+	"github.com/sisflow/learning-module/notifications"
 )
 
 var ErrGraphNotFound = errors.New("governance graph not found")
 var ErrProcessNotFound = errors.New("governance process not found")
 
 type GraphStore struct {
-	DB       *sql.DB
-	Registry *Registry
-	Commands *CommandRegistry
+	DB           *sql.DB
+	Registry     *Registry
+	Commands     *CommandRegistry
+	PolicyOutbox *notifications.PolicyOutbox
 }
 
-func NewGraphStore(db *sql.DB) *GraphStore {
-	return &GraphStore{DB: db, Registry: DefaultRegistry(), Commands: DefaultCommands()}
+func NewGraphStore(db *sql.DB, outboxes ...*notifications.PolicyOutbox) *GraphStore {
+	store := &GraphStore{DB: db, Registry: DefaultRegistry(), Commands: DefaultCommands()}
+	if len(outboxes) > 0 {
+		store.PolicyOutbox = outboxes[0]
+	}
+	return store
 }
 
 type Process struct {

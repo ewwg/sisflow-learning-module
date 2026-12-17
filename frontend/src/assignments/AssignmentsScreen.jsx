@@ -1,6 +1,6 @@
 import "./assignments.css";
 import React, { useCallback, useEffect, useMemo, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import { apiFetch } from "../lib/api";
 import { useFetch } from "../lib/useFetch";
 
@@ -10,6 +10,8 @@ const dateTime = value => value ? new Date(value).toLocaleString("ru-RU", { date
 const duration = minutes => { if (!minutes) return "Не указана"; const h=Math.floor(minutes/60),m=minutes%60; return [h?`${h} ч`:"",m?`${m} мин`:""].filter(Boolean).join(" ") || "менее минуты"; };
 
 export default function AssignmentsScreen() {
+ const location=useLocation();
+ const selectedAssignmentID=new URLSearchParams(location.search).get("assignment_id");
  const [filter,setFilter]=useState("active");
  const [scheduleFor,setScheduleFor]=useState(null);
  const [slotStart,setSlotStart]=useState("");
@@ -25,6 +27,8 @@ export default function AssignmentsScreen() {
  const fetchAssignments=useCallback(signal=>apiFetch("/api/v1/governance/assignments",{signal}),[]);
  const {data,loading,error,refetch}=useFetch(fetchAssignments,{initialData:{assignments:[]}});
  const assignments=Array.isArray(data?.assignments)?data.assignments:[];
+ useEffect(()=>{if(selectedAssignmentID)setFilter("all");},[selectedAssignmentID]);
+ useEffect(()=>{if(!selectedAssignmentID)return;document.getElementById(`assignment-${selectedAssignmentID}`)?.scrollIntoView({block:"center",behavior:"smooth"});},[assignments,filter,selectedAssignmentID]);
  useEffect(()=>{
   const waiting=assignments.some(a=>a.id===actionFor&&a.started_at&&["pending","processing"].includes(a.dispatch_status));
   if(!waiting)return undefined;
@@ -37,7 +41,7 @@ export default function AssignmentsScreen() {
   <div className="assignments-toolbar"><div className="assignments-tabs" role="group" aria-label="Фильтр назначений"><button className={filter==="active"?"is-active":""} onClick={()=>setFilter("active")}>Текущие</button><button className={filter==="closed"?"is-active":""} onClick={()=>setFilter("closed")}>Завершённые</button><button className={filter==="all"?"is-active":""} onClick={()=>setFilter("all")}>Все</button></div><span>{visible.length} назначений</span></div>
   {loading&&<p>Загружаю назначения…</p>}{error&&<section className="assignments-empty"><p>Не удалось загрузить список: {error.message}</p><button onClick={refetch}>Повторить</button></section>}
   {!loading&&!error&&visible.length===0&&<section className="assignments-empty"><h2>Назначений пока нет</h2><p>Когда куратор создаст новое задание, оно появится здесь.</p></section>}
-  <div className="assignments-list">{visible.map(a=><article className="assignment-card" key={a.id}><div className="assignment-card__top"><span className={`assignment-status assignment-status--${a.started_at ? (a.dispatch_status === "execution_started" ? "execution_started" : "starting") : a.status}`}>{a.started_at ? (a.dispatch_status === "execution_started" ? "Выполняется" : ["pending","processing"].includes(a.dispatch_status) ? "Запускается" : STATUS_LABELS[a.status]||a.status) : (STATUS_LABELS[a.status]||a.status)}</span><time>{dateTime(a.created_at)}</time></div><h2>{a.title}</h2><p className="assignment-card__instructions">{a.instructions}</p><dl className="assignment-meta"><div><dt>Срок</dt><dd>{dateTime(a.deadline_at)}</dd></div><div><dt>Плановая длительность</dt><dd>{duration(a.estimated_duration_minutes)}</dd></div><div><dt>Курс</dt><dd>{a.execution?.course_id||"Не указан"}</dd></div></dl>{a.schedule_slots?.length>0&&<div className="assignment-slots"><strong>В расписании</strong>{a.schedule_slots.map(slot=><div key={slot.id}>{dateTime(slot.starts_at)} · {duration(slot.duration_minutes)} · {slot.schedule_mode==="fixed"?"Фиксированное":"Рекомендуемое"}</div>)}</div>}{a.acknowledged_at&&<p className="assignment-ack">Ознакомление подтверждено: {dateTime(a.acknowledged_at)}</p>}
+  <div className="assignments-list">{visible.map(a=><article className={`assignment-card${selectedAssignmentID===a.id?" is-highlighted":""}`} key={a.id} id={`assignment-${a.id}`}><div className="assignment-card__top"><span className={`assignment-status assignment-status--${a.started_at ? (a.dispatch_status === "execution_started" ? "execution_started" : "starting") : a.status}`}>{a.started_at ? (a.dispatch_status === "execution_started" ? "Выполняется" : ["pending","processing"].includes(a.dispatch_status) ? "Запускается" : STATUS_LABELS[a.status]||a.status) : (STATUS_LABELS[a.status]||a.status)}</span><time>{dateTime(a.created_at)}</time></div><h2>{a.title}</h2><p className="assignment-card__instructions">{a.instructions}</p><dl className="assignment-meta"><div><dt>Срок</dt><dd>{dateTime(a.deadline_at)}</dd></div><div><dt>Плановая длительность</dt><dd>{duration(a.estimated_duration_minutes)}</dd></div><div><dt>Курс</dt><dd>{a.execution?.course_id||"Не указан"}</dd></div></dl>{a.schedule_slots?.length>0&&<div className="assignment-slots"><strong>В расписании</strong>{a.schedule_slots.map(slot=><div key={slot.id}>{dateTime(slot.starts_at)} · {duration(slot.duration_minutes)} · {slot.schedule_mode==="fixed"?"Фиксированное":"Рекомендуемое"}</div>)}</div>}{a.acknowledged_at&&<p className="assignment-ack">Ознакомление подтверждено: {dateTime(a.acknowledged_at)}</p>}
    {a.started_at&&<p className="assignment-ack">Начато: {dateTime(a.started_at)}</p>}
    {a.status==="result_submitted"&&<section className="assignment-result"><strong>Результат выполнения</strong><p>Отправлен на проверку: {dateTime(a.submitted_at)}</p>{a.result?.outcome&&<p>{a.result.outcome==="exercise_completed"?"Упражнение успешно завершено":"Курс завершён"}</p>}{a.result?.course_id&&<p>Курс: {a.result.course_id}</p>}{a.result?.unit_id&&<p>Учебный блок: {a.result.unit_id}</p>}{a.review_comment&&<p>{a.review_comment}</p>}<details><summary>Технические данные результата</summary><pre>{JSON.stringify(a.result,null,2)}</pre></details></section>}
    {a.status==="completed"&&<section className="assignment-result"><strong>Результат принят</strong>{a.completed_at&&<p>Завершено: {dateTime(a.completed_at)}</p>}{a.result?.outcome&&<p>{a.result.outcome==="exercise_completed"?"Упражнение успешно завершено":"Курс завершён"}</p>}{a.result?.course_id&&<p>Курс: {a.result.course_id}</p>}<details><summary>Технические данные результата</summary><pre>{JSON.stringify(a.result,null,2)}</pre></details></section>}

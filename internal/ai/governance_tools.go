@@ -12,6 +12,7 @@ import (
 	"strings"
 
 	"github.com/sisflow/learning-module/internal/governance"
+	"github.com/sisflow/learning-module/notifications"
 )
 
 // GovernanceRuntime exposes policy-checked Governance commands to the currently
@@ -22,11 +23,11 @@ type GovernanceRuntime struct {
 	Selection governance.GraphSelection
 }
 
-func NewGovernanceRuntime(db *sql.DB, selection governance.GraphSelection) *GovernanceRuntime {
+func NewGovernanceRuntime(db *sql.DB, selection governance.GraphSelection, outboxes ...*notifications.PolicyOutbox) *GovernanceRuntime {
 	if db == nil {
 		return nil
 	}
-	return &GovernanceRuntime{Store: governance.NewGraphStore(db), Selection: selection}
+	return &GovernanceRuntime{Store: governance.NewGraphStore(db, outboxes...), Selection: selection}
 }
 
 func (g *GovernanceRuntime) Tool() ToolDefinition {
@@ -41,12 +42,13 @@ func (g *GovernanceRuntime) Tool() ToolDefinition {
 			"title":        map[string]any{"type": "string"},
 			"body":         map[string]any{"type": "string"},
 			"directive_id": map[string]any{"type": "string"},
-			"assigned_to":  map[string]any{"type": "string"},
+			"assigned_to":  map[string]any{"type": "string", "description": "Активный AI-участник Organization Graph, который исполняет поручение (например, trainer). Для user_dialogue указывается роль Тренера, а не пользователь, с которым он будет разговаривать."},
 			"instructions": map[string]any{"type": "string"},
 			"execution": map[string]any{"type": "object", "additionalProperties": false, "properties": map[string]any{
 				"assignment_item_id": map[string]any{"type": "string"},
 				"course_id":          map[string]any{"type": "string"},
 				"course_version":     map[string]any{"type": "string"},
+				"mode":               map[string]any{"type": "string", "enum": []string{"learning", "user_dialogue"}, "description": "user_dialogue — назначенная AI-роли беседа с пользователем; для этого режима поля курса не передаются."},
 			}},
 			"assignment_id":  map[string]any{"type": "string"},
 			"action":         map[string]any{"type": "string", "enum": []string{"submit", "block", "clarification", "approve", "return", "resolve_blocker", "resolve_clarification"}},
@@ -64,7 +66,7 @@ func (g *GovernanceRuntime) Tool() ToolDefinition {
 	})
 	return ToolDefinition{Type: "function", Function: ToolFunctionSchema{
 		Name:        "governance_execute",
-		Description: "Выполнить команду SisFlow Governance от имени текущей AI-роли. Сервер определяет participant по активному Organization Graph; не передавай actor_id, participant_id или role. Межролевые операции send_message, send_request, send_recommendation, open_consultation и submit_report требуют recipient_id, title и body; process_id необязателен, related_id связывает ответ с предыдущим взаимодействием. send_request и open_consultation ожидают ответ другой AI-роли в пределах доступного времени и возвращают его в результат инструмента; при отсутствии ответа возвращают response_pending. list_interactions и read_interaction показывают только взаимодействия текущей роли. Отправка и ответы проверяются по Organization и Policy Graph; версии графов сохраняются вместе с записью. Возвращённое поручение не запускается автоматически: после явного решения о доработке назначенный исполнитель вызывает operation=\"start_assignment\" с assignment_id. После терминальной ошибки исполнения только Owner может вызвать operation=\"retry_execution\" для создания нового execution_id; назначенный участник затем заново подтверждает и запускает назначение. После пяти неудачных проверок результата Owner может вызвать operation=\"retry_review\"; эта операция повторяет только проверку и сохраняет прежний execution_id. Решение по этапу analysis фиксируется только через operation=\"decide_analysis\" с process_id, approved и reason; не используй context для установки analysis.approved.",
+		Description: "Выполнить команду SisFlow Governance от имени текущей AI-роли. Сервер определяет participant по активному Organization Graph; не передавай actor_id, participant_id или role. Межролевые операции send_message, send_request, send_recommendation, open_consultation и submit_report требуют recipient_id, title и body; process_id необязателен, related_id связывает ответ с предыдущим взаимодействием. send_request и open_consultation ожидают ответ другой AI-роли в пределах доступного времени и возвращают его в результат инструмента; при отсутствии ответа возвращают response_pending. list_interactions и read_interaction показывают только взаимодействия текущей роли. Отправка и ответы проверяются по Organization и Policy Graph; версии графов сохраняются вместе с записью. Возвращённое поручение не запускается автоматически: после явного решения о доработке назначенный исполнитель вызывает operation=\"start_assignment\" с assignment_id. После терминальной ошибки исполнения только Owner может вызвать operation=\"retry_execution\" для создания нового execution_id; назначенный участник затем заново подтверждает и запускает назначение. После пяти неудачных проверок результата Owner может вызвать operation=\"retry_review\"; эта операция повторяет только проверку и сохраняет прежний execution_id. Решение по этапу analysis фиксируется только через operation=\"decide_analysis\" с process_id, approved и reason; не используй context для установки analysis.approved. При operation=\"create_assignment\" поле assigned_to всегда обозначает исполнителя поручения — активного AI-участника (например, trainer), а не пользователя, с которым этот исполнитель будет взаимодействовать. Чтобы поручить Тренеру беседу с пользователем, укажи assigned_to=\"trainer\" и execution.mode=\"user_dialogue\"; не указывай для этого режима assignment_item_id, course_id или course_version. Создание назначения само выполняет переход Workflow directive → assignment; отдельный workflow.advance перед ним не вызывай. В режиме user_dialogue Dispatch запускает назначенную AI-роль в обычном пользовательском чате, а уведомление отправляется пользователю после фактического открытия беседы.",
 		Parameters:  parameters,
 	}}
 }

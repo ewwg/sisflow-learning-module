@@ -66,6 +66,11 @@ import CoachChannel from "../exercices/flow/CoachChannel";
 import HypnosisPlayer from "../exercices/flow/HypnosisPlayer";
 import RegressionDetector from "../exercices/flow/RegressionDetector";
 
+import TrackedVideoSession from "../exercices/flow/TrackedVideoSession";
+
+// в PhotoComponents:
+
+
 const PhotoComponents = {
   // Новые F1-F6
   photo_single_choice: PhotoSingleChoice,
@@ -76,7 +81,7 @@ const PhotoComponents = {
   photo_flashcards: FlashcardsQuiz,
   cinematic_caption: CinematicCaptionQuiz,
   visual_flash: VisualFlashTrainer,
-
+  video_session: TrackedVideoSession,
   // Старые фото
   hotspot: HotspotQuiz,
   color_palette_quiz: ColorPaletteQuiz,

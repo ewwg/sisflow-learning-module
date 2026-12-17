@@ -238,7 +238,6 @@ func (e governanceAIExecutor) executeUserDialogue(
 			SourceEventID: "governance-user-dialogue:" + request.ExecutionID,
 			Title:         role.Title + " начал беседу по поручению",
 			Body:          "Открыта беседа по поручению «" + assignment.Title + "».",
-			Channels:      []notifications.Channel{notifications.ChannelInApp},
 			Metadata: map[string]interface{}{
 				"source":          "governance_user_dialogue",
 				"conversation_id": conversation.ID,

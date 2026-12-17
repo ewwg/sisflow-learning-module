@@ -52,6 +52,8 @@ import HypnosisPlayer from "./flow/HypnosisPlayer";
 import RegressionDetector from "./flow/RegressionDetector";
 import VoiceLibrary from "./flow/VoiceLibrary";
 import { buildExerciseCategories, withFormatCapabilities } from "./formatCatalog";
+import TrackedVideoSession from "./flow/TrackedVideoSession";
+
 
 
 
@@ -443,6 +445,34 @@ export const EXERCISES = withFormatCapabilities([
       ]
     }
   },
+
+
+{
+  slug: "video-session",
+  format: "video_session",
+  category: "flow",
+  title: "TrackedVideoSession",
+  titleRu: "Видео-сессия",
+  tag: "SisFlow",
+  level: 2,
+  description: "Видео с контролем просмотра, анти-skip и пост-подтверждением.",
+  component: TrackedVideoSession,
+  standalone: true,
+  sample: {
+    id: "video-session-demo",
+    title: "Видео-сессия",
+    instruction: "Досмотри материал. Просто открыть ссылку недостаточно.",
+    src: "/media/demo.mp4",
+    min_watch_ratio: 0.8,
+    min_max_position_ratio: 0.9,
+    max_focus_lost: 3,
+    forbid_forward_seek: true,
+    require_post_action: true,
+    post_prompt: "Что закрепилось сильнее всего?"
+  }
+},
+
+
 
   {
     // ── Дневные квесты (FLOW-E3) ──────────────────────────────────────────

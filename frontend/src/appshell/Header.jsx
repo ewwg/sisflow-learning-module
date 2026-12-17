@@ -136,7 +136,7 @@ export default function Header() {
                                                 {item.body && <span className="app__notification-item-body">{item.body}</span>}
                                                 <span className="app__notification-item-meta">
                                                     <span>{notificationTime(item.created_at)}</span>
-                                                    {actionable && <span>Открыть беседу →</span>}
+                                                    {actionable && <span>{item.metadata?.resource_type === "governance_assignment" ? "Открыть назначение →" : "Открыть →"}</span>}
                                                 </span>
                                             </button>
                                         );

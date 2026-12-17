@@ -74,3 +74,10 @@
 .assignment-result pre { max-height: 15rem; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 0.8rem; }
 .assignment-status--execution_started { background: #e6f4ea; color: #216e39; }
 .assignment-status--starting { background: #e8eefc; color: #294f9b; }
+
+.assignment-card.is-highlighted {
+    border-color: var(--accent, #64748b);
+    box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent, #64748b) 22%, transparent);
+}
+
+.assignment-card.is-highlighted { scroll-margin-top: 6rem; }

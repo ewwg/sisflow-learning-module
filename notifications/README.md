@@ -374,3 +374,24 @@ the assignment creation transaction. Therefore these event contracts are ready
 here, but a real assignment notification requires Core to emit the event after
 its assignment is persisted. Dialogue request production likewise waits for the
 Host/Trainer/Curator dialogue-request workflow.
+
+## Governance user assignment notifications
+
+Governance assignments addressed to the `sissy` learner participant are
+published to the existing notification-policy outbox in the same database
+transaction that creates the assignment. The event type is
+`governance_user_assignment_created`; its stable event ID is
+`governance-assignment-created:<assignment_id>`.
+
+The default notification policy includes the
+`governance-user-assignment-created` rule. Deployments that explicitly define
+`notifications.policy.rules` in `config.json` must merge this rule into that
+list if they want to override the defaults. The rule targets the event's
+`user_key` (`sissy`) and emits an in-app notification. Notification metadata
+contains `resource_type`, `resource_id`, `assignment_id`, and a local `url`
+that opens `/assignments` with the created assignment selected.
+
+AI-role assignments do not generate learner notifications; they continue to
+be handled by Governance Dispatch. Re-enqueuing the same assignment event is
+safe because the outbox event ID and the notification source-event ID are
+stable and unique.

@@ -83,3 +83,31 @@ func TestBindGovernanceInteractionProcessLeavesNonInteractionCommandsAlone(t *te
 		t.Fatalf("non-interaction command process_id unexpectedly changed to %q", args.ProcessID)
 	}
 }
+
+func TestGovernanceToolExposesUserDialogueExecutionMode(t *testing.T) {
+	tool := (&GovernanceRuntime{}).Tool()
+	var schema map[string]any
+	if err := json.Unmarshal(tool.Function.Parameters, &schema); err != nil {
+		t.Fatal(err)
+	}
+	properties := schema["properties"].(map[string]any)
+	execution := properties["execution"].(map[string]any)
+	executionProperties := execution["properties"].(map[string]any)
+	mode := executionProperties["mode"].(map[string]any)
+	values := map[string]bool{}
+	for _, value := range mode["enum"].([]any) {
+		values[value.(string)] = true
+	}
+	if !values["user_dialogue"] || !values["learning"] {
+		t.Fatalf("execution.mode must expose learning and user_dialogue: %#v", mode)
+	}
+	assignedTo := properties["assigned_to"].(map[string]any)
+	if !strings.Contains(assignedTo["description"].(string), "исполняет поручение") {
+		t.Fatalf("assigned_to semantics are not documented: %#v", assignedTo)
+	}
+	for _, phrase := range []string{`assigned_to="trainer"`, `execution.mode="user_dialogue"`, "directive → assignment"} {
+		if !strings.Contains(tool.Function.Description, phrase) {
+			t.Errorf("Governance tool description must explain %q", phrase)
+		}
+	}
+}

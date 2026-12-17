@@ -77,7 +77,7 @@ func (e *PolicyEngine) Evaluate(event PolicyEvent) ([]Message, error) {
 		messages = append(messages, Message{
 			UserKey: recipient, Type: notificationType, SourceEventID: sourceID,
 			Title: title, Body: body, Channels: append([]Channel(nil), rule.Channels...),
-			Metadata: map[string]any{"event_id": event.ID, "event_type": event.Type, "rule_id": rule.ID},
+			Metadata: notificationMetadata(event, rule.ID),
 		})
 	}
 	return messages, nil
@@ -107,6 +107,20 @@ func (e *PolicyEngine) Handle(ctx context.Context, event PolicyEvent) error {
 		return fmt.Errorf("dispatch notification policy event %q: %w", event.ID, joinErrors(failures))
 	}
 	return nil
+}
+
+func notificationMetadata(event PolicyEvent, ruleID string) map[string]any {
+	metadata := map[string]any{
+		"event_id":   event.ID,
+		"event_type": event.Type,
+		"rule_id":    ruleID,
+	}
+	for _, key := range []string{"assignment_id", "resource_type", "resource_id", "execution_mode", "url"} {
+		if value, ok := event.Payload[key]; ok {
+			metadata[key] = value
+		}
+	}
+	return metadata
 }
 
 func matchesEventType(allowed []string, actual string) bool {

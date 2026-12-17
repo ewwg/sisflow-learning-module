@@ -8,6 +8,8 @@ import (
 	"fmt"
 	"strings"
 	"time"
+
+	"github.com/sisflow/learning-module/notifications"
 )
 
 var ErrDirectiveNotFound = errors.New("governance directive not found")
@@ -206,6 +208,20 @@ func (s *GraphStore) CreateAssignmentWithExecution(ctx context.Context, directiv
 	}
 	if err = s.assignmentEventTx(ctx, tx, a.ID, "assignment_created", actorID, map[string]any{"assigned_to": assigneeID, "execution": execution}); err != nil {
 		return Assignment{}, err
+	}
+	// User-facing Governance assignments enter the existing notification policy
+	// pipeline atomically with the assignment itself. AI-role assignments remain
+	// silent here and continue through Dispatch.
+	if assigneeID == "sissy" && s.PolicyOutbox != nil {
+		executionMode := ""
+		if execution != nil {
+			executionMode = execution.Mode
+		}
+		eventID := "governance-assignment-created:" + a.ID
+		event := notifications.GovernanceUserAssignmentCreatedEvent(eventID, a.ID, a.Title, a.Instructions, executionMode)
+		if err = s.PolicyOutbox.EnqueueTx(ctx, tx, event); err != nil {
+			return Assignment{}, fmt.Errorf("enqueue user assignment notification policy event: %w", err)
+		}
 	}
 	if _, err = advancePinnedProcessTx(ctx, tx, process.ID, actorID, assignmentWorkflow, s.Commands, []string{"assignment.create"}, map[string]any{"source": "assignment_service", "assignment_id": a.ID, "directive_id": directiveID}); err != nil {
 		return Assignment{}, fmt.Errorf("advance Governance Process to assignment: %w", err)

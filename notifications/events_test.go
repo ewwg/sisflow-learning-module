@@ -1,3 +1,4 @@
+
 package notifications
 
 import "testing"
@@ -19,5 +20,30 @@ func TestDialogueRequestedEventIsDistinct(t *testing.T) {
 	}
 	if e.Payload["request_id"] != "d-1" || e.Payload["reason"] != "Need clarification" {
 		t.Fatalf("unexpected payload: %#v", e.Payload)
+	}
+}
+
+func TestGovernanceUserAssignmentCreatedEventContract(t *testing.T) {
+	e := GovernanceUserAssignmentCreatedEvent(
+		"governance-assignment-created:a-1",
+		"a-1",
+		"Беседа с Тренером",
+		"Обсудить тему",
+		"user_dialogue",
+	)
+
+	if e.ID != "governance-assignment-created:a-1" ||
+		e.Type != EventGovernanceUserAssignmentCreated ||
+		e.UserKey != "sissy" {
+		t.Fatalf("unexpected event envelope: %#v", e)
+	}
+
+	if e.Payload["assignment_id"] != "a-1" ||
+		e.Payload["assignee_type"] != "user" ||
+		e.Payload["resource_type"] != "governance_assignment" ||
+		e.Payload["resource_id"] != "a-1" ||
+		e.Payload["execution_mode"] != "user_dialogue" ||
+		e.Payload["url"] != "/assignments?assignment_id=a-1" {
+		t.Fatalf("unexpected event payload: %#v", e.Payload)
 	}
 }

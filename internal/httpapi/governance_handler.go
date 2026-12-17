@@ -9,6 +9,7 @@ import (
 	"time"
 
 	"github.com/sisflow/learning-module/internal/governance"
+	"github.com/sisflow/learning-module/notifications"
 )
 
 const maxGovernanceRequestBytes = 256 << 10
@@ -19,6 +20,7 @@ type GovernanceHandler struct {
 	DB             *sql.DB
 	Dispatch       *governance.DispatchEngine
 	GraphSelection governance.GraphSelection // active graph versions loaded from server config
+	PolicyOutbox   *notifications.PolicyOutbox
 }
 
 func (h *GovernanceHandler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
@@ -208,7 +210,7 @@ func (h *GovernanceHandler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		participant := ""
-		a, err := governance.NewGraphStore(h.DB).CreateAssignmentWithExecution(r.Context(), input.DirectiveID, participant, input.AssignedTo, input.Title, input.Instructions, input.Execution, governance.AssignmentPlan{DeadlineAt: input.DeadlineAt, EstimatedDurationMinutes: input.EstimatedDurationMinutes})
+		a, err := governance.NewGraphStore(h.DB, h.PolicyOutbox).CreateAssignmentWithExecution(r.Context(), input.DirectiveID, participant, input.AssignedTo, input.Title, input.Instructions, input.Execution, governance.AssignmentPlan{DeadlineAt: input.DeadlineAt, EstimatedDurationMinutes: input.EstimatedDurationMinutes})
 		if err != nil {
 			writeGovernanceError(w, http.StatusForbidden, err.Error())
 			return

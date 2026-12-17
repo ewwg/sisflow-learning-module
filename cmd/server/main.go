@@ -495,7 +495,7 @@ func main() {
 	var governanceOrchestrator *ai.Orchestrator
 	if db != nil {
 		aiConversations = &ai.ConversationStore{DB: db, RoleResolver: aiRoleResolver}
-		governanceRuntime = ai.NewGovernanceRuntime(db, cfg.Governance)
+		governanceRuntime = ai.NewGovernanceRuntime(db, cfg.Governance, policyOutbox)
 		governanceOrchestrator = ai.NewOrchestrator(aiService, nil)
 		governanceOrchestrator.Governance = governanceRuntime
 		governanceOrchestrator.GovernanceOnly = true
@@ -537,7 +537,7 @@ func main() {
 		}()
 		log.Printf("[Governance][interactions] universal AI interaction worker started")
 	}
-	mux.Handle("/api/v1/governance/", &httpapi.GovernanceHandler{DB: db, Dispatch: governanceDispatch, GraphSelection: cfg.Governance})
+	mux.Handle("/api/v1/governance/", &httpapi.GovernanceHandler{DB: db, Dispatch: governanceDispatch, GraphSelection: cfg.Governance, PolicyOutbox: policyOutbox})
 	aiContextBuilder := &ai.ContextBuilder{DB: db}
 	aiHandler := &httpapi.AIChatHandler{
 		Service: aiService, DB: db, ContextBuilder: aiContextBuilder,

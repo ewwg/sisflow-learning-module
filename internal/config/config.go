@@ -98,6 +98,21 @@ func Default() Config {
 			Policy:       governance.GraphReference{GraphID: "sisflow-ai-governance-policy", Version: 8},
 			Workflow:     governance.GraphReference{GraphID: "management-assignment-lifecycle", Version: 3},
 		},
+		Notifications: notifications.Config{
+			Policy: notifications.PolicyConfig{
+				Mode:     "fallback",
+				Channels: []notifications.Channel{notifications.ChannelInApp},
+				Rules: []notifications.NotificationRule{{
+					ID:         "governance-user-assignment-created",
+					Enabled:    true,
+					EventTypes: []string{notifications.EventGovernanceUserAssignmentCreated},
+					Conditions: []notifications.RuleCondition{{Field: "assignee_type", Operator: "eq", Value: "user"}},
+					Type:       "info",
+					Title:      "Новое назначение",
+					Body:       "Вам назначено новое задание: {{.title}}",
+				}},
+			},
+		},
 	}
 }
 
