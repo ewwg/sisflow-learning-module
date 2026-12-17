@@ -519,7 +519,35 @@ func main() {
 	governanceDispatch := governance.NewDispatchEngine(db, governanceExecutors)
 	if db != nil {
 		governanceDispatch.OnResultSubmitted = func(ctx context.Context, assignment governance.Assignment) error {
-			return runGovernanceAssignmentReview(ctx, governance.NewGraphStore(db), aiRoleResolver, aiPrompts, governanceOrchestrator, assignment)
+			store := governance.NewGraphStore(db)
+			if err := runGovernanceAssignmentReview(ctx, store, aiRoleResolver, aiPrompts, governanceOrchestrator, assignment); err != nil {
+				return err
+			}
+			// User-dialogue completion is reported only after the independent
+			// Owner review has approved the assignment and the parent process is
+			// actually terminal. Notification delivery is separately retried by
+			// the notification service; it must not roll back a completed review.
+			if assignment.Execution != nil && assignment.Execution.Mode == "user_dialogue" && notificationService != nil {
+				current, readErr := store.GetAssignment(ctx, assignment.ID)
+				if readErr == nil && current.Status == "completed" {
+					process, processErr := store.GetProcess(ctx, assignment.ProcessID)
+					if processErr == nil && process.Status == "completed" {
+						if notifyErr := notificationService.Send(ctx, notifications.Message{
+							UserKey: "local-user", Type: "info",
+							SourceEventID: "governance-user-dialogue-completed:" + process.ID,
+							Title:         "Беседа с Тренером завершена",
+							Body:          "Тренер завершил беседу. Хозяин проверил и принял результат.",
+							Metadata: map[string]interface{}{
+								"source": "governance_user_dialogue_completed", "process_id": process.ID,
+								"assignment_id": current.ID, "url": "/assignments?assignment_id=" + current.ID,
+							},
+						}); notifyErr != nil {
+							log.Printf("[Governance][review] event=user_dialogue_completion_notification_failed process_id=%q assignment_id=%q error=%q", process.ID, current.ID, notifyErr)
+						}
+					}
+				}
+			}
+			return nil
 		}
 		log.Printf("[Governance][review] initiator AI review handoff registered")
 		go func() {

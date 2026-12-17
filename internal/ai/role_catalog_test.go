@@ -140,7 +140,7 @@ func TestOwnerGovernanceContextAlwaysContainsImmutableContract(t *testing.T) {
 	}
 }
 
-func TestOwnerChatContextDoesNotContainGovernanceContract(t *testing.T) {
+func TestOwnerChatContextIncludesDelegationCapabilityButNotGovernanceOnlyContract(t *testing.T) {
 	store := NewPromptStore("")
 	chat, err := store.ChatRoleContext(RoleContext{
 		ID: RoleOwner, Title: "Владелец", ChatInstructions: "CHAT_ONLY_SENTINEL",
@@ -151,6 +151,11 @@ func TestOwnerChatContextDoesNotContainGovernanceContract(t *testing.T) {
 	}
 	if !strings.Contains(chat, "CHAT_ONLY_SENTINEL") || strings.Contains(chat, "GOVERNANCE_ONLY_SENTINEL") || strings.Contains(chat, "context_equals") {
 		t.Fatalf("Owner chat context contains Governance-only instructions: %q", chat)
+	}
+	for _, required := range []string{"governance_execute", "Не отвечай, что у тебя нет инструмента", "assigned_to", "user_dialogue"} {
+		if !strings.Contains(chat, required) {
+			t.Errorf("Owner chat context is missing delegation instruction %q", required)
+		}
 	}
 }
 

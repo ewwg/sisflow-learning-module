@@ -17,6 +17,7 @@ func TestGovernanceCommandForArgs(t *testing.T) {
 		want string
 	}{
 		{"start process", governanceToolArgs{Operation: "start_process"}, "workflow.start"},
+		{"single-call delegated task", governanceToolArgs{Operation: "delegate_task"}, "workflow.start"},
 		{"create directive", governanceToolArgs{Operation: "create_directive"}, "directive.issue"},
 		{"create assignment", governanceToolArgs{Operation: "create_assignment"}, "assignment.create"},
 		{"retry failed execution", governanceToolArgs{Operation: "retry_execution"}, "assignment.retry_execution"},

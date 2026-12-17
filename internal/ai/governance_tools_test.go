@@ -4,6 +4,8 @@ import (
 	"encoding/json"
 	"strings"
 	"testing"
+
+	"github.com/sisflow/learning-module/internal/governance"
 )
 
 func TestGovernanceToolDoesNotAcceptClientActorIdentity(t *testing.T) {
@@ -109,5 +111,62 @@ func TestGovernanceToolExposesUserDialogueExecutionMode(t *testing.T) {
 		if !strings.Contains(tool.Function.Description, phrase) {
 			t.Errorf("Governance tool description must explain %q", phrase)
 		}
+	}
+}
+
+func TestGovernanceToolExposesSingleCallDelegationOperation(t *testing.T) {
+	tool := (&GovernanceRuntime{}).Tool()
+	var schema map[string]any
+	if err := json.Unmarshal(tool.Function.Parameters, &schema); err != nil {
+		t.Fatal(err)
+	}
+	properties := schema["properties"].(map[string]any)
+	operations := map[string]bool{}
+	for _, value := range properties["operation"].(map[string]any)["enum"].([]any) {
+		operations[value.(string)] = true
+	}
+	if !operations["delegate_task"] {
+		t.Fatal("governance_execute must expose delegate_task")
+	}
+	for _, required := range []string{"process_id", "title", "body", "assigned_to", "instructions", "reason", "execution"} {
+		if _, ok := properties[required]; !ok {
+			t.Errorf("delegate_task requires schema field %q", required)
+		}
+	}
+	for _, phrase := range []string{"одну операцию delegate_task", "Dispatch и проверка результата работают асинхронно"} {
+		if !strings.Contains(tool.Function.Description, phrase) {
+			t.Errorf("tool description must contain %q", phrase)
+		}
+	}
+}
+
+func TestManagementRequestFromArgsAcceptsUserDialogueWithoutCourseFields(t *testing.T) {
+	request, err := managementRequestFromArgs(governanceToolArgs{
+		Title:        "Вводная беседа с Тренером",
+		Body:         "Провести беседу с пользователем.",
+		AssignedTo:   "trainer",
+		Instructions: "Начать разговор, объяснить цель и выслушать пользователя.",
+		Reason:       "Пользователь поручил организовать беседу.",
+		Execution:    &governance.ExecutionSpec{Mode: "user_dialogue"},
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if request.AssignedTo != "trainer" || request.Execution == nil || request.Execution.Mode != "user_dialogue" {
+		t.Fatalf("unexpected management request: %#v", request)
+	}
+}
+
+func TestManagementRequestFromArgsRejectsCourseFieldsForUserDialogue(t *testing.T) {
+	_, err := managementRequestFromArgs(governanceToolArgs{
+		Title:        "Вводная беседа",
+		Body:         "Провести беседу.",
+		AssignedTo:   "trainer",
+		Instructions: "Поговорить с пользователем.",
+		Reason:       "Поручение пользователя.",
+		Execution:    &governance.ExecutionSpec{Mode: "user_dialogue", CourseID: "course-1"},
+	})
+	if err == nil || !strings.Contains(err.Error(), "must not specify course fields") {
+		t.Fatalf("expected user_dialogue course-field validation error, got %v", err)
 	}
 }

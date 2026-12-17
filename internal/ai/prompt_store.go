@@ -82,6 +82,18 @@ func (s *PromptStore) ChatRole(role Role) (string, error) {
 	return s.Load(string(role) + ".md")
 }
 
+func (s *PromptStore) ownerChatDelegationInstructions() (string, error) {
+	content, err := fs.ReadFile(embeddedPrompts, "prompts/owner_chat_delegation.md")
+	if err != nil {
+		return "", fmt.Errorf("load Owner chat delegation instructions: %w", err)
+	}
+	instructions := strings.TrimSpace(string(content))
+	if instructions == "" {
+		return "", fmt.Errorf("Owner chat delegation instructions are empty")
+	}
+	return instructions, nil
+}
+
 func embeddedOwnerGovernanceInstructions() (string, error) {
 	content, err := fs.ReadFile(embeddedPrompts, "prompts/owner_governance.md")
 	if err != nil {
@@ -107,7 +119,15 @@ func (s *PromptStore) ChatRoleContext(role RoleContext) (string, error) {
 	if instructions == "" {
 		return "", fmt.Errorf("AI role %q has no chat instructions", role.ID)
 	}
-	return strings.Join([]string{roleIdentity(role), instructions}, "\n\n"), nil
+	parts := []string{roleIdentity(role), instructions}
+	if role.ID == RoleOwner {
+		delegation, err := s.ownerChatDelegationInstructions()
+		if err != nil {
+			return "", err
+		}
+		parts = append(parts, delegation)
+	}
+	return strings.Join(parts, "\n\n"), nil
 }
 
 // GovernanceExecutionContract loads the shared, data-backed execution contract.

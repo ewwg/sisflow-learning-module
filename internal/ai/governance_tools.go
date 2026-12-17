@@ -35,7 +35,7 @@ func (g *GovernanceRuntime) Tool() ToolDefinition {
 		"type":                 "object",
 		"additionalProperties": false,
 		"properties": map[string]any{
-			"operation":    map[string]any{"type": "string", "enum": []string{"start_process", "decide_analysis", "create_directive", "create_assignment", "assignment_action", "complete_user_dialogue", "start_assignment", "retry_execution", "retry_review", "advance_process", "reauthorize_process_policy", "read_process", "read_process_events", "send_message", "send_request", "send_recommendation", "open_consultation", "submit_report", "list_interactions", "read_interaction"}},
+			"operation":    map[string]any{"type": "string", "enum": []string{"start_process", "delegate_task", "decide_analysis", "create_directive", "create_assignment", "assignment_action", "complete_user_dialogue", "start_assignment", "retry_execution", "retry_review", "advance_process", "reauthorize_process_policy", "read_process", "read_process_events", "send_message", "send_request", "send_recommendation", "open_consultation", "submit_report", "list_interactions", "read_interaction"}},
 			"process_id":   map[string]any{"type": "string"},
 			"approved":     map[string]any{"type": "boolean"},
 			"workflow_id":  map[string]any{"type": "string"},
@@ -66,7 +66,7 @@ func (g *GovernanceRuntime) Tool() ToolDefinition {
 	})
 	return ToolDefinition{Type: "function", Function: ToolFunctionSchema{
 		Name:        "governance_execute",
-		Description: "Выполнить команду SisFlow Governance от имени текущей AI-роли. Сервер определяет participant по активному Organization Graph; не передавай actor_id, participant_id или role. Межролевые операции send_message, send_request, send_recommendation, open_consultation и submit_report требуют recipient_id, title и body; process_id необязателен, related_id связывает ответ с предыдущим взаимодействием. send_request и open_consultation ожидают ответ другой AI-роли в пределах доступного времени и возвращают его в результат инструмента; при отсутствии ответа возвращают response_pending. list_interactions и read_interaction показывают только взаимодействия текущей роли. Отправка и ответы проверяются по Organization и Policy Graph; версии графов сохраняются вместе с записью. Возвращённое поручение не запускается автоматически: после явного решения о доработке назначенный исполнитель вызывает operation=\"start_assignment\" с assignment_id. После терминальной ошибки исполнения только Owner может вызвать operation=\"retry_execution\" для создания нового execution_id; назначенный участник затем заново подтверждает и запускает назначение. После пяти неудачных проверок результата Owner может вызвать operation=\"retry_review\"; эта операция повторяет только проверку и сохраняет прежний execution_id. Решение по этапу analysis фиксируется только через operation=\"decide_analysis\" с process_id, approved и reason; не используй context для установки analysis.approved. При operation=\"create_assignment\" поле assigned_to всегда обозначает исполнителя поручения — активного AI-участника (например, trainer), а не пользователя, с которым этот исполнитель будет взаимодействовать. Чтобы поручить Тренеру беседу с пользователем, укажи assigned_to=\"trainer\" и execution.mode=\"user_dialogue\"; не указывай для этого режима assignment_item_id, course_id или course_version. Создание назначения само выполняет переход Workflow directive → assignment; отдельный workflow.advance перед ним не вызывай. В режиме user_dialogue Dispatch запускает назначенную AI-роль в обычном пользовательском чате, а уведомление отправляется пользователю после фактического открытия беседы.",
+		Description: "Выполнить команду SisFlow Governance от имени текущей AI-роли. Для обычного управленческого поручения Owner используй одну операцию delegate_task: сервер штатно создаст/продолжит процесс, зафиксирует решение, создаст директиву и назначение; Dispatch и проверка результата работают асинхронно. Передавай process_id только для продолжения уже существующего процесса. Сервер определяет participant по активному Organization Graph; не передавай actor_id, participant_id или role. Межролевые операции send_message, send_request, send_recommendation, open_consultation и submit_report требуют recipient_id, title и body; process_id необязателен, related_id связывает ответ с предыдущим взаимодействием. send_request и open_consultation ожидают ответ другой AI-роли в пределах доступного времени и возвращают его в результат инструмента; при отсутствии ответа возвращают response_pending. list_interactions и read_interaction показывают только взаимодействия текущей роли. Отправка и ответы проверяются по Organization и Policy Graph; версии графов сохраняются вместе с записью. Возвращённое поручение не запускается автоматически: после явного решения о доработке назначенный исполнитель вызывает operation=\"start_assignment\" с assignment_id. После терминальной ошибки исполнения только Owner может вызвать operation=\"retry_execution\" для создания нового execution_id; назначенный участник затем заново подтверждает и запускает назначение. После пяти неудачных проверок результата Owner может вызвать operation=\"retry_review\"; эта операция повторяет только проверку и сохраняет прежний execution_id. Решение по этапу analysis фиксируется только через operation=\"decide_analysis\" с process_id, approved и reason; не используй context для установки analysis.approved. При operation=\"create_assignment\" поле assigned_to всегда обозначает исполнителя поручения — активного AI-участника (например, trainer), а не пользователя, с которым этот исполнитель будет взаимодействовать. Чтобы поручить Тренеру беседу с пользователем, укажи assigned_to=\"trainer\" и execution.mode=\"user_dialogue\"; не указывай для этого режима assignment_item_id, course_id или course_version. Создание назначения само выполняет переход Workflow directive → assignment; отдельный workflow.advance перед ним не вызывай. В режиме user_dialogue Dispatch запускает назначенную AI-роль в обычном пользовательском чате, а уведомление отправляется пользователю после фактического открытия беседы.",
 		Parameters:  parameters,
 	}}
 }
@@ -207,6 +207,8 @@ func (g *GovernanceRuntime) Execute(ctx context.Context, role Role, raw string) 
 		return g.getInteraction(ctx, actor, args.InteractionID)
 	}
 	switch args.Operation {
+	case "delegate_task":
+		return g.delegateTask(ctx, role, actor, args)
 	case "start_process":
 		if err := g.Selection.Validate(); err != nil {
 			return nil, fmt.Errorf("active Governance graph selection is invalid: %w", err)
@@ -400,6 +402,230 @@ func activeAssignmentLifecycleToolResult(currentAssignmentID string, args govern
 	}, true
 }
 
+type managementDelegationRequest struct {
+	Title         string                    `json:"title"`
+	DirectiveBody string                    `json:"directive_body"`
+	AssignedTo    string                    `json:"assigned_to"`
+	Instructions  string                    `json:"instructions"`
+	Reason        string                    `json:"reason"`
+	Execution     *governance.ExecutionSpec `json:"execution"`
+}
+
+// delegateTask compresses the normal Owner lifecycle into one durable,
+// idempotently resumable Governance command. Every state change still goes
+// through the existing GraphStore methods and their pinned Policy/Workflow
+// checks. Dispatch and Owner review remain owned by the existing workers.
+func (g *GovernanceRuntime) delegateTask(ctx context.Context, role Role, actor string, args governanceToolArgs) (any, error) {
+	if role != RoleOwner {
+		return nil, fmt.Errorf("delegate_task is available only to the Owner role")
+	}
+	if g.Store == nil || g.Store.DB == nil {
+		return nil, fmt.Errorf("Governance database is not configured")
+	}
+
+	// The composite operation is not an authority shortcut: preflight the
+	// Owner's role-catalog grants, then each GraphStore operation independently
+	// evaluates the immutable Policy Graph pinned to the process.
+	for _, command := range []string{"workflow.start", "workflow.advance", "analysis.decide", "directive.issue", "assignment.create"} {
+		if err := g.requireRoleGovernancePermission(ctx, role, command); err != nil {
+			return nil, fmt.Errorf("delegate_task requires %s: %w", command, err)
+		}
+	}
+
+	var process governance.Process
+	var err error
+	if strings.TrimSpace(args.ProcessID) == "" {
+		if err := g.Selection.Validate(); err != nil {
+			return nil, fmt.Errorf("active Governance graph selection is invalid: %w", err)
+		}
+		if g.Selection.Workflow.GraphID != "management-assignment-lifecycle" || g.Selection.Workflow.Version < 4 {
+			return nil, fmt.Errorf("delegate_task requires management-assignment-lifecycle Workflow v4 or later")
+		}
+		request, requestErr := managementRequestFromArgs(args)
+		if requestErr != nil {
+			return nil, requestErr
+		}
+		processContext := map[string]any{"management_delegation": request}
+		process, err = g.Store.StartProcessWithAuthority(ctx,
+			g.Selection.Workflow.GraphID, g.Selection.Workflow.Version,
+			g.Selection.Organization.GraphID, g.Selection.Organization.Version,
+			g.Selection.Policy.GraphID, g.Selection.Policy.Version, actor, processContext)
+		if err != nil {
+			return nil, fmt.Errorf("start delegated Governance process: %w", err)
+		}
+	} else {
+		process, err = g.Store.GetProcess(ctx, args.ProcessID)
+		if err != nil {
+			return nil, err
+		}
+		if process.CreatedBy != actor {
+			return nil, fmt.Errorf("delegate_task can resume only a process created by the current Owner participant")
+		}
+		if process.GraphID != "management-assignment-lifecycle" || process.GraphVersion < 4 {
+			return nil, fmt.Errorf("process %s is not pinned to management-assignment-lifecycle v4 or later", process.ID)
+		}
+		if err := g.authorizeProcessRead(ctx, process, actor, "process.read"); err != nil {
+			return nil, err
+		}
+	}
+
+	request, err := managementRequestFromProcessOrArgs(process, args)
+	if err != nil {
+		return map[string]any{"process": process, "next_step": "repair_delegation_request", "partial": true, "error": err.Error(), "resume_operation": "delegate_task"}, nil
+	}
+	if process.Status != "running" && process.Status != "completed" {
+		return map[string]any{"process": process, "next_step": "none", "message": "process is not running"}, nil
+	}
+
+	// Resume from the persisted node. Every operation is idempotent across a
+	// lost response/retry: committed transitions are observed before repeating;
+	// existing directive and assignment records are reused.
+	if process.Status == "running" && process.CurrentNode == "order" {
+		process, err = g.Store.AdvanceProcessWithAuthority(ctx, process.ID, actor, "workflow.advance", nil)
+		if err != nil {
+			return map[string]any{"process": process, "next_step": "advance_to_analysis", "partial": true, "error": fmt.Sprintf("advance delegation process to analysis: %v", err), "resume_operation": "delegate_task"}, nil
+		}
+	}
+	if process.Status == "running" && process.CurrentNode == "analysis" {
+		approved := true
+		process, err = g.Store.DecideAnalysis(ctx, process.ID, actor, approved, request.Reason)
+		if err != nil {
+			return map[string]any{"process": process, "next_step": "decide_analysis", "partial": true, "error": fmt.Sprintf("record Owner analysis decision: %v", err), "resume_operation": "delegate_task"}, nil
+		}
+	}
+
+	var directive governance.Directive
+	var assignment governance.Assignment
+	if process.CurrentNode == "directive" || process.CurrentNode == "assignment" || process.CurrentNode == "execution" || process.CurrentNode == "report" || process.CurrentNode == "evaluation" || process.CurrentNode == "finished" {
+		directive, err = g.findDirectiveForProcess(ctx, process.ID)
+		if err != nil {
+			return map[string]any{"process": process, "next_step": "read_directive", "partial": true, "error": err.Error(), "resume_operation": "delegate_task"}, nil
+		}
+		if directive.ID != "" && (directive.Title != request.Title || directive.Body != request.DirectiveBody) {
+			return map[string]any{"process": process, "directive": directive, "next_step": "owner_attention_required", "partial": true, "error": "existing directive does not match the persisted delegation request; refusing to mutate or duplicate it"}, nil
+		}
+		if directive.ID == "" && process.CurrentNode == "directive" {
+			directive, err = g.Store.CreateDirective(ctx, process.ID, actor, request.Title, request.DirectiveBody)
+			if err != nil {
+				return map[string]any{"process": process, "next_step": "create_directive", "partial": true, "error": fmt.Sprintf("create delegation directive: %v", err), "resume_operation": "delegate_task"}, nil
+			}
+		}
+		if directive.ID != "" {
+			assignment, err = g.findAssignmentForDirective(ctx, directive.ID)
+			if err != nil {
+				return map[string]any{"process": process, "directive": directive, "next_step": "read_assignment", "partial": true, "error": err.Error(), "resume_operation": "delegate_task"}, nil
+			}
+			if assignment.ID == "" && process.CurrentNode == "directive" {
+				assignment, err = g.Store.CreateAssignmentWithExecution(ctx, directive.ID, actor, request.AssignedTo, request.Title, request.Instructions, request.Execution)
+				if err != nil {
+					latest, _ := g.Store.GetProcess(ctx, process.ID)
+					return map[string]any{"process": latest, "directive": directive, "next_step": "create_assignment", "partial": true, "error": fmt.Sprintf("create delegation assignment: %v", err), "resume_operation": "delegate_task"}, nil
+				}
+			} else if assignment.ID == "" && process.CurrentNode != "directive" {
+				return map[string]any{"process": process, "directive": directive, "next_step": "inspect_process_state", "partial": true, "error": "process has advanced beyond directive but no assignment exists for its directive", "resume_operation": "delegate_task"}, nil
+			} else if assignment.ID != "" {
+				if assignment.AssignedTo != request.AssignedTo || assignment.Title != request.Title || assignment.Instructions != request.Instructions || assignment.Execution == nil || request.Execution == nil || assignment.Execution.Mode != request.Execution.Mode {
+					return map[string]any{"process": process, "directive": directive, "assignment": assignment, "next_step": "owner_attention_required", "partial": true, "error": "existing assignment does not match the persisted delegation request; refusing to mutate or duplicate it"}, nil
+				}
+			}
+		}
+	}
+
+	process, err = g.Store.GetProcess(ctx, process.ID)
+	if err != nil {
+		return nil, err
+	}
+	if assignment.ID != "" {
+		assignment, err = g.Store.GetAssignment(ctx, assignment.ID)
+		if err != nil {
+			return nil, err
+		}
+	}
+	next := "await_dispatch"
+	switch {
+	case process.Status == "completed" || process.CurrentNode == "finished":
+		next = "completed"
+	case assignment.ID == "":
+		next = "inspect_process_state"
+	case assignment.Status == "completed":
+		next = "completed"
+	case assignment.DispatchStatus == "failed" || assignment.DispatchStatus == "review_failed":
+		next = "owner_attention_required"
+	case assignment.DispatchStatus == "processing":
+		next = "await_execution"
+	case assignment.DispatchStatus == "awaiting_review" || assignment.Status == "result_submitted":
+		next = "await_owner_review"
+	case assignment.DispatchStatus == "waiting_resolution" || assignment.Status == "blocked" || assignment.Status == "clarification_requested":
+		next = "await_resolution"
+	}
+	return map[string]any{
+		"process": process, "directive": directive, "assignment": assignment,
+		"next_step":                next,
+		"dispatch_is_asynchronous": true,
+		"resume_operation":         "delegate_task",
+	}, nil
+}
+
+func managementRequestFromArgs(args governanceToolArgs) (managementDelegationRequest, error) {
+	request := managementDelegationRequest{
+		Title: strings.TrimSpace(args.Title), DirectiveBody: strings.TrimSpace(args.Body),
+		AssignedTo: strings.TrimSpace(args.AssignedTo), Instructions: strings.TrimSpace(args.Instructions),
+		Reason: strings.TrimSpace(args.Reason), Execution: args.Execution,
+	}
+	if request.Title == "" || request.DirectiveBody == "" || request.AssignedTo == "" || request.Instructions == "" || request.Reason == "" || request.Execution == nil {
+		return managementDelegationRequest{}, fmt.Errorf("delegate_task requires title, body, assigned_to, instructions, reason and execution")
+	}
+	if request.Execution.Mode == "user_dialogue" && (strings.TrimSpace(request.Execution.CourseID) != "" || strings.TrimSpace(request.Execution.CourseVersion) != "" || strings.TrimSpace(request.Execution.AssignmentItemID) != "") {
+		return managementDelegationRequest{}, fmt.Errorf("user_dialogue execution must not specify course fields")
+	}
+	return request, nil
+}
+
+func managementRequestFromProcessOrArgs(process governance.Process, args governanceToolArgs) (managementDelegationRequest, error) {
+	if stored, ok := process.Context["management_delegation"]; ok {
+		raw, err := json.Marshal(stored)
+		if err != nil {
+			return managementDelegationRequest{}, err
+		}
+		var request managementDelegationRequest
+		if err = json.Unmarshal(raw, &request); err != nil {
+			return managementDelegationRequest{}, fmt.Errorf("decode persisted management delegation request: %w", err)
+		}
+		if request.Title == "" || request.DirectiveBody == "" || request.AssignedTo == "" || request.Instructions == "" || request.Reason == "" || request.Execution == nil {
+			return managementDelegationRequest{}, fmt.Errorf("persisted management delegation request is incomplete")
+		}
+		return request, nil
+	}
+	return managementRequestFromArgs(args)
+}
+
+func (g *GovernanceRuntime) findDirectiveForProcess(ctx context.Context, processID string) (governance.Directive, error) {
+	var directive governance.Directive
+	err := g.Store.DB.QueryRowContext(ctx, `SELECT id::text,process_id::text,title,body,status,created_by,created_at
+		FROM public.governance_directives WHERE process_id=$1::uuid AND status='issued'
+		ORDER BY created_at,id LIMIT 1`, processID).Scan(&directive.ID, &directive.ProcessID, &directive.Title, &directive.Body, &directive.Status, &directive.CreatedBy, &directive.CreatedAt)
+	if errors.Is(err, sql.ErrNoRows) {
+		return governance.Directive{}, nil
+	}
+	if err != nil {
+		return governance.Directive{}, fmt.Errorf("find existing directive for process: %w", err)
+	}
+	return directive, nil
+}
+
+func (g *GovernanceRuntime) findAssignmentForDirective(ctx context.Context, directiveID string) (governance.Assignment, error) {
+	var assignmentID string
+	err := g.Store.DB.QueryRowContext(ctx, `SELECT id::text FROM public.governance_assignments
+		WHERE directive_id=$1::uuid ORDER BY created_at,id LIMIT 1`, directiveID).Scan(&assignmentID)
+	if errors.Is(err, sql.ErrNoRows) {
+		return governance.Assignment{}, nil
+	}
+	if err != nil {
+		return governance.Assignment{}, fmt.Errorf("find existing assignment for directive: %w", err)
+	}
+	return g.Store.GetAssignment(ctx, assignmentID)
+}
+
 // resolveGovernanceActor resolves the exact participant for the active role
 // from the Organization Graph. Trusted internal execution paths may provide
 // the participant ID explicitly after resolving it from a pinned process graph.
@@ -469,7 +695,7 @@ func governanceParticipantForRole(role Role) string {
 
 func governanceCommandForArgs(args governanceToolArgs) (string, error) {
 	switch args.Operation {
-	case "start_process":
+	case "start_process", "delegate_task":
 		return "workflow.start", nil
 	case "decide_analysis":
 		return "analysis.decide", nil
