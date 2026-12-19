@@ -86,3 +86,51 @@ Provider ownership contract:
 
 These are integration boundaries, not claims that those services already
 exist. Until they are implemented and registered, absent facts remain absent.
+## Generic Registry foundation
+
+The initial conversation-end implementation remains supported.
+The generic Registry foundation adds normalized entities alongside
+the original JSON policy document storage.
+
+### Logical entities
+
+| Entity | Table | Purpose |
+|---|---|---|
+| Documents | `policy_registry_documents` | Normative source and immutable versions |
+| Decision Types | `policy_registry_decision_types` | Decision contract and allowed outcomes |
+| Rule Sets | `policy_registry_rule_sets` | Versioned executable rule collections |
+| Rules | `policy_registry_rules` | Individual rules with conditions and priority |
+| Rule Relations | `policy_registry_rule_relations` | Explicit dependencies and relations between rules |
+| Publication History | `policy_registry_publication_history` | Append-only publication lifecycle events |
+
+### Compatibility
+
+Migration `20261219_03_policy_registry_foundation.sql` creates the
+normalized Registry structures and projects the existing
+`resident-conversation-end` policy into them.
+
+The existing `Engine` continues to read the published JSON document.
+The normalized tables are not yet the runtime source of decisions.
+
+This is intentional: migration of the Policy Engine to normalized
+Rule Sets must be a separate change with equivalent decision results,
+version pinning, and audit verification.
+
+### Publication history
+
+Publication history is append-only. Existing document states are
+backfilled as historical events. New publication operations must
+write their corresponding history events in the same transaction
+as the document state transition.
+
+### Rule relations
+
+The Registry supports explicit relations:
+
+- `overrides`
+- `requires`
+- `excludes`
+- `refines`
+
+These relations are stored as metadata. Their runtime semantics
+must be implemented and tested before the Policy Engine uses them.
