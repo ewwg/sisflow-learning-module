@@ -42,7 +42,7 @@ func TestGovernanceToolDoesNotAcceptClientActorIdentity(t *testing.T) {
 	if !strings.Contains(tool.Function.Description, "текущей AI-роли") {
 		t.Fatalf("tool description does not bind actor to active role: %s", tool.Function.Description)
 	}
-	for _, phrase := range []string{"end_user_dialogue", "record_user_dialogue_end_request", "check_user_dialogue_end", "resident-conversation-end", "not_allowed", "не меняет состояние Governance-поручения", "Не используй эти операции для оценки поведения"} {
+	for _, phrase := range []string{"end_user_dialogue", "record_user_dialogue_end_request", "check_user_dialogue_end", "resident-conversation-end", "not_allowed", "не меняет состояние Governance-поручения", "complete_user_dialogue только передаёт отчёт", "Policy Engine", "Не используй эти операции для оценки поведения"} {
 		if !strings.Contains(tool.Function.Description, phrase) {
 			t.Errorf("tool description must contain %q", phrase)
 		}

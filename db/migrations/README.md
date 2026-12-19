@@ -46,6 +46,8 @@ This migration is the database/data-model stage only. It does not yet switch the
 
 22. `20261219_02_conversation_policy_registry.sql` — adds server-maintained conversation policy context, versioned policy documents and auditable policy decisions; bootstraps the initial conversation-end policy.
 
-23. `20261219_03_policy_registry_foundation.sql` — adds normalized decision types, rule sets, rules, rule relations and append-only publication history. The initial conversation-end JSON document is projected into the normalized registry. Runtime evaluation continues to use the versioned JSON document until the normalized Registry integration is implemented.
+23. `20261219_03_policy_registry_foundation.sql` — adds normalized decision types, rule sets, rules, rule relations and append-only publication history. The initial conversation-end JSON document is projected into the normalized registry; migration `20261219_04_policy_registry_runtime.sql` switches runtime evaluation to the normalized Rule Set.
 
 24. `20261219_04_policy_registry_runtime.sql` — preserves source rule order in normalized rules and extends decision audit records with the exact Rule Set identity and decision type used by the normalized Policy Engine.
+
+25. `20261219_05_policy_fact_registry.sql` — adds the typed, extensible Fact Registry used by trusted Context Providers. The four initial conversation-end facts are draft contracts only; no authoritative providers are seeded because their source services and required normative documents are not present in the repository.

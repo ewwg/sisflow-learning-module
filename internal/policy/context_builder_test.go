@@ -7,16 +7,16 @@ import (
 )
 
 type testConversationContextProvider struct {
-	name   string
-	keys   []string
-	facts  map[string]any
-	ref    string
-	err    error
+	name  string
+	keys  []string
+	facts map[string]any
+	ref   string
+	err   error
 }
 
-func (p testConversationContextProvider) Name() string { return p.name }
+func (p testConversationContextProvider) Name() string       { return p.name }
 func (p testConversationContextProvider) FactKeys() []string { return p.keys }
-func (p testConversationContextProvider) LoadConversationEndFacts(context.Context, ConversationContextRequest) (map[string]any, string, error) {
+func (p testConversationContextProvider) LoadFacts(context.Context, PolicyContextRequest) (map[string]any, string, error) {
 	return p.facts, p.ref, p.err
 }
 

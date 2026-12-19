@@ -382,14 +382,14 @@ func (e *Engine) UpsertResidentContext(ctx context.Context, userID, representati
 	if strings.TrimSpace(userID) == "" || strings.TrimSpace(representativeRole) == "" || strings.TrimSpace(source) == "" || strings.TrimSpace(actor) == "" {
 		return errors.New("user, representative role, source and actor are required")
 	}
-	allowedFacts := map[string]bool{"resident.exit_allowed": true, "representative.can_end_contact": true, "access.exit_allowed": true, "procedures.blocking_contact": true}
-	for key, value := range facts {
-		if !allowedFacts[key] {
-			return fmt.Errorf("unsupported conversation policy fact %q", key)
-		}
-		if _, ok := value.(bool); !ok {
-			return fmt.Errorf("conversation policy fact %q must be boolean", key)
-		}
+	if e.ContextBuilder == nil {
+		return errors.New("policy Fact Registry context builder is not configured")
+	}
+	if err := e.loadFactDefinitions(ctx); err != nil {
+		return err
+	}
+	if err := e.ContextBuilder.ValidateFacts(facts); err != nil {
+		return fmt.Errorf("validate trusted policy facts: %w", err)
 	}
 	raw, err := json.Marshal(facts)
 	if err != nil {
