@@ -67,11 +67,15 @@ import HypnosisPlayer from "../exercices/flow/HypnosisPlayer";
 import RegressionDetector from "../exercices/flow/RegressionDetector";
 
 import TrackedVideoSession from "../exercices/flow/TrackedVideoSession";
+import MorningCheckin from "../exercices/flow/MorningCheckin";
+
+// PhotoComponents:
 
 // в PhotoComponents:
 
 
 const PhotoComponents = {
+  morning_checkin: MorningCheckin,
   // Новые F1-F6
   photo_single_choice: PhotoSingleChoice,
   photo_fill_blank: PhotoFillBlank,

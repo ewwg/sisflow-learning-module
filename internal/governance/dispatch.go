@@ -258,10 +258,12 @@ func (e *DispatchEngine) claim(ctx context.Context, participantID string) (dispa
 	err = tx.QueryRowContext(ctx, `SELECT q.assignment_id::text,a.assigned_to,q.execution_id::text,q.attempts
 		FROM public.governance_assignment_dispatch q
 		JOIN public.governance_assignments a ON a.id=q.assignment_id
+		JOIN public.governance_process_instances p ON p.id=a.process_id
 		WHERE q.status IN ('pending','processing') AND q.available_at<=now()
 		  AND (q.locked_until IS NULL OR q.locked_until<now()) AND a.assigned_to=$1
 		  AND a.started_at IS NOT NULL
-		ORDER BY q.available_at,q.created_at
+		ORDER BY CASE UPPER(COALESCE(p.context #>> '{management_delegation,priority}', 'P2'))
+		           WHEN 'P1' THEN 0 ELSE 1 END, q.available_at,q.created_at
 		LIMIT 1 FOR UPDATE OF q SKIP LOCKED`, participantID).Scan(&c.AssignmentID, &c.ParticipantID, &c.ExecutionID, &c.Attempts)
 	if err != nil {
 		return dispatchClaim{}, err
@@ -383,7 +385,8 @@ func (e *DispatchEngine) reviewPendingOnce(ctx context.Context) (bool, error) {
 		  AND a.status='result_submitted'
 		  AND COALESCE(p.organization_graph_id,'')<>''
 		  AND COALESCE(p.organization_version,0)>0
-		ORDER BY q.available_at,q.updated_at`)
+		ORDER BY CASE UPPER(COALESCE(p.context #>> '{management_delegation,priority}', 'P2'))
+		           WHEN 'P1' THEN 0 ELSE 1 END, q.available_at,q.updated_at`)
 	if err != nil {
 		return false, err
 	}

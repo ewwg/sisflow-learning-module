@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import Icon from "./Icon";
 import { useLearning } from "./LearningContext";
@@ -24,6 +24,10 @@ export default function Header() {
     const [notifications, setNotifications] = useState([]);
     const [notificationsLoading, setNotificationsLoading] = useState(false);
     const [notificationsError, setNotificationsError] = useState("");
+    const [soundEnabled, setSoundEnabled] = useState(false);
+    const seenNotificationIdsRef = useRef(null);
+    const audioContextRef = useRef(null);
+    const soundEnabledRef = useRef(false);
 
     const learnMatch = /^\/learning\/([^/]+)/.exec(location.pathname);
     let info;
@@ -35,22 +39,80 @@ export default function Header() {
         info = headerInfo(location.pathname);
     }
 
-    const loadNotifications = useCallback(async () => {
+    const playNotificationChime = useCallback(() => {
+        const context = audioContextRef.current;
+        if (!context || context.state !== "running") return;
+        [880, 1174].forEach((frequency, index) => {
+            const startAt = context.currentTime + index * 0.16;
+            const oscillator = context.createOscillator();
+            const gain = context.createGain();
+            oscillator.type = "sine";
+            oscillator.frequency.setValueAtTime(frequency, startAt);
+            gain.gain.setValueAtTime(0.0001, startAt);
+            gain.gain.exponentialRampToValueAtTime(0.12, startAt + 0.025);
+            gain.gain.exponentialRampToValueAtTime(0.0001, startAt + 0.19);
+            oscillator.connect(gain);
+            gain.connect(context.destination);
+            oscillator.start(startAt);
+            oscillator.stop(startAt + 0.2);
+        });
+    }, []);
+
+    const loadNotifications = useCallback(async (notifyOnNew = false) => {
         setNotificationsLoading(true);
         setNotificationsError("");
         try {
-            const result = await apiFetch("/api/v1/notifications?limit=30&offset=0");
-            setNotifications(Array.isArray(result.notifications) ? result.notifications : []);
+            const result = await apiFetch("/api/v1/notifications?limit=200&offset=0");
+            const items = Array.isArray(result.notifications) ? result.notifications : [];
+            const previousIds = seenNotificationIdsRef.current;
+            if (previousIds === null) {
+                seenNotificationIdsRef.current = new Set(items.map((item) => String(item.id)));
+            } else {
+                const hasNewUnread = notifyOnNew && items.some(
+                    (item) => !item.read_at && !previousIds.has(String(item.id))
+                );
+                if (hasNewUnread && soundEnabledRef.current) playNotificationChime();
+                items.forEach((item) => previousIds.add(String(item.id)));
+            }
+            setNotifications(items);
         } catch (error) {
             setNotificationsError(error.message || "Не удалось загрузить уведомления.");
         } finally {
             setNotificationsLoading(false);
         }
-    }, []);
+    }, [playNotificationChime]);
 
     useEffect(() => {
-        if (notificationsOpen) void loadNotifications();
+        void loadNotifications(false);
+        const pollID = window.setInterval(() => void loadNotifications(true), 15000);
+        return () => window.clearInterval(pollID);
+    }, [loadNotifications]);
+
+    useEffect(() => {
+        if (notificationsOpen) void loadNotifications(true);
     }, [notificationsOpen, loadNotifications]);
+
+    async function toggleNotificationSound() {
+        if (soundEnabledRef.current) {
+            soundEnabledRef.current = false;
+            setSoundEnabled(false);
+            return;
+        }
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (!AudioContextClass) {
+            setNotificationsError("Этот браузер не поддерживает звук уведомлений.");
+            return;
+        }
+        try {
+            if (!audioContextRef.current) audioContextRef.current = new AudioContextClass();
+            await audioContextRef.current.resume();
+            soundEnabledRef.current = true;
+            setSoundEnabled(true);
+            playNotificationChime();
+        } catch {
+            setNotificationsError("Не удалось включить звук. Проверь разрешение звука в браузере.");
+        }
+    }
 
     const unreadCount = notifications.filter((item) => !item.read_at).length;
 
@@ -85,6 +147,38 @@ export default function Header() {
     }
 
     return (
+        <>
+        <style>{`
+            .app__notification-toggle.has-unread {
+                color: var(--accent-dark);
+                border-color: var(--accent-border);
+                animation: notification-button-pulse 1.8s ease-in-out infinite;
+            }
+            .app__notification-toggle.has-unread svg {
+                transform-origin: 50% 12%;
+                animation: notification-bell-ring 2.4s ease-in-out infinite;
+            }
+            @keyframes notification-button-pulse {
+                0%, 100% { box-shadow: 0 2px 6px rgba(194,125,110,.08); }
+                50% { box-shadow: 0 0 0 5px rgba(194,125,110,.16), 0 2px 12px rgba(194,125,110,.2); }
+            }
+            @keyframes notification-bell-ring {
+                0%, 72%, 100% { transform: rotate(0); }
+                76% { transform: rotate(14deg); }
+                80% { transform: rotate(-12deg); }
+                84% { transform: rotate(8deg); }
+                88% { transform: rotate(-5deg); }
+                92% { transform: rotate(0); }
+            }
+            .app__notification-controls { display: flex; align-items: center; gap: 12px; }
+            .app__notification-heading .app__notification-sound[aria-pressed="true"] {
+                font-weight: 700; color: var(--accent-dark);
+            }
+            @media (prefers-reduced-motion: reduce) {
+                .app__notification-toggle.has-unread,
+                .app__notification-toggle.has-unread svg { animation: none; }
+            }
+        `}</style>
         <header className="app__header">
             <div className="app__header-left">
                 <div className="app__breadcrumb" role="presentation">{info.title}</div>
@@ -104,8 +198,8 @@ export default function Header() {
                 <div className="app__notification-wrap">
                     <button
                         type="button"
-                        className="app__icon-btn app__notification-toggle"
-                        title="Уведомления"
+                        className={`app__icon-btn app__notification-toggle${unreadCount > 0 ? " has-unread" : ""}`}
+                        title={unreadCount > 0 ? `Непрочитанных уведомлений: ${unreadCount}` : "Уведомления"}
                         aria-label={`Уведомления${unreadCount ? `, непрочитанных: ${unreadCount}` : ""}`}
                         aria-expanded={notificationsOpen}
                         aria-controls="app-notification-panel"
@@ -118,7 +212,13 @@ export default function Header() {
                         <section className="app__notification-panel" id="app-notification-panel" aria-label="Уведомления">
                             <div className="app__notification-heading">
                                 <strong>Уведомления</strong>
-                                <button type="button" onClick={() => void loadNotifications()} disabled={notificationsLoading}>Обновить</button>
+                                <div className="app__notification-controls">
+                                    <button type="button" className="app__notification-sound"
+                                        onClick={() => void toggleNotificationSound()} aria-pressed={soundEnabled}>
+                                        {soundEnabled ? "Звук: вкл." : "Звук: выкл."}
+                                    </button>
+                                    <button type="button" onClick={() => void loadNotifications(true)} disabled={notificationsLoading}>Обновить</button>
+                                </div>
                             </div>
                             {notificationsLoading && <div className="app__notification-empty">Загрузка…</div>}
                             {!notificationsLoading && notificationsError && <div className="app__notification-error">{notificationsError}</div>}
@@ -165,5 +265,6 @@ export default function Header() {
                 </button>
             </div>
         </header>
+        </>
     );
 }

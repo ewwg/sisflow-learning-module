@@ -133,6 +133,17 @@ func TestGovernanceToolExposesSingleCallDelegationOperation(t *testing.T) {
 			t.Errorf("delegate_task requires schema field %q", required)
 		}
 	}
+	priority, ok := properties["priority"].(map[string]any)
+	if !ok {
+		t.Fatal("delegate_task must expose priority")
+	}
+	values := map[string]bool{}
+	for _, value := range priority["enum"].([]any) {
+		values[value.(string)] = true
+	}
+	if !values["P1"] || !values["P2"] {
+		t.Fatalf("priority must allow P1 and P2: %#v", priority)
+	}
 	for _, phrase := range []string{"одну операцию delegate_task", "Dispatch и проверка результата работают асинхронно"} {
 		if !strings.Contains(tool.Function.Description, phrase) {
 			t.Errorf("tool description must contain %q", phrase)
@@ -168,5 +179,86 @@ func TestManagementRequestFromArgsRejectsCourseFieldsForUserDialogue(t *testing.
 	})
 	if err == nil || !strings.Contains(err.Error(), "must not specify course fields") {
 		t.Fatalf("expected user_dialogue course-field validation error, got %v", err)
+	}
+}
+
+func TestNormalizeManagementPriority(t *testing.T) {
+	cases := []struct {
+		input string
+		want  string
+		bad   bool
+	}{
+		{"", "P2", false},
+		{"p2", "P2", false},
+		{"P1", "P1", false},
+		{" p1 ", "P1", false},
+		{"P0", "", true},
+		{"urgent", "", true},
+	}
+	for _, tc := range cases {
+		got, err := normalizeManagementPriority(tc.input)
+		if tc.bad {
+			if err == nil {
+				t.Errorf("normalizeManagementPriority(%q) unexpectedly succeeded with %q", tc.input, got)
+			}
+			continue
+		}
+		if err != nil || got != tc.want {
+			t.Errorf("normalizeManagementPriority(%q) = %q, %v; want %q", tc.input, got, err, tc.want)
+		}
+	}
+}
+
+func TestManagementRequestFromArgsDefaultsPriorityToP2(t *testing.T) {
+	request, err := managementRequestFromArgs(governanceToolArgs{
+		Title: "Обычное поручение", Body: "Описание", AssignedTo: "trainer",
+		Instructions: "Выполнить", Reason: "Плановая задача",
+		Execution: &governance.ExecutionSpec{Mode: "user_dialogue"},
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if request.Priority != "P2" {
+		t.Fatalf("priority = %q, want P2", request.Priority)
+	}
+}
+
+func TestManagementRequestFromArgsKeepsP1Priority(t *testing.T) {
+	request, err := managementRequestFromArgs(governanceToolArgs{
+		Title: "Срочное поручение", Body: "Описание", AssignedTo: "trainer",
+		Instructions: "Выполнить", Reason: "Высокий приоритет", Priority: "p1",
+		Execution: &governance.ExecutionSpec{Mode: "user_dialogue"},
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if request.Priority != "P1" {
+		t.Fatalf("priority = %q, want P1", request.Priority)
+	}
+}
+
+func TestManagementRequestFromArgsRejectsUnknownPriority(t *testing.T) {
+	_, err := managementRequestFromArgs(governanceToolArgs{
+		Title: "Поручение", Body: "Описание", AssignedTo: "trainer",
+		Instructions: "Выполнить", Reason: "Причина", Priority: "P0",
+		Execution: &governance.ExecutionSpec{Mode: "user_dialogue"},
+	})
+	if err == nil || !strings.Contains(err.Error(), "priority must be P1 or P2") {
+		t.Fatalf("expected priority validation error, got %v", err)
+	}
+}
+
+func TestManagementRequestFromProcessOrArgsDefaultsLegacyPriorityToP2(t *testing.T) {
+	process := governance.Process{Context: map[string]any{"management_delegation": map[string]any{
+		"title": "Старое поручение", "directive_body": "Описание", "assigned_to": "trainer",
+		"instructions": "Выполнить", "reason": "Причина",
+		"execution": map[string]any{"mode": "user_dialogue"},
+	}}}
+	request, err := managementRequestFromProcessOrArgs(process, governanceToolArgs{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if request.Priority != "P2" {
+		t.Fatalf("legacy priority = %q, want P2", request.Priority)
 	}
 }

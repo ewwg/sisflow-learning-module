@@ -57,6 +57,7 @@ func (g *GovernanceRuntime) Tool() ToolDefinition {
 			"command":        map[string]any{"type": "string"},
 			"context":        map[string]any{"type": "object"},
 			"reason":         map[string]any{"type": "string"},
+			"priority":       map[string]any{"type": "string", "enum": []string{"P1", "P2"}, "description": "Приоритет управленческого поручения: P1 — высокий, P2 — обычный (по умолчанию)."},
 			"recipient_id":   map[string]any{"type": "string"},
 			"related_id":     map[string]any{"type": []string{"string", "null"}},
 			"interaction_id": map[string]any{"type": "string"},
@@ -89,6 +90,7 @@ type governanceToolArgs struct {
 	Command       string                    `json:"command,omitempty"`
 	Context       map[string]any            `json:"context,omitempty"`
 	Reason        string                    `json:"reason,omitempty"`
+	Priority      string                    `json:"priority,omitempty"`
 	RecipientID   string                    `json:"recipient_id,omitempty"`
 	RelatedID     string                    `json:"related_id,omitempty"`
 	InteractionID string                    `json:"interaction_id,omitempty"`
@@ -408,6 +410,7 @@ type managementDelegationRequest struct {
 	AssignedTo    string                    `json:"assigned_to"`
 	Instructions  string                    `json:"instructions"`
 	Reason        string                    `json:"reason"`
+	Priority      string                    `json:"priority"`
 	Execution     *governance.ExecutionSpec `json:"execution"`
 }
 
@@ -570,15 +573,31 @@ func managementRequestFromArgs(args governanceToolArgs) (managementDelegationReq
 	request := managementDelegationRequest{
 		Title: strings.TrimSpace(args.Title), DirectiveBody: strings.TrimSpace(args.Body),
 		AssignedTo: strings.TrimSpace(args.AssignedTo), Instructions: strings.TrimSpace(args.Instructions),
-		Reason: strings.TrimSpace(args.Reason), Execution: args.Execution,
+		Reason: strings.TrimSpace(args.Reason), Priority: strings.TrimSpace(args.Priority), Execution: args.Execution,
 	}
 	if request.Title == "" || request.DirectiveBody == "" || request.AssignedTo == "" || request.Instructions == "" || request.Reason == "" || request.Execution == nil {
 		return managementDelegationRequest{}, fmt.Errorf("delegate_task requires title, body, assigned_to, instructions, reason and execution")
 	}
+	priority, err := normalizeManagementPriority(request.Priority)
+	if err != nil {
+		return managementDelegationRequest{}, err
+	}
+	request.Priority = priority
 	if request.Execution.Mode == "user_dialogue" && (strings.TrimSpace(request.Execution.CourseID) != "" || strings.TrimSpace(request.Execution.CourseVersion) != "" || strings.TrimSpace(request.Execution.AssignmentItemID) != "") {
 		return managementDelegationRequest{}, fmt.Errorf("user_dialogue execution must not specify course fields")
 	}
 	return request, nil
+}
+
+func normalizeManagementPriority(priority string) (string, error) {
+	switch strings.ToUpper(strings.TrimSpace(priority)) {
+	case "", "P2":
+		return "P2", nil
+	case "P1":
+		return "P1", nil
+	default:
+		return "", fmt.Errorf("priority must be P1 or P2")
+	}
 }
 
 func managementRequestFromProcessOrArgs(process governance.Process, args governanceToolArgs) (managementDelegationRequest, error) {
@@ -594,6 +613,11 @@ func managementRequestFromProcessOrArgs(process governance.Process, args governa
 		if request.Title == "" || request.DirectiveBody == "" || request.AssignedTo == "" || request.Instructions == "" || request.Reason == "" || request.Execution == nil {
 			return managementDelegationRequest{}, fmt.Errorf("persisted management delegation request is incomplete")
 		}
+		priority, priorityErr := normalizeManagementPriority(request.Priority)
+		if priorityErr != nil {
+			return managementDelegationRequest{}, fmt.Errorf("persisted management delegation request: %w", priorityErr)
+		}
+		request.Priority = priority
 		return request, nil
 	}
 	return managementRequestFromArgs(args)
