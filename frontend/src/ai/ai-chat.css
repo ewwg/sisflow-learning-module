@@ -90,3 +90,15 @@
 /* ── Polish ──────────────────────────────────────────── */
 .ai-chat__new,.ai-chat__history button{font:inherit;font-size:13px;color:var(--ink)}
 @media (max-width:680px){.ai-chat__roles{overflow:visible}.ai-chat__role-tab{min-width:0;padding:7px 2px;font-size:12px}}
+
+.ai-chat__dialogue-status {
+    margin: 0.75rem 0;
+    padding: 0.75rem 1rem;
+    border-radius: 0.5rem;
+    background: var(--surface-secondary, #f3f4f6);
+    color: var(--text-primary, #222);
+    font-size: 0.92rem;
+}
+.ai-chat__dialogue-status.is-closed {
+    border-left: 3px solid var(--border-strong, #777);
+}

@@ -19,15 +19,16 @@ import (
 // executing AI role. The actor is supplied by the server-side chat runtime;
 // it is never accepted as a tool argument.
 type GovernanceRuntime struct {
-	Store     *governance.GraphStore
-	Selection governance.GraphSelection
+	Store         *governance.GraphStore
+	Selection     governance.GraphSelection
+	Conversations *ConversationStore
 }
 
 func NewGovernanceRuntime(db *sql.DB, selection governance.GraphSelection, outboxes ...*notifications.PolicyOutbox) *GovernanceRuntime {
 	if db == nil {
 		return nil
 	}
-	return &GovernanceRuntime{Store: governance.NewGraphStore(db, outboxes...), Selection: selection}
+	return &GovernanceRuntime{Store: governance.NewGraphStore(db, outboxes...), Selection: selection, Conversations: &ConversationStore{DB: db}}
 }
 
 func (g *GovernanceRuntime) Tool() ToolDefinition {
@@ -35,7 +36,7 @@ func (g *GovernanceRuntime) Tool() ToolDefinition {
 		"type":                 "object",
 		"additionalProperties": false,
 		"properties": map[string]any{
-			"operation":    map[string]any{"type": "string", "enum": []string{"start_process", "delegate_task", "decide_analysis", "create_directive", "create_assignment", "assignment_action", "complete_user_dialogue", "start_assignment", "retry_execution", "retry_review", "advance_process", "reauthorize_process_policy", "read_process", "read_process_events", "send_message", "send_request", "send_recommendation", "open_consultation", "submit_report", "list_interactions", "read_interaction"}},
+			"operation":    map[string]any{"type": "string", "enum": []string{"start_process", "delegate_task", "decide_analysis", "create_directive", "create_assignment", "assignment_action", "complete_user_dialogue", "end_user_dialogue", "record_user_dialogue_end_request", "start_assignment", "retry_execution", "retry_review", "advance_process", "reauthorize_process_policy", "read_process", "read_process_events", "send_message", "send_request", "send_recommendation", "open_consultation", "submit_report", "list_interactions", "read_interaction"}},
 			"process_id":   map[string]any{"type": "string"},
 			"approved":     map[string]any{"type": "boolean"},
 			"workflow_id":  map[string]any{"type": "string"},
@@ -54,6 +55,7 @@ func (g *GovernanceRuntime) Tool() ToolDefinition {
 			"action":         map[string]any{"type": "string", "enum": []string{"submit", "block", "clarification", "approve", "return", "resolve_blocker", "resolve_clarification"}},
 			"payload":        map[string]any{"type": "object"},
 			"result":         map[string]any{"type": "object", "description": "Структурированный итог беседы для проверки Owner."},
+			"outcome":        map[string]any{"type": "string", "enum": []string{"completed", "interrupted", "not_allowed"}, "description": "Решение по завершению контакта; not_allowed фиксирует отказ без закрытия беседы."},
 			"command":        map[string]any{"type": "string"},
 			"context":        map[string]any{"type": "object"},
 			"reason":         map[string]any{"type": "string"},
@@ -67,7 +69,7 @@ func (g *GovernanceRuntime) Tool() ToolDefinition {
 	})
 	return ToolDefinition{Type: "function", Function: ToolFunctionSchema{
 		Name:        "governance_execute",
-		Description: "Выполнить команду SisFlow Governance от имени текущей AI-роли. Для обычного управленческого поручения Owner используй одну операцию delegate_task: сервер штатно создаст/продолжит процесс, зафиксирует решение, создаст директиву и назначение; Dispatch и проверка результата работают асинхронно. Передавай process_id только для продолжения уже существующего процесса. Сервер определяет participant по активному Organization Graph; не передавай actor_id, participant_id или role. Межролевые операции send_message, send_request, send_recommendation, open_consultation и submit_report требуют recipient_id, title и body; process_id необязателен, related_id связывает ответ с предыдущим взаимодействием. send_request и open_consultation ожидают ответ другой AI-роли в пределах доступного времени и возвращают его в результат инструмента; при отсутствии ответа возвращают response_pending. list_interactions и read_interaction показывают только взаимодействия текущей роли. Отправка и ответы проверяются по Organization и Policy Graph; версии графов сохраняются вместе с записью. Возвращённое поручение не запускается автоматически: после явного решения о доработке назначенный исполнитель вызывает operation=\"start_assignment\" с assignment_id. После терминальной ошибки исполнения только Owner может вызвать operation=\"retry_execution\" для создания нового execution_id; назначенный участник затем заново подтверждает и запускает назначение. После пяти неудачных проверок результата Owner может вызвать operation=\"retry_review\"; эта операция повторяет только проверку и сохраняет прежний execution_id. Решение по этапу analysis фиксируется только через operation=\"decide_analysis\" с process_id, approved и reason; не используй context для установки analysis.approved. При operation=\"create_assignment\" поле assigned_to всегда обозначает исполнителя поручения — активного AI-участника (например, trainer), а не пользователя, с которым этот исполнитель будет взаимодействовать. Чтобы поручить Тренеру беседу с пользователем, укажи assigned_to=\"trainer\" и execution.mode=\"user_dialogue\"; не указывай для этого режима assignment_item_id, course_id или course_version. Создание назначения само выполняет переход Workflow directive → assignment; отдельный workflow.advance перед ним не вызывай. В режиме user_dialogue Dispatch запускает назначенную AI-роль в обычном пользовательском чате, а уведомление отправляется пользователю после фактического открытия беседы.",
+		Description: "Выполнить команду SisFlow Governance от имени текущей AI-роли. Для обычного управленческого поручения Owner используй одну операцию delegate_task: сервер штатно создаст/продолжит процесс, зафиксирует решение, создаст директиву и назначение; Dispatch и проверка результата работают асинхронно. Передавай process_id только для продолжения уже существующего процесса. Сервер определяет participant по активному Organization Graph; не передавай actor_id, participant_id или role. Межролевые операции send_message, send_request, send_recommendation, open_consultation и submit_report требуют recipient_id, title и body; process_id необязателен, related_id связывает ответ с предыдущим взаимодействием. send_request и open_consultation ожидают ответ другой AI-роли в пределах доступного времени и возвращают его в результат инструмента; при отсутствии ответа возвращают response_pending. list_interactions и read_interaction показывают только взаимодействия текущей роли. Отправка и ответы проверяются по Organization и Policy Graph; версии графов сохраняются вместе с записью. Возвращённое поручение не запускается автоматически: после явного решения о доработке назначенный исполнитель вызывает operation=\"start_assignment\" с assignment_id. После терминальной ошибки исполнения только Owner может вызвать operation=\"retry_execution\" для создания нового execution_id; назначенный участник затем заново подтверждает и запускает назначение. После пяти неудачных проверок результата Owner может вызвать operation=\"retry_review\"; эта операция повторяет только проверку и сохраняет прежний execution_id. Решение по этапу analysis фиксируется только через operation=\"decide_analysis\" с process_id, approved и reason; не используй context для установки analysis.approved. При operation=\"create_assignment\" поле assigned_to всегда обозначает исполнителя поручения — активного AI-участника (например, trainer), а не пользователя, с которым этот исполнитель будет взаимодействовать. Чтобы поручить Тренеру беседу с пользователем, укажи assigned_to=\"trainer\" и execution.mode=\"user_dialogue\"; не указывай для этого режима assignment_item_id, course_id или course_version. Создание назначения само выполняет переход Workflow directive → assignment; отдельный workflow.advance перед ним не вызывай. В режиме user_dialogue Dispatch запускает назначенную AI-роль в обычном пользовательском чате, а уведомление отправляется пользователю после фактического открытия беседы. Если резидент просит завершить контакт, сначала зафиксируй запрос через record_user_dialogue_end_request. Для решения используй end_user_dialogue: outcome=completed или interrupted закрывает контакт, outcome=not_allowed фиксирует отказ и оставляет беседу активной; во всех случаях укажи reason. это действие не меняет состояние Governance-поручения. complete_user_dialogue передаёт отчёт Owner и инициирует штатное закрытие беседы. Не используй эти операции для оценки поведения или назначения санкций.",
 		Parameters:  parameters,
 	}}
 }
@@ -87,6 +89,7 @@ type governanceToolArgs struct {
 	Action        string                    `json:"action,omitempty"`
 	Payload       map[string]any            `json:"payload,omitempty"`
 	Result        map[string]any            `json:"result,omitempty"`
+	Outcome       string                    `json:"outcome,omitempty"`
 	Command       string                    `json:"command,omitempty"`
 	Context       map[string]any            `json:"context,omitempty"`
 	Reason        string                    `json:"reason,omitempty"`
@@ -118,6 +121,25 @@ type governanceExecutionAssignmentContextKey struct{}
 // Dispatch alone owns the terminal transition of this assignment.
 func WithGovernanceExecutionAssignment(ctx context.Context, assignmentID string) context.Context {
 	return context.WithValue(ctx, governanceExecutionAssignmentContextKey{}, strings.TrimSpace(assignmentID))
+}
+
+type governanceExecutionConversationContextKey struct{}
+
+// WithGovernanceExecutionConversation binds a model turn to its persistent user-facing conversation.
+func WithGovernanceExecutionConversation(ctx context.Context, conversationID string) context.Context {
+	return context.WithValue(ctx, governanceExecutionConversationContextKey{}, strings.TrimSpace(conversationID))
+}
+
+type governanceExecutionMessageContextKey struct{}
+
+// WithGovernanceExecutionMessage binds a model turn to the persisted user message that triggered it.
+func WithGovernanceExecutionMessage(ctx context.Context, messageID int64) context.Context {
+	return context.WithValue(ctx, governanceExecutionMessageContextKey{}, messageID)
+}
+
+func currentUserMessageID(ctx context.Context) int64 {
+	messageID, _ := ctx.Value(governanceExecutionMessageContextKey{}).(int64)
+	return messageID
 }
 
 type governanceExecutionIDContextKey struct{}
@@ -174,6 +196,35 @@ func (g *GovernanceRuntime) Execute(ctx context.Context, role Role, raw string) 
 		if err := bindGovernanceInteractionProcess(&args, processID); err != nil {
 			return nil, err
 		}
+	}
+	// Conversation lifecycle actions are not Governance state transitions.
+	// They are available only in a server-bound user-facing conversation and
+	// never change a linked Governance assignment.
+	if args.Operation == "record_user_dialogue_end_request" {
+		conversationID, _ := ctx.Value(governanceExecutionConversationContextKey{}).(string)
+		messageID, _ := ctx.Value(governanceExecutionMessageContextKey{}).(int64)
+		if conversationID == "" || messageID <= 0 || g.Conversations == nil {
+			return nil, fmt.Errorf("record_user_dialogue_end_request is available only inside a server-bound user conversation")
+		}
+		if err := g.Conversations.RecordUserDialogueEndRequest(ctx, conversationID, messageID, args.Reason); err != nil {
+			return nil, err
+		}
+		return map[string]any{"ok": true, "request_recorded": true, "conversation_id": conversationID, "source_message_id": messageID}, nil
+	}
+	if args.Operation == "end_user_dialogue" {
+		assignmentID, _ := ctx.Value(governanceExecutionAssignmentContextKey{}).(string)
+		conversationID, _ := ctx.Value(governanceExecutionConversationContextKey{}).(string)
+		messageID, _ := ctx.Value(governanceExecutionMessageContextKey{}).(int64)
+		if conversationID == "" || messageID <= 0 || g.Conversations == nil {
+			return nil, fmt.Errorf("end_user_dialogue is available only inside a server-bound user conversation")
+		}
+		if args.AssignmentID != "" && args.AssignmentID != assignmentID {
+			return nil, fmt.Errorf("assignment_id does not match the active user dialogue")
+		}
+		if err := g.Conversations.RequestUserDialogueEnd(ctx, conversationID, string(role), args.Outcome, args.Reason, messageID); err != nil {
+			return nil, err
+		}
+		return map[string]any{"ok": true, "end_decision_recorded": true, "outcome": args.Outcome, "conversation_id": conversationID, "assignment_id": assignmentID, "governance_assignment_unchanged": true}, nil
 	}
 	// Resolve the command once so interaction creation can pass the same
 	// canonical command into createInteraction after actor resolution.
@@ -266,8 +317,9 @@ func (g *GovernanceRuntime) Execute(ctx context.Context, role Role, raw string) 
 		boundAssignment, _ := ctx.Value(governanceExecutionAssignmentContextKey{}).(string)
 		executionID, _ := ctx.Value(governanceExecutionIDContextKey{}).(string)
 		processID, _ := ctx.Value(governanceExecutionProcessContextKey{}).(string)
+		conversationID, _ := ctx.Value(governanceExecutionConversationContextKey{}).(string)
 		participantID, _ := ctx.Value(governanceParticipantContextKey{}).(string)
-		if boundAssignment == "" || executionID == "" || processID == "" || participantID == "" {
+		if boundAssignment == "" || executionID == "" || processID == "" || conversationID == "" || participantID == "" || g.Conversations == nil {
 			return nil, fmt.Errorf("complete_user_dialogue is available only inside an active assigned user dialogue")
 		}
 		if args.AssignmentID != "" && args.AssignmentID != boundAssignment {
@@ -283,6 +335,9 @@ func (g *GovernanceRuntime) Execute(ctx context.Context, role Role, raw string) 
 		if existing.Status == "result_submitted" && existing.DispatchStatus == "awaiting_review" && existing.ExecutionID == executionID {
 			var previous map[string]any
 			if json.Unmarshal(existing.Result, &previous) == nil && reflect.DeepEqual(previous, args.Result) {
+				if endErr := g.Conversations.RequestUserDialogueEnd(ctx, conversationID, string(role), "completed", "Отчёт беседы повторно подтверждён и уже передан Owner на проверку.", currentUserMessageID(ctx)); endErr != nil && !errors.Is(endErr, ErrDialogueEndPending) && !errors.Is(endErr, ErrConversationClosed) {
+					return nil, fmt.Errorf("record completed user dialogue: %w", endErr)
+				}
 				return map[string]any{"ok": true, "submitted": true, "idempotent": true, "assignment": existing, "execution_id": executionID}, nil
 			}
 			return nil, fmt.Errorf("a different report has already been submitted for this execution")
@@ -292,6 +347,9 @@ func (g *GovernanceRuntime) Execute(ctx context.Context, role Role, raw string) 
 		})
 		if err != nil {
 			return nil, err
+		}
+		if endErr := g.Conversations.RequestUserDialogueEnd(ctx, conversationID, string(role), "completed", "Требуемый результат беседы сформирован и передан Owner на проверку.", currentUserMessageID(ctx)); endErr != nil && !errors.Is(endErr, ErrDialogueEndPending) && !errors.Is(endErr, ErrConversationClosed) {
+			return nil, fmt.Errorf("record completed user dialogue: %w", endErr)
 		}
 		return map[string]any{"ok": true, "submitted": true, "assignment": assignment, "execution_id": executionID}, nil
 	case "start_assignment":

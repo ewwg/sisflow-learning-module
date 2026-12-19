@@ -235,11 +235,12 @@ func (e governanceAIExecutor) executeUserDialogue(
 		if err := e.notifications.Send(ctx, notifications.Message{
 			UserKey:       "local-user",
 			Type:          "info",
-			SourceEventID: "governance-user-dialogue:" + request.ExecutionID,
-			Title:         role.Title + " начал беседу по поручению",
-			Body:          "Открыта беседа по поручению «" + assignment.Title + "».",
+			SourceEventID: "governance-user-dialogue-invited:" + request.ExecutionID,
+			Title:         role.Title + " приглашает вас на беседу",
+			Body:          "Вас пригласили на беседу по поручению «" + assignment.Title + "». Откройте уведомление, чтобы присоединиться.",
 			Metadata: map[string]interface{}{
 				"source":          "governance_user_dialogue",
+				"event_type":      "user_dialogue_invited",
 				"conversation_id": conversation.ID,
 				"assignment_id":   assignment.ID,
 				"process_id":      assignment.ProcessID,

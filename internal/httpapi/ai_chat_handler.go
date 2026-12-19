@@ -169,6 +169,10 @@ func (h *AIChatHandler) chat(w http.ResponseWriter, r *http.Request) {
 			conversationID = conversation.ID
 		} else {
 			conversation, storeErr = h.Conversations.Get(ctx, userID, conversationID)
+			if storeErr == nil && conversation.Status != "active" {
+				writeAIError(w, http.StatusConflict, "Эта беседа уже завершена. Для нового контакта откройте новую беседу.")
+				return
+			}
 			if storeErr == nil {
 				dialogueBinding, storeErr = h.resolveGovernanceDialogueBinding(ctx, conversation)
 			}
@@ -350,12 +354,20 @@ func (h *AIChatHandler) chat(w http.ResponseWriter, r *http.Request) {
 	orchestration.ConnectorAssignments = h.ConnectorResolver
 	orchestration.ConnectorHandlers = h.ConnectorHandlers
 
+	if latestMessageID > 0 {
+		ctx = ai.WithGovernanceExecutionMessage(ctx, latestMessageID)
+	}
+	if conversationID != "" {
+		ctx = ai.WithGovernanceExecutionConversation(ctx, conversationID)
+		messages = append([]ai.Message{{Role: "system", Content: "Правила жизненного цикла контакта: если резидент явно просит завершить беседу, сначала зафиксируй сам запрос вызовом governance_execute с operation=record_user_dialogue_end_request и reason. Эта операция только фиксирует запрос и не закрывает беседу. Просьба резидента сама по себе не закрывает её. Оцени допустимость выхода по применимому порядку взаимодействия и полномочиям своей роли. Не придумывай отсутствующие условия доступа или полномочия: если конкретное правило не задано в контексте, не закрывай контакт и обозначь необходимость решения уполномоченного представителя. Если завершение допустимо, сначала сообщи резиденту итог и следующий шаг (если есть), затем вызови governance_execute с operation=end_user_dialogue, outcome=completed и кратким reason. Если контакт нужно прервать до штатного завершения, используй outcome=interrupted и укажи фактическую причину. Если завершение сейчас недопустимо, зафиксируй решение вызовом end_user_dialogue с outcome=not_allowed и reason, затем объясни почему и что требуется сделать; беседа остаётся активной. После вызова система сохранит твоё финальное сообщение и отдельно зафиксирует закрытие. Не закрывай беседу из-за молчания, тайм-аута, несогласия или неприятного тона. Не используй эту операцию для оценки поведения, квалификации нарушений или назначения санкций. Завершение беседы не означает выполнения или закрытия связанного Governance-поручения."}}, messages...)
+	}
+
 	if dialogueBinding != nil {
 		ctx = ai.WithGovernanceParticipant(ctx, dialogueBinding.ParticipantID)
 		ctx = ai.WithGovernanceExecutionAssignment(ctx, dialogueBinding.AssignmentID)
 		ctx = ai.WithGovernanceExecutionProcess(ctx, dialogueBinding.ProcessID)
 		ctx = ai.WithGovernanceExecutionID(ctx, dialogueBinding.ExecutionID)
-		messages = append([]ai.Message{{Role: "system", Content: "Ты ведёшь многотуровую беседу по активному Governance-поручению. Продолжай диалог по существу. Не объявляй поручение завершённым по фразе или предположению. Только когда все пункты поручения действительно выполнены и диалог завершён, сформируй объективный структурированный отчёт и вызови governance_execute с operation=complete_user_dialogue и полем result. Не вызывай assignment_action для этого поручения. После успешной отправки сообщи пользователю, что результат передан Owner на проверку."}}, messages...)
+		messages = append([]ai.Message{{Role: "system", Content: "Ты ведёшь многотуровую беседу с резидентом по активному Governance-поручению. Продолжай диалог по существу. Не объявляй поручение завершённым по фразе или предположению. Если резидент просит завершить контакт, отдельно определи, допускается ли завершение по применимому порядку. Если завершение допустимо, зафиксируй решение вызовом governance_execute с operation=end_user_dialogue, outcome=completed и reason; если контакт необходимо прервать — outcome=interrupted. Если завершение сейчас недопустимо, зафиксируй outcome=not_allowed с reason, затем объясни причину и необходимые дальнейшие действия, не закрывая беседу. Не используй end_user_dialogue для оценки поведения или назначения санкций. Только когда все пункты Governance-поручения действительно выполнены, сформируй объективный структурированный отчёт и вызови governance_execute с operation=complete_user_dialogue и полем result. Передача отчёта Owner и закрытие беседы — разные факты; завершение беседы само по себе не закрывает поручение. Не вызывай assignment_action для этого поручения. После успешной отправки сообщи пользователю, что результат передан Owner на проверку."}}, messages...)
 	}
 
 	chatResult, err := orchestration.ChatWithDecisionAndEmbeddingForRole(
@@ -411,41 +423,39 @@ func (h *AIChatHandler) chat(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 
+	conversationStatus := "active"
 	if h.Conversations != nil {
-		if saved, saveErr := h.Conversations.Append(
-			ctx,
-			conversationID,
-			"assistant",
-			answer,
+		saved, saveErr := h.Conversations.Append(
+			ctx, conversationID, "assistant", answer,
 			map[string]any{
-				"provider":               h.Service.PublicStatus()["provider"],
-				"model":                  usedModel,
-				"active_role":            roleContext.ID,
-				"role_authority":         roleContext.Authority,
-				"decision":               decision,
-				"data_sources_requested": chatResult.SourcesRequested,
-				"data_sources_queried":   chatResult.SourcesQueried,
-				"data_sources_used":      chatResult.SourcesUsed,
-				"data_source_warnings":   chatResult.SourceWarnings,
-				"data_records_read":      chatResult.RecordsRead,
-				"context_tool_calls":     chatResult.ToolCalls,
-				"context_tool_offered":   chatResult.ContextToolOffered,
-				"context_unavailable":    chatResult.ContextUnavailable,
-				"behavior_analysis":      chatResult.BehaviorAnalysis,
-				"interventions":          interventionItems,
+				"provider": h.Service.PublicStatus()["provider"], "model": usedModel,
+				"active_role": roleContext.ID, "role_authority": roleContext.Authority,
+				"decision": decision, "data_sources_requested": chatResult.SourcesRequested,
+				"data_sources_queried": chatResult.SourcesQueried, "data_sources_used": chatResult.SourcesUsed,
+				"data_source_warnings": chatResult.SourceWarnings, "data_records_read": chatResult.RecordsRead,
+				"context_tool_calls": chatResult.ToolCalls, "context_tool_offered": chatResult.ContextToolOffered,
+				"context_unavailable": chatResult.ContextUnavailable, "behavior_analysis": chatResult.BehaviorAnalysis,
+				"interventions": interventionItems,
 			},
-		); saveErr != nil {
+		)
+		if saveErr != nil {
 			log.Printf("[AI][error] event=ai.conversation.assistant_save_failed error=%q", saveErr)
-		} else if vector, model, embedErr := h.Service.Embed(ctx, answer); embedErr == nil {
-			if indexErr := h.Conversations.IndexEmbedding(ctx, saved.ID, vector, model); indexErr != nil {
-				log.Printf(
-					"[AI][warn] event=ai.conversation.assistant_embedding_failed message_id=%d error=%q",
-					saved.ID,
-					indexErr,
-				)
-			}
 		} else {
-			log.Printf("[AI][debug] event=ai.conversation.assistant_embedding_unavailable error=%q", embedErr)
+			if vector, model, embedErr := h.Service.Embed(ctx, answer); embedErr == nil {
+				if indexErr := h.Conversations.IndexEmbedding(ctx, saved.ID, vector, model); indexErr != nil {
+					log.Printf("[AI][warn] event=ai.conversation.assistant_embedding_failed message_id=%d error=%q", saved.ID, indexErr)
+				}
+			} else {
+				log.Printf("[AI][debug] event=ai.conversation.assistant_embedding_unavailable error=%q", embedErr)
+			}
+			if finalized, closeErr := h.Conversations.FinalizePendingUserDialogueEnd(ctx, conversationID); closeErr != nil {
+				log.Printf("[AI][error] event=ai.conversation.finalize_failed conversation_id=%q error=%q", conversationID, closeErr)
+			} else {
+				conversationStatus = finalized
+			}
+		}
+		if current, getErr := h.Conversations.Get(ctx, userID, conversationID); getErr == nil {
+			conversationStatus = current.Status
 		}
 	}
 
@@ -457,6 +467,7 @@ func (h *AIChatHandler) chat(w http.ResponseWriter, r *http.Request) {
 			"provider":               h.Service.PublicStatus()["provider"].(string),
 			"model":                  usedModel,
 			"conversation_id":        conversationID,
+			"conversation_status":    conversationStatus,
 			"active_role":            roleContext.ID,
 			"role_title":             roleContext.Title,
 			"role_authority":         roleContext.Authority,

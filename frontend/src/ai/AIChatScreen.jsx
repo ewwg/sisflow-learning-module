@@ -126,6 +126,7 @@ function ChatPanel({ role, roleName, roleCatalog, onSelectRole, forcedConversati
     const storageKey = conversationKey(role);
     const [messages, setMessages] = useState([profile.welcome]);
     const [conversationId, setConversationId] = useState(() => readStorage(storageKey));
+    const [conversationStatus, setConversationStatus] = useState("active");
     const [taskPinned, setTaskPinned] = useState(false);
     const [conversations, setConversations] = useState([]);
     const [draft, setDraft] = useState("");
@@ -159,6 +160,7 @@ function ChatPanel({ role, roleName, roleCatalog, onSelectRole, forcedConversati
                     const binding = data.conversation?.state?.governance_assignment;
                     if (!binding?.assignment_id || !binding?.execution_id) throw new Error("Ссылка не ведёт на Governance-беседу.");
                     setConversationId(forcedConversationId);
+                    setConversationStatus(data.conversation?.status || "active");
                     writeStorage(storageKey, forcedConversationId);
                     setMessages(data.messages?.length ? data.messages : [profile.welcome]);
                     setError("");
@@ -183,6 +185,7 @@ function ChatPanel({ role, roleName, roleCatalog, onSelectRole, forcedConversati
                 if (!selected) {
                     removeStorage(storageKey);
                     setConversationId("");
+                    setConversationStatus("active");
                     setMessages([profile.welcome]);
                     return;
                 }
@@ -191,11 +194,13 @@ function ChatPanel({ role, roleName, roleCatalog, onSelectRole, forcedConversati
                     if (!active) return;
                     if (data.conversation?.role !== role) throw new Error("Роль диалога не совпадает с текущим экраном.");
                     setConversationId(selected.id);
+                    setConversationStatus(data.conversation?.status || selected.status || "active");
                     writeStorage(storageKey, selected.id);
                     setMessages(data.messages?.length ? data.messages : [profile.welcome]);
                 } catch {
                     if (!active) return;
                     setConversationId("");
+                    setConversationStatus("active");
                     removeStorage(storageKey);
                     setMessages([profile.welcome]);
                 }
@@ -213,6 +218,7 @@ function ChatPanel({ role, roleName, roleCatalog, onSelectRole, forcedConversati
         if (sending || taskPinned) return;
         removeStorage(storageKey);
         setConversationId("");
+        setConversationStatus("active");
         setMessages([profile.welcome]);
         setDraft("");
         setError("");
@@ -227,6 +233,7 @@ function ChatPanel({ role, roleName, roleCatalog, onSelectRole, forcedConversati
                 throw new Error("Этот диалог принадлежит другой роли.");
             }
             setConversationId(id);
+            setConversationStatus(data.conversation?.status || "active");
             writeStorage(storageKey, id);
             setMessages(data.messages?.length ? data.messages : [profile.welcome]);
         } catch (requestError) {
@@ -244,7 +251,7 @@ function ChatPanel({ role, roleName, roleCatalog, onSelectRole, forcedConversati
     async function sendMessage(event) {
         event?.preventDefault();
         const content = draft.trim();
-        if (!content || sending || !status.enabled) return;
+        if (!content || sending || !status.enabled || conversationStatus !== "active") return;
 
         setMessages((current) => [...current, { role: "user", content }]);
         setDraft("");
@@ -259,6 +266,7 @@ function ChatPanel({ role, roleName, roleCatalog, onSelectRole, forcedConversati
             setConversationId(nextConversationID);
             if (nextConversationID) writeStorage(storageKey, nextConversationID);
             setMessages((current) => [...current, { role: "assistant", content: result.message }]);
+            setConversationStatus(result.conversation_status || "active");
             void refreshConversations();
             void refreshInterventions();
         } catch (requestError) {
@@ -424,6 +432,8 @@ function ChatPanel({ role, roleName, roleCatalog, onSelectRole, forcedConversati
                 )}
             </div>
 
+            {conversationStatus === "completed" && <div className="ai-chat__dialogue-status" role="status">Контакт штатно завершён. История сохранена; новые сообщения в этой беседе недоступны.</div>}
+            {conversationStatus === "interrupted" && <div className="ai-chat__dialogue-status is-closed" role="status">Контакт прерван. История сохранена; для нового контакта требуется отдельный допуск.</div>}
             {error && <div className="ai-chat__error" role="alert">{error}</div>}
 
             <form className="ai-chat__composer" onSubmit={sendMessage}>
@@ -435,10 +445,10 @@ function ChatPanel({ role, roleName, roleCatalog, onSelectRole, forcedConversati
                     placeholder={status.enabled ? profile.placeholder : "Сначала настройте подключение внешнего ИИ"}
                     rows={2}
                     maxLength={8000}
-                    disabled={!status.enabled || sending}
+                    disabled={!status.enabled || sending || conversationStatus !== "active"}
                     aria-label={profile.inputLabel}
                 />
-                <button type="submit" disabled={!status.enabled || sending || !draft.trim()}>
+                <button type="submit" disabled={!status.enabled || sending || conversationStatus !== "active" || !draft.trim()}>
                     {sending ? "Отправка…" : "Отправить"}
                 </button>
                 <small>Enter — отправить · Shift+Enter — новая строка</small>

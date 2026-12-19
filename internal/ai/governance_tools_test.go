@@ -28,7 +28,7 @@ func TestGovernanceToolDoesNotAcceptClientActorIdentity(t *testing.T) {
 	for _, op := range properties["operation"].(map[string]any)["enum"].([]any) {
 		operations[op.(string)] = true
 	}
-	for _, required := range []string{"reauthorize_process_policy", "read_process", "read_process_events", "send_message", "send_request", "send_recommendation", "open_consultation", "submit_report", "list_interactions", "read_interaction"} {
+	for _, required := range []string{"reauthorize_process_policy", "read_process", "read_process_events", "end_user_dialogue", "record_user_dialogue_end_request", "complete_user_dialogue", "send_message", "send_request", "send_recommendation", "open_consultation", "submit_report", "list_interactions", "read_interaction"} {
 		if !operations[required] {
 			t.Errorf("Governance tool does not expose %q", required)
 		}
@@ -40,6 +40,11 @@ func TestGovernanceToolDoesNotAcceptClientActorIdentity(t *testing.T) {
 	}
 	if !strings.Contains(tool.Function.Description, "текущей AI-роли") {
 		t.Fatalf("tool description does not bind actor to active role: %s", tool.Function.Description)
+	}
+	for _, phrase := range []string{"end_user_dialogue", "record_user_dialogue_end_request", "not_allowed", "не меняет состояние Governance-поручения", "Не используй эти операции для оценки поведения"} {
+		if !strings.Contains(tool.Function.Description, phrase) {
+			t.Errorf("tool description must contain %q", phrase)
+		}
 	}
 }
 

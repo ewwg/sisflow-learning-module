@@ -60,3 +60,19 @@ func TestGovernanceInteractionRetryDelay(t *testing.T) {
 		}
 	}
 }
+
+func TestWithGovernanceExecutionConversationBindsConversationID(t *testing.T) {
+	ctx := WithGovernanceExecutionConversation(context.Background(), " conversation-123 ")
+	got, ok := ctx.Value(governanceExecutionConversationContextKey{}).(string)
+	if !ok || got != "conversation-123" {
+		t.Fatalf("conversation id = %q, present=%t; want trimmed conversation ID", got, ok)
+	}
+}
+
+func TestWithGovernanceExecutionMessageBindsPersistedMessageID(t *testing.T) {
+	ctx := WithGovernanceExecutionMessage(context.Background(), 817)
+	got, ok := ctx.Value(governanceExecutionMessageContextKey{}).(int64)
+	if !ok || got != 817 {
+		t.Fatalf("message id = %d, present=%t; want persisted user message ID", got, ok)
+	}
+}
