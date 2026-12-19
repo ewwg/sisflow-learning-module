@@ -174,6 +174,33 @@ func (e governanceAIExecutor) executeUserDialogue(
 		return governance.ExecutionOutcome{}, fmt.Errorf("create Governance user dialogue: %w", err)
 	}
 
+	// Notify the resident as soon as the assignment has a durable, addressable
+	// conversation. Do this before asking the AI role to generate its opening
+	// message: the invitation is caused by the assignment, not by the model
+	// successfully starting to speak. SourceEventID makes dispatch retries
+	// idempotent in the notification store.
+	if e.notifications != nil {
+		if err := e.notifications.Send(ctx, notifications.Message{
+			UserKey:       "local-user",
+			Type:          "info",
+			SourceEventID: "governance-user-dialogue-invited:" + request.ExecutionID,
+			Title:         role.Title + " приглашает вас на беседу",
+			Body:          "Вас пригласили на беседу по поручению «" + assignment.Title + "». Откройте уведомление, чтобы присоединиться.",
+			Metadata: map[string]interface{}{
+				"source":          "governance_user_dialogue",
+				"event_type":      "user_dialogue_invited",
+				"conversation_id": conversation.ID,
+				"assignment_id":   assignment.ID,
+				"process_id":      assignment.ProcessID,
+				"execution_id":    request.ExecutionID,
+				"role":            string(role.ID),
+				"url":             "/ai?conversation_id=" + url.QueryEscape(conversation.ID) + "&role=" + url.QueryEscape(string(role.ID)),
+			},
+		}); err != nil {
+			return governance.ExecutionOutcome{}, fmt.Errorf("notify user about Governance dialogue: %w", err)
+		}
+	}
+
 	openingKey := "governance-user-dialogue-opening:" + request.ExecutionID
 	if _, found, lookupErr := e.conversations.MessageByIdempotencyKey(ctx, conversation.ID, openingKey); lookupErr != nil {
 		return governance.ExecutionOutcome{}, fmt.Errorf("check persisted user-dialogue opening: %w", lookupErr)
@@ -228,28 +255,6 @@ func (e governanceAIExecutor) executeUserDialogue(
 			},
 		); appendErr != nil {
 			return governance.ExecutionOutcome{}, fmt.Errorf("persist user-dialogue opening: %w", appendErr)
-		}
-	}
-
-	if e.notifications != nil {
-		if err := e.notifications.Send(ctx, notifications.Message{
-			UserKey:       "local-user",
-			Type:          "info",
-			SourceEventID: "governance-user-dialogue-invited:" + request.ExecutionID,
-			Title:         role.Title + " приглашает вас на беседу",
-			Body:          "Вас пригласили на беседу по поручению «" + assignment.Title + "». Откройте уведомление, чтобы присоединиться.",
-			Metadata: map[string]interface{}{
-				"source":          "governance_user_dialogue",
-				"event_type":      "user_dialogue_invited",
-				"conversation_id": conversation.ID,
-				"assignment_id":   assignment.ID,
-				"process_id":      assignment.ProcessID,
-				"execution_id":    request.ExecutionID,
-				"role":            string(role.ID),
-				"url":             "/ai?conversation_id=" + url.QueryEscape(conversation.ID) + "&role=" + url.QueryEscape(string(role.ID)),
-			},
-		}); err != nil {
-			return governance.ExecutionOutcome{}, fmt.Errorf("notify user about Governance dialogue: %w", err)
 		}
 	}
 
