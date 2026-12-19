@@ -1,6 +1,7 @@
 package ai
 
 import (
+	"context"
 	"encoding/json"
 	"strings"
 	"testing"
@@ -28,7 +29,7 @@ func TestGovernanceToolDoesNotAcceptClientActorIdentity(t *testing.T) {
 	for _, op := range properties["operation"].(map[string]any)["enum"].([]any) {
 		operations[op.(string)] = true
 	}
-	for _, required := range []string{"reauthorize_process_policy", "read_process", "read_process_events", "end_user_dialogue", "record_user_dialogue_end_request", "complete_user_dialogue", "send_message", "send_request", "send_recommendation", "open_consultation", "submit_report", "list_interactions", "read_interaction"} {
+	for _, required := range []string{"reauthorize_process_policy", "read_process", "read_process_events", "end_user_dialogue", "record_user_dialogue_end_request", "check_user_dialogue_end", "complete_user_dialogue", "send_message", "send_request", "send_recommendation", "open_consultation", "submit_report", "list_interactions", "read_interaction"} {
 		if !operations[required] {
 			t.Errorf("Governance tool does not expose %q", required)
 		}
@@ -41,7 +42,7 @@ func TestGovernanceToolDoesNotAcceptClientActorIdentity(t *testing.T) {
 	if !strings.Contains(tool.Function.Description, "текущей AI-роли") {
 		t.Fatalf("tool description does not bind actor to active role: %s", tool.Function.Description)
 	}
-	for _, phrase := range []string{"end_user_dialogue", "record_user_dialogue_end_request", "not_allowed", "не меняет состояние Governance-поручения", "Не используй эти операции для оценки поведения"} {
+	for _, phrase := range []string{"end_user_dialogue", "record_user_dialogue_end_request", "check_user_dialogue_end", "is_stub=true", "not_allowed", "не меняет состояние Governance-поручения", "Не используй эти операции для оценки поведения"} {
 		if !strings.Contains(tool.Function.Description, phrase) {
 			t.Errorf("tool description must contain %q", phrase)
 		}
@@ -265,5 +266,34 @@ func TestManagementRequestFromProcessOrArgsDefaultsLegacyPriorityToP2(t *testing
 	}
 	if request.Priority != "P2" {
 		t.Fatalf("legacy priority = %q, want P2", request.Priority)
+	}
+}
+
+func TestCheckUserDialogueEndReturnsExplicitStubDecision(t *testing.T) {
+	runtime := &GovernanceRuntime{Store: &governance.GraphStore{}}
+	ctx := WithGovernanceExecutionConversation(context.Background(), "conversation-1")
+	ctx = WithGovernanceExecutionMessage(ctx, 42)
+
+	got, err := runtime.Execute(ctx, Role("trainer"), `{"operation":"check_user_dialogue_end"}`)
+	if err != nil {
+		t.Fatal(err)
+	}
+	result, ok := got.(map[string]any)
+	if !ok {
+		t.Fatalf("result type = %T, want map[string]any", got)
+	}
+	if result["decision"] != "allowed" || result["allowed"] != true || result["source"] != "stub" || result["is_stub"] != true {
+		t.Fatalf("unexpected stub decision: %#v", result)
+	}
+	if result["conversation_id"] != "conversation-1" {
+		t.Fatalf("conversation_id = %#v", result["conversation_id"])
+	}
+}
+
+func TestCheckUserDialogueEndRequiresServerBoundConversation(t *testing.T) {
+	runtime := &GovernanceRuntime{Store: &governance.GraphStore{}}
+	_, err := runtime.Execute(context.Background(), Role("trainer"), `{"operation":"check_user_dialogue_end"}`)
+	if err == nil || !strings.Contains(err.Error(), "server-bound user conversation") {
+		t.Fatalf("expected server-bound conversation error, got %v", err)
 	}
 }
