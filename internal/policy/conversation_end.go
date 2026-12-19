@@ -257,14 +257,38 @@ func (e *Engine) SaveDraft(ctx context.Context, d Document, actor string) error 
 	if err != nil {
 		return err
 	}
-	res, err := e.DB.ExecContext(ctx, `INSERT INTO public.policy_registry_documents(policy_id,version,status,document,created_by) VALUES($1,$2,'draft',$3::jsonb,$4) ON CONFLICT(policy_id,version) DO UPDATE SET document=EXCLUDED.document WHERE policy_registry_documents.status='draft'`, d.PolicyID, d.Version, string(raw), actor)
+	tx, err := e.DB.BeginTx(ctx, nil)
 	if err != nil {
 		return err
 	}
-	if n, _ := res.RowsAffected(); n == 0 {
-		return fmt.Errorf("published or retired policy versions are immutable")
+	defer tx.Rollback()
+
+	res, err := tx.ExecContext(ctx, `INSERT INTO public.policy_registry_documents(policy_id,version,status,document,created_by) VALUES($1,$2,'draft',$3::jsonb,$4) ON CONFLICT(policy_id,version) DO NOTHING`, d.PolicyID, d.Version, string(raw), actor)
+	if err != nil {
+		return err
 	}
-	return nil
+	inserted, err := res.RowsAffected()
+	if err != nil {
+		return err
+	}
+	if inserted == 1 {
+		if _, err = tx.ExecContext(ctx, `INSERT INTO public.policy_registry_publication_history(policy_id,policy_version,event_type,actor,details) VALUES($1,$2,'document_registered',$3,'{}'::jsonb)`, d.PolicyID, d.Version, actor); err != nil {
+			return fmt.Errorf("record policy registration history: %w", err)
+		}
+	} else {
+		res, err = tx.ExecContext(ctx, `UPDATE public.policy_registry_documents SET document=$3::jsonb WHERE policy_id=$1 AND version=$2 AND status='draft'`, d.PolicyID, d.Version, string(raw))
+		if err != nil {
+			return err
+		}
+		updated, rowsErr := res.RowsAffected()
+		if rowsErr != nil {
+			return rowsErr
+		}
+		if updated == 0 {
+			return fmt.Errorf("published or retired policy versions are immutable")
+		}
+	}
+	return tx.Commit()
 }
 func (e *Engine) Publish(ctx context.Context, policyID string, version int, actor string) error {
 	if e == nil || e.DB == nil {
@@ -279,17 +303,89 @@ func (e *Engine) Publish(ctx context.Context, policyID string, version int, acto
 	}
 	defer tx.Rollback()
 	var status string
-	if err = tx.QueryRowContext(ctx, `SELECT status FROM public.policy_registry_documents WHERE policy_id=$1 AND version=$2 FOR UPDATE`, policyID, version).Scan(&status); err != nil {
+	var documentRaw []byte
+	if err = tx.QueryRowContext(ctx, `SELECT status,document FROM public.policy_registry_documents WHERE policy_id=$1 AND version=$2 FOR UPDATE`, policyID, version).Scan(&status, &documentRaw); err != nil {
 		return err
 	}
 	if status != "draft" {
 		return fmt.Errorf("only draft policy versions can be published")
 	}
-	if _, err = tx.ExecContext(ctx, `UPDATE public.policy_registry_documents SET status='retired' WHERE policy_id=$1 AND status='published'`, policyID); err != nil {
+	var document Document
+	if err = json.Unmarshal(documentRaw, &document); err != nil {
+		return fmt.Errorf("decode policy document before publication: %w", err)
+	}
+	if document.PolicyID != policyID || document.Version != version {
+		return fmt.Errorf("policy document identity does not match publication target")
+	}
+	if err = validateDocument(document); err != nil {
+		return fmt.Errorf("validate policy document before publication: %w", err)
+	}
+	if err = syncNormalizedRuleSet(ctx, tx, document); err != nil {
+		return fmt.Errorf("synchronize normalized policy rules: %w", err)
+	}
+	var previousVersion sql.NullInt64
+	err = tx.QueryRowContext(ctx, `SELECT version FROM public.policy_registry_documents WHERE policy_id=$1 AND status='published' FOR UPDATE`, policyID).Scan(&previousVersion)
+	if err != nil && err != sql.ErrNoRows {
 		return err
+	}
+	if previousVersion.Valid {
+		if _, err = tx.ExecContext(ctx, `UPDATE public.policy_registry_documents SET status='retired' WHERE policy_id=$1 AND version=$2 AND status='published'`, policyID, previousVersion.Int64); err != nil {
+			return err
+		}
+		details, marshalErr := json.Marshal(map[string]any{"replaced_by_version": version})
+		if marshalErr != nil {
+			return marshalErr
+		}
+		if _, err = tx.ExecContext(ctx, `INSERT INTO public.policy_registry_publication_history(policy_id,policy_version,event_type,actor,details) VALUES($1,$2,'retired',$3,$4::jsonb)`, policyID, previousVersion.Int64, actor, string(details)); err != nil {
+			return fmt.Errorf("record policy retirement history: %w", err)
+		}
 	}
 	if _, err = tx.ExecContext(ctx, `UPDATE public.policy_registry_documents SET status='published',published_by=$3,published_at=now() WHERE policy_id=$1 AND version=$2`, policyID, version, actor); err != nil {
 		return err
 	}
+	if _, err = tx.ExecContext(ctx, `INSERT INTO public.policy_registry_publication_history(policy_id,policy_version,event_type,actor,details) VALUES($1,$2,'published',$3,'{}'::jsonb)`, policyID, version, actor); err != nil {
+		return fmt.Errorf("record policy publication history: %w", err)
+	}
 	return tx.Commit()
+}
+
+// syncNormalizedRuleSet projects the draft document into the normalized
+// Registry tables. It runs in the publication transaction, so the document,
+// normalized rules and publication history become visible atomically.
+func syncNormalizedRuleSet(ctx context.Context, tx *sql.Tx, document Document) error {
+	ruleSetID := document.PolicyID + ".default"
+	metadata, err := json.Marshal(map[string]any{
+		"source":                   document.Source,
+		"compatibility_projection": false,
+	})
+	if err != nil {
+		return err
+	}
+	if _, err = tx.ExecContext(ctx, `INSERT INTO public.policy_registry_rule_sets(rule_set_id,version,policy_id,policy_version,decision_type_id,scope,metadata) VALUES($1,$2,$3,$4,$5,$6,$7::jsonb) ON CONFLICT(rule_set_id,version) DO UPDATE SET policy_id=EXCLUDED.policy_id,policy_version=EXCLUDED.policy_version,decision_type_id=EXCLUDED.decision_type_id,scope=EXCLUDED.scope,metadata=EXCLUDED.metadata`, ruleSetID, document.Version, document.PolicyID, document.Version, document.Scope, document.Scope, string(metadata)); err != nil {
+		return fmt.Errorf("upsert normalized rule set: %w", err)
+	}
+
+	// Remove rules omitted from the revised draft. Foreign keys deliberately
+	// prevent removal when a rule is still referenced by an explicit relation.
+	args := []any{ruleSetID, document.Version}
+	placeholders := make([]string, 0, len(document.Rules))
+	for i, rule := range document.Rules {
+		args = append(args, rule.ID)
+		placeholders = append(placeholders, fmt.Sprintf("$%d", i+3))
+	}
+	deleteQuery := `DELETE FROM public.policy_registry_rules WHERE rule_set_id=$1 AND rule_set_version=$2 AND rule_id NOT IN (` + strings.Join(placeholders, ",") + `)`
+	if _, err = tx.ExecContext(ctx, deleteQuery, args...); err != nil {
+		return fmt.Errorf("remove obsolete normalized rules: %w", err)
+	}
+
+	for _, rule := range document.Rules {
+		conditions, marshalErr := json.Marshal(rule.When)
+		if marshalErr != nil {
+			return marshalErr
+		}
+		if _, err = tx.ExecContext(ctx, `INSERT INTO public.policy_registry_rules(rule_set_id,rule_set_version,rule_id,priority,effect,conditions,rationale) VALUES($1,$2,$3,$4,$5,$6::jsonb,$7) ON CONFLICT(rule_set_id,rule_set_version,rule_id) DO UPDATE SET priority=EXCLUDED.priority,effect=EXCLUDED.effect,conditions=EXCLUDED.conditions,rationale=EXCLUDED.rationale`, ruleSetID, document.Version, rule.ID, rule.Priority, rule.Effect, string(conditions), rule.Rationale); err != nil {
+			return fmt.Errorf("upsert normalized rule %s: %w", rule.ID, err)
+		}
+	}
+	return nil
 }
