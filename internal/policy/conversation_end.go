@@ -22,6 +22,7 @@ type Rule struct {
 	ID        string      `json:"id"`
 	Effect    string      `json:"effect"`
 	Priority  int         `json:"priority"`
+	Order     int         `json:"-"`
 	When      []Condition `json:"when"`
 	Rationale string      `json:"rationale"`
 }
@@ -31,6 +32,16 @@ type Document struct {
 	Scope    string `json:"scope"`
 	Source   string `json:"source"`
 	Rules    []Rule `json:"rules"`
+}
+type RuleSet struct {
+	RuleSetID      string   `json:"rule_set_id"`
+	Version        int      `json:"version"`
+	PolicyID       string   `json:"policy_id"`
+	PolicyVersion  int      `json:"policy_version"`
+	DecisionTypeID string   `json:"decision_type_id"`
+	Scope          string   `json:"scope"`
+	Outcomes       []string `json:"outcomes"`
+	Rules          []Rule   `json:"rules"`
 }
 type ContextSnapshot struct {
 	ConversationID     string         `json:"conversation_id"`
@@ -46,6 +57,9 @@ type Decision struct {
 	Decision       string          `json:"decision"`
 	PolicyID       string          `json:"policy_id,omitempty"`
 	PolicyVersion  int             `json:"policy_version,omitempty"`
+	RuleSetID      string          `json:"rule_set_id,omitempty"`
+	RuleSetVersion int             `json:"rule_set_version,omitempty"`
+	DecisionTypeID string          `json:"decision_type_id,omitempty"`
 	MatchedRuleIDs []string        `json:"matched_rule_ids"`
 	Rationale      string          `json:"rationale"`
 	MissingContext []string        `json:"missing_context"`
@@ -96,6 +110,166 @@ func (e *Engine) ActiveDocument(ctx context.Context, policyID string) (Document,
 	return d, nil
 }
 
+// ActiveRuleSet loads executable rules only from the normalized Registry.
+// The first implementation deliberately selects the default Rule Set for the
+// conversation-end policy. Rule relations are rejected until their normative
+// runtime semantics have been defined and implemented.
+func (e *Engine) ActiveRuleSet(ctx context.Context, policyID string) (RuleSet, error) {
+	if e == nil || e.DB == nil {
+		return RuleSet{}, errors.New("policy registry database unavailable")
+	}
+	ruleSetID := policyID + ".default"
+	rows, err := e.DB.QueryContext(ctx, `
+		SELECT
+			rs.rule_set_id,
+			rs.version,
+			rs.policy_id,
+			rs.policy_version,
+			rs.decision_type_id,
+			rs.scope,
+			dt.outcomes,
+			r.rule_id,
+			r.effect,
+			r.priority,
+			r.rule_order,
+			r.conditions,
+			r.rationale,
+			(
+				SELECT COUNT(*)
+				FROM public.policy_registry_rule_relations rel
+				WHERE rel.rule_set_id = rs.rule_set_id
+				  AND rel.rule_set_version = rs.version
+			) AS relation_count
+		FROM public.policy_registry_documents d
+		JOIN public.policy_registry_rule_sets rs
+		  ON rs.policy_id = d.policy_id
+		 AND rs.policy_version = d.version
+		JOIN public.policy_registry_decision_types dt
+		  ON dt.decision_type_id = rs.decision_type_id
+		LEFT JOIN public.policy_registry_rules r
+		  ON r.rule_set_id = rs.rule_set_id
+		 AND r.rule_set_version = rs.version
+		WHERE d.policy_id = $1
+		  AND d.status = 'published'
+		  AND rs.rule_set_id = $2
+		ORDER BY r.priority DESC, r.rule_order ASC, r.rule_id ASC
+	`, policyID, ruleSetID)
+	if err != nil {
+		return RuleSet{}, fmt.Errorf("load normalized published Rule Set %s: %w", ruleSetID, err)
+	}
+	defer rows.Close()
+
+	var out RuleSet
+	initialized := false
+	for rows.Next() {
+		var (
+			ruleID, effect, rationale                        sql.NullString
+			priority, order                                  sql.NullInt64
+			outcomesRaw, conditionsRaw                       []byte
+			relationCount                                    int64
+			ruleSetVersion, policyVersion                    int
+			rowRuleSetID, rowPolicyID, decisionTypeID, scope string
+		)
+		if err := rows.Scan(
+			&rowRuleSetID,
+			&ruleSetVersion,
+			&rowPolicyID,
+			&policyVersion,
+			&decisionTypeID,
+			&scope,
+			&outcomesRaw,
+			&ruleID,
+			&effect,
+			&priority,
+			&order,
+			&conditionsRaw,
+			&rationale,
+			&relationCount,
+		); err != nil {
+			return RuleSet{}, fmt.Errorf("scan normalized Rule Set: %w", err)
+		}
+		if !initialized {
+			out = RuleSet{
+				RuleSetID:      rowRuleSetID,
+				Version:        ruleSetVersion,
+				PolicyID:       rowPolicyID,
+				PolicyVersion:  policyVersion,
+				DecisionTypeID: decisionTypeID,
+				Scope:          scope,
+				Rules:          make([]Rule, 0),
+			}
+			if err := json.Unmarshal(outcomesRaw, &out.Outcomes); err != nil {
+				return RuleSet{}, fmt.Errorf("decode decision type outcomes: %w", err)
+			}
+			initialized = true
+		}
+		if rowRuleSetID != out.RuleSetID ||
+			ruleSetVersion != out.Version ||
+			rowPolicyID != out.PolicyID ||
+			policyVersion != out.PolicyVersion ||
+			decisionTypeID != out.DecisionTypeID ||
+			scope != out.Scope {
+			return RuleSet{}, errors.New("normalized Rule Set query returned inconsistent metadata")
+		}
+		if relationCount != 0 {
+			return RuleSet{}, fmt.Errorf("Rule Set %s v%d contains %d rule relations; relation semantics are not enabled", ruleSetID, ruleSetVersion, relationCount)
+		}
+		if !ruleID.Valid {
+			continue
+		}
+		var conditions []Condition
+		if err := json.Unmarshal(conditionsRaw, &conditions); err != nil {
+			return RuleSet{}, fmt.Errorf("decode normalized rule %s conditions: %w", ruleID.String, err)
+		}
+		if !priority.Valid || !order.Valid || !effect.Valid || !rationale.Valid {
+			return RuleSet{}, fmt.Errorf("normalized rule %s has incomplete fields", ruleID.String)
+		}
+		out.Rules = append(out.Rules, Rule{
+			ID:        ruleID.String,
+			Effect:    effect.String,
+			Priority:  int(priority.Int64),
+			Order:     int(order.Int64),
+			When:      conditions,
+			Rationale: rationale.String,
+		})
+	}
+	if err := rows.Err(); err != nil {
+		return RuleSet{}, fmt.Errorf("iterate normalized Rule Set: %w", err)
+	}
+	if !initialized {
+		return RuleSet{}, fmt.Errorf("published normalized Rule Set %s not found", ruleSetID)
+	}
+	if out.PolicyID != policyID || out.RuleSetID != ruleSetID ||
+		out.DecisionTypeID != "conversation.end" || out.Scope != "conversation.end" {
+		return RuleSet{}, fmt.Errorf("normalized Rule Set %s has an unsupported policy or decision contract", ruleSetID)
+	}
+	requiredOutcomes := map[string]bool{
+		"allowed": false, "not_allowed": false, "indeterminate": false,
+	}
+	for _, outcome := range out.Outcomes {
+		if _, required := requiredOutcomes[outcome]; required {
+			requiredOutcomes[outcome] = true
+		}
+	}
+	for outcome, present := range requiredOutcomes {
+		if !present {
+			return RuleSet{}, fmt.Errorf("decision type %s does not declare required outcome %s", out.DecisionTypeID, outcome)
+		}
+	}
+	if len(out.Rules) == 0 {
+		return RuleSet{}, fmt.Errorf("normalized Rule Set %s contains no rules", ruleSetID)
+	}
+	if err := validateDocument(Document{
+		PolicyID: out.PolicyID,
+		Version:  out.PolicyVersion,
+		Scope:    out.Scope,
+		Rules:    out.Rules,
+	}); err != nil {
+		return RuleSet{}, fmt.Errorf("normalized Rule Set %s contains invalid rules: %w", ruleSetID, err)
+	}
+	return out, nil
+}
+
 func (e *Engine) CheckConversationEnd(ctx context.Context, conversationID string, sourceMessageID int64) (Decision, error) {
 	if sourceMessageID <= 0 {
 		return Decision{}, errors.New("source message id is required")
@@ -113,40 +287,49 @@ func (e *Engine) CheckConversationEnd(ctx context.Context, conversationID string
 		return Decision{}, err
 	}
 	result := Decision{Decision: "indeterminate", MatchedRuleIDs: []string{}, MissingContext: []string{}, Context: snapshot, Rationale: "Недостаточно подтверждённых серверных данных для решения."}
-	doc, err := e.ActiveDocument(ctx, ConversationEndPolicyID)
+	ruleSet, err := e.ActiveRuleSet(ctx, ConversationEndPolicyID)
 	if err != nil {
 		return Decision{}, err
 	}
 	if snapshot.Lifecycle != "active" {
-		result.PolicyID, result.PolicyVersion = doc.PolicyID, doc.Version
+		result.PolicyID, result.PolicyVersion = ruleSet.PolicyID, ruleSet.PolicyVersion
+		result.RuleSetID, result.RuleSetVersion, result.DecisionTypeID = ruleSet.RuleSetID, ruleSet.Version, ruleSet.DecisionTypeID
 		result.MissingContext = append(result.MissingContext, "conversation.lifecycle=active")
 		result.Rationale = "Контакт уже не находится в активном состоянии."
-		return e.audit(ctx, result, doc.PolicyID, doc.Version, sourceMessageID)
+		return e.audit(ctx, result, ruleSet.PolicyID, ruleSet.PolicyVersion, sourceMessageID)
 	}
-	result.PolicyID, result.PolicyVersion = doc.PolicyID, doc.Version
-	rules := append([]Rule(nil), doc.Rules...)
-	sort.SliceStable(rules, func(i, j int) bool { return rules[i].Priority > rules[j].Priority })
+	result.PolicyID, result.PolicyVersion = ruleSet.PolicyID, ruleSet.PolicyVersion
+	result.RuleSetID, result.RuleSetVersion, result.DecisionTypeID = ruleSet.RuleSetID, ruleSet.Version, ruleSet.DecisionTypeID
+	result.Decision, result.MatchedRuleIDs, result.Rationale, result.MissingContext = evaluateRules(ruleSet.Rules, snapshot.Facts)
+	return e.audit(ctx, result, ruleSet.PolicyID, ruleSet.PolicyVersion, sourceMessageID)
+}
+
+func evaluateRules(rules []Rule, facts map[string]any) (string, []string, string, []string) {
+	decision := "indeterminate"
+	matchedRuleIDs := []string{}
+	rationale := "Недостаточно подтверждённых серверных данных для решения."
 	missing := map[string]bool{}
 	for _, r := range rules {
-		matched, absent := matches(r.When, snapshot.Facts)
+		matched, absent := matches(r.When, facts)
 		for _, p := range absent {
 			missing[p] = true
 		}
 		if matched && (r.Effect == "allowed" || r.Effect == "not_allowed") {
-			result.Decision = r.Effect
-			result.MatchedRuleIDs = []string{r.ID}
-			result.Rationale = r.Rationale
+			decision = r.Effect
+			matchedRuleIDs = []string{r.ID}
+			rationale = r.Rationale
 			break
 		}
 	}
-	for p := range missing {
-		result.MissingContext = append(result.MissingContext, p)
+	missingContext := make([]string, 0, len(missing))
+	for path := range missing {
+		missingContext = append(missingContext, path)
 	}
-	sort.Strings(result.MissingContext)
-	if result.Decision == "indeterminate" && len(result.MissingContext) == 0 {
-		result.Rationale = "Ни одно опубликованное правило не дало однозначного решения."
+	sort.Strings(missingContext)
+	if decision == "indeterminate" && len(missingContext) == 0 {
+		rationale = "Ни одно опубликованное правило не дало однозначного решения."
 	}
-	return e.audit(ctx, result, doc.PolicyID, doc.Version, sourceMessageID)
+	return decision, matchedRuleIDs, rationale, missingContext
 }
 func matches(conditions []Condition, facts map[string]any) (bool, []string) {
 	if len(conditions) == 0 {
@@ -183,7 +366,7 @@ func (e *Engine) audit(ctx context.Context, d Decision, policyID string, version
 	facts, _ := json.Marshal(d.Context)
 	matched, _ := json.Marshal(d.MatchedRuleIDs)
 	missing, _ := json.Marshal(d.MissingContext)
-	err := e.DB.QueryRowContext(ctx, `INSERT INTO public.policy_decisions(policy_id,policy_version,decision,subject_id,subject_role,resource_type,resource_id,source_message_id,context_snapshot,matched_rule_ids,rationale,missing_context) VALUES($1,$2,$3,$4,$5,'conversation',$6,$7,$8::jsonb,$9::jsonb,$10,$11::jsonb) RETURNING id`, policyID, version, d.Decision, d.Context.ResidentID, d.Context.RepresentativeRole, d.Context.ConversationID, sourceMessageID, string(facts), string(matched), d.Rationale, string(missing)).Scan(&d.AuditID)
+	err := e.DB.QueryRowContext(ctx, `INSERT INTO public.policy_decisions(policy_id,policy_version,rule_set_id,rule_set_version,decision_type_id,decision,subject_id,subject_role,resource_type,resource_id,source_message_id,context_snapshot,matched_rule_ids,rationale,missing_context) VALUES($1,$2,$3,$4,$5,$6,$7,$8,'conversation',$9,$10,$11::jsonb,$12::jsonb,$13,$14::jsonb) RETURNING id`, policyID, version, d.RuleSetID, d.RuleSetVersion, d.DecisionTypeID, d.Decision, d.Context.ResidentID, d.Context.RepresentativeRole, d.Context.ConversationID, sourceMessageID, string(facts), string(matched), d.Rationale, string(missing)).Scan(&d.AuditID)
 	if err != nil {
 		return Decision{}, fmt.Errorf("audit policy decision: %w", err)
 	}
@@ -361,7 +544,7 @@ func syncNormalizedRuleSet(ctx context.Context, tx *sql.Tx, document Document) e
 	if err != nil {
 		return err
 	}
-	if _, err = tx.ExecContext(ctx, `INSERT INTO public.policy_registry_rule_sets(rule_set_id,version,policy_id,policy_version,decision_type_id,scope,metadata) VALUES($1,$2,$3,$4,$5,$6,$7::jsonb) ON CONFLICT(rule_set_id,version) DO UPDATE SET policy_id=EXCLUDED.policy_id,policy_version=EXCLUDED.policy_version,decision_type_id=EXCLUDED.decision_type_id,scope=EXCLUDED.scope,metadata=EXCLUDED.metadata`, ruleSetID, document.Version, document.PolicyID, document.Version, document.Scope, document.Scope, string(metadata)); err != nil {
+	if _, err = tx.ExecContext(ctx, `INSERT INTO public.policy_registry_rule_sets(rule_set_id,version,policy_id,policy_version,decision_type_id,scope,metadata) VALUES($1,$2,$3,$4,$5,$6,$7::jsonb) ON CONFLICT(rule_set_id,version) DO UPDATE SET policy_id=EXCLUDED.policy_id,policy_version=EXCLUDED.policy_version,decision_type_id=EXCLUDED.decision_type_id,scope=EXCLUDED.scope,metadata=EXCLUDED.metadata`, ruleSetID, document.Version, document.PolicyID, document.Version, "conversation.end", document.Scope, string(metadata)); err != nil {
 		return fmt.Errorf("upsert normalized rule set: %w", err)
 	}
 
@@ -378,12 +561,12 @@ func syncNormalizedRuleSet(ctx context.Context, tx *sql.Tx, document Document) e
 		return fmt.Errorf("remove obsolete normalized rules: %w", err)
 	}
 
-	for _, rule := range document.Rules {
+	for i, rule := range document.Rules {
 		conditions, marshalErr := json.Marshal(rule.When)
 		if marshalErr != nil {
 			return marshalErr
 		}
-		if _, err = tx.ExecContext(ctx, `INSERT INTO public.policy_registry_rules(rule_set_id,rule_set_version,rule_id,priority,effect,conditions,rationale) VALUES($1,$2,$3,$4,$5,$6::jsonb,$7) ON CONFLICT(rule_set_id,rule_set_version,rule_id) DO UPDATE SET priority=EXCLUDED.priority,effect=EXCLUDED.effect,conditions=EXCLUDED.conditions,rationale=EXCLUDED.rationale`, ruleSetID, document.Version, rule.ID, rule.Priority, rule.Effect, string(conditions), rule.Rationale); err != nil {
+		if _, err = tx.ExecContext(ctx, `INSERT INTO public.policy_registry_rules(rule_set_id,rule_set_version,rule_id,priority,rule_order,effect,conditions,rationale) VALUES($1,$2,$3,$4,$5,$6,$7::jsonb,$8) ON CONFLICT(rule_set_id,rule_set_version,rule_id) DO UPDATE SET priority=EXCLUDED.priority,rule_order=EXCLUDED.rule_order,effect=EXCLUDED.effect,conditions=EXCLUDED.conditions,rationale=EXCLUDED.rationale`, ruleSetID, document.Version, rule.ID, rule.Priority, i, rule.Effect, string(conditions), rule.Rationale); err != nil {
 			return fmt.Errorf("upsert normalized rule %s: %w", rule.ID, err)
 		}
 	}

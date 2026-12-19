@@ -41,8 +41,8 @@ func expectNormalizedRuleProjection(mock sqlmock.Sqlmock) {
 	mock.ExpectExec(regexp.QuoteMeta("DELETE FROM public.policy_registry_rules WHERE rule_set_id=$1 AND rule_set_version=$2 AND rule_id NOT IN ($3)")).
 		WithArgs(ruleSetID, 2, "allow").
 		WillReturnResult(sqlmock.NewResult(0, 0))
-	mock.ExpectExec(regexp.QuoteMeta("INSERT INTO public.policy_registry_rules(rule_set_id,rule_set_version,rule_id,priority,effect,conditions,rationale) VALUES($1,$2,$3,$4,$5,$6::jsonb,$7) ON CONFLICT(rule_set_id,rule_set_version,rule_id) DO UPDATE SET priority=EXCLUDED.priority,effect=EXCLUDED.effect,conditions=EXCLUDED.conditions,rationale=EXCLUDED.rationale")).
-		WithArgs(ruleSetID, 2, "allow", 0, "allowed", sqlmock.AnyArg(), "").
+	mock.ExpectExec(regexp.QuoteMeta("INSERT INTO public.policy_registry_rules(rule_set_id,rule_set_version,rule_id,priority,rule_order,effect,conditions,rationale) VALUES($1,$2,$3,$4,$5,$6,$7::jsonb,$8) ON CONFLICT(rule_set_id,rule_set_version,rule_id) DO UPDATE SET priority=EXCLUDED.priority,rule_order=EXCLUDED.rule_order,effect=EXCLUDED.effect,conditions=EXCLUDED.conditions,rationale=EXCLUDED.rationale")).
+		WithArgs(ruleSetID, 2, "allow", 0, 0, "allowed", sqlmock.AnyArg(), "").
 		WillReturnResult(sqlmock.NewResult(0, 1))
 }
 

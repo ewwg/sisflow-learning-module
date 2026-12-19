@@ -109,12 +109,12 @@ Migration `20261219_03_policy_registry_foundation.sql` creates the
 normalized Registry structures and projects the existing
 `resident-conversation-end` policy into them.
 
-The existing `Engine` continues to read the published JSON document.
-The normalized tables are not yet the runtime source of decisions.
-
-This is intentional: migration of the Policy Engine to normalized
-Rule Sets must be a separate change with equivalent decision results,
-version pinning, and audit verification.
+`Engine.CheckConversationEnd` now loads the active published default Rule Set
+and its rules from the normalized Registry. The JSON document remains the
+versioned authoring/publication record and is projected into normalized tables
+within the publication transaction; it is no longer the runtime evaluation
+source. Each decision records the policy version, Rule Set ID/version and
+decision type used for evaluation.
 
 ### Publication history
 
@@ -133,4 +133,13 @@ The Registry supports explicit relations:
 - `refines`
 
 These relations are stored as metadata. Their runtime semantics
-must be implemented and tested before the Policy Engine uses them.
+are not yet defined by the first conversation-end policy. The evaluator
+therefore fails closed and refuses to evaluate a Rule Set containing any
+relation; no relation is silently ignored or assigned invented semantics.
+
++### Rule evaluation order
+
+Rules are evaluated by descending priority and then by their original order
+inside the policy document. Migration `20261219_04_policy_registry_runtime.sql`
+stores that order explicitly so equal-priority rules preserve the behavior of
+the previous stable JSON evaluator.
