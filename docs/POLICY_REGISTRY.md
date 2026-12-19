@@ -1,0 +1,47 @@
+# SisFlow Policy Registry — first implementation
+
+## Scope
+
+The first application is `resident-conversation-end`, limited to Chat Interaction Policy §§6.1–6.5. It does not evaluate conduct, penalties, sanctions, or unrelated access scenarios.
+
+## Registry and lifecycle
+
+`policy_registry_documents` stores policy documents by `(policy_id, version)`. Drafts may be edited; published and retired versions are immutable. `Engine.SaveDraft` creates or updates a draft. `Engine.Publish` retires the previous published version and publishes the selected draft in one transaction. One published version per policy is enforced by a partial unique index.
+
+## Rule document
+
+A rule has a unique `id`, `priority`, `effect` (`allowed` or `not_allowed`), an AND-list of conditions, and a human-readable rationale. Conditions support `equals`, `not_equals`, and `exists`. Higher priority wins. If no rule matches, the result is `indeterminate`; missing facts are listed. There is no implicit allow.
+
+## Context Provider contract
+
+`resident_policy_context` is keyed by resident (`user_id`) and active representative role. Trusted domain services update it through `Engine.UpsertResidentContext`; this is deliberately not exposed as an AI tool and must never be populated from chat text.
+
+For this scenario the published v1 policy expects four explicit server facts:
+
+- `resident.exit_allowed` — current resident mode permits exit;
+- `representative.can_end_contact` — the active representative has authority to end this contact;
+- `access.exit_allowed` — the applicable access/interactions rule permits exit;
+- `procedures.blocking_contact` — whether an unfinished procedure blocks ending the contact.
+
+A false fact matching a deny rule returns `not_allowed`. All four facts must be present and positive/negative as specified by the allow rule to return `allowed`. Missing facts return `indeterminate`.
+
+The repository currently has no authoritative producers for resident mode, contact-specific representative authority, access-order result, or blocking-procedure state. Until those domain services populate `resident_policy_context`, the safe result is `indeterminate`; the system must not invent a value.
+
+## Decision and audit
+
+`check_user_dialogue_end` loads the active published policy and fresh server context, evaluates it, and writes `policy_decisions` with the exact policy version, context snapshot, matched rules, missing facts, rationale, resident, representative role, conversation, and source message. `end_user_dialogue(outcome=completed)` repeats the check immediately before recording completion, so changed context or policy version is observed. `not_allowed` and `indeterminate` do not close the conversation.
+
+## Remaining integration
+
+The trusted domain services that know the resident's current mode, representative authority, access order, and blocking procedures must call `UpsertResidentContext` whenever those facts change. The context is intentionally keyed by current representative role, so changing role loads a different authority row.
+
+## Verification matrix
+
+1. All four facts satisfy the allow rule → `allowed`.
+2. Any explicit blocking fact matches a deny rule → `not_allowed`.
+3. One or more required facts absent → `indeterminate` with missing paths.
+4. Update resident facts between check and end command → the end command re-reads current facts; stale approval is not accepted.
+5. Publish a newer policy version between check and end command → the end command evaluates the new active version; each decision retains its own version in the audit.
+6. Every decision writes its exact server context snapshot and matched rule IDs to `policy_decisions`.
+
+The repository currently has no authoritative producers for the four facts. Therefore the live path remains fail-closed (`indeterminate`) until those existing domain services are wired to `UpsertResidentContext`. The policy engine, registry, version lifecycle, context store, decision audit, and conversation-end enforcement are implemented here; the domain-data adapters are the remaining integration dependency.

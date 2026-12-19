@@ -381,6 +381,17 @@ func (s *ConversationStore) RecordUserDialogueEndRequest(ctx context.Context, co
 	return nil
 }
 
+// HasUserDialogueEndRequest verifies that the current persisted resident message
+// was explicitly recorded as an end request before policy evaluation.
+func (s *ConversationStore) HasUserDialogueEndRequest(ctx context.Context, conversationID string, sourceMessageID int64) (bool, error) {
+	if s == nil || s.DB == nil || strings.TrimSpace(conversationID) == "" || sourceMessageID <= 0 {
+		return false, errors.New("conversation store, conversation id and source message id are required")
+	}
+	var exists bool
+	err := s.DB.QueryRowContext(ctx, `SELECT EXISTS(SELECT 1 FROM public.ai_conversation_messages WHERE conversation_id=$1::uuid AND metadata->>'event_type'='interaction_end_requested' AND metadata->>'source_message_id'=$2)`, conversationID, strconv.FormatInt(sourceMessageID, 10)).Scan(&exists)
+	return exists, err
+}
+
 // RequestUserDialogueEnd records a representative's explicit decision to end
 // the current contact. The conversation remains active until the assistant's
 // final message is persisted by the HTTP handler.
