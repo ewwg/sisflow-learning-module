@@ -30,7 +30,7 @@ func NewGovernanceRuntime(db *sql.DB, selection governance.GraphSelection, outbo
 	if db == nil {
 		return nil
 	}
-	return &GovernanceRuntime{Store: governance.NewGraphStore(db, outboxes...), Selection: selection, Conversations: &ConversationStore{DB: db}, PolicyEngine: &policy.Engine{DB: db}}
+	return &GovernanceRuntime{Store: governance.NewGraphStore(db, outboxes...), Selection: selection, Conversations: &ConversationStore{DB: db}, PolicyEngine: &policy.Engine{DB: db, ContextBuilder: policy.NewContextBuilder()}}
 }
 
 func (g *GovernanceRuntime) Tool() ToolDefinition {

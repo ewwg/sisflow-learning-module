@@ -45,3 +45,44 @@ The trusted domain services that know the resident's current mode, representativ
 6. Every decision writes its exact server context snapshot and matched rule IDs to `policy_decisions`.
 
 The repository currently has no authoritative producers for the four facts. Therefore the live path remains fail-closed (`indeterminate`) until those existing domain services are wired to `UpsertResidentContext`. The policy engine, registry, version lifecycle, context store, decision audit, and conversation-end enforcement are implemented here; the domain-data adapters are the remaining integration dependency.
+
+## Trusted Context Builder
+
+`ContextBuilder` is the server-side composition point for authoritative providers.
+Each provider:
+
+- has a stable technical name;
+- declares the exact policy fact keys it owns;
+- resolves facts using the server-supplied conversation, resident and active representative identity;
+- returns current boolean values and a source reference for audit provenance.
+
+Providers cannot claim undeclared facts. Two providers cannot own the same fact.
+Non-boolean values, unknown facts and provider errors abort the refresh; they are
+never converted to an allow/deny value. Missing provider output remains missing
+in the policy context and therefore produces `indeterminate` unless an explicit
+published rule matches another confirmed fact.
+
+When at least one provider is registered, the builder replaces the complete
+fact snapshot atomically through `UpsertResidentContext`. Facts omitted by the
+current provider set are removed rather than carried forward as stale values.
+The source reference stores per-fact provider provenance. A provider failure
+aborts the policy check; the decision engine does not fall back to an older
+snapshot after a failed refresh.
+
+No domain providers are registered by default in this change because the
+repository has no authoritative resident-mode, contact-authority, access-order
+or blocking-procedure services. The builder is initialized by the Governance
+runtime and is available for trusted server-side registration only. It is not
+an AI tool and must never be populated from resident-authored messages.
+
+Provider ownership contract:
+
+| Fact key | Intended authoritative provider |
+|---|---|
+| `resident.exit_allowed` | Resident mode / regime service |
+| `representative.can_end_contact` | Organization representative authority service |
+| `access.exit_allowed` | Published resident-to-representative access-order service |
+| `procedures.blocking_contact` | Resident procedure lifecycle service |
+
+These are integration boundaries, not claims that those services already
+exist. Until they are implemented and registered, absent facts remain absent.

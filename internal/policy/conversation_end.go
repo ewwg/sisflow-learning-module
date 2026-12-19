@@ -52,7 +52,10 @@ type Decision struct {
 	Context        ContextSnapshot `json:"context"`
 	AuditID        int64           `json:"audit_id,omitempty"`
 }
-type Engine struct{ DB *sql.DB }
+type Engine struct {
+	DB             *sql.DB
+	ContextBuilder *ContextBuilder
+}
 
 // LoadContext reads only the server-maintained resident_policy_context row.
 // Model-generated chat text is never considered a policy fact.
@@ -96,6 +99,14 @@ func (e *Engine) ActiveDocument(ctx context.Context, policyID string) (Document,
 func (e *Engine) CheckConversationEnd(ctx context.Context, conversationID string, sourceMessageID int64) (Decision, error) {
 	if sourceMessageID <= 0 {
 		return Decision{}, errors.New("source message id is required")
+	}
+	// Refresh only from registered trusted domain providers. If no providers
+	// are registered, retain the explicitly maintained context row; never
+	// synthesize facts from conversation text or Governance assignment state.
+	if e != nil && e.ContextBuilder != nil && e.ContextBuilder.HasProviders() {
+		if err := e.RefreshConversationContext(ctx, conversationID); err != nil {
+			return Decision{}, fmt.Errorf("refresh authoritative conversation policy context: %w", err)
+		}
 	}
 	snapshot, err := e.LoadContext(ctx, conversationID)
 	if err != nil {
