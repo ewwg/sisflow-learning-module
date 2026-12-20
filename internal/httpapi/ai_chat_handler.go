@@ -146,7 +146,7 @@ func (h *AIChatHandler) chat(w http.ResponseWriter, r *http.Request) {
 		writeAIError(w, http.StatusBadRequest, err.Error())
 		return
 	}
-	if input.Intent != "" && input.Intent != "conversation.end.request" {
+	if input.Intent != "" && input.Intent != "conversation.end.request" && input.Intent != "conversation.question.ask" && input.Intent != "conversation.disagreement.express" && input.Intent != "conversation.difficulty.report" {
 		writeAIError(w, http.StatusBadRequest, "unsupported conversation intent")
 		return
 	}
@@ -206,6 +206,19 @@ func (h *AIChatHandler) chat(w http.ResponseWriter, r *http.Request) {
 				return
 			}
 			writeAIError(w, http.StatusInternalServerError, "Не удалось открыть диалог.")
+			return
+		}
+
+		// Enforce the selected operation against the database before storing the message.
+		operationID := conversationOperationForIntent(input.Intent)
+		allowed, permissionErr := checkConversationOperationPermission(r, h.DB, operationID)
+		if permissionErr != nil {
+			log.Printf("[Policy][error] event=conversation.operation_permission_unavailable operation=%s error=%q", operationID, permissionErr)
+			writeAIError(w, http.StatusServiceUnavailable, "Не удалось проверить разрешение на операцию беседы.")
+			return
+		}
+		if !allowed {
+			writeAIError(w, http.StatusForbidden, "Эта операция в беседе запрещена администратором.")
 			return
 		}
 
@@ -569,6 +582,21 @@ type conversationPermission struct {
 	Enforcement string `json:"enforcement"`
 }
 
+func conversationOperationForIntent(intent string) string {
+	switch intent {
+	case "conversation.question.ask":
+		return "conversation.question.ask"
+	case "conversation.disagreement.express":
+		return "conversation.disagreement.express"
+	case "conversation.difficulty.report":
+		return "conversation.difficulty.report"
+	case "conversation.end.request":
+		return "conversation.end.request"
+	default:
+		return "conversation.message.send"
+	}
+}
+
 func (h *AIChatHandler) conversationPermissions(w http.ResponseWriter, r *http.Request) {
 	if r.Method != http.MethodGet {
 		w.Header().Set("Allow", http.MethodGet)
@@ -597,22 +625,28 @@ func (h *AIChatHandler) conversationPermissions(w http.ResponseWriter, r *http.R
 		messageReason = "Беседа неактивна; отправка новых сообщений заблокирована сервером."
 	}
 	permissions := []conversationPermission{
-		{ID: "message.send", Label: "Отправлять сообщения", Operation: "conversation.message.send", Decision: messageDecision, Rationale: messageReason, Enforcement: "Серверная проверка lifecycle_status при POST /api/v1/ai/chat"},
-		{ID: "question.ask", Label: "Задавать вопросы", Operation: "conversation.message.send", Decision: messageDecision, Rationale: "Вопрос отправляется как обычное сообщение; отдельного правила для типа «вопрос» в опубликованной политике нет.", Enforcement: "То же серверное разрешение conversation.message.send"},
-		{ID: "disagreement.express", Label: "Выражать несогласие", Operation: "conversation.message.send", Decision: messageDecision, Rationale: "Несогласие отправляется как обычное сообщение; отдельного запрета на несогласие в этой проверке нет.", Enforcement: "То же серверное разрешение conversation.message.send"},
-		{ID: "difficulty.report", Label: "Сообщать о трудностях или невозможности выполнить действие", Operation: "conversation.message.send", Decision: messageDecision, Rationale: "Сообщение о трудностях использует обычный канал сообщений; отдельное разрешение для этого типа пока не заведено.", Enforcement: "То же серверное разрешение conversation.message.send"},
-		{ID: "end.request", Label: "Подать запрос на завершение беседы", Operation: "conversation.end.request", Decision: messageDecision, Rationale: "Пользователь вправе отправить запрос, пока беседа активна. Запрос не означает, что завершение разрешено.", Enforcement: "Сервер принимает запрос как сообщение; решение о завершении проверяется отдельно"},
+		{ID: "message.send", Label: "Отправить сообщение", Operation: "conversation.message.send", Decision: messageDecision, Rationale: messageReason, Enforcement: "conversation_operation_permissions + active conversation"},
+		{ID: "question.ask", Label: "Задать вопрос", Operation: "conversation.question.ask", Decision: messageDecision, Rationale: "Самостоятельное административное разрешение; сообщение передаётся через общий канал чата.", Enforcement: "conversation_operation_permissions"},
+		{ID: "disagreement.express", Label: "Выразить несогласие", Operation: "conversation.disagreement.express", Decision: messageDecision, Rationale: "Самостоятельное административное разрешение; сообщение передаётся через общий канал чата.", Enforcement: "conversation_operation_permissions"},
+		{ID: "difficulty.report", Label: "Сообщить о затруднении", Operation: "conversation.difficulty.report", Decision: messageDecision, Rationale: "Самостоятельное административное разрешение; сообщение передаётся через общий канал чата.", Enforcement: "conversation_operation_permissions"},
+		{ID: "end.request", Label: "Запросить завершение беседы", Operation: "conversation.end.request", Decision: messageDecision, Rationale: "Разрешает подать запрос; допустимость завершения отдельно решает опубликованная политика.", Enforcement: "conversation_operation_permissions"},
+		{ID: "end.complete", Label: "Завершить контакт", Operation: "conversation.end.complete", Decision: "indeterminate", Rationale: "Ожидается проверка опубликованной политики resident-conversation-end.", Enforcement: "conversation_operation_permissions + resident-conversation-end"},
 	}
 	var endPolicy any
+	endCompleteIndex := len(permissions) - 1
 	if h.Governance == nil || h.Governance.PolicyEngine == nil {
-		permissions = append(permissions, conversationPermission{ID: "end.complete", Label: "Завершить контакт по запросу", Operation: "conversation.end.complete", Decision: "indeterminate", Rationale: "Policy Engine завершения беседы не подключён.", Enforcement: "resident-conversation-end"})
+		permissions[endCompleteIndex].Decision = "indeterminate"
+		permissions[endCompleteIndex].Rationale = "Policy Engine завершения беседы не подключён."
 	} else {
 		decision, previewErr := h.Governance.PolicyEngine.PreviewConversationEnd(r.Context(), id)
 		if previewErr != nil {
 			log.Printf("[Policy][warn] event=conversation.permissions_preview_failed conversation_id=%s error=%q", id, previewErr)
-			permissions = append(permissions, conversationPermission{ID: "end.complete", Label: "Завершить контакт по запросу", Operation: "conversation.end.complete", Decision: "indeterminate", Rationale: "Не удалось получить актуальное решение опубликованной политики.", Enforcement: "resident-conversation-end"})
+			permissions[endCompleteIndex].Decision = "indeterminate"
+			permissions[endCompleteIndex].Rationale = "Не удалось получить актуальное решение опубликованной политики."
 		} else {
-			permissions = append(permissions, conversationPermission{ID: "end.complete", Label: "Завершить контакт по запросу", Operation: "conversation.end.complete", Decision: decision.Decision, Rationale: decision.Rationale, Enforcement: decision.RuleSetID})
+			permissions[endCompleteIndex].Decision = decision.Decision
+			permissions[endCompleteIndex].Rationale = decision.Rationale
+			permissions[endCompleteIndex].Enforcement = decision.RuleSetID
 			endPolicy = map[string]any{
 				"policy_id": decision.PolicyID, "policy_version": decision.PolicyVersion,
 				"rule_set_id": decision.RuleSetID, "rule_set_version": decision.RuleSetVersion,
@@ -620,6 +654,33 @@ func (h *AIChatHandler) conversationPermissions(w http.ResponseWriter, r *http.R
 				"context_source": decision.Context.ContextSource, "context_source_ref": decision.Context.ContextSourceRef,
 				"context_updated_at": decision.Context.ContextUpdatedAt,
 			}
+		}
+	}
+	// Administrative allow/deny decisions are loaded independently for every row.
+	for i := range permissions {
+		allowed, permissionErr := checkConversationOperationPermission(r, h.DB, permissions[i].Operation)
+		if permissionErr != nil {
+			permissions[i].Decision = "indeterminate"
+			permissions[i].Rationale = "Не удалось прочитать административное разрешение."
+			continue
+		}
+		if !allowed {
+			permissions[i].Decision = "not_allowed"
+			permissions[i].Rationale = "Операция запрещена административной настройкой."
+			continue
+		}
+		if permissions[i].Operation == "conversation.end.complete" {
+			// An administrative allow never bypasses the separately published policy.
+			if endPolicy == nil {
+				permissions[i].Decision = "indeterminate"
+			} else if permissions[i].Decision == "indeterminate" {
+				// Keep the policy engine's technical uncertainty visible.
+			}
+		} else if messageDecision != "allowed" {
+			permissions[i].Decision = "not_allowed"
+			permissions[i].Rationale = messageReason
+		} else {
+			permissions[i].Decision = "allowed"
 		}
 	}
 	writeAIJSON(w, http.StatusOK, map[string]any{

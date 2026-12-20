@@ -618,6 +618,9 @@ func main() {
 	if db != nil {
 		mux.Handle("/api/v1/ai/roles", &httpapi.AIRoleCatalogHandler{DB: db})
 		mux.Handle("/api/v1/ai/admin/", &httpapi.AIRoleAdminHandler{DB: db})
+		permissionAdmin := &httpapi.ConversationPermissionAdminHandler{DB: db}
+		mux.Handle("/api/v1/admin/conversation-permissions", permissionAdmin)
+		mux.Handle("/api/v1/admin/conversation-permissions/", permissionAdmin)
 	}
 
 	aiStatus, aiReason := aiService.Readiness()

@@ -119,6 +119,7 @@ func TestPostgresUserDialogueEndOrchestratorEndToEnd(t *testing.T) {
 			}
 
 			runtime := &GovernanceRuntime{
+				DB:            db,
 				Store:         governance.NewGraphStore(db),
 				Conversations: store,
 				PolicyEngine:  &policy.Engine{DB: db, ContextBuilder: policy.NewContextBuilder()},

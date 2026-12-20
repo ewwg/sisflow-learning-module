@@ -55,6 +55,7 @@ export const NAV_GROUPS = [
             { to: "/course-authoring", label: "Конструктор курсов", icon: "edit" },
             { to: "/kb", label: "База знаний", icon: "book" },
             { to: "/settings", label: "Администрирование", icon: "settings" },
+            { to: "/settings/authorization", label: "Разрешения бесед", icon: "settings" },
         ],
     },
 ];

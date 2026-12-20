@@ -117,6 +117,7 @@ func TestPostgresUserDialogueDeniedEndToEnd(t *testing.T) {
 	contextCreated = true
 
 	runtime := &GovernanceRuntime{
+		DB:            db,
 		Store:         governance.NewGraphStore(db),
 		Conversations: store,
 		PolicyEngine:  &policy.Engine{DB: db},

@@ -1,0 +1,21 @@
+.conversation-permissions-admin { padding: 24px; color: var(--ink); }
+.conversation-permissions-admin header { margin-bottom: 20px; }
+.conversation-permissions-admin h1 { margin: 0 0 8px; font-size: 24px; }
+.conversation-permissions-admin p { color: var(--sub); }
+.conversation-permissions-admin__table-wrap { overflow-x: auto; }
+.conversation-permissions-admin__table { width: 100%; border-collapse: collapse; }
+.conversation-permissions-admin__table th,
+.conversation-permissions-admin__table td {
+    padding: 14px 12px; text-align: left; border-bottom: 1px solid var(--line); vertical-align: middle;
+}
+.conversation-permissions-admin__table th {
+    color: var(--sub); font-size: 12px; text-transform: uppercase; letter-spacing: .05em;
+}
+.conversation-permissions-admin__table td small { display: block; margin-top: 5px; color: var(--sub); }
+.conversation-permissions-admin__table code { font-size: 12px; overflow-wrap: anywhere; }
+.conversation-permissions-admin__table select {
+    min-width: 150px; padding: 9px 12px; border: 1px solid var(--line-strong);
+    border-radius: 9px; color: var(--ink); background: var(--soft); font: inherit;
+}
+.conversation-permissions-admin__error { color: #a33; }
+
