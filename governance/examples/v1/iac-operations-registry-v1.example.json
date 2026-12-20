@@ -1,0 +1,41 @@
+{
+  "schema_version": 1,
+  "operations": [
+    {
+      "id": "assignment.create",
+      "description": "Create a management assignment",
+      "execution_state": "contract_only",
+      "source": "governance"
+    },
+    {
+      "id": "assignment.start",
+      "description": "Release an acknowledged assignment to its registered executor",
+      "execution_state": "contract_only",
+      "source": "governance"
+    },
+    {
+      "id": "workflow.start",
+      "description": "Start a workflow process",
+      "execution_state": "runtime_control",
+      "source": "governance"
+    },
+    {
+      "id": "workflow.advance",
+      "description": "Advance a workflow process",
+      "execution_state": "runtime_control",
+      "source": "governance"
+    },
+    {
+      "id": "process.complete",
+      "description": "Complete a workflow process",
+      "execution_state": "runtime_control",
+      "source": "governance"
+    },
+    {
+      "id": "analysis.decide",
+      "description": "Record the Owner decision for a completed process analysis",
+      "execution_state": "contract_only",
+      "source": "governance"
+    }
+  ]
+}
