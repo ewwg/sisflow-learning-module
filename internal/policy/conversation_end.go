@@ -272,6 +272,42 @@ func (e *Engine) ActiveRuleSet(ctx context.Context, policyID string) (RuleSet, e
 	return out, nil
 }
 
+// PreviewConversationEnd evaluates the active published Rule Set without writing
+// an audit row. It is intended for read-only permission displays; the mutating
+// end operation must still call CheckConversationEnd and audit a fresh decision.
+func (e *Engine) PreviewConversationEnd(ctx context.Context, conversationID string) (Decision, error) {
+	if e == nil || e.DB == nil {
+		return Decision{}, errors.New("policy context provider database unavailable")
+	}
+	if e.ContextBuilder != nil && e.ContextBuilder.HasProviders() {
+		if err := e.RefreshConversationContext(ctx, conversationID); err != nil {
+			return Decision{}, fmt.Errorf("refresh authoritative conversation policy context: %w", err)
+		}
+	}
+	snapshot, err := e.LoadContext(ctx, conversationID)
+	if err != nil {
+		return Decision{}, err
+	}
+	result := Decision{
+		Decision: "indeterminate", MatchedRuleIDs: []string{},
+		MissingContext: []string{}, Context: snapshot,
+		Rationale: "Недостаточно подтверждённых серверных данных для решения.",
+	}
+	ruleSet, err := e.ActiveRuleSet(ctx, ConversationEndPolicyID)
+	if err != nil {
+		return Decision{}, err
+	}
+	result.PolicyID, result.PolicyVersion = ruleSet.PolicyID, ruleSet.PolicyVersion
+	result.RuleSetID, result.RuleSetVersion, result.DecisionTypeID = ruleSet.RuleSetID, ruleSet.Version, ruleSet.DecisionTypeID
+	if snapshot.Lifecycle != "active" {
+		result.MissingContext = append(result.MissingContext, "conversation.lifecycle=active")
+		result.Rationale = "Контакт уже не находится в активном состоянии."
+		return result, nil
+	}
+	result.Decision, result.MatchedRuleIDs, result.Rationale, result.MissingContext = evaluateRules(ruleSet.Rules, snapshot.Facts)
+	return result, nil
+}
+
 func (e *Engine) CheckConversationEnd(ctx context.Context, conversationID string, sourceMessageID int64) (Decision, error) {
 	if sourceMessageID <= 0 {
 		return Decision{}, errors.New("source message id is required")

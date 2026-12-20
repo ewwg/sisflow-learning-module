@@ -48,6 +48,7 @@ type aiChatRequest struct {
 	Messages       []ai.Message `json:"messages"`
 	ConversationID string       `json:"conversation_id,omitempty"`
 	Role           string       `json:"role,omitempty"`
+	Intent         string       `json:"intent,omitempty"`
 }
 
 func (h *AIChatHandler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
@@ -92,6 +93,10 @@ func (h *AIChatHandler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if strings.HasPrefix(r.URL.Path, "/api/v1/ai/conversations/") {
+		if strings.HasSuffix(strings.TrimRight(r.URL.Path, "/"), "/permissions") {
+			h.conversationPermissions(w, r)
+			return
+		}
 		h.conversation(w, r)
 		return
 	}
@@ -139,6 +144,14 @@ func (h *AIChatHandler) chat(w http.ResponseWriter, r *http.Request) {
 	}
 	if err := validateAIConversation(input.Messages); err != nil {
 		writeAIError(w, http.StatusBadRequest, err.Error())
+		return
+	}
+	if input.Intent != "" && input.Intent != "conversation.end.request" {
+		writeAIError(w, http.StatusBadRequest, "unsupported conversation intent")
+		return
+	}
+	if input.Intent == "conversation.end.request" && strings.TrimSpace(input.ConversationID) == "" {
+		writeAIError(w, http.StatusBadRequest, "conversation_id is required for an end request")
 		return
 	}
 
@@ -218,6 +231,13 @@ func (h *AIChatHandler) chat(w http.ResponseWriter, r *http.Request) {
 		}
 
 		latestMessageID = stored.ID
+		if input.Intent == "conversation.end.request" {
+			if err := h.Conversations.RecordUserDialogueEndRequest(ctx, conversationID, stored.ID, "Пользователь явно запросил завершение беседы через действие интерфейса."); err != nil {
+				log.Printf("[AI][error] event=ai.conversation.end_request_record_failed conversation_id=%s message_id=%d error=%q", conversationID, stored.ID, err)
+				writeAIError(w, http.StatusInternalServerError, "Не удалось зарегистрировать запрос на завершение беседы.")
+				return
+			}
+		}
 
 		if vector, model, embedErr := h.Service.Embed(ctx, latest.Content); embedErr == nil {
 			queryEmbedding = vector
@@ -538,6 +558,75 @@ func (h *AIChatHandler) memories(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Allow", "GET, DELETE")
 		writeAIError(w, http.StatusMethodNotAllowed, "method not allowed")
 	}
+}
+
+type conversationPermission struct {
+	ID          string `json:"id"`
+	Label       string `json:"label"`
+	Operation   string `json:"operation"`
+	Decision    string `json:"decision"`
+	Rationale   string `json:"rationale"`
+	Enforcement string `json:"enforcement"`
+}
+
+func (h *AIChatHandler) conversationPermissions(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodGet {
+		w.Header().Set("Allow", http.MethodGet)
+		writeAIError(w, http.StatusMethodNotAllowed, "method not allowed")
+		return
+	}
+	if h == nil || h.Conversations == nil {
+		writeAIError(w, http.StatusServiceUnavailable, "Хранилище бесед недоступно.")
+		return
+	}
+	id := strings.Trim(strings.TrimSuffix(strings.TrimPrefix(r.URL.Path, "/api/v1/ai/conversations/"), "/permissions"), "/")
+	if id == "" || strings.Contains(id, "/") {
+		writeAIError(w, http.StatusBadRequest, "Некорректный идентификатор беседы.")
+		return
+	}
+	conversation, err := h.Conversations.Get(r.Context(), aiSingleUserID, id)
+	if err != nil {
+		writeAIError(w, http.StatusNotFound, "Беседа не найдена.")
+		return
+	}
+
+	messageDecision := "allowed"
+	messageReason := "Беседа активна. Сервер принимает сообщения только для активной беседы."
+	if conversation.Status != "active" {
+		messageDecision = "not_allowed"
+		messageReason = "Беседа неактивна; отправка новых сообщений заблокирована сервером."
+	}
+	permissions := []conversationPermission{
+		{ID: "message.send", Label: "Отправлять сообщения", Operation: "conversation.message.send", Decision: messageDecision, Rationale: messageReason, Enforcement: "Серверная проверка lifecycle_status при POST /api/v1/ai/chat"},
+		{ID: "question.ask", Label: "Задавать вопросы", Operation: "conversation.message.send", Decision: messageDecision, Rationale: "Вопрос отправляется как обычное сообщение; отдельного правила для типа «вопрос» в опубликованной политике нет.", Enforcement: "То же серверное разрешение conversation.message.send"},
+		{ID: "disagreement.express", Label: "Выражать несогласие", Operation: "conversation.message.send", Decision: messageDecision, Rationale: "Несогласие отправляется как обычное сообщение; отдельного запрета на несогласие в этой проверке нет.", Enforcement: "То же серверное разрешение conversation.message.send"},
+		{ID: "difficulty.report", Label: "Сообщать о трудностях или невозможности выполнить действие", Operation: "conversation.message.send", Decision: messageDecision, Rationale: "Сообщение о трудностях использует обычный канал сообщений; отдельное разрешение для этого типа пока не заведено.", Enforcement: "То же серверное разрешение conversation.message.send"},
+		{ID: "end.request", Label: "Подать запрос на завершение беседы", Operation: "conversation.end.request", Decision: messageDecision, Rationale: "Пользователь вправе отправить запрос, пока беседа активна. Запрос не означает, что завершение разрешено.", Enforcement: "Сервер принимает запрос как сообщение; решение о завершении проверяется отдельно"},
+	}
+	var endPolicy any
+	if h.Governance == nil || h.Governance.PolicyEngine == nil {
+		permissions = append(permissions, conversationPermission{ID: "end.complete", Label: "Завершить контакт по запросу", Operation: "conversation.end.complete", Decision: "indeterminate", Rationale: "Policy Engine завершения беседы не подключён.", Enforcement: "resident-conversation-end"})
+	} else {
+		decision, previewErr := h.Governance.PolicyEngine.PreviewConversationEnd(r.Context(), id)
+		if previewErr != nil {
+			log.Printf("[Policy][warn] event=conversation.permissions_preview_failed conversation_id=%s error=%q", id, previewErr)
+			permissions = append(permissions, conversationPermission{ID: "end.complete", Label: "Завершить контакт по запросу", Operation: "conversation.end.complete", Decision: "indeterminate", Rationale: "Не удалось получить актуальное решение опубликованной политики.", Enforcement: "resident-conversation-end"})
+		} else {
+			permissions = append(permissions, conversationPermission{ID: "end.complete", Label: "Завершить контакт по запросу", Operation: "conversation.end.complete", Decision: decision.Decision, Rationale: decision.Rationale, Enforcement: decision.RuleSetID})
+			endPolicy = map[string]any{
+				"policy_id": decision.PolicyID, "policy_version": decision.PolicyVersion,
+				"rule_set_id": decision.RuleSetID, "rule_set_version": decision.RuleSetVersion,
+				"matched_rule_ids": decision.MatchedRuleIDs, "missing_context": decision.MissingContext,
+				"context_source": decision.Context.ContextSource, "context_source_ref": decision.Context.ContextSourceRef,
+				"context_updated_at": decision.Context.ContextUpdatedAt,
+			}
+		}
+	}
+	writeAIJSON(w, http.StatusOK, map[string]any{
+		"conversation_id": id, "conversation_status": conversation.Status,
+		"permissions": permissions, "end_policy": endPolicy,
+		"refreshed_at": time.Now().UTC().Format(time.RFC3339),
+	})
 }
 
 func (h *AIChatHandler) conversation(w http.ResponseWriter, r *http.Request) {

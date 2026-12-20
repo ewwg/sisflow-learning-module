@@ -127,6 +127,9 @@ function ChatPanel({ role, roleName, roleCatalog, onSelectRole, forcedConversati
     const [messages, setMessages] = useState([profile.welcome]);
     const [conversationId, setConversationId] = useState(() => readStorage(storageKey));
     const [conversationStatus, setConversationStatus] = useState("active");
+    const [permissionSnapshot, setPermissionSnapshot] = useState(null);
+    const [permissionError, setPermissionError] = useState("");
+    const [permissionRefreshKey, setPermissionRefreshKey] = useState(0);
     const [taskPinned, setTaskPinned] = useState(false);
     const [conversations, setConversations] = useState([]);
     const [draft, setDraft] = useState("");
@@ -210,6 +213,33 @@ function ChatPanel({ role, roleName, roleCatalog, onSelectRole, forcedConversati
     }, [role, storageKey, profile.welcome, forcedConversationId]);
 
     useEffect(() => {
+        if (!conversationId) {
+            setPermissionSnapshot(null);
+            setPermissionError("");
+            return undefined;
+        }
+        let active = true;
+        const refresh = async () => {
+            try {
+                const result = await apiFetch(`/api/v1/ai/conversations/${conversationId}/permissions`);
+                if (!active) return;
+                setPermissionSnapshot(result);
+                setPermissionError("");
+            } catch (requestError) {
+                if (!active) return;
+                setPermissionSnapshot(null);
+                setPermissionError(requestError.message || "Не удалось загрузить разрешения беседы.");
+            }
+        };
+        void refresh();
+        const interval = window.setInterval(refresh, 30000);
+        return () => {
+            active = false;
+            window.clearInterval(interval);
+        };
+    }, [conversationId, conversationStatus, permissionRefreshKey]);
+
+    useEffect(() => {
         const list = listRef.current;
         if (list) list.scrollTo({ top: list.scrollHeight, behavior: "smooth" });
     }, [messages, sending]);
@@ -248,19 +278,19 @@ function ChatPanel({ role, roleName, roleCatalog, onSelectRole, forcedConversati
         } catch { /* The active conversation remains usable if the history list is unavailable. */ }
     }
 
-    async function sendMessage(event) {
+    async function sendMessage(event, explicitContent = null, intent = null) {
         event?.preventDefault();
-        const content = draft.trim();
+        const content = (explicitContent ?? draft).trim();
         if (!content || sending || !status.enabled || conversationStatus !== "active") return;
 
         setMessages((current) => [...current, { role: "user", content }]);
-        setDraft("");
+        if (explicitContent === null) setDraft("");
         setSending(true);
         setError("");
         try {
             const result = await apiFetch("/api/v1/ai/chat", {
                 method: "POST",
-                json: { messages: [{ role: "user", content }], conversation_id: conversationId, role },
+                json: { messages: [{ role: "user", content }], conversation_id: conversationId, role, ...(intent ? { intent } : {}) },
             });
             const nextConversationID = result.conversation_id || conversationId;
             setConversationId(nextConversationID);
@@ -278,6 +308,7 @@ function ChatPanel({ role, roleName, roleCatalog, onSelectRole, forcedConversati
             setError(requestError.message || "Не удалось получить ответ от ИИ.");
         } finally {
             setSending(false);
+            setPermissionRefreshKey((current) => current + 1);
             inputRef.current?.focus();
         }
     }
@@ -365,6 +396,34 @@ function ChatPanel({ role, roleName, roleCatalog, onSelectRole, forcedConversati
             <p className="ai-chat__subtitle">{profile.subtitle}</p>
             {profile.notice && <p className="ai-chat__notice" role="note">{profile.notice}</p>}
 
+            {conversationId && <section className="ai-chat__permissions" aria-label="Пользовательские операции и разрешения">
+                <div className="ai-chat__permissions-heading">
+                    <strong>Пользовательские операции и разрешения</strong>
+                    <span>{permissionSnapshot?.refreshed_at ? `Обновлено: ${new Date(permissionSnapshot.refreshed_at).toLocaleTimeString()}` : "Загрузка…"}</span>
+                </div>
+                {permissionError && <p className="ai-chat__permissions-error" role="alert">{permissionError}</p>}
+                {!permissionError && !permissionSnapshot && <p className="ai-chat__permissions-note">Получение серверного состояния разрешений…</p>}
+                {permissionSnapshot && <>
+                    <div className="ai-chat__permissions-table-wrap">
+                        <table className="ai-chat__permissions-table">
+                            <thead><tr><th>Действие</th><th>Решение</th><th>Основание</th></tr></thead>
+                            <tbody>
+                                {(permissionSnapshot.permissions || []).map((item) => <tr key={item.id}>
+                                    <td><strong>{item.label}</strong><small>{item.operation}</small></td>
+                                    <td><span className={`ai-chat__permission-state is-${item.decision}`}>{({ allowed: "Разрешено", not_allowed: "Запрещено", indeterminate: "Не определено" })[item.decision] || item.decision}</span></td>
+                                    <td><span>{item.rationale}</span><small>{item.enforcement}</small></td>
+                                </tr>)}
+                            </tbody>
+                        </table>
+                    </div>
+                    {permissionSnapshot.end_policy && <p className="ai-chat__permissions-note">
+                        Политика завершения: {permissionSnapshot.end_policy.policy_id} v{permissionSnapshot.end_policy.policy_version};
+                        Rule Set: {permissionSnapshot.end_policy.rule_set_id} v{permissionSnapshot.end_policy.rule_set_version}.
+                        {permissionSnapshot.end_policy.missing_context?.length > 0 && <> Не хватает контекста: {permissionSnapshot.end_policy.missing_context.join(", ")}.</>}
+                    </p>}
+                </>}
+            </section>}
+
             {!status.loading && !status.enabled && (
                 <div className="ai-chat__setup" role="status">
                     <strong>Внешний ИИ пока не подключён.</strong>
@@ -451,7 +510,15 @@ function ChatPanel({ role, roleName, roleCatalog, onSelectRole, forcedConversati
                 <button type="submit" disabled={!status.enabled || sending || conversationStatus !== "active" || !draft.trim()}>
                     {sending ? "Отправка…" : "Отправить"}
                 </button>
-                <small>Enter — отправить · Shift+Enter — новая строка</small>
+                {conversationId && conversationStatus === "active" && <button
+                    type="button"
+                    disabled={!status.enabled || sending || permissionSnapshot?.permissions?.find((item) => item.id === "end.request")?.decision !== "allowed"}
+                    onClick={() => void sendMessage(null, "Я прошу завершить текущую беседу. Пожалуйста, проверь возможность завершения по действующей политике и сообщи решение.", "conversation.end.request")}
+                    title="Отправить представителю явный запрос на завершение беседы"
+                >
+                    Запросить завершение беседы
+                </button>}
+                <small>Enter — отправить · Shift+Enter — новая строка. Запрос на завершение проверяется по действующей политике и не закрывает беседу автоматически.</small>
             </form>
             <p className="ai-chat__privacy">История диалога сохраняется в SisFlow. Долговременная память пополняется по явной команде «Запомни…».</p>
         </section>
