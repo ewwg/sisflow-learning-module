@@ -166,7 +166,32 @@ func (s *PostgresRoleAssignmentStore) SaveOrganizationVersion(ctx context.Contex
 
 // PostgresDomainObjectResolver verifies actual Governance object existence;
 // it never treats a caller-provided type/id pair as proof that an object exists.
+type PostgresIACObjectResolver struct {
+	Snapshots SnapshotSource
+	Domain    PostgresDomainObjectResolver
+}
+
+// ResolveObject routes identity objects to the Organization Graph snapshot and
+// domain objects directly to their owning PostgreSQL tables. Domain checks do
+// not load the latest graph snapshot, so a process-pinned authorization cannot
+// be affected by an unrelated newer publication.
+func (r PostgresIACObjectResolver) ResolveObject(ctx context.Context, ref ObjectRef) (Object, error) {
+	switch ref.Type {
+	case "subject", "role", "role_assignment":
+		return (SnapshotObjectResolver{Snapshots: r.Snapshots}).ResolveObject(ctx, ref)
+	default:
+		return r.Domain.ResolveDomainObject(ctx, ref)
+	}
+}
+
 type PostgresDomainObjectResolver struct{ DB *sql.DB }
+
+// ResolveObject adapts the authoritative PostgreSQL domain resolver directly.
+// It intentionally avoids loading the latest graph snapshot merely to resolve
+// a process object; authorization itself uses the process-pinned snapshot.
+func (r PostgresDomainObjectResolver) ResolveObject(ctx context.Context, ref ObjectRef) (Object, error) {
+	return r.ResolveDomainObject(ctx, ref)
+}
 
 func (r PostgresDomainObjectResolver) ResolveDomainObject(ctx context.Context, ref ObjectRef) (Object, error) {
 	if r.DB == nil {
@@ -176,7 +201,7 @@ func (r PostgresDomainObjectResolver) ResolveDomainObject(ctx context.Context, r
 	var query string
 	switch ref.Type {
 	case "workflow":
-		query = `SELECT status FROM public.governance_process_instances WHERE id=$1`
+		query = `SELECT status FROM public.governance_process_instances WHERE id::text=$1`
 		err := r.DB.QueryRowContext(ctx, query, ref.ID).Scan(&status)
 		if err == nil {
 			return Object{Ref: ref, Attributes: map[string]any{"status": status, "object_kind": "process"}}, nil
@@ -204,6 +229,16 @@ func (r PostgresDomainObjectResolver) ResolveDomainObject(ctx context.Context, r
 	case "intervention":
 		query = `SELECT status FROM public.ai_interventions WHERE id=$1`
 	case "governance_interaction":
+		if ref.ID == "runtime" {
+			var exists bool
+			if err := r.DB.QueryRowContext(ctx, `SELECT to_regclass('public.governance_interactions') IS NOT NULL`).Scan(&exists); err != nil || !exists {
+				if err != nil {
+					return Object{}, err
+				}
+				return Object{}, ErrObjectNotFound
+			}
+			return Object{Ref: ref, Attributes: map[string]any{"object_kind": "governance_interaction_runtime"}}, nil
+		}
 		query = `SELECT status FROM public.governance_interactions WHERE id=$1`
 	case "notification":
 		query = `SELECT status FROM public.notifications WHERE id=$1`

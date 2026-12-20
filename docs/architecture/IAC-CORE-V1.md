@@ -2,7 +2,7 @@
 
 ## Purpose
 
-`internal/iac` is a standalone Identity & Access Control layer. This package is not wired into Governance, AI Runtime, Conversations, Policy Engine or Learning Runtime by this change. Existing authorization paths remain active and unchanged; this patch establishes the independent IAC model first.
+`internal/iac` is the Identity & Access Control enforcement layer for the Governance workflow lifecycle and inter-role interaction writes. The server constructs it from PostgreSQL at startup and injects it into Governance Runtime, Dispatch, the Governance HTTP handler and the interaction worker. Existing Governance Policy Engine checks remain in place as the first authorization gate; IAC adds a second fail-closed check and an append-only access-decision audit. Conversation-end Policy Engine and Learning Runtime authorization are not migrated by this integration.
 
 ## Canonical sources
 
@@ -27,7 +27,7 @@ An access request is evaluated as:
 
 `trusted subject + active scoped role assignment + registered operation + resolved object + matching privilege`
 
-An object reference is not proof of object existence. `ObjectResolver` must resolve the actual object from its authoritative domain store. The included PostgreSQL resolver resolves Governance process, assignment and directive objects, conversations and messages, memories, interventions, inter-role interactions, notifications and Policy Engine documents/decisions; identity objects are resolved from the Organization Graph snapshot. Other domain services can register additional object types and operations with `CatalogRegistry` and provide an authoritative `DomainObjectResolver`. Registration alone never grants access.
+An object reference is not proof of object existence. `ObjectResolver` must resolve the actual object from its authoritative domain store. For create operations, the resolved object may be an existing process while `AccessContext.Resource` carries the distinct policy resource being created (for example `directive.*` or `assignment.*`). The PostgreSQL domain resolver resolves Governance process, workflow definition, assignment and directive objects, conversations and messages, memories, interventions, inter-role interactions, notifications and Policy Engine documents/decisions. The server adapter currently uses it for persisted Governance objects and a database-verified `governance_interaction:runtime` service object when authorizing creation of a new inter-role interaction. The snapshot resolver remains available for identity objects. Other domain services can register additional object types and operations with `CatalogRegistry` and provide an authoritative `DomainObjectResolver`. Registration alone never grants access.
 
 The current IAC operation catalogue is projected from the existing `governance.CommandRegistry`; IAC does not maintain a second hard-coded list of Governance operations. The source is abstracted behind `OperationSource`, so the evaluator and catalog projection do not depend on the storage mechanism. `JSONOperationSource` and `governance/examples/v1/iac-operations-registry-v1.example.json` define and test the future declarative JSON format, but that example is not loaded by the current runtime. When the operation catalogue is migrated out of Go code, the active source can be switched to JSON or a PostgreSQL-backed implementation without changing authorization logic. Until that migration is explicitly performed, `GovernanceCommandRegistrySource` remains authoritative.
 
@@ -35,7 +35,7 @@ IAC-specific role assignment and revocation must not be smuggled into the Govern
 
 ## Identity and trusted context
 
-The acting subject ID is obtained only through `IdentitySource.ResolveSubjectID`, which must use server-authenticated context. It is not accepted as an `AccessRequest` field. Recipient identity is resolved against the same Organization Graph snapshot; target kind and roles are derived server-side, never accepted from the request.
+The acting subject ID is obtained only through `IdentitySource.ResolveSubjectID`. In the Governance adapter, the ID is copied into the private trusted IAC context from the actor already resolved by Governance Runtime from its server-bound AI role; it is never read from tool arguments or request JSON. Recipient identity is resolved against the same pinned Organization Graph snapshot; target kind and roles are derived server-side, never accepted from the request.
 
 Active role assignments are filtered by their scope against the actual object resource. A subject without an applicable active assignment is denied.
 
@@ -51,15 +51,15 @@ The existing `ai_roles.permissions` field is retained as an additional allowlist
 
 ## Audit
 
-Every authorization attempt is written through `AuditWriter`. `PostgresAuditWriter` persists decisions to `public.iac_access_decisions`; the migration creates an append-only table and indexes by subject, object and operation.
+Every IAC authorization attempt is written through `AuditWriter`. `PostgresAuditWriter` persists decisions to `public.iac_access_decisions`; the migration creates an append-only table and indexes by subject, object and operation. Server startup verifies both the table and append-only trigger and fails if the migration has not been applied.
 
 ## Verification and current limits
 
 The IAC package tests cover catalog projection from the repository's Organization v4 and Policy v11 examples, policy rule import, explicit deny precedence, trusted subject resolution, target resolution, role scope, unknown objects, pinned versions, default deny, role-management denial without explicit policy, and domain catalog registration without implicit grants.
 
-The uploaded source archive does not contain `go.mod`, and the environment does not have the repository's external notification-provider dependencies. The package was compiled and race-tested against the actual Governance production sources with only the notification outbox type stubbed in an isolated harness; `go vet` passed there. Full repository tests and a live PostgreSQL migration/E2E run have not been performed.
+The IAC package, including its Governance adapter tests, was compiled and race-tested against the actual Governance production sources with only the notification outbox type stubbed in an isolated harness; `go vet` passed there. The Governance production package also compiled in that harness. The uploaded source archive does not contain `go.mod`, the available environment Go toolchain is older than the repository's declared Go 1.26, and a full server build, full repository tests, and live PostgreSQL migration/E2E run have not been performed.
 
-The remaining integration work is intentionally separate: each non-Governance domain must register its real object types and operations and provide its object resolver. No existing subsystem is switched to IAC by this patch.
+The current server integration adds IAC checks to workflow start/advance, Owner analysis decisions, process policy reauthorization, directive and assignment lifecycle commands, and inter-role interaction creation/replies. The existing Governance Policy Engine remains an independent first gate. Read-only Governance operations, Conversation Policy Engine decisions and Learning Runtime domain operations are not yet routed through IAC; they remain explicit follow-up integration scope. Other domains must register their real object types and operations and provide authoritative object resolvers before they can be switched to IAC.
 
 
 ## Operation registry lifecycle

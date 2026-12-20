@@ -86,7 +86,14 @@ func (s *Service) Authorize(ctx context.Context, req AccessRequest) (decision Ac
 		decision.Effect, decision.Reason = EffectDeny, ErrSubjectNotFound.Error()
 		return decision, nil
 	}
-	resource := req.Object.Resource()
+	resource := strings.TrimSpace(req.Context.Resource)
+	if resource == "" {
+		resource = req.Object.Resource()
+	}
+	if resource == "" {
+		decision.Effect, decision.Reason = EffectDeny, "authorization resource is required"
+		return decision, nil
+	}
 	effectiveRoles := activeRolesForSubject(snapshot.Organization, subjectID, resource)
 	if len(effectiveRoles) == 0 {
 		decision.Effect, decision.Reason = EffectDeny, "subject has no active role assignment for this object scope"

@@ -21,6 +21,13 @@ type GovernanceHandler struct {
 	Dispatch       *governance.DispatchEngine
 	GraphSelection governance.GraphSelection // active graph versions loaded from server config
 	PolicyOutbox   *notifications.PolicyOutbox
+	IACAuthorizer  governance.IACAccessAuthorizer
+}
+
+func (h *GovernanceHandler) graphStore() *governance.GraphStore {
+	store := governance.NewGraphStore(h.DB, h.PolicyOutbox)
+	store.SetIACAuthorizer(h.IACAuthorizer)
+	return store
 }
 
 func (h *GovernanceHandler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
@@ -136,7 +143,7 @@ func (h *GovernanceHandler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		participant := ""
-		process, err := governance.NewGraphStore(h.DB).StartProcessWithAuthority(
+		process, err := h.graphStore().StartProcessWithAuthority(
 			r.Context(), selection.Workflow.GraphID, selection.Workflow.Version,
 			selection.Organization.GraphID, selection.Organization.Version,
 			selection.Policy.GraphID, selection.Policy.Version, participant, input.Context,
@@ -166,7 +173,7 @@ func (h *GovernanceHandler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		participant := ""
-		d, err := governance.NewGraphStore(h.DB).CreateDirective(r.Context(), input.ProcessID, participant, input.Title, input.Body)
+		d, err := h.graphStore().CreateDirective(r.Context(), input.ProcessID, participant, input.Title, input.Body)
 		if err != nil {
 			writeGovernanceError(w, http.StatusForbidden, err.Error())
 			return
@@ -179,7 +186,7 @@ func (h *GovernanceHandler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 				return
 			}
 			assignee := "sissy"
-			items, err := governance.NewGraphStore(h.DB).ListAssignmentsForParticipant(r.Context(), assignee)
+			items, err := h.graphStore().ListAssignmentsForParticipant(r.Context(), assignee)
 			if err != nil {
 				writeGovernanceError(w, http.StatusInternalServerError, err.Error())
 				return
@@ -210,7 +217,7 @@ func (h *GovernanceHandler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		participant := ""
-		a, err := governance.NewGraphStore(h.DB, h.PolicyOutbox).CreateAssignmentWithExecution(r.Context(), input.DirectiveID, participant, input.AssignedTo, input.Title, input.Instructions, input.Execution, governance.AssignmentPlan{DeadlineAt: input.DeadlineAt, EstimatedDurationMinutes: input.EstimatedDurationMinutes})
+		a, err := h.graphStore().CreateAssignmentWithExecution(r.Context(), input.DirectiveID, participant, input.AssignedTo, input.Title, input.Instructions, input.Execution, governance.AssignmentPlan{DeadlineAt: input.DeadlineAt, EstimatedDurationMinutes: input.EstimatedDurationMinutes})
 		if err != nil {
 			writeGovernanceError(w, http.StatusForbidden, err.Error())
 			return
@@ -240,7 +247,7 @@ func (h *GovernanceHandler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		}
 		actor := "sissy"
 		participant := "sissy"
-		a, err := governance.NewGraphStore(h.DB).AcknowledgeAssignment(r.Context(), id, actor, participant)
+		a, err := h.graphStore().AcknowledgeAssignment(r.Context(), id, actor, participant)
 		if err != nil {
 			writeGovernanceError(w, http.StatusConflict, err.Error())
 			return
@@ -270,7 +277,7 @@ func (h *GovernanceHandler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		}
 		actor := "sissy"
 		participant := "sissy"
-		a, err := governance.NewGraphStore(h.DB).StartAssignment(r.Context(), id, actor, participant)
+		a, err := h.graphStore().StartAssignment(r.Context(), id, actor, participant)
 		if err != nil {
 			writeGovernanceError(w, http.StatusConflict, err.Error())
 			return
@@ -304,7 +311,7 @@ func (h *GovernanceHandler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		}
 		participant := "sissy"
 		actor := "sissy"
-		slot, err := governance.NewGraphStore(h.DB).CreateAssignmentScheduleSlot(r.Context(), id, participant, actor, input.StartsAt, input.DurationMinutes, input.ScheduleMode)
+		slot, err := h.graphStore().CreateAssignmentScheduleSlot(r.Context(), id, participant, actor, input.StartsAt, input.DurationMinutes, input.ScheduleMode)
 		if err != nil {
 			writeGovernanceError(w, http.StatusConflict, err.Error())
 			return
@@ -373,7 +380,7 @@ func (h *GovernanceHandler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		if input.Comment != "" {
 			payload["comment"] = input.Comment
 		}
-		a, err := governance.NewGraphStore(h.DB).AssignmentAction(r.Context(), parts[0], participant, parts[1], payload)
+		a, err := h.graphStore().AssignmentAction(r.Context(), parts[0], participant, parts[1], payload)
 		if err != nil {
 			writeGovernanceError(w, http.StatusConflict, err.Error())
 			return
@@ -405,7 +412,7 @@ func (h *GovernanceHandler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		participant := ""
-		process, err := governance.NewGraphStore(h.DB).AdvanceProcessWithAuthority(r.Context(), processID, participant, input.Command, input.ContextPatch)
+		process, err := h.graphStore().AdvanceProcessWithAuthority(r.Context(), processID, participant, input.Command, input.ContextPatch)
 		if err != nil {
 			writeGovernanceError(w, http.StatusConflict, err.Error())
 			return

@@ -29,6 +29,7 @@ import (
 	"github.com/sisflow/learning-module/internal/courseauthoring"
 	"github.com/sisflow/learning-module/internal/governance"
 	"github.com/sisflow/learning-module/internal/httpapi"
+	"github.com/sisflow/learning-module/internal/iac"
 	"github.com/sisflow/learning-module/internal/learningprojection"
 	"github.com/sisflow/learning-module/internal/learningstore"
 	"github.com/sisflow/learning-module/internal/photorepo"
@@ -386,6 +387,7 @@ func main() {
 
 	var materials learningruntime.MaterialRepository
 	var db *sql.DB
+	var iacAuthorizer *iac.GovernanceAuthorizer
 	if cfg.DatabaseURL != "" {
 		db, err = sql.Open("postgres", cfg.DatabaseURL)
 		if err != nil {
@@ -401,6 +403,15 @@ func main() {
 			cfg.Governance.Organization.GraphID, cfg.Governance.Organization.Version,
 			cfg.Governance.Policy.GraphID, cfg.Governance.Policy.Version,
 			cfg.Governance.Workflow.GraphID, cfg.Governance.Workflow.Version)
+		var iacErr error
+		iacAuthorizer, iacErr = iac.NewPostgresGovernanceAuthorizer(db, cfg.Governance.Organization.GraphID, cfg.Governance.Policy.GraphID)
+		if iacErr != nil {
+			log.Fatalf("initialize IAC Governance authorizer: %v", iacErr)
+		}
+		if iacErr = iacAuthorizer.VerifySchema(context.Background(), db); iacErr != nil {
+			log.Fatalf("verify IAC schema: %v", iacErr)
+		}
+		log.Printf("IAC Core: PostgreSQL snapshot, object resolver, AI role allowlist and append-only decision audit initialized")
 
 		db.SetMaxOpenConns(20)
 		db.SetMaxIdleConns(10)
@@ -508,6 +519,7 @@ func main() {
 	if db != nil {
 		aiConversations = &ai.ConversationStore{DB: db, RoleResolver: aiRoleResolver}
 		governanceRuntime = ai.NewGovernanceRuntime(db, cfg.Governance, policyOutbox)
+		governanceRuntime.Store.SetIACAuthorizer(iacAuthorizer)
 		governanceOrchestrator = ai.NewOrchestrator(aiService, nil)
 		governanceOrchestrator.Governance = governanceRuntime
 		governanceOrchestrator.GovernanceOnly = true
@@ -530,8 +542,10 @@ func main() {
 	// Start Dispatch only after all executors have been registered.
 	governanceDispatch := governance.NewDispatchEngine(db, governanceExecutors)
 	if db != nil {
+		governanceDispatch.Store.SetIACAuthorizer(iacAuthorizer)
 		governanceDispatch.OnResultSubmitted = func(ctx context.Context, assignment governance.Assignment) error {
 			store := governance.NewGraphStore(db)
+			store.SetIACAuthorizer(iacAuthorizer)
 			if err := runGovernanceAssignmentReview(ctx, store, aiRoleResolver, aiPrompts, governanceOrchestrator, assignment); err != nil {
 				return err
 			}
@@ -577,7 +591,7 @@ func main() {
 		}()
 		log.Printf("[Governance][interactions] universal AI interaction worker started")
 	}
-	mux.Handle("/api/v1/governance/", &httpapi.GovernanceHandler{DB: db, Dispatch: governanceDispatch, GraphSelection: cfg.Governance, PolicyOutbox: policyOutbox})
+	mux.Handle("/api/v1/governance/", &httpapi.GovernanceHandler{DB: db, Dispatch: governanceDispatch, GraphSelection: cfg.Governance, PolicyOutbox: policyOutbox, IACAuthorizer: iacAuthorizer})
 	aiContextBuilder := &ai.ContextBuilder{DB: db}
 	aiHandler := &httpapi.AIChatHandler{
 		Service: aiService, DB: db, ContextBuilder: aiContextBuilder,

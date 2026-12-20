@@ -76,6 +76,10 @@ type RolePrivilege struct {
 }
 
 type AccessContext struct {
+	// Resource is the policy resource being authorized. It may differ from Object
+	// when an operation creates a new object but is authorized against an
+	// existing process (for example directive.issue).
+	Resource            string
 	Attributes          map[string]any
 	TargetSubjectID     string
 	OrganizationGraphID string

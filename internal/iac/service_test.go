@@ -39,7 +39,7 @@ func testService(t *testing.T) (*Service, *MemorySnapshotStore, *MemoryAudit) {
 	audit := &MemoryAudit{}
 	resolver := SnapshotObjectResolver{Snapshots: store, Domain: objects}
 	permissions := StaticRolePermissions{
-		"owner":            {"workflow.advance", "workflow.start", "process.complete", "assignment.create"},
+		"owner":            {"workflow.advance", "workflow.start", "process.complete", "assignment.create", "governance.message.send"},
 		"curator":          {"directive.issue"},
 		"trainer":          {"assignment.start"},
 		"psychologist":     {"governance.message.send"},
@@ -348,5 +348,67 @@ func TestJSONOperationSourceRejectsDuplicateIDs(t *testing.T) {
 	}`))
 	if err == nil {
 		t.Fatal("duplicate operation IDs must be rejected")
+	}
+}
+
+func TestGovernanceAdapterUsesTrustedActorAndPinnedGraphs(t *testing.T) {
+	svc, _, audit := testService(t)
+	svc.Identity = ContextIdentitySource{}
+	adapter := &GovernanceAuthorizer{Service: svc}
+	decision, err := adapter.AuthorizeGovernance(context.Background(), governance.IACAccessRequest{
+		SubjectID: "owner", OperationID: "workflow.advance",
+		ObjectType: "workflow", ObjectID: "process-1", Resource: "workflow.management-assignment-lifecycle",
+		Attributes:          map[string]any{"process_id": "process-1"},
+		OrganizationGraphID: "sisflow-organization", OrganizationVersion: 4,
+		PolicyGraphID: "sisflow-ai-governance-policy", PolicyVersion: 11,
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !decision.Allowed || decision.Effect != string(EffectAllow) {
+		t.Fatalf("IAC decision=%+v, want allow", decision)
+	}
+	if len(audit.Decisions) != 1 || audit.Decisions[0].SubjectID != "owner" || audit.Decisions[0].OrganizationVersion != 4 || audit.Decisions[0].PolicyVersion != 11 {
+		t.Fatalf("IAC audit did not preserve trusted actor and pinned versions: %+v", audit.Decisions)
+	}
+}
+
+func TestGovernanceAdapterChecksRecipientAgainstPolicy(t *testing.T) {
+	svc, _, _ := testService(t)
+	svc.Identity = ContextIdentitySource{}
+	adapter := &GovernanceAuthorizer{Service: svc}
+	decision, err := adapter.AuthorizeGovernance(context.Background(), governance.IACAccessRequest{
+		SubjectID: "owner", OperationID: "assignment.create", ObjectType: "workflow", ObjectID: "process-1",
+		Resource: "assignment.new", TargetSubjectID: "trainer",
+		Attributes:          map[string]any{"assignee_id": "trainer"},
+		OrganizationGraphID: "sisflow-organization", OrganizationVersion: 4,
+		PolicyGraphID: "sisflow-ai-governance-policy", PolicyVersion: 11,
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !decision.Allowed {
+		t.Fatalf("Owner assignment to active AI participant should be allowed: %+v", decision)
+	}
+}
+
+func TestGovernanceAdapterAuthorizesInterRoleInteraction(t *testing.T) {
+	svc, _, _ := testService(t)
+	svc.Identity = ContextIdentitySource{}
+	objects := svc.Objects.(SnapshotObjectResolver)
+	objects.Domain = MemoryDomainObjects{"governance_interaction:runtime": {Ref: ObjectRef{Type: "governance_interaction", ID: "runtime"}}}
+	svc.Objects = objects
+	adapter := &GovernanceAuthorizer{Service: svc}
+	decision, err := adapter.AuthorizeGovernance(context.Background(), governance.IACAccessRequest{
+		SubjectID: "owner", OperationID: "governance.message.send", ObjectType: "governance_interaction", ObjectID: "runtime",
+		Resource: "interaction.*", TargetSubjectID: "trainer", Attributes: map[string]any{"recipient_id": "trainer", "interaction_type": "message"},
+		OrganizationGraphID: "sisflow-organization", OrganizationVersion: 4,
+		PolicyGraphID: "sisflow-ai-governance-policy", PolicyVersion: 11,
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !decision.Allowed {
+		t.Fatalf("Owner message to active Trainer should be allowed: %+v", decision)
 	}
 }

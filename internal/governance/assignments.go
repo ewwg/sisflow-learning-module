@@ -1110,6 +1110,20 @@ func (s *GraphStore) loadAuthorizedProcessTx(ctx context.Context, tx *sql.Tx, pr
 	if !decision.Allowed {
 		return p, org, policy, principal, fmt.Errorf("%s denied: %s", command, decision.Reason)
 	}
+	targetSubjectID := recipientID
+	if targetSubjectID == "" {
+		if value, ok := attrs["participant_id"].(string); ok {
+			targetSubjectID = value
+		}
+	}
+	if targetSubjectID == "" {
+		if value, ok := attrs["assigned_to"].(string); ok {
+			targetSubjectID = value
+		}
+	}
+	if err := s.authorizeIAC(ctx, IACAccessRequest{SubjectID: actorID, OperationID: command, ObjectType: "workflow", ObjectID: p.ID, Resource: resource, TargetSubjectID: targetSubjectID, Attributes: attrs, OrganizationGraphID: p.OrganizationGraphID, OrganizationVersion: p.OrganizationVersion, PolicyGraphID: p.PolicyGraphID, PolicyVersion: p.PolicyVersion}); err != nil {
+		return p, org, policy, principal, err
+	}
 	return p, org, policy, principal, nil
 }
 

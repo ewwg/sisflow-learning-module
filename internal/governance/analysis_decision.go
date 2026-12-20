@@ -102,6 +102,9 @@ func (s *GraphStore) DecideAnalysis(ctx context.Context, processID, participantI
 	if !decision.Allowed {
 		return Process{}, fmt.Errorf("analysis decision denied: %s", decision.Reason)
 	}
+	if err := s.authorizeIAC(ctx, IACAccessRequest{SubjectID: participantID, OperationID: "analysis.decide", ObjectType: "workflow", ObjectID: processID, Resource: resource, Attributes: attrs, OrganizationGraphID: p.OrganizationGraphID, OrganizationVersion: p.OrganizationVersion, PolicyGraphID: p.PolicyGraphID, PolicyVersion: p.PolicyVersion}); err != nil {
+		return Process{}, err
+	}
 
 	decidedAt := time.Now().UTC()
 	analysisContext := map[string]any{}

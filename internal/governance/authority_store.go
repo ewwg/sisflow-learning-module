@@ -60,6 +60,14 @@ func (s *GraphStore) StartProcessWithAuthority(ctx context.Context, workflowID s
 	if !decision.Allowed {
 		return Process{}, fmt.Errorf("workflow start denied: %s", decision.Reason)
 	}
+	if err := s.authorizeIAC(ctx, IACAccessRequest{
+		SubjectID: participantID, OperationID: "workflow.start", ObjectType: "workflow", ObjectID: workflowID,
+		Resource: "workflow." + workflowID, Attributes: map[string]any{"workflow_id": workflowID},
+		OrganizationGraphID: organizationID, OrganizationVersion: organizationVersion,
+		PolicyGraphID: policyID, PolicyVersion: policyVersion,
+	}); err != nil {
+		return Process{}, err
+	}
 	command, ok := s.Commands.Lookup("workflow.start")
 	if !ok || command.ExecutionState != "runtime_control" {
 		return Process{}, fmt.Errorf("workflow.start is not enabled")
@@ -155,6 +163,8 @@ func (s *GraphStore) advanceProcessWithAuthority(ctx context.Context, processID,
 		return Process{}, fmt.Errorf("resolve process actor: %w", err)
 	}
 	attributes := map[string]any{"process_id": processID, "workflow_id": p.GraphID}
+	// AdvanceProcess applies the IAC gate after its existing Policy Engine gate.
+	// This also covers the Dispatch-owned internal transition.
 	// Existing AdvanceProcess performs the row lock and atomic transition/event write.
 	return s.AdvanceProcess(ctx, processID, command, principal, policy, resource, attributes, contextPatch)
 }
@@ -272,6 +282,9 @@ func (s *GraphStore) ReauthorizeProcessPolicy(ctx context.Context, processID, pa
 	decision := (PolicyEngine{}).Evaluate(policy, principal, "process.policy.reauthorize", "workflow."+p.GraphID, map[string]any{"process_id": processID, "from_policy_graph_id": p.PolicyGraphID, "from_policy_version": p.PolicyVersion, "to_policy_graph_id": policyID, "to_policy_version": policyVersion})
 	if !decision.Allowed {
 		return Process{}, fmt.Errorf("process policy reauthorization denied: %s", decision.Reason)
+	}
+	if err := s.authorizeIAC(ctx, IACAccessRequest{SubjectID: participantID, OperationID: "process.policy.reauthorize", ObjectType: "workflow", ObjectID: processID, Resource: "workflow." + p.GraphID, Attributes: map[string]any{"process_id": processID, "from_policy_graph_id": p.PolicyGraphID, "from_policy_version": p.PolicyVersion, "to_policy_graph_id": policyID, "to_policy_version": policyVersion}, OrganizationGraphID: p.OrganizationGraphID, OrganizationVersion: p.OrganizationVersion, PolicyGraphID: policyID, PolicyVersion: policyVersion}); err != nil {
+		return Process{}, err
 	}
 	// The transaction-local marker is consumed only by the immutable-pin trigger
 	// and is scoped to this exact process row.

@@ -18,10 +18,11 @@ var ErrGraphNotFound = errors.New("governance graph not found")
 var ErrProcessNotFound = errors.New("governance process not found")
 
 type GraphStore struct {
-	DB           *sql.DB
-	Registry     *Registry
-	Commands     *CommandRegistry
-	PolicyOutbox *notifications.PolicyOutbox
+	DB            *sql.DB
+	Registry      *Registry
+	Commands      *CommandRegistry
+	PolicyOutbox  *notifications.PolicyOutbox
+	IACAuthorizer IACAccessAuthorizer
 }
 
 func NewGraphStore(db *sql.DB, outboxes ...*notifications.PolicyOutbox) *GraphStore {
@@ -30,6 +31,35 @@ func NewGraphStore(db *sql.DB, outboxes ...*notifications.PolicyOutbox) *GraphSt
 		store.PolicyOutbox = outboxes[0]
 	}
 	return store
+}
+
+// SetIACAuthorizer attaches the server's IAC enforcement adapter. Tests and
+// offline tooling may omit it; production server wiring installs it on every
+// Governance Runtime store before accepting requests.
+func (s *GraphStore) SetIACAuthorizer(authorizer IACAccessAuthorizer) {
+	if s != nil {
+		s.IACAuthorizer = authorizer
+	}
+}
+
+func (s *GraphStore) authorizeIAC(ctx context.Context, request IACAccessRequest) error {
+	if s == nil || s.IACAuthorizer == nil {
+		return nil
+	}
+	decision, err := s.IACAuthorizer.AuthorizeGovernance(ctx, request)
+	if err != nil {
+		return fmt.Errorf("IAC authorization evaluation failed: %w", err)
+	}
+	if !decision.Allowed {
+		return fmt.Errorf("IAC denied %s: %s", request.OperationID, decision.Reason)
+	}
+	return nil
+}
+
+// AuthorizeIAC exposes the same server-wired IAC gate to Governance domain
+// services that persist interactions outside GraphStore's process methods.
+func (s *GraphStore) AuthorizeIAC(ctx context.Context, request IACAccessRequest) error {
+	return s.authorizeIAC(ctx, request)
 }
 
 type Process struct {
@@ -348,6 +378,9 @@ func (s *GraphStore) AdvanceProcess(ctx context.Context, processID, command stri
 	decision := (PolicyEngine{}).Evaluate(policy, principal, command, resource, attributes)
 	if !decision.Allowed {
 		return Process{}, fmt.Errorf("workflow transition denied: %s", decision.Reason)
+	}
+	if err := s.authorizeIAC(ctx, IACAccessRequest{SubjectID: principal.ID, OperationID: command, ObjectType: "workflow", ObjectID: processID, Resource: resource, Attributes: attributes, OrganizationGraphID: principal.OrganizationGraphID, OrganizationVersion: principal.OrganizationVersion, PolicyGraphID: policy.ID, PolicyVersion: policy.Version}); err != nil {
+		return Process{}, err
 	}
 	if contextPatch == nil {
 		contextPatch = map[string]any{}

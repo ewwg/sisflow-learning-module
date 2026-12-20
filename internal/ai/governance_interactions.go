@@ -102,6 +102,14 @@ func (g *GovernanceRuntime) interactionAuthority(ctx context.Context, actor, rec
 	if !decision.Decision.Allowed {
 		return "", 0, "", 0, fmt.Errorf("Governance interaction denied: %s", decision.Decision.Reason)
 	}
+	if err := g.Store.AuthorizeIAC(ctx, governance.IACAccessRequest{
+		SubjectID: actor, OperationID: command, ObjectType: "governance_interaction", ObjectID: "runtime",
+		Resource: resource, TargetSubjectID: recipient, Attributes: attrs,
+		OrganizationGraphID: orgRef.GraphID, OrganizationVersion: orgRef.Version,
+		PolicyGraphID: policyRef.GraphID, PolicyVersion: policyRef.Version,
+	}); err != nil {
+		return "", 0, "", 0, err
+	}
 	return orgRef.GraphID, orgRef.Version, policyRef.GraphID, policyRef.Version, nil
 }
 

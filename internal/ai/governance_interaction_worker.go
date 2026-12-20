@@ -278,9 +278,18 @@ func (w *GovernanceInteractionWorker) persistReply(ctx context.Context, role Rol
 		return err
 	}
 	attrs := map[string]any{"interaction_type": kind, "recipient_id": original.From, "process_id": original.ProcessID, "related_id": original.ID}
-	decision := (governance.AuthorityEngine{}).AuthorizeForRecipient(org, policy, actor, original.From, command, interactionResource(original.ProcessID), attrs)
+	resource := interactionResource(original.ProcessID)
+	decision := (governance.AuthorityEngine{}).AuthorizeForRecipient(org, policy, actor, original.From, command, resource, attrs)
 	if !decision.Decision.Allowed {
 		return fmt.Errorf("Governance interaction reply denied: %s", decision.Decision.Reason)
+	}
+	if err := w.Governance.Store.AuthorizeIAC(ctx, governance.IACAccessRequest{
+		SubjectID: actor, OperationID: command, ObjectType: "governance_interaction", ObjectID: "runtime",
+		Resource: resource, TargetSubjectID: original.From, Attributes: attrs,
+		OrganizationGraphID: original.OrganizationGraphID, OrganizationVersion: original.OrganizationVersion,
+		PolicyGraphID: original.PolicyGraphID, PolicyVersion: original.PolicyVersion,
+	}); err != nil {
+		return err
 	}
 	// A previous attempt may already have persisted any supported reply type.
 	// Reuse that durable reply instead of trying to create a second response
