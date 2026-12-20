@@ -81,7 +81,7 @@ func TestPostgresUserDialogueEndOrchestratorEndToEnd(t *testing.T) {
 			}
 			t.Cleanup(func() {
 				_, _ = db.ExecContext(context.Background(), `DELETE FROM public.policy_decisions WHERE resource_type='conversation' AND resource_id=$1`, conversation.ID)
-				_, _ = db.ExecContext(context.Background(), `DELETE FROM public.resident_policy_context WHERE user_id=$1 AND representative_role='trainer'`, userID)
+				_, _ = db.ExecContext(context.Background(), `DELETE FROM public.conversation_policy_context WHERE conversation_id=$1::uuid`, conversation.ID)
 				_, _ = db.ExecContext(context.Background(), `DELETE FROM public.ai_conversations WHERE id=$1::uuid`, conversation.ID)
 			})
 
@@ -99,7 +99,7 @@ func TestPostgresUserDialogueEndOrchestratorEndToEnd(t *testing.T) {
 			}
 
 			factsJSON, _ := json.Marshal(facts)
-			if _, err := db.ExecContext(ctx, `INSERT INTO public.resident_policy_context(user_id,representative_role,facts,source,source_ref,updated_by,updated_at) VALUES($1,'trainer',$2::jsonb,'e2e-test',$3,'test',now())`, userID, string(factsJSON), conversation.ID); err != nil {
+			if _, err := db.ExecContext(ctx, `INSERT INTO public.conversation_policy_context(conversation_id,user_id,representative_role,facts,source,source_ref,updated_by,updated_at) VALUES($1::uuid,$2,'trainer',$3::jsonb,'e2e-test',$4,'test',now())`, conversation.ID, userID, string(factsJSON), conversation.ID); err != nil {
 				t.Fatalf("insert isolated authoritative policy facts: %v", err)
 			}
 

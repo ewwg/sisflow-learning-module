@@ -67,8 +67,8 @@ func TestPostgresUserDialogueDeniedEndToEnd(t *testing.T) {
 		}
 		if contextCreated {
 			if _, err := db.ExecContext(cleanupCtx,
-				`DELETE FROM public.resident_policy_context WHERE user_id=$1 AND representative_role=$2`,
-				userID, representativeRole); err != nil {
+				`DELETE FROM public.conversation_policy_context WHERE conversation_id=$1::uuid`,
+				conversationID); err != nil {
 				t.Errorf("cleanup isolated policy context: %v", err)
 			}
 		}
@@ -107,10 +107,10 @@ func TestPostgresUserDialogueDeniedEndToEnd(t *testing.T) {
 		t.Fatalf("marshal policy facts: %v", err)
 	}
 	_, err = db.ExecContext(ctx, `
-		INSERT INTO public.resident_policy_context
-			(user_id,representative_role,facts,source,source_ref,updated_by)
-		VALUES ($1,$2,$3::jsonb,'policy-e2e','case://user-dialogue/denied','automated-test')`,
-		userID, representativeRole, string(facts))
+		INSERT INTO public.conversation_policy_context
+			(conversation_id,user_id,representative_role,facts,source,source_ref,updated_by)
+		VALUES ($1::uuid,$2,$3,$4::jsonb,'policy-e2e','case://user-dialogue/denied','automated-test')`,
+		conversationID, userID, representativeRole, string(facts))
 	if err != nil {
 		t.Fatalf("create isolated resident policy context: %v", err)
 	}

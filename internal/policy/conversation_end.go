@@ -71,7 +71,7 @@ type Engine struct {
 	ContextBuilder *ContextBuilder
 }
 
-// LoadContext reads only the server-maintained resident_policy_context row.
+// LoadContext reads only the server-maintained context snapshot for this conversation.
 // Model-generated chat text is never considered a policy fact.
 func (e *Engine) LoadContext(ctx context.Context, conversationID string) (ContextSnapshot, error) {
 	if e == nil || e.DB == nil {
@@ -80,9 +80,11 @@ func (e *Engine) LoadContext(ctx context.Context, conversationID string) (Contex
 	var out ContextSnapshot
 	var factsRaw []byte
 	err := e.DB.QueryRowContext(ctx, `SELECT c.id::text,c.user_id,c.active_role,COALESCE(c.lifecycle_status,'archived'),
-        COALESCE(rpc.facts,'{}'::jsonb),COALESCE(rpc.source,''),COALESCE(rpc.source_ref,''),COALESCE(rpc.updated_at::text,'')
+        COALESCE(cpc.facts,'{}'::jsonb),COALESCE(cpc.source,''),COALESCE(cpc.source_ref,''),COALESCE(cpc.updated_at::text,'')
         FROM public.ai_conversations c
-        LEFT JOIN public.resident_policy_context rpc ON rpc.user_id=c.user_id AND rpc.representative_role=c.active_role
+        LEFT JOIN public.conversation_policy_context cpc
+          ON cpc.conversation_id=c.id AND cpc.user_id=c.user_id
+         AND cpc.representative_role=c.active_role
         WHERE c.id=$1::uuid`, conversationID).
 		Scan(&out.ConversationID, &out.ResidentID, &out.RepresentativeRole, &out.Lifecycle, &factsRaw, &out.ContextSource, &out.ContextSourceRef, &out.ContextUpdatedAt)
 	if err != nil {
@@ -91,7 +93,7 @@ func (e *Engine) LoadContext(ctx context.Context, conversationID string) (Contex
 	facts := map[string]any{}
 	if len(factsRaw) > 0 {
 		if err := json.Unmarshal(factsRaw, &facts); err != nil {
-			return ContextSnapshot{}, fmt.Errorf("decode resident policy facts: %w", err)
+			return ContextSnapshot{}, fmt.Errorf("decode conversation policy facts: %w", err)
 		}
 	}
 	out.Facts = facts
@@ -371,6 +373,63 @@ func (e *Engine) audit(ctx context.Context, d Decision, policyID string, version
 		return Decision{}, fmt.Errorf("audit policy decision: %w", err)
 	}
 	return d, nil
+}
+
+// UpsertConversationContext stores an authoritative fact snapshot scoped to one
+// conversation. The INSERT..SELECT verifies that the supplied resident and role
+// still match the server-side conversation identity.
+func (e *Engine) UpsertConversationContext(ctx context.Context, conversationID, userID, representativeRole string, facts map[string]any, factSources map[string]FactSource, source, sourceRef, actor string) error {
+	if e == nil || e.DB == nil {
+		return errors.New("policy context provider database unavailable")
+	}
+	if strings.TrimSpace(conversationID) == "" || strings.TrimSpace(userID) == "" || strings.TrimSpace(representativeRole) == "" || strings.TrimSpace(source) == "" || strings.TrimSpace(actor) == "" {
+		return errors.New("conversation, user, representative role, source and actor are required")
+	}
+	if e.ContextBuilder == nil {
+		return errors.New("policy Fact Registry context builder is not configured")
+	}
+	if err := e.loadFactDefinitions(ctx); err != nil {
+		return err
+	}
+	if err := e.ContextBuilder.ValidateFacts(facts); err != nil {
+		return fmt.Errorf("validate trusted policy facts: %w", err)
+	}
+	for key := range factSources {
+		if _, ok := facts[key]; !ok {
+			return fmt.Errorf("policy fact provenance supplied for absent fact %q", key)
+		}
+	}
+	factsRaw, err := json.Marshal(facts)
+	if err != nil {
+		return fmt.Errorf("encode conversation policy facts: %w", err)
+	}
+	sourcesRaw, err := json.Marshal(factSources)
+	if err != nil {
+		return fmt.Errorf("encode conversation policy fact provenance: %w", err)
+	}
+	result, err := e.DB.ExecContext(ctx, `
+		INSERT INTO public.conversation_policy_context
+			(conversation_id,user_id,representative_role,facts,fact_sources,source,source_ref,updated_by,updated_at)
+		SELECT c.id,c.user_id,c.active_role,$4::jsonb,$5::jsonb,$6,$7,$8,now()
+		FROM public.ai_conversations c
+		WHERE c.id=$1::uuid AND c.user_id=$2 AND c.active_role=$3
+		ON CONFLICT (conversation_id) DO UPDATE SET
+			user_id=EXCLUDED.user_id, representative_role=EXCLUDED.representative_role,
+			facts=EXCLUDED.facts, fact_sources=EXCLUDED.fact_sources,
+			source=EXCLUDED.source, source_ref=EXCLUDED.source_ref,
+			updated_by=EXCLUDED.updated_by, updated_at=now()
+	`, conversationID, userID, representativeRole, string(factsRaw), string(sourcesRaw), source, sourceRef, actor)
+	if err != nil {
+		return fmt.Errorf("upsert conversation policy context: %w", err)
+	}
+	rows, err := result.RowsAffected()
+	if err != nil {
+		return fmt.Errorf("check conversation policy context upsert: %w", err)
+	}
+	if rows != 1 {
+		return errors.New("conversation policy identity does not match supplied resident and representative role")
+	}
+	return nil
 }
 
 // UpsertResidentContext is an integration point for trusted SisFlow domain services.

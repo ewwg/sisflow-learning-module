@@ -109,3 +109,21 @@ func TestContextBuilderRequiresServerResolvedIdentity(t *testing.T) {
 		t.Fatal("empty identity accepted")
 	}
 }
+
+func TestBuiltInPolicyFactsReflectApprovedNormativeStatus(t *testing.T) {
+	b := NewContextBuilder()
+	for _, key := range []string{
+		"resident.exit_allowed",
+		"representative.can_end_contact",
+		"access.exit_allowed",
+		"procedures.blocking_contact",
+	} {
+		definition, ok := b.definitions[key]
+		if !ok {
+			t.Fatalf("built-in fact %q is missing", key)
+		}
+		if definition.NormativeStatus != "approved" {
+			t.Errorf("fact %q normative status=%q, want approved", key, definition.NormativeStatus)
+		}
+	}
+}

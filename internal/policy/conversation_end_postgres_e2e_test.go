@@ -70,11 +70,9 @@ func TestPostgresConversationEndDeniedE2E(t *testing.T) {
 		}
 		if contextCreated {
 			if _, err := db.ExecContext(cleanupCtx, `
-				DELETE FROM public.resident_policy_context
-				WHERE user_id=$1 AND representative_role=$2
-				  AND source='policy-engine-e2e' AND source_ref=$3`,
-				userID, role, "case://resident-conversation-end/denied-e2e"); err != nil {
-				t.Errorf("cleanup isolated policy context: %v", err)
+				DELETE FROM public.conversation_policy_context
+				WHERE conversation_id=$1::uuid AND source='policy-engine-e2e'`, conversationID); err != nil {
+				t.Errorf("cleanup isolated conversation policy context: %v", err)
 			}
 		}
 		if messageID > 0 {
@@ -123,11 +121,11 @@ func TestPostgresConversationEndDeniedE2E(t *testing.T) {
 		t.Fatalf("marshal test policy facts: %v", err)
 	}
 	_, err = db.ExecContext(ctx, `
-		INSERT INTO public.resident_policy_context
-			(user_id, representative_role, facts, source, source_ref, updated_by)
-		VALUES ($1, $2, $3::jsonb, 'policy-engine-e2e',
+		INSERT INTO public.conversation_policy_context
+			(conversation_id, user_id, representative_role, facts, fact_sources, source, source_ref, updated_by)
+		VALUES ($1::uuid, $2, $3, $4::jsonb, '{}'::jsonb, 'policy-engine-e2e',
 		        'case://resident-conversation-end/denied-e2e', 'automated-test')`,
-		userID, role, string(facts))
+		conversationID, userID, role, string(facts))
 	if err != nil {
 		t.Fatalf("insert isolated policy context: %v", err)
 	}
@@ -206,4 +204,96 @@ func policyTestUUID() (string, error) {
 	b[8] = (b[8] & 0x3f) | 0x80
 	raw := hex.EncodeToString(b[:])
 	return raw[:8] + "-" + raw[8:12] + "-" + raw[12:16] + "-" + raw[16:20] + "-" + raw[20:], nil
+}
+
+// TestPostgresConversationPolicyContextIsolation proves that two contacts for
+// the same resident and representative cannot observe one another's facts.
+func TestPostgresConversationPolicyContextIsolation(t *testing.T) {
+	dsn := strings.TrimSpace(os.Getenv("SISFLOW_TEST_DATABASE_URL"))
+	if dsn == "" {
+		dsn = strings.TrimSpace(os.Getenv("DATABASE_URL"))
+	}
+	if dsn == "" {
+		t.Skip("set SISFLOW_TEST_DATABASE_URL or DATABASE_URL to run the PostgreSQL context isolation test")
+	}
+	db, err := sql.Open("postgres", dsn)
+	if err != nil {
+		t.Fatalf("open PostgreSQL: %v", err)
+	}
+
+	t.Cleanup(func() {
+		if err := db.Close(); err != nil {
+			t.Errorf("close PostgreSQL: %v", err)
+		}
+	})
+	db.SetMaxOpenConns(4)
+	ctx, cancel := context.WithTimeout(context.Background(), 45*time.Second)
+	defer cancel()
+	if err := db.PingContext(ctx); err != nil {
+		t.Fatalf("connect PostgreSQL: %v", err)
+	}
+
+	firstID, err := policyTestUUID()
+	if err != nil {
+		t.Fatal(err)
+	}
+	secondID, err := policyTestUUID()
+	if err != nil {
+		t.Fatal(err)
+	}
+	userID := "policy-isolation-" + strings.ReplaceAll(firstID, "-", "")
+	const role = "trainer"
+	created := []string{}
+	t.Cleanup(func() {
+		for _, id := range created {
+			if _, err := db.ExecContext(context.Background(), `DELETE FROM public.ai_conversations WHERE id=$1::uuid`, id); err != nil {
+				t.Errorf("cleanup isolation conversation %s: %v", id, err)
+			}
+		}
+	})
+	for _, id := range []string{firstID, secondID} {
+		_, err := db.ExecContext(ctx, `
+			INSERT INTO public.ai_conversations
+				(id,user_id,active_role,title,state,summary,status,lifecycle_status)
+			VALUES ($1::uuid,$2,$3,'Policy context isolation','{}'::jsonb,'','active','active')`, id, userID, role)
+		if err != nil {
+			t.Fatalf("create conversation %s: %v", id, err)
+		}
+		created = append(created, id)
+	}
+	for _, item := range []struct {
+		id      string
+		allowed bool
+	}{{firstID, true}, {secondID, false}} {
+		facts, err := json.Marshal(map[string]any{"resident.exit_allowed": item.allowed})
+		if err != nil {
+			t.Fatal(err)
+		}
+		_, err = db.ExecContext(ctx, `
+			INSERT INTO public.conversation_policy_context
+				(conversation_id,user_id,representative_role,facts,fact_sources,source,source_ref,updated_by)
+			VALUES ($1::uuid,$2,$3,$4::jsonb,'{}'::jsonb,'isolation-test',$1,'test')`,
+			item.id, userID, role, string(facts))
+		if err != nil {
+			t.Fatalf("insert context for %s: %v", item.id, err)
+		}
+	}
+	engine := &Engine{DB: db}
+	first, err := engine.LoadContext(ctx, firstID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	second, err := engine.LoadContext(ctx, secondID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if first.Facts["resident.exit_allowed"] != true {
+		t.Fatalf("first conversation received wrong facts: %#v", first.Facts)
+	}
+	if second.Facts["resident.exit_allowed"] != false {
+		t.Fatalf("second conversation received wrong facts: %#v", second.Facts)
+	}
+	if first.ConversationID == second.ConversationID {
+		t.Fatal("conversation identities unexpectedly equal")
+	}
 }

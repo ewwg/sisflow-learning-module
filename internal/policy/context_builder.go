@@ -65,14 +65,14 @@ type ContextBuilder struct {
 
 func NewContextBuilder() *ContextBuilder {
 	b := &ContextBuilder{definitions: make(map[string]FactDefinition)}
-	// Bootstrap definitions for the first policy. Their normative status is
-	// intentionally draft until the referenced access/authority documents are
-	// approved and the facts have authoritative producers.
+	// These fact definitions implement the approved Chat Interaction Policy.
+	// Normative approval is independent of provider availability; absent facts
+	// remain absent and therefore cannot produce an allow decision.
 	for _, definition := range []FactDefinition{
-		{Key: "resident.exit_allowed", ValueType: "boolean", Description: "Whether the resident's current mode permits ending the contact.", Owner: "resident-mode-service", NormativeStatus: "draft"},
-		{Key: "representative.can_end_contact", ValueType: "boolean", Description: "Whether the active representative has authority to end this contact.", Owner: "representative-authority-service", NormativeStatus: "draft"},
-		{Key: "access.exit_allowed", ValueType: "boolean", Description: "Whether the applicable access rule permits ending the contact.", Owner: "resident-access-service", NormativeStatus: "draft"},
-		{Key: "procedures.blocking_contact", ValueType: "boolean", Description: "Whether an unfinished procedure blocks ending the contact.", Owner: "procedure-lifecycle-service", NormativeStatus: "draft"},
+		{Key: "resident.exit_allowed", ValueType: "boolean", Description: "Whether the resident's current mode permits ending the contact.", Owner: "resident-mode-service", NormativeStatus: "approved"},
+		{Key: "representative.can_end_contact", ValueType: "boolean", Description: "Whether the active representative has authority to end this contact.", Owner: "representative-authority-service", NormativeStatus: "approved"},
+		{Key: "access.exit_allowed", ValueType: "boolean", Description: "Whether the applicable access rule permits ending the contact.", Owner: "resident-access-service", NormativeStatus: "approved"},
+		{Key: "procedures.blocking_contact", ValueType: "boolean", Description: "Whether an unfinished procedure blocks ending the contact.", Owner: "procedure-lifecycle-service", NormativeStatus: "approved"},
 	} {
 		b.definitions[definition.Key] = definition
 	}
@@ -376,6 +376,7 @@ func (e *Engine) RefreshConversationContext(ctx context.Context, conversationID 
 	if len(built.Providers) > 0 {
 		source += ":" + strings.Join(built.Providers, ",")
 	}
-	return e.UpsertResidentContext(ctx, request.ResidentID, request.RepresentativeRole,
-		built.Facts, source, string(sourceRef), "policy-context-builder")
+	return e.UpsertConversationContext(ctx, request.ConversationID, request.ResidentID,
+		request.RepresentativeRole, built.Facts, built.FactSources, source,
+		string(sourceRef), "policy-context-builder")
 }
