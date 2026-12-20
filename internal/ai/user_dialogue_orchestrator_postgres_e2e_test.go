@@ -91,11 +91,13 @@ func TestPostgresUserDialogueEndOrchestratorEndToEnd(t *testing.T) {
 			}
 
 			facts := map[string]any{
-				"resident":       map[string]any{"exit_allowed": tc.residentExit},
-				"representative": map[string]any{"can_end_contact": true},
-				"access":         map[string]any{"exit_allowed": true},
-				"procedures":     map[string]any{"blocking_contact": false},
+
+				"resident.exit_allowed":          tc.residentExit,
+				"representative.can_end_contact": true,
+				"access.exit_allowed":            true,
+				"procedures.blocking_contact":    false,
 			}
+
 			factsJSON, _ := json.Marshal(facts)
 			if _, err := db.ExecContext(ctx, `INSERT INTO public.resident_policy_context(user_id,representative_role,facts,source,source_ref,updated_by,updated_at) VALUES($1,'trainer',$2::jsonb,'e2e-test',$3,'test',now())`, userID, string(factsJSON), conversation.ID); err != nil {
 				t.Fatalf("insert isolated authoritative policy facts: %v", err)
