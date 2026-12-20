@@ -62,6 +62,22 @@ func TestPostgresUserDialogueEndOrchestratorEndToEnd(t *testing.T) {
 		t.Fatalf("connect PostgreSQL: %v", err)
 	}
 
+	// The E2E below verifies the resident Policy Engine decision. Keep the
+	// separate administrator permission enabled so that this test reaches
+	// the Policy Engine branch instead of failing at the administrative gate.
+	if _, err := db.ExecContext(ctx, `
+		INSERT INTO public.conversation_operation_permissions
+			(operation_id, label, decision, description, updated_by)
+		VALUES
+			('conversation.end.complete', 'Завершить контакт', 'allowed',
+			 'E2E fixture: administrator gate enabled; Policy Engine tested separately.',
+			 'e2e-test')
+		ON CONFLICT (operation_id) DO UPDATE
+		SET decision = 'allowed', updated_by = 'e2e-test', updated_at = now()
+	`); err != nil {
+		t.Fatalf("prepare conversation.end.complete permission for E2E: %v", err)
+	}
+
 	for _, tc := range []struct {
 		name              string
 		residentExit      bool
@@ -119,7 +135,7 @@ func TestPostgresUserDialogueEndOrchestratorEndToEnd(t *testing.T) {
 			}
 
 			runtime := &GovernanceRuntime{
-				DB:            db,
+				 DB:            db,
 				Store:         governance.NewGraphStore(db),
 				Conversations: store,
 				PolicyEngine:  &policy.Engine{DB: db, ContextBuilder: policy.NewContextBuilder()},
