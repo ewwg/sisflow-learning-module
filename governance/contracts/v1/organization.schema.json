@@ -173,6 +173,61 @@
         }
       },
       "minItems": 1
+    },
+    "departments": {
+      "type": "array",
+      "description": "Optional first-class organizational units. Existing v1 graphs without departments remain valid.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "name",
+          "head_participant_id",
+          "head_role_id",
+          "member_participant_ids",
+          "status"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9._-]{0,95}$"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "description": {
+            "type": "string"
+          },
+          "head_participant_id": {
+            "type": "string"
+          },
+          "parent_department_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "member_participant_ids": {
+            "type": "array",
+            "uniqueItems": true,
+            "items": {
+              "type": "string"
+            }
+          },
+          "status": {
+            "enum": [
+              "active",
+              "inactive"
+            ]
+          },
+          "head_role_id": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9._-]{0,95}$"
+          }
+        }
+      }
     }
   }
 }

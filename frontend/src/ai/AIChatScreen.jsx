@@ -136,6 +136,9 @@ function ChatPanel({ role, roleName, roleCatalog, onSelectRole, forcedConversati
     const [messages, setMessages] = useState([profile.welcome]);
     const [conversationId, setConversationId] = useState(() => readStorage(storageKey));
     const [conversationStatus, setConversationStatus] = useState("active");
+    const [permissionSnapshot, setPermissionSnapshot] = useState(null);
+    const [permissionError, setPermissionError] = useState("");
+    const [permissionRefreshKey, setPermissionRefreshKey] = useState(0);
     const [taskPinned, setTaskPinned] = useState(false);
     const [conversations, setConversations] = useState([]);
     const [draft, setDraft] = useState("");
@@ -220,6 +223,44 @@ function ChatPanel({ role, roleName, roleCatalog, onSelectRole, forcedConversati
     }, [role, storageKey, profile.welcome, forcedConversationId]);
 
     useEffect(() => {
+        if (!conversationId) {
+            setPermissionSnapshot(null);
+            setPermissionError("");
+            return undefined;
+        }
+
+        let active = true;
+        setPermissionSnapshot(null);
+        setPermissionError("");
+        const refresh = async () => {
+            try {
+                const result = await apiFetch(`/api/v1/ai/conversations/${conversationId}/permissions`);
+                if (!active) return;
+                setPermissionSnapshot(result);
+                setPermissionError("");
+            } catch (requestError) {
+                if (!active) return;
+                setPermissionSnapshot(null);
+                setPermissionError(requestError.message || "Не удалось проверить разрешение на отправку.");
+            }
+        };
+
+        const refreshWhenVisible = () => {
+            if (document.visibilityState === "visible") void refresh();
+        };
+        void refresh();
+        const interval = window.setInterval(refresh, 30000);
+        window.addEventListener("focus", refreshWhenVisible);
+        document.addEventListener("visibilitychange", refreshWhenVisible);
+        return () => {
+            active = false;
+            window.clearInterval(interval);
+            window.removeEventListener("focus", refreshWhenVisible);
+            document.removeEventListener("visibilitychange", refreshWhenVisible);
+        };
+    }, [conversationId, conversationStatus, permissionRefreshKey]);
+
+    useEffect(() => {
         const list = listRef.current;
         if (list) list.scrollTo({ top: list.scrollHeight, behavior: "smooth" });
     }, [messages, sending]);
@@ -263,8 +304,6 @@ function ChatPanel({ role, roleName, roleCatalog, onSelectRole, forcedConversati
         const content = (explicitContent ?? draft).trim();
         if (!content || sending || !status.enabled || conversationStatus !== "active") return;
 
-        setMessages((current) => [...current, { role: "user", content }]);
-        if (explicitContent === null) setDraft("");
         setSending(true);
         setError("");
 
@@ -281,6 +320,8 @@ function ChatPanel({ role, roleName, roleCatalog, onSelectRole, forcedConversati
             const nextConversationID = result.conversation_id || conversationId;
             setConversationId(nextConversationID);
             if (nextConversationID) writeStorage(storageKey, nextConversationID);
+            setMessages((current) => [...current, { role: "user", content }]);
+            if (explicitContent === null) setDraft("");
             setMessages((current) => [...current, { role: "assistant", content: result.message }]);
             setConversationStatus(result.conversation_status || "active");
             void refreshConversations();
@@ -294,6 +335,7 @@ function ChatPanel({ role, roleName, roleCatalog, onSelectRole, forcedConversati
             setError(requestError.message || "Не удалось получить ответ от ИИ.");
         } finally {
             setSending(false);
+            setPermissionRefreshKey((current) => current + 1);
             inputRef.current?.focus();
         }
     }
@@ -358,6 +400,9 @@ function ChatPanel({ role, roleName, roleCatalog, onSelectRole, forcedConversati
     const pendingCount = roleInterventions.filter((item) => item.status === "pending").length;
     const connectionLabel = status.loading ? "Проверка…" : status.enabled ? "ИИ подключён" : "ИИ не настроен";
     const connectionTitle = status.enabled ? [status.provider, status.model].filter(Boolean).join(" · ") : "";
+    const messagePermission = permissionSnapshot?.permissions?.find((item) => item.id === "message.send")?.decision;
+    const canSendMessage = !conversationId || messagePermission === "allowed";
+    const permissionCheckPending = Boolean(conversationId) && !permissionSnapshot && !permissionError;
 
     return (
         <section className="ai-chat" data-ai-role={role}>
@@ -508,12 +553,21 @@ function ChatPanel({ role, roleName, roleCatalog, onSelectRole, forcedConversati
                     disabled={!status.enabled || sending || conversationStatus !== "active"}
                     aria-label={profile.inputLabel}
                 />
-                <button type="submit" disabled={!status.enabled || sending || conversationStatus !== "active" || !draft.trim()}>
+                <button type="submit" disabled={!status.enabled || sending || conversationStatus !== "active" || !draft.trim() || !canSendMessage}>
                     {sending ? "Отправка…" : "Отправить"}
                 </button>
+                {conversationId && messagePermission === "not_allowed" && (
+                    <span className="ai-chat__permission-warning" role="status">Вам запрещено отправлять сообщения!</span>
+                )}
+                {permissionCheckPending && (
+                    <span className="ai-chat__permission-hint" role="status">Проверяем разрешение на отправку…</span>
+                )}
+                {conversationId && permissionError && (
+                    <span className="ai-chat__permission-warning" role="alert">{permissionError}</span>
+                )}
                 {conversationId && conversationStatus === "active" && <button
                     type="button"
-                    disabled={!status.enabled || sending}
+                    disabled={!status.enabled || sending || permissionSnapshot?.permissions?.find((item) => item.id === "end.request")?.decision !== "allowed"}
                     onClick={() => void sendMessage(null, "Я прошу завершить текущую беседу. Пожалуйста, проверь возможность завершения по действующей политике и сообщи решение.", "conversation.end.request")}
                     title="Отправить представителю явный запрос на завершение беседы"
                 >

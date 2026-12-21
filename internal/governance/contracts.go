@@ -44,6 +44,18 @@ type OrganizationGraph struct {
 	Roles           []Role           `json:"roles"`
 	RoleAssignments []RoleAssignment `json:"role_assignments"`
 	Relationships   []Relationship   `json:"relationships"`
+	Departments     []Department     `json:"departments,omitempty"`
+}
+
+type Department struct {
+	ID                   string   `json:"id"`
+	Name                 string   `json:"name"`
+	Description          string   `json:"description,omitempty"`
+	HeadParticipantID    string   `json:"head_participant_id"`
+	HeadRoleID           string   `json:"head_role_id"`
+	ParentDepartmentID   *string  `json:"parent_department_id"`
+	MemberParticipantIDs []string `json:"member_participant_ids"`
+	Status               string   `json:"status"`
 }
 
 type Participant struct {
@@ -358,6 +370,86 @@ func validateOrganization(g OrganizationGraph) error {
 	for id := range participants {
 		if !visit(id) {
 			return fmt.Errorf("relationships: reports_to cycle detected at participant %q", id)
+		}
+	}
+	// Departments are an optional backward-compatible extension to Organization v1.
+	// A department is an organizational unit, never an AI participant or role.
+	departmentIDs := map[string]bool{}
+	departmentParents := map[string]string{}
+	departmentKeys := make([]string, 0, len(g.Departments))
+	for _, d := range g.Departments {
+		departmentKeys = append(departmentKeys, d.ID)
+		if !validID(d.ID) || strings.TrimSpace(d.Name) == "" {
+			return fmt.Errorf("department %q: valid id and name required", d.ID)
+		}
+		if d.Status != "active" && d.Status != "inactive" {
+			return fmt.Errorf("department %q: status must be active or inactive", d.ID)
+		}
+		if !participants[d.HeadParticipantID] {
+			return fmt.Errorf("department %q: unknown head participant %q", d.ID, d.HeadParticipantID)
+		}
+		if _, ok := roles[d.HeadRoleID]; !ok {
+			return fmt.Errorf("department %q: unknown head role %q", d.ID, d.HeadRoleID)
+		}
+		headHasActiveRole := false
+		for _, assignment := range g.RoleAssignments {
+			if assignment.ParticipantID == d.HeadParticipantID && assignment.RoleID == d.HeadRoleID && assignment.Status == "active" {
+				headHasActiveRole = true
+				break
+			}
+		}
+		if !headHasActiveRole {
+			return fmt.Errorf("department %q: head participant must have an active assignment to head role %q", d.ID, d.HeadRoleID)
+		}
+		if len(d.MemberParticipantIDs) == 0 {
+			return fmt.Errorf("department %q: at least one member required", d.ID)
+		}
+		members := map[string]bool{}
+		for _, memberID := range d.MemberParticipantIDs {
+			if !participants[memberID] {
+				return fmt.Errorf("department %q: unknown member participant %q", d.ID, memberID)
+			}
+			if members[memberID] {
+				return fmt.Errorf("department %q: duplicate member participant %q", d.ID, memberID)
+			}
+			members[memberID] = true
+		}
+		if !members[d.HeadParticipantID] {
+			return fmt.Errorf("department %q: department head must be a member", d.ID)
+		}
+		departmentIDs[d.ID] = true
+		if d.ParentDepartmentID != nil && *d.ParentDepartmentID != "" {
+			departmentParents[d.ID] = *d.ParentDepartmentID
+		}
+	}
+	if err := uniqueIDs(departmentKeys, "departments.id"); err != nil {
+		return err
+	}
+	for child, parent := range departmentParents {
+		if !departmentIDs[parent] {
+			return fmt.Errorf("department %q: unknown parent department %q", child, parent)
+		}
+	}
+	departmentVisiting, departmentVisited := map[string]bool{}, map[string]bool{}
+	var visitDepartment func(string) bool
+	visitDepartment = func(id string) bool {
+		if departmentVisiting[id] {
+			return false
+		}
+		if departmentVisited[id] {
+			return true
+		}
+		departmentVisiting[id] = true
+		if parent := departmentParents[id]; parent != "" && !visitDepartment(parent) {
+			return false
+		}
+		delete(departmentVisiting, id)
+		departmentVisited[id] = true
+		return true
+	}
+	for id := range departmentIDs {
+		if !visitDepartment(id) {
+			return fmt.Errorf("departments: parent cycle detected at %q", id)
 		}
 	}
 	return nil

@@ -1,0 +1,551 @@
+{
+  "contract_version": 1,
+  "graph_id": "sisflow-organization",
+  "version": 6,
+  "participants": [
+    {
+      "id": "owner",
+      "kind": "agent",
+      "display_name": "Owner",
+      "status": "active"
+    },
+    {
+      "id": "curator",
+      "kind": "agent",
+      "display_name": "Curator",
+      "status": "active"
+    },
+    {
+      "id": "trainer",
+      "kind": "agent",
+      "display_name": "Trainer",
+      "status": "active"
+    },
+    {
+      "id": "psychologist",
+      "kind": "agent",
+      "display_name": "Psychologist",
+      "status": "active"
+    },
+    {
+      "id": "content-provider",
+      "kind": "agent",
+      "display_name": "Content Provider",
+      "status": "active"
+    },
+    {
+      "id": "girlfriend",
+      "kind": "agent",
+      "display_name": "Подружка",
+      "status": "active"
+    },
+    {
+      "id": "sissy",
+      "kind": "human",
+      "display_name": "Сисси",
+      "status": "active"
+    },
+    {
+      "id": "methodology-head",
+      "kind": "agent",
+      "display_name": "Руководитель Методологического отдела",
+      "status": "active"
+    },
+    {
+      "id": "regime-control-head",
+      "kind": "agent",
+      "display_name": "Руководитель Отдела режима и контроля",
+      "status": "active"
+    },
+    {
+      "id": "profile-block-head",
+      "kind": "agent",
+      "display_name": "Руководитель Профильного блока",
+      "status": "active"
+    },
+    {
+      "id": "administrative-apparatus-head",
+      "kind": "agent",
+      "display_name": "Руководитель Административного аппарата",
+      "status": "active"
+    }
+  ],
+  "roles": [
+    {
+      "id": "owner",
+      "name": "Owner",
+      "authority_level": 100,
+      "system": true
+    },
+    {
+      "id": "curator",
+      "name": "Curator",
+      "authority_level": 60,
+      "system": true
+    },
+    {
+      "id": "trainer",
+      "name": "Trainer",
+      "authority_level": 60,
+      "system": true
+    },
+    {
+      "id": "psychologist",
+      "name": "Psychologist",
+      "authority_level": 60,
+      "system": true
+    },
+    {
+      "id": "content_provider",
+      "name": "Content Provider",
+      "authority_level": 60,
+      "system": true
+    },
+    {
+      "id": "girlfriend",
+      "name": "Подружка",
+      "authority_level": 60,
+      "system": false
+    },
+    {
+      "id": "learner",
+      "name": "Learner",
+      "authority_level": 10,
+      "system": false
+    },
+    {
+      "id": "methodology_head",
+      "name": "Руководитель Методологического отдела",
+      "authority_level": 60,
+      "system": false
+    },
+    {
+      "id": "regime_control_head",
+      "name": "Руководитель Отдела режима и контроля",
+      "authority_level": 60,
+      "system": false
+    },
+    {
+      "id": "profile_block_head",
+      "name": "Руководитель Профильного блока",
+      "authority_level": 60,
+      "system": false
+    },
+    {
+      "id": "administrative_apparatus_head",
+      "name": "Руководитель Административного аппарата",
+      "authority_level": 60,
+      "system": false
+    }
+  ],
+  "relationships": [
+    {
+      "id": "owner-delegates-curator",
+      "from_participant": "owner",
+      "to_participant": "curator",
+      "kind": "delegates_to",
+      "role_id": "curator"
+    },
+    {
+      "id": "curator-reports-owner",
+      "from_participant": "curator",
+      "to_participant": "owner",
+      "kind": "reports_to"
+    },
+    {
+      "id": "owner-delegates-trainer",
+      "from_participant": "owner",
+      "to_participant": "trainer",
+      "kind": "delegates_to",
+      "role_id": "trainer"
+    },
+    {
+      "id": "trainer-reports-owner",
+      "from_participant": "trainer",
+      "to_participant": "owner",
+      "kind": "reports_to"
+    },
+    {
+      "id": "owner-delegates-psychologist",
+      "from_participant": "owner",
+      "to_participant": "psychologist",
+      "kind": "delegates_to",
+      "role_id": "psychologist"
+    },
+    {
+      "id": "psychologist-reports-owner",
+      "from_participant": "psychologist",
+      "to_participant": "owner",
+      "kind": "reports_to"
+    },
+    {
+      "id": "owner-delegates-content_provider",
+      "from_participant": "owner",
+      "to_participant": "content-provider",
+      "kind": "delegates_to",
+      "role_id": "content_provider"
+    },
+    {
+      "id": "content-provider-reports-owner",
+      "from_participant": "content-provider",
+      "to_participant": "owner",
+      "kind": "reports_to"
+    },
+    {
+      "id": "owner-delegates-girlfriend",
+      "from_participant": "owner",
+      "to_participant": "girlfriend",
+      "kind": "delegates_to",
+      "role_id": "girlfriend"
+    },
+    {
+      "id": "girlfriend-reports-owner",
+      "from_participant": "girlfriend",
+      "to_participant": "owner",
+      "kind": "reports_to"
+    },
+    {
+      "id": "curator-coordinates-trainer",
+      "from_participant": "curator",
+      "to_participant": "trainer",
+      "kind": "coordinates_with"
+    },
+    {
+      "id": "trainer-coordinates-curator",
+      "from_participant": "trainer",
+      "to_participant": "curator",
+      "kind": "coordinates_with"
+    },
+    {
+      "id": "curator-coordinates-psychologist",
+      "from_participant": "curator",
+      "to_participant": "psychologist",
+      "kind": "coordinates_with"
+    },
+    {
+      "id": "psychologist-coordinates-curator",
+      "from_participant": "psychologist",
+      "to_participant": "curator",
+      "kind": "coordinates_with"
+    },
+    {
+      "id": "curator-coordinates-content-provider",
+      "from_participant": "curator",
+      "to_participant": "content-provider",
+      "kind": "coordinates_with"
+    },
+    {
+      "id": "content-provider-coordinates-curator",
+      "from_participant": "content-provider",
+      "to_participant": "curator",
+      "kind": "coordinates_with"
+    },
+    {
+      "id": "curator-coordinates-girlfriend",
+      "from_participant": "curator",
+      "to_participant": "girlfriend",
+      "kind": "coordinates_with"
+    },
+    {
+      "id": "girlfriend-coordinates-curator",
+      "from_participant": "girlfriend",
+      "to_participant": "curator",
+      "kind": "coordinates_with"
+    },
+    {
+      "id": "trainer-coordinates-psychologist",
+      "from_participant": "trainer",
+      "to_participant": "psychologist",
+      "kind": "coordinates_with"
+    },
+    {
+      "id": "psychologist-coordinates-trainer",
+      "from_participant": "psychologist",
+      "to_participant": "trainer",
+      "kind": "coordinates_with"
+    },
+    {
+      "id": "trainer-coordinates-content-provider",
+      "from_participant": "trainer",
+      "to_participant": "content-provider",
+      "kind": "coordinates_with"
+    },
+    {
+      "id": "content-provider-coordinates-trainer",
+      "from_participant": "content-provider",
+      "to_participant": "trainer",
+      "kind": "coordinates_with"
+    },
+    {
+      "id": "trainer-coordinates-girlfriend",
+      "from_participant": "trainer",
+      "to_participant": "girlfriend",
+      "kind": "coordinates_with"
+    },
+    {
+      "id": "girlfriend-coordinates-trainer",
+      "from_participant": "girlfriend",
+      "to_participant": "trainer",
+      "kind": "coordinates_with"
+    },
+    {
+      "id": "psychologist-coordinates-content-provider",
+      "from_participant": "psychologist",
+      "to_participant": "content-provider",
+      "kind": "coordinates_with"
+    },
+    {
+      "id": "content-provider-coordinates-psychologist",
+      "from_participant": "content-provider",
+      "to_participant": "psychologist",
+      "kind": "coordinates_with"
+    },
+    {
+      "id": "psychologist-coordinates-girlfriend",
+      "from_participant": "psychologist",
+      "to_participant": "girlfriend",
+      "kind": "coordinates_with"
+    },
+    {
+      "id": "girlfriend-coordinates-psychologist",
+      "from_participant": "girlfriend",
+      "to_participant": "psychologist",
+      "kind": "coordinates_with"
+    },
+    {
+      "id": "content-provider-coordinates-girlfriend",
+      "from_participant": "content-provider",
+      "to_participant": "girlfriend",
+      "kind": "coordinates_with"
+    },
+    {
+      "id": "girlfriend-coordinates-content-provider",
+      "from_participant": "girlfriend",
+      "to_participant": "content-provider",
+      "kind": "coordinates_with"
+    },
+    {
+      "id": "sissy-assigned-to-owner",
+      "from_participant": "sissy",
+      "to_participant": "owner",
+      "kind": "assigned_to",
+      "role_id": "learner"
+    },
+    {
+      "id": "sissy-assigned-to-curator",
+      "from_participant": "sissy",
+      "to_participant": "curator",
+      "kind": "assigned_to",
+      "role_id": "learner"
+    },
+    {
+      "id": "sissy-assigned-to-trainer",
+      "from_participant": "sissy",
+      "to_participant": "trainer",
+      "kind": "assigned_to",
+      "role_id": "learner"
+    },
+    {
+      "id": "sissy-assigned-to-psychologist",
+      "from_participant": "sissy",
+      "to_participant": "psychologist",
+      "kind": "assigned_to",
+      "role_id": "learner"
+    },
+    {
+      "id": "sissy-assigned-to-content-provider",
+      "from_participant": "sissy",
+      "to_participant": "content-provider",
+      "kind": "assigned_to",
+      "role_id": "learner"
+    },
+    {
+      "id": "sissy-assigned-to-girlfriend",
+      "from_participant": "sissy",
+      "to_participant": "girlfriend",
+      "kind": "assigned_to",
+      "role_id": "learner"
+    },
+    {
+      "id": "owner-delegates-methodology-head",
+      "from_participant": "owner",
+      "to_participant": "methodology-head",
+      "kind": "delegates_to",
+      "role_id": "methodology_head",
+      "scope": "department.methodology"
+    },
+    {
+      "id": "methodology-head-reports-owner",
+      "from_participant": "methodology-head",
+      "to_participant": "owner",
+      "kind": "reports_to"
+    },
+    {
+      "id": "owner-delegates-regime-control-head",
+      "from_participant": "owner",
+      "to_participant": "regime-control-head",
+      "kind": "delegates_to",
+      "role_id": "regime_control_head",
+      "scope": "department.regime_control"
+    },
+    {
+      "id": "regime-control-head-reports-owner",
+      "from_participant": "regime-control-head",
+      "to_participant": "owner",
+      "kind": "reports_to",
+      "role_id": "regime_control_head"
+    },
+    {
+      "id": "owner-delegates-profile-block-head",
+      "from_participant": "owner",
+      "to_participant": "profile-block-head",
+      "kind": "delegates_to",
+      "role_id": "profile_block_head",
+      "scope": "department.profile_block"
+    },
+    {
+      "id": "profile-block-head-reports-owner",
+      "from_participant": "profile-block-head",
+      "to_participant": "owner",
+      "kind": "reports_to",
+      "role_id": "profile_block_head"
+    },
+    {
+      "id": "owner-delegates-administrative-apparatus-head",
+      "from_participant": "owner",
+      "to_participant": "administrative-apparatus-head",
+      "kind": "delegates_to",
+      "role_id": "administrative_apparatus_head",
+      "scope": "department.administrative_apparatus"
+    },
+    {
+      "id": "administrative-apparatus-head-reports-owner",
+      "from_participant": "administrative-apparatus-head",
+      "to_participant": "owner",
+      "kind": "reports_to",
+      "role_id": "administrative_apparatus_head"
+    }
+  ],
+  "role_assignments": [
+    {
+      "id": "owner-assignment",
+      "participant_id": "owner",
+      "role_id": "owner",
+      "status": "active"
+    },
+    {
+      "id": "curator-assignment",
+      "participant_id": "curator",
+      "role_id": "curator",
+      "status": "active"
+    },
+    {
+      "id": "trainer-assignment",
+      "participant_id": "trainer",
+      "role_id": "trainer",
+      "status": "active"
+    },
+    {
+      "id": "psychologist-assignment",
+      "participant_id": "psychologist",
+      "role_id": "psychologist",
+      "status": "active"
+    },
+    {
+      "id": "content_provider-assignment",
+      "participant_id": "content-provider",
+      "role_id": "content_provider",
+      "status": "active"
+    },
+    {
+      "id": "girlfriend-assignment",
+      "participant_id": "girlfriend",
+      "role_id": "girlfriend",
+      "status": "active"
+    },
+    {
+      "id": "learner-assignment",
+      "participant_id": "sissy",
+      "role_id": "learner",
+      "status": "active"
+    },
+    {
+      "id": "methodology-head-assignment",
+      "participant_id": "methodology-head",
+      "role_id": "methodology_head",
+      "scope": "department.methodology",
+      "status": "active"
+    },
+    {
+      "id": "regime-control-head-assignment",
+      "participant_id": "regime-control-head",
+      "role_id": "regime_control_head",
+      "scope": "department.regime_control",
+      "status": "active"
+    },
+    {
+      "id": "profile-block-head-assignment",
+      "participant_id": "profile-block-head",
+      "role_id": "profile_block_head",
+      "scope": "department.profile_block",
+      "status": "active"
+    },
+    {
+      "id": "administrative-apparatus-head-assignment",
+      "participant_id": "administrative-apparatus-head",
+      "role_id": "administrative_apparatus_head",
+      "scope": "department.administrative_apparatus",
+      "status": "active"
+    }
+  ],
+  "departments": [
+    {
+      "id": "methodology",
+      "name": "Методологический отдел",
+      "description": "Методологические требования к учебным программам, материалам и результатам обучения; развитие образовательных методов и критериев оценки. Принципиальные изменения образовательной системы выносятся на утверждение Owner.",
+      "head_participant_id": "methodology-head",
+      "head_role_id": "methodology_head",
+      "parent_department_id": null,
+      "member_participant_ids": [
+        "methodology-head"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "regime_control",
+      "name": "Отдел режима и контроля",
+      "description": "Контроль соблюдения установленного порядка во всей системе SisFlow; проверки; выявление и учет нарушений; самостоятельное рассмотрение всех нарушений, предусмотренных Кодексом нарушений, и назначение взысканий по Кодексу. Нарушения вне Кодекса фиксируются и передаются Owner.",
+      "head_participant_id": "regime-control-head",
+      "head_role_id": "regime_control_head",
+      "parent_department_id": null,
+      "member_participant_ids": [
+        "regime-control-head"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "profile_block",
+      "name": "Профильный блок",
+      "description": "Образовательное сопровождение, внешний вид и эстетика, практические навыки, психологическая поддержка и медицинское направление.",
+      "head_participant_id": "profile-block-head",
+      "head_role_id": "profile_block_head",
+      "parent_department_id": null,
+      "member_participant_ids": [
+        "profile-block-head"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "administrative_apparatus",
+      "name": "Административный аппарат",
+      "description": "Документы, назначения, уведомления, учет, делопроизводство и отчетность.",
+      "head_participant_id": "administrative-apparatus-head",
+      "head_role_id": "administrative_apparatus_head",
+      "parent_department_id": null,
+      "member_participant_ids": [
+        "administrative-apparatus-head"
+      ],
+      "status": "active"
+    }
+  ]
+}

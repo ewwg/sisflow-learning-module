@@ -355,3 +355,158 @@ func TestV3ExampleGraphsValidateAndAuthorizeRecipients(t *testing.T) {
 		t.Fatal("v3 Owner must be authorized by explicit policy, not superuser bypass")
 	}
 }
+
+func TestOrganizationV5IncludesMethodologyDepartmentAndPreservesV4Participants(t *testing.T) {
+	orgRaw, err := os.ReadFile("../../governance/examples/v1/organization-v5.example.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var org OrganizationGraph
+	if err := json.Unmarshal(orgRaw, &org); err != nil {
+		t.Fatal(err)
+	}
+	if err := validateOrganization(org); err != nil {
+		t.Fatalf("organization v5 invalid: %v", err)
+	}
+	if org.Version != 5 {
+		t.Fatalf("expected organization v5, got %d", org.Version)
+	}
+	for _, id := range []string{"owner", "curator", "trainer", "psychologist", "content-provider", "girlfriend", "sissy", "methodology-head"} {
+		found := false
+		for _, participant := range org.Participants {
+			if participant.ID == id {
+				found = true
+				break
+			}
+		}
+		if !found {
+			t.Errorf("participant %q was not preserved/added", id)
+		}
+	}
+	if len(org.Departments) != 1 || org.Departments[0].ID != "methodology" {
+		t.Fatalf("unexpected departments: %+v", org.Departments)
+	}
+	if org.Departments[0].HeadParticipantID != "methodology-head" {
+		t.Fatalf("wrong department head: %+v", org.Departments[0])
+	}
+}
+
+func TestMethodologyPolicyIsDepartmentScopedAndOwnerRetainsOverride(t *testing.T) {
+	raw, err := os.ReadFile("../../governance/examples/v1/policy-v12.example.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var policy PolicyGraph
+	if err := json.Unmarshal(raw, &policy); err != nil {
+		t.Fatal(err)
+	}
+	if err := validatePolicy(policy, DefaultCommands()); err != nil {
+		t.Fatalf("policy v12 invalid: %v", err)
+	}
+	engine := PolicyEngine{}
+	head := Principal{ID: "methodology-head", Role: "methodology_head", trusted: true}
+	if d := engine.Evaluate(policy, head, "methodology.standard.set", "department.methodology", nil); !d.Allowed {
+		t.Fatalf("department head should set standards in own department: %+v", d)
+	}
+	if d := engine.Evaluate(policy, head, "methodology.standard.set", "department.other", nil); d.Allowed {
+		t.Fatalf("department head must not act in another department: %+v", d)
+	}
+	if d := engine.Evaluate(policy, head, "methodology.department.override", "department.methodology", nil); d.Allowed {
+		t.Fatalf("department head must not override own decisions: %+v", d)
+	}
+	owner := Principal{ID: "owner", Role: "owner", trusted: true}
+	if d := engine.Evaluate(policy, owner, "methodology.department.override", "department.methodology", nil); !d.Allowed {
+		t.Fatalf("Owner must retain override authority: %+v", d)
+	}
+}
+
+func TestOrganizationV6ContainsFourPeerDepartmentsAndDirectOwnerReporting(t *testing.T) {
+	raw, err := os.ReadFile("../../governance/examples/v1/organization-v6.example.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var org OrganizationGraph
+	if err := json.Unmarshal(raw, &org); err != nil {
+		t.Fatal(err)
+	}
+	if err := validateOrganization(org); err != nil {
+		t.Fatalf("organization v6 invalid: %v", err)
+	}
+	if org.Version != 6 {
+		t.Fatalf("expected organization v6, got %d", org.Version)
+	}
+	want := map[string]string{"regime_control": "regime-control-head", "methodology": "methodology-head", "profile_block": "profile-block-head", "administrative_apparatus": "administrative-apparatus-head"}
+	if len(org.Departments) != len(want) {
+		t.Fatalf("expected four departments, got %d", len(org.Departments))
+	}
+	reportsToOwner := map[string]bool{}
+	for _, rel := range org.Relationships {
+		if rel.Kind == "reports_to" && rel.To == "owner" {
+			reportsToOwner[rel.From] = true
+		}
+	}
+	for dept, head := range want {
+		found := false
+		for _, d := range org.Departments {
+			if d.ID == dept && d.HeadParticipantID == head {
+				found = true
+				if d.ParentDepartmentID != nil {
+					t.Errorf("department %s must not have an intermediate parent", dept)
+				}
+			}
+		}
+		if !found {
+			t.Errorf("department %s with head %s missing", dept, head)
+		}
+		if !reportsToOwner[head] {
+			t.Errorf("department head %s must report directly to Owner", head)
+		}
+	}
+}
+
+func TestRegimeControlPolicyScopeAndOwnerOverride(t *testing.T) {
+	raw, err := os.ReadFile("../../governance/examples/v1/policy-v13.example.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var policy PolicyGraph
+	if err := json.Unmarshal(raw, &policy); err != nil {
+		t.Fatal(err)
+	}
+	if err := validatePolicy(policy, DefaultCommands()); err != nil {
+		t.Fatalf("policy v13 invalid: %v", err)
+	}
+	engine := PolicyEngine{}
+	head := Principal{ID: "regime-control-head", Role: "regime_control_head", trusted: true}
+	if d := engine.Evaluate(policy, head, "regime_control.violation.review", "code.violation.rule-1", nil); !d.Allowed {
+		t.Fatalf("control head must review Code violations: %+v", d)
+	}
+	if d := engine.Evaluate(policy, head, "regime_control.violation.review", "other.department", nil); d.Allowed {
+		t.Fatalf("control head must not review outside Code violation scope: %+v", d)
+	}
+	if d := engine.Evaluate(policy, head, "regime_control.sanction.issue", "code.violation.rule-1", nil); !d.Allowed {
+		t.Fatalf("control head must issue Code-prescribed sanctions: %+v", d)
+	}
+	if d := engine.Evaluate(policy, head, "regime_control.violation.escalate", "uncodified.violation.custom", nil); !d.Allowed {
+		t.Fatalf("control head must escalate uncodified violations to Owner: %+v", d)
+	}
+	if d := engine.Evaluate(policy, head, "regime_control.decision.override", "department.regime_control", nil); d.Allowed {
+		t.Fatalf("control head must not override its own decisions: %+v", d)
+	}
+	if d := engine.Evaluate(policy, head, "regime_control.code.approve", "code.amendment-1", nil); d.Allowed {
+		t.Fatalf("control head must not approve Code changes: %+v", d)
+	}
+	if d := engine.Evaluate(policy, head, "department.decision.override", "department.regime_control", nil); d.Allowed {
+		t.Fatalf("control head must not override any department decision: %+v", d)
+	}
+	owner := Principal{ID: "owner", Role: "owner", trusted: true}
+	if d := engine.Evaluate(policy, owner, "regime_control.decision.override", "department.regime_control", nil); !d.Allowed {
+		t.Fatalf("Owner must retain override authority: %+v", d)
+	}
+	if d := engine.Evaluate(policy, owner, "regime_control.code.approve", "code.amendment-1", nil); !d.Allowed {
+		t.Fatalf("Owner must approve Code changes: %+v", d)
+	}
+	if d := engine.Evaluate(policy, owner, "department.decision.override", "department.profile_block", nil); !d.Allowed {
+		t.Fatalf("Owner must retain override authority over every department: %+v", d)
+	}
+}

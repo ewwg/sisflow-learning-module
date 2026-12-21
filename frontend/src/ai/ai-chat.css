@@ -103,3 +103,13 @@
     border-left: 3px solid var(--border-strong, #777);
 }
 
+
+.ai-chat__permission-warning,
+.ai-chat__permission-hint {
+    display: block;
+    flex-basis: 100%;
+    font-size: 12px;
+    line-height: 1.4;
+}
+.ai-chat__permission-warning { color: #963d35; }
+.ai-chat__permission-hint { color: var(--sub-2); }

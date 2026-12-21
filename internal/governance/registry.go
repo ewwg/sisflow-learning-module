@@ -201,6 +201,33 @@ func DefaultCommands() *CommandRegistry {
 		{ID: "workflow.start", Description: "Start a workflow process", ExecutionState: "runtime_control"},
 		{ID: "workflow.advance", Description: "Advance a workflow process", ExecutionState: "runtime_control"},
 		{ID: "analysis.decide", Description: "Record the Owner decision for a completed process analysis"},
+		// Methodology department commands are policy-addressable contracts. They
+		// remain contract_only until dedicated runtime handlers are registered.
+		{ID: "methodology.department.organize", Description: "Organize the Methodology Department"},
+		{ID: "methodology.standard.set", Description: "Set methodological standards within the Methodology Department"},
+		{ID: "methodology.program.review", Description: "Review learning programs for methodological compliance"},
+		{ID: "methodology.material.review", Description: "Review learning materials for methodological compliance"},
+		{ID: "methodology.executor.assign", Description: "Assign executors within the Methodology Department"},
+		{ID: "methodology.change.propose", Description: "Submit a proposal for a systemic educational methodology change to the Owner"},
+		{ID: "methodology.department.override", Description: "Owner override of a Methodology Department decision"},
+		{ID: "regime_control.inspection.conduct", Description: "Conduct a planned or unplanned inspection across SisFlow"},
+		{ID: "regime_control.information.request", Description: "Request information from any SisFlow department"},
+		{ID: "regime_control.explanation.request", Description: "Require an explanation in connection with a possible violation"},
+		{ID: "regime_control.violation.record", Description: "Record a detected violation"},
+		{ID: "regime_control.violation.review", Description: "Review a violation defined by the Code of Violations"},
+		{ID: "regime_control.sanction.issue", Description: "Issue a sanction prescribed by the Code of Violations"},
+		{ID: "regime_control.sanction.modify", Description: "Cancel, soften, replace or review an imposed sanction"},
+		{ID: "regime_control.restriction.apply", Description: "Apply a temporary restriction within the authority defined by the Code"},
+		{ID: "regime_control.violation.escalate", Description: "Report a violation not covered by the Code to Owner"},
+		{ID: "regime_control.report.submit", Description: "Submit an operational or incident report to Owner"},
+		{ID: "regime_control.code.propose", Description: "Propose a change to the Code of Violations for Owner approval"},
+		{ID: "regime_control.code.approve", Description: "Approve a change to the Code of Violations as Owner"},
+		{ID: "department.decision.override", Description: "Owner override of a department decision"},
+		{ID: "regime_control.decision.override", Description: "Owner override of a regime and control decision"},
+		{ID: "profile_block.domain.coordinate", Description: "Coordinate work within the Profile Block"},
+		{ID: "administrative_apparatus.records.manage", Description: "Maintain administrative records and documentation"},
+		{ID: "administrative_apparatus.appointments.manage", Description: "Administer appointments and notifications"},
+		{ID: "administrative_apparatus.reports.prepare", Description: "Prepare administrative reports"},
 	}
 	for _, d := range items {
 		_ = r.Register(d)
