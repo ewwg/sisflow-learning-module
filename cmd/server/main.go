@@ -590,6 +590,13 @@ func main() {
 			}
 		}()
 		log.Printf("[Governance][interactions] universal AI interaction worker started")
+		deadlineWorker := ai.NewGovernanceInteractionDeadlineWorker(db, governanceRuntime)
+		go func() {
+			if err := deadlineWorker.Run(context.Background(), time.Minute); err != nil && err != context.Canceled {
+				log.Printf("governance interaction deadline worker stopped: %v", err)
+			}
+		}()
+		log.Printf("[Governance][requests] interdepartmental request deadline worker started")
 	}
 	mux.Handle("/api/v1/governance/", &httpapi.GovernanceHandler{DB: db, Dispatch: governanceDispatch, GraphSelection: cfg.Governance, PolicyOutbox: policyOutbox, IACAuthorizer: iacAuthorizer})
 	aiContextBuilder := &ai.ContextBuilder{DB: db}

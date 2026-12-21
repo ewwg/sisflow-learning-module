@@ -138,6 +138,11 @@ func (w *GovernanceInteractionWorker) process(ctx context.Context, id string) er
 	if err != nil {
 		return err
 	}
+	if item.Type == "request" {
+		if err := w.markRequestInProgress(ctx, item); err != nil {
+			return fmt.Errorf("mark interdepartmental request in progress: %w", err)
+		}
+	}
 	orgDoc, orgStatus, err := w.Governance.Store.Get(ctx, governance.GraphOrganization, item.OrganizationGraphID, item.OrganizationVersion)
 	if err != nil {
 		return fmt.Errorf("load interaction Organization Graph: %w", err)
@@ -303,7 +308,7 @@ func (w *GovernanceInteractionWorker) persistReply(ctx context.Context, role Rol
 		         created_at DESC,id DESC
 		LIMIT 1`, original.ID, actor, original.From).Scan(&existingReplyID)
 	if existingReplyErr == nil {
-		return nil
+		return w.completeInterdepartmentalRequest(ctx, original, existingReplyID)
 	}
 	if !errors.Is(existingReplyErr, sql.ErrNoRows) {
 		return fmt.Errorf("check existing Governance interaction reply: %w", existingReplyErr)
@@ -313,15 +318,20 @@ func (w *GovernanceInteractionWorker) persistReply(ctx context.Context, role Rol
 		title = title[:240]
 	}
 	payload, _ := json.Marshal(map[string]any{"in_reply_to": original.ID, "response_to_type": original.Type})
-	_, err = w.DB.ExecContext(ctx, `INSERT INTO public.governance_interactions
+	var responseID string
+	err = w.DB.QueryRowContext(ctx, `INSERT INTO public.governance_interactions
 		(interaction_type,status,process_id,related_id,sender_id,recipient_id,title,body,payload,organization_graph_id,organization_version,policy_graph_id,policy_version)
 		VALUES($1,'delivered',NULLIF($2,'')::uuid,$3::uuid,$4,$5,$6,$7,$8::jsonb,$9,$10,$11,$12)
-		ON CONFLICT (related_id,sender_id) WHERE related_id IS NOT NULL DO NOTHING`,
-		kind, original.ProcessID, original.ID, actor, original.From, title, answer, string(payload), original.OrganizationGraphID, original.OrganizationVersion, original.PolicyGraphID, original.PolicyVersion)
+		ON CONFLICT (related_id,sender_id) WHERE related_id IS NOT NULL DO NOTHING
+		RETURNING id::text`,
+		kind, original.ProcessID, original.ID, actor, original.From, title, answer, string(payload), original.OrganizationGraphID, original.OrganizationVersion, original.PolicyGraphID, original.PolicyVersion).Scan(&responseID)
+	if errors.Is(err, sql.ErrNoRows) {
+		err = w.DB.QueryRowContext(ctx, `SELECT id::text FROM public.governance_interactions WHERE related_id=$1::uuid AND sender_id=$2`, original.ID, actor).Scan(&responseID)
+	}
 	if err != nil {
 		return fmt.Errorf("persist Governance interaction reply: %w", err)
 	}
-	return nil
+	return w.completeInterdepartmentalRequest(ctx, original, responseID)
 }
 
 func interactionResource(processID string) string {

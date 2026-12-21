@@ -110,7 +110,15 @@ func Default() Config {
 					Type:       "info",
 					Title:      "Новое назначение",
 					Body:       "Вам назначено новое задание: {{.title}}",
-				}},
+				},
+					{ID: "governance-request-received", Enabled: true, EventTypes: []string{"governance_request_received"}, Type: "info", Title: "Новый межведомственный запрос", Body: "Вам направлен запрос: {{.title}}. Срок ответа: {{.due_at}}."},
+					{ID: "governance-request-reviewed", Enabled: true, EventTypes: []string{"governance_request_reviewed"}, Type: "info", Title: "Запрос принят в работу", Body: "Ваш запрос рассматривается: {{.title}}."},
+					{ID: "governance-request-answered", Enabled: true, EventTypes: []string{"governance_request_answered"}, Type: "info", Title: "Получен ответ на запрос", Body: "Получен ответ на ваш запрос: {{.title}}."},
+					{ID: "governance-request-declined", Enabled: true, EventTypes: []string{"governance_request_declined"}, Type: "warning", Title: "Запрос отклонён с обоснованием", Body: "Получен мотивированный отказ по запросу: {{.title}}."},
+					{ID: "governance-request-overdue", Enabled: true, EventTypes: []string{"governance_request_overdue"}, Type: "warning", Title: "Просрочен межведомственный запрос", Body: "Срок ответа на запрос истёк: {{.title}}."},
+					{ID: "governance-request-escalated", Enabled: true, EventTypes: []string{"governance_request_escalated"}, Type: "warning", Title: "Запрос передан Owner", Body: "Просроченный запрос передан Owner: {{.title}}."},
+					{ID: "governance-request-closed", Enabled: true, EventTypes: []string{"governance_request_closed"}, Type: "info", Title: "Межведомственный запрос закрыт", Body: "Запрос закрыт: {{.title}}."},
+				},
 			},
 		},
 	}
@@ -261,6 +269,30 @@ func Load() (Config, error) {
 	// ─── Store ────────────────────────────────────────
 
 	cfg.Store = learningruntime.NewFileCourseStore(idx)
+	ensureGovernanceRequestNotificationRules(&cfg.Notifications.Policy)
 
 	return cfg, nil
+}
+
+// ensureGovernanceRequestNotificationRules keeps the built-in request lifecycle
+// notifications available when config.json supplies a custom notification policy.
+// An explicitly configured rule (including disabled) always takes precedence.
+func ensureGovernanceRequestNotificationRules(policy *notifications.PolicyConfig) {
+	if policy == nil {
+		return
+	}
+	defaults := Default().Notifications.Policy.Rules
+	known := make(map[string]struct{}, len(policy.Rules))
+	for _, rule := range policy.Rules {
+		known[rule.ID] = struct{}{}
+	}
+	for _, rule := range defaults {
+		if !strings.HasPrefix(rule.ID, "governance-request-") {
+			continue
+		}
+		if _, exists := known[rule.ID]; exists {
+			continue
+		}
+		policy.Rules = append(policy.Rules, rule)
+	}
 }

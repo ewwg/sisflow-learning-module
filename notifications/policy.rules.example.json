@@ -72,6 +72,97 @@
       "type": "info",
       "title": "SisFlow — курс завершён",
       "body": "Поздравляю! Учебный курс {{.courseId}} завершён."
+    },
+    {
+      "id": "governance-governance-request-received",
+      "enabled": true,
+      "event_types": [
+        "governance_request_received"
+      ],
+      "type": "info",
+      "title": "Новый межведомственный запрос",
+      "body": "Вам направлен запрос: {{.title}}. Срок ответа: {{.due_at}}.",
+      "channels": [
+        "inapp"
+      ]
+    },
+    {
+      "id": "governance-governance-request-reviewed",
+      "enabled": true,
+      "event_types": [
+        "governance_request_reviewed"
+      ],
+      "type": "info",
+      "title": "Запрос принят в работу",
+      "body": "Ваш запрос рассматривается: {{.title}}.",
+      "channels": [
+        "inapp"
+      ]
+    },
+    {
+      "id": "governance-governance-request-answered",
+      "enabled": true,
+      "event_types": [
+        "governance_request_answered"
+      ],
+      "type": "info",
+      "title": "Получен ответ на запрос",
+      "body": "Получен ответ на ваш запрос: {{.title}}.",
+      "channels": [
+        "inapp"
+      ]
+    },
+    {
+      "id": "governance-governance-request-declined",
+      "enabled": true,
+      "event_types": [
+        "governance_request_declined"
+      ],
+      "type": "info",
+      "title": "Запрос отклонён с обоснованием",
+      "body": "Получен мотивированный отказ по запросу: {{.title}}.",
+      "channels": [
+        "inapp"
+      ]
+    },
+    {
+      "id": "governance-governance-request-overdue",
+      "enabled": true,
+      "event_types": [
+        "governance_request_overdue"
+      ],
+      "type": "info",
+      "title": "Просрочен межведомственный запрос",
+      "body": "Срок ответа на запрос истёк: {{.title}}.",
+      "channels": [
+        "inapp"
+      ]
+    },
+    {
+      "id": "governance-governance-request-escalated",
+      "enabled": true,
+      "event_types": [
+        "governance_request_escalated"
+      ],
+      "type": "info",
+      "title": "Запрос передан Owner",
+      "body": "Просроченный запрос передан Owner: {{.title}}.",
+      "channels": [
+        "inapp"
+      ]
+    },
+    {
+      "id": "governance-governance-request-closed",
+      "enabled": true,
+      "event_types": [
+        "governance_request_closed"
+      ],
+      "type": "info",
+      "title": "Межведомственный запрос закрыт",
+      "body": "Запрос закрыт: {{.title}}.",
+      "channels": [
+        "inapp"
+      ]
     }
   ]
 }

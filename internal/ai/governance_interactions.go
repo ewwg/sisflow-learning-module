@@ -167,6 +167,25 @@ func (g *GovernanceRuntime) createInteraction(ctx context.Context, actor string,
 	if err != nil {
 		return nil, err
 	}
+	interdepartmentalRequest := false
+	var requestDueAt time.Time
+	if kind == "request" {
+		interdepartmentalRequest, err = g.interdepartmentalHeadPair(ctx, orgID, orgVersion, actor, recipient)
+		if err != nil {
+			return nil, err
+		}
+		if interdepartmentalRequest {
+			requestDueAt, err = parseGovernanceRequestDueAt(args.DueAt, time.Now())
+			if err != nil {
+				return nil, err
+			}
+		} else if strings.TrimSpace(args.DueAt) != "" {
+			requestDueAt, err = time.Parse(time.RFC3339, strings.TrimSpace(args.DueAt))
+			if err != nil {
+				return nil, fmt.Errorf("due_at must be an ISO 8601 timestamp with timezone (RFC3339): %w", err)
+			}
+		}
+	}
 	payloadValues := map[string]any{}
 	for key, value := range args.Payload {
 		if key != "_governance_interaction_depth" {
@@ -198,10 +217,25 @@ func (g *GovernanceRuntime) createInteraction(ctx context.Context, actor string,
 	if _, err = tx.ExecContext(ctx, `INSERT INTO public.governance_interaction_dispatch(interaction_id) VALUES($1::uuid) ON CONFLICT DO NOTHING`, item.ID); err != nil {
 		return nil, fmt.Errorf("enqueue Governance %s: %w", kind, err)
 	}
+	if interdepartmentalRequest {
+		dueText := requestDueAt.Format(time.RFC3339)
+		if _, err = tx.ExecContext(ctx, `INSERT INTO public.governance_interaction_requests(interaction_id,due_at,status) VALUES($1::uuid,$2,'open')`, item.ID, requestDueAt); err != nil {
+			return nil, fmt.Errorf("create interdepartmental request lifecycle: %w", err)
+		}
+		if _, err = tx.ExecContext(ctx, `INSERT INTO public.governance_interaction_request_events(interaction_id,event_type,actor_id,payload) VALUES($1::uuid,'created',$2,jsonb_build_object('due_at',$3::text,'recipient_id',$4::text))`, item.ID, actor, dueText, recipient); err != nil {
+			return nil, fmt.Errorf("record interdepartmental request creation: %w", err)
+		}
+		if err = enqueueGovernanceRequestEventTx(ctx, g.Store, tx, "governance-request-received:"+item.ID, "governance_request_received", recipient, item.ID, title, dueText); err != nil {
+			return nil, fmt.Errorf("enqueue interdepartmental request notification: %w", err)
+		}
+	}
 	if err = tx.Commit(); err != nil {
 		return nil, fmt.Errorf("commit Governance %s: %w", kind, err)
 	}
 	result := map[string]any{"interaction": item, "actor_id": actor}
+	if interdepartmentalRequest {
+		result["request_lifecycle"] = map[string]any{"status": "open", "due_at": requestDueAt.Format(time.RFC3339), "review_required": true}
+	}
 	if kind == "request" || kind == "consultation" {
 		aiRecipient, recipientErr := g.isAIInteractionRecipient(ctx, orgID, orgVersion, recipient)
 		if recipientErr != nil {
@@ -279,7 +313,67 @@ func (g *GovernanceRuntime) getInteraction(ctx context.Context, actor, id string
 	if err != nil {
 		return nil, err
 	}
-	return map[string]any{"interaction": v, "actor_id": actor}, nil
+	var lifecycle map[string]any
+	var dueAt time.Time
+	var requestStatus, declineReason string
+	var responseID sql.NullString
+	var reviewedAt, respondedAt, overdueAt, escalatedAt, closedAt sql.NullTime
+	requestErr := g.Store.DB.QueryRowContext(ctx, `SELECT status,due_at,reviewed_at,responded_at,overdue_at,escalated_at,closed_at,COALESCE(decline_reason,''),response_interaction_id::text
+		FROM public.governance_interaction_requests WHERE interaction_id=$1::uuid`, id).Scan(&requestStatus, &dueAt, &reviewedAt, &respondedAt, &overdueAt, &escalatedAt, &closedAt, &declineReason, &responseID)
+	if requestErr == nil {
+		lifecycle = map[string]any{"status": requestStatus, "due_at": dueAt}
+		if declineReason != "" {
+			lifecycle["decline_reason"] = declineReason
+		}
+		if responseID.Valid {
+			lifecycle["response_interaction_id"] = responseID.String
+		}
+		if reviewedAt.Valid {
+			lifecycle["reviewed_at"] = reviewedAt.Time
+		}
+		if respondedAt.Valid {
+			lifecycle["responded_at"] = respondedAt.Time
+		}
+		if overdueAt.Valid {
+			lifecycle["overdue_at"] = overdueAt.Time
+		}
+		if escalatedAt.Valid {
+			lifecycle["escalated_at"] = escalatedAt.Time
+		}
+		if closedAt.Valid {
+			lifecycle["closed_at"] = closedAt.Time
+		}
+	} else if !errors.Is(requestErr, sql.ErrNoRows) {
+		return nil, requestErr
+	}
+	result := map[string]any{"interaction": v, "actor_id": actor}
+	if lifecycle != nil {
+		result["request_lifecycle"] = lifecycle
+		eventRows, eventErr := g.Store.DB.QueryContext(ctx, `SELECT event_type,actor_id,payload,created_at FROM public.governance_interaction_request_events WHERE interaction_id=$1::uuid ORDER BY created_at,id`, id)
+		if eventErr != nil {
+			return nil, eventErr
+		}
+		events := make([]map[string]any, 0)
+		for eventRows.Next() {
+			var eventType, eventActor string
+			var payload []byte
+			var createdAt time.Time
+			if scanErr := eventRows.Scan(&eventType, &eventActor, &payload, &createdAt); scanErr != nil {
+				eventRows.Close()
+				return nil, scanErr
+			}
+			var decoded map[string]any
+			_ = json.Unmarshal(payload, &decoded)
+			events = append(events, map[string]any{"event_type": eventType, "actor_id": eventActor, "payload": decoded, "created_at": createdAt})
+		}
+		if eventErr = eventRows.Err(); eventErr != nil {
+			eventRows.Close()
+			return nil, eventErr
+		}
+		eventRows.Close()
+		result["request_events"] = events
+	}
+	return result, nil
 }
 
 func interactionInitialStatus(kind string) string {

@@ -115,7 +115,7 @@ func notificationMetadata(event PolicyEvent, ruleID string) map[string]any {
 		"event_type": event.Type,
 		"rule_id":    ruleID,
 	}
-	for _, key := range []string{"assignment_id", "resource_type", "resource_id", "execution_mode", "url"} {
+	for _, key := range []string{"assignment_id", "request_id", "due_at", "target_participant_id", "resource_type", "resource_id", "execution_mode", "url"} {
 		if value, ok := event.Payload[key]; ok {
 			metadata[key] = value
 		}
