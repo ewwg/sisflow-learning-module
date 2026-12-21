@@ -2,12 +2,12 @@
 
 The server reads active immutable Governance graph references from the
 `governance` section of `config.json` (or the file selected by `CONFIG_PATH`).
-The code defaults select Organization v6, Policy v14, and Workflow v4. A deployment `config.json` overrides these defaults.
+The code defaults select Organization v7, Policy v14, and Workflow v4. A deployment `config.json` overrides these defaults.
 
 ```json
 {
   "governance": {
-    "organization": { "graph_id": "sisflow-organization", "version": 6 },
+    "organization": { "graph_id": "sisflow-organization", "version": 7 },
     "policy": { "graph_id": "sisflow-ai-governance-policy", "version": 14 },
     "workflow": { "graph_id": "management-assignment-lifecycle", "version": 4 }
   }
@@ -55,3 +55,8 @@ Policy v13 adds department-scoped policy permissions for these functions. Those 
 Policy v14 preserves all v13 permissions and adds narrowly scoped `governance.request.send` and `governance.report.submit` permissions between the four department-head roles. Each head may send a request only to another department head; the same target-role restriction applies to the response. This uses the existing append-only Governance interaction stream and does not grant authority to issue assignments, directives, sanctions, or commands over another department. The role-catalog permissions array is an additional allowlist; the published Policy Graph remains authoritative.
 
 The migration `20261221_02_register_department_head_ai_roles.sql` registers the four head roles in `public.ai_roles`, keeps them non-user-facing, and supplies their Governance operating instructions from the approved department regulations. Model routing continues to use the existing dynamic role-to-model resolver and bootstrap; no role-specific runtime branches are introduced.
+
+
+## Organization Graph v7 — Governance interaction scope for department heads
+
+Organization Graph v7 preserves the complete v6 structure and adds a second active role assignment for each of the four department heads, scoped to `interaction.*`. The original department-scoped assignments remain unchanged and continue to govern department-specific authority. The additional assignments allow the heads to participate as recipients in the existing Governance interaction channel; Policy v14 still determines which sender/recipient role pairs may exchange requests and reports. This does not grant cross-department management authority or expand the department command scopes.

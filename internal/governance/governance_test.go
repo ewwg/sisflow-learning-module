@@ -550,3 +550,57 @@ func TestDepartmentHeadsCanExchangeGovernanceRequestsWithoutDepartmentAuthority(
 		}
 	}
 }
+
+
+func TestOrganizationV7DepartmentHeadsResolveForGovernanceInteractions(t *testing.T) {
+	raw, err := os.ReadFile("../../governance/examples/v1/organization-v7.example.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var org OrganizationGraph
+	if err := json.Unmarshal(raw, &org); err != nil {
+		t.Fatal(err)
+	}
+	if err := validateOrganization(org); err != nil {
+		t.Fatalf("organization v7 invalid: %v", err)
+	}
+	if org.Version != 7 {
+		t.Fatalf("expected organization v7, got %d", org.Version)
+	}
+	want := map[string]string{
+		"methodology-head": "methodology_head",
+		"regime-control-head": "regime_control_head",
+		"profile-block-head": "profile_block_head",
+		"administrative-apparatus-head": "administrative_apparatus_head",
+	}
+	policyRaw, err := os.ReadFile("../../governance/examples/v1/policy-v14.example.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var policy PolicyGraph
+	if err := json.Unmarshal(policyRaw, &policy); err != nil {
+		t.Fatal(err)
+	}
+	decision := (AuthorityEngine{}).AuthorizeForRecipient(org, policy, "owner", "profile-block-head", "governance.request.send", "interaction.*", map[string]any{"interaction_type": "request", "recipient_id": "profile-block-head"})
+	if !decision.Decision.Allowed {
+		t.Fatalf("Owner must be able to send a Governance request to the Profile Block head: %+v", decision.Decision)
+	}
+
+	for participantID, roleID := range want {
+		principal, err := (AuthorityEngine{}).ResolvePrincipal(org, participantID, "interaction.*")
+		if err != nil {
+			t.Errorf("department head %q must resolve for Governance interactions: %v", participantID, err)
+			continue
+		}
+		found := false
+		for _, assignedRole := range principal.Roles {
+			if assignedRole == roleID {
+				found = true
+				break
+			}
+		}
+		if !found {
+			t.Errorf("participant %q resolved without expected role %q: %v", participantID, roleID, principal.Roles)
+		}
+	}
+}
