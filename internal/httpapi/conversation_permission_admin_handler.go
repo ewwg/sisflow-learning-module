@@ -49,6 +49,7 @@ func (h *ConversationPermissionAdminHandler) list(w http.ResponseWriter, r *http
 	rows, err := h.DB.QueryContext(r.Context(), `
 		SELECT operation_id,label,decision,description,updated_by,updated_at
 		FROM public.conversation_operation_permissions
+		WHERE operation_id <> 'conversation.end.complete'
 		ORDER BY operation_id`)
 	if err != nil {
 		writeAIError(w, http.StatusInternalServerError, "Не удалось загрузить реестр разрешений.")

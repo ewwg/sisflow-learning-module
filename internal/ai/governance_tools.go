@@ -259,20 +259,6 @@ func (g *GovernanceRuntime) Execute(ctx context.Context, role Role, raw string) 
 		return map[string]any{"ok": true, "decision": decision.Decision, "allowed": decision.Decision == "allowed", "reason": decision.Rationale, "policy_id": decision.PolicyID, "policy_version": decision.PolicyVersion, "matched_rule_ids": decision.MatchedRuleIDs, "missing_context": decision.MissingContext, "audit_id": decision.AuditID, "conversation_id": conversationID}, nil
 	}
 	if args.Operation == "end_user_dialogue" {
-		// The administrator may disable contact completion, but an allow decision
-		// does not replace or bypass the resident-conversation-end Policy Engine.
-		if args.Outcome == "completed" {
-			if g.DB == nil {
-				return nil, fmt.Errorf("conversation permission registry is unavailable")
-			}
-			var adminDecision string
-			if err := g.DB.QueryRowContext(ctx, `SELECT decision FROM public.conversation_operation_permissions WHERE operation_id='conversation.end.complete'`).Scan(&adminDecision); err != nil {
-				return nil, fmt.Errorf("cannot read conversation.end.complete permission: %w", err)
-			}
-			if adminDecision != "allowed" {
-				return map[string]any{"ok": false, "end_decision_recorded": false, "decision": "not_allowed", "reason": "Завершение контакта запрещено административной настройкой."}, nil
-			}
-		}
 		assignmentID, _ := ctx.Value(governanceExecutionAssignmentContextKey{}).(string)
 		conversationID, _ := ctx.Value(governanceExecutionConversationContextKey{}).(string)
 		messageID, _ := ctx.Value(governanceExecutionMessageContextKey{}).(int64)

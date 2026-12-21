@@ -46,8 +46,8 @@ export default function ConversationPermissionsAdmin() {
     return (
         <section className="conversation-permissions-admin">
             <header>
-                <h1>Разрешения бесед</h1>
-                <p>Шесть независимых разрешений. Изменения сохраняются в PostgreSQL и проверяются сервером при выполнении операции. Разрешение на завершение контакта не отменяет опубликованную политику resident-conversation-end.</p>
+                <h1>Авторизация</h1>
+                <p>Административные разрешения пользовательских операций беседы. Для каждой операции доступны только два решения: «Разрешено» и «Запрещено». Изменения сохраняются в PostgreSQL, применяются сервером без перезапуска и записываются в историю.</p>
             </header>
             {loading && <p>Загрузка…</p>}
             {error && <p role="alert" className="conversation-permissions-admin__error">{error}</p>}
