@@ -49,5 +49,4 @@ The agreed organizational decisions are documented as separate regulations:
 - `organization/03-regime-control-department.md` — Regulation on the Regime and Control Department.
 - `organization/04-profile-block.md` — Regulation on the Profile Block.
 - `organization/05-administrative-apparatus.md` — Regulation on the Administrative Apparatus.
-
-The Interdepartmental Cooperation Regulation is intentionally not included in this set: its content remains open for discussion and is not represented as an approved document.
+- `organization/06-interdepartmental-cooperation-regulation.md` — Interdepartmental Cooperation Regulation.
