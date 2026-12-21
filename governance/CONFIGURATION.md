@@ -2,13 +2,13 @@
 
 The server reads active immutable Governance graph references from the
 `governance` section of `config.json` (or the file selected by `CONFIG_PATH`).
-The code defaults select Organization v6, Policy v13, and Workflow v4. A deployment `config.json` overrides these defaults.
+The code defaults select Organization v6, Policy v14, and Workflow v4. A deployment `config.json` overrides these defaults.
 
 ```json
 {
   "governance": {
     "organization": { "graph_id": "sisflow-organization", "version": 6 },
-    "policy": { "graph_id": "sisflow-ai-governance-policy", "version": 13 },
+    "policy": { "graph_id": "sisflow-ai-governance-policy", "version": 14 },
     "workflow": { "graph_id": "management-assignment-lifecycle", "version": 4 }
   }
 }
@@ -47,4 +47,11 @@ Organization Graph v6 builds on v5 and preserves the existing participants, role
 
 The Head of Отдела режима и контроля may inspect activity throughout SisFlow, request information and explanations from any department, record violations, independently review every violation covered by the Code of Violations, and impose Code-prescribed sanctions. The sanction catalogue is defined by the Code and is not hardcoded as a closed list in the Organization Graph. The head may review, soften, replace, or cancel sanctions and apply temporary restrictions within the Code. Violations not covered by the Code are recorded and escalated to Owner; the head may propose Code changes but cannot approve them.
 
-Policy v13 adds department-scoped policy permissions for these functions. Commands remain contract-only until dedicated runtime handlers are implemented. The three newly represented department heads have no authority over one another.
+Policy v13 adds department-scoped policy permissions for these functions. Those department-specific commands remain contract-only until dedicated runtime handlers are implemented. Policy v14 separately adds the existing generic Governance request/report commands for peer communication; this does not create cross-department command authority.
+
+
+## Policy Graph v14 — department-head communication
+
+Policy v14 preserves all v13 permissions and adds narrowly scoped `governance.request.send` and `governance.report.submit` permissions between the four department-head roles. Each head may send a request only to another department head; the same target-role restriction applies to the response. This uses the existing append-only Governance interaction stream and does not grant authority to issue assignments, directives, sanctions, or commands over another department. The role-catalog permissions array is an additional allowlist; the published Policy Graph remains authoritative.
+
+The migration `20261221_02_register_department_head_ai_roles.sql` registers the four head roles in `public.ai_roles`, keeps them non-user-facing, and supplies their Governance operating instructions from the approved department regulations. Model routing continues to use the existing dynamic role-to-model resolver and bootstrap; no role-specific runtime branches are introduced.

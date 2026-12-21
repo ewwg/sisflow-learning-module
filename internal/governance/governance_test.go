@@ -510,3 +510,43 @@ func TestRegimeControlPolicyScopeAndOwnerOverride(t *testing.T) {
 		t.Fatalf("Owner must retain override authority over every department: %+v", d)
 	}
 }
+
+func TestDepartmentHeadsCanExchangeGovernanceRequestsWithoutDepartmentAuthority(t *testing.T) {
+	raw, err := os.ReadFile("../../governance/examples/v1/policy-v14.example.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var policy PolicyGraph
+	if err := json.Unmarshal(raw, &policy); err != nil {
+		t.Fatal(err)
+	}
+	if policy.Version != 14 {
+		t.Fatalf("expected policy v14, got %d", policy.Version)
+	}
+	if err := validatePolicy(policy, DefaultCommands()); err != nil {
+		t.Fatalf("policy v14 invalid: %v", err)
+	}
+	engine := PolicyEngine{}
+	roles := []string{"methodology_head", "regime_control_head", "profile_block_head", "administrative_apparatus_head"}
+	for _, sourceRole := range roles {
+		principal := Principal{Role: sourceRole, Roles: []string{sourceRole}, trusted: true}
+		for _, targetRole := range roles {
+			if sourceRole == targetRole {
+				continue
+			}
+			for _, command := range []string{"governance.request.send", "governance.report.submit"} {
+				if decision := engine.EvaluateForRecipient(policy, principal, command, "interaction.peer", nil, "agent", []string{targetRole}); !decision.Allowed {
+					t.Errorf("role %s must be allowed %s to peer role %s: %+v", sourceRole, command, targetRole, decision)
+				}
+			}
+		}
+		for _, command := range []string{"assignment.create", "directive.issue", "governance.message.send", "governance.consultation.open"} {
+			if decision := engine.EvaluateForRecipient(policy, principal, command, "interaction.peer", nil, "agent", []string{"profile_block_head"}); decision.Allowed {
+				t.Errorf("role %s must not receive %s through policy v14", sourceRole, command)
+			}
+		}
+		if decision := engine.EvaluateForRecipient(policy, principal, "governance.request.send", "interaction.peer", nil, "agent", []string{"trainer"}); decision.Allowed {
+			t.Errorf("role %s must not send department requests to non-head role trainer", sourceRole)
+		}
+	}
+}
