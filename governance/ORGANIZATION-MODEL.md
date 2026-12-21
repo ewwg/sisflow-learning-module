@@ -38,3 +38,16 @@ Maintains documents, appointments, notifications, records, and reporting.
 ### Authority boundary
 
 Each head acts only within the assigned department remit. All four heads report directly to Owner. There are no department-to-department reporting lines or cross-department administrative powers. Owner retains the right to intervene in any department decision.
+
+
+## Organizational regulations
+
+The agreed organizational decisions are documented as separate regulations:
+
+- `organization/01-organization-charter.md` — General Regulation on SisFlow Organization.
+- `organization/02-methodology-department.md` — Regulation on the Methodology Department.
+- `organization/03-regime-control-department.md` — Regulation on the Regime and Control Department.
+- `organization/04-profile-block.md` — Regulation on the Profile Block.
+- `organization/05-administrative-apparatus.md` — Regulation on the Administrative Apparatus.
+
+The Interdepartmental Cooperation Regulation is intentionally not included in this set: its content remains open for discussion and is not represented as an approved document.
