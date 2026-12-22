@@ -1,0 +1,319 @@
+package policy
+
+import (
+	"context"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"sort"
+	"strings"
+)
+
+// AuthorizationPrincipal is created by trusted server middleware. It must not
+// be populated from model output, request body fields, or user-editable claims.
+type AuthorizationPrincipal struct {
+	Kind      string `json:"kind"`
+	ID        string `json:"id"`
+	Caller    string `json:"caller"`
+	RequestID string `json:"request_id"`
+}
+
+// AuthorizationCommand contains the requested operation and opaque selectors.
+// It has no identity/resource attributes, fact map, or policy pin: trusted
+// server components resolve those values and select the exact Rule Set version.
+type AuthorizationCommand struct {
+	DecisionTypeID string `json:"decision_type_id"`
+	Operation      string `json:"operation"`
+	Scope          string `json:"scope"`
+	SubjectRef     string `json:"subject_ref"`
+	ResourceRef    string `json:"resource_ref"`
+}
+
+type AuthorizationSubjectResolver interface {
+	ResolveAuthorizationSubject(context.Context, AuthorizationPrincipal, string) (AuthorizationSubject, error)
+}
+
+type AuthorizationResourceResolver interface {
+	ResolveAuthorizationResource(context.Context, AuthorizationPrincipal, AuthorizationSubject, string) (AuthorizationResource, error)
+}
+
+// AuthorizationFactContext is assembled only after server-side subject and
+// resource resolution. Fact providers are trusted domain adapters.
+// AuthorizationRuleSetContext is built from trusted, resolved identities.
+// A resolver may return a process-pinned version or the active published
+// version selected by server policy; it must never accept a client/model pin.
+type AuthorizationRuleSetContext struct {
+	Principal      AuthorizationPrincipal
+	DecisionTypeID string
+	Operation      string
+	Scope          string
+	Subject        AuthorizationSubject
+	Resource       AuthorizationResource
+}
+
+type AuthorizationRuleSetPin struct {
+	RuleSetID string
+	Version   int
+}
+
+type AuthorizationRuleSetResolver interface {
+	ResolveAuthorizationRuleSet(context.Context, AuthorizationRuleSetContext) (AuthorizationRuleSetPin, error)
+}
+
+type AuthorizationFactContext struct {
+	Principal AuthorizationPrincipal
+	Subject   AuthorizationSubject
+	Resource  AuthorizationResource
+	Operation string
+	Scope     string
+}
+
+type AuthorizationFactProvider interface {
+	Name() string
+	FactKeys() []string
+	LoadAuthorizationFacts(context.Context, AuthorizationFactContext) (map[string]any, string, error)
+}
+
+type AuthorizationServiceResult struct {
+	Decision      AuthorizationDecision `json:"decision"`
+	PolicyID      string                `json:"policy_id"`
+	PolicyVersion int                   `json:"policy_version"`
+	AuditID       int64                 `json:"audit_id"`
+}
+
+// AuthorizationService is the generic orchestration boundary for server-side
+// identity/resource resolution, trusted facts, pinned policy evaluation and
+// durable audit. It does not replace legacy enforcement paths until callers
+// are explicitly migrated and parity-tested.
+type AuthorizationService struct {
+	Engine           *Engine
+	SubjectResolver  AuthorizationSubjectResolver
+	ResourceResolver AuthorizationResourceResolver
+	RuleSetResolver  AuthorizationRuleSetResolver
+	FactProviders    []AuthorizationFactProvider
+}
+
+func (s *AuthorizationService) Authorize(ctx context.Context, principal AuthorizationPrincipal, command AuthorizationCommand) (AuthorizationServiceResult, error) {
+	if s == nil || s.Engine == nil || s.Engine.DB == nil || s.Engine.ContextBuilder == nil {
+		return AuthorizationServiceResult{}, errors.New("authorization service registry, database and Fact Registry are required")
+	}
+	if s.SubjectResolver == nil || s.ResourceResolver == nil || s.RuleSetResolver == nil {
+		return AuthorizationServiceResult{}, errors.New("server-side subject, resource and Rule Set resolvers are required")
+	}
+	if err := validateAuthorizationPrincipal(principal); err != nil {
+		return AuthorizationServiceResult{}, err
+	}
+	if err := validateAuthorizationCommand(command); err != nil {
+		return AuthorizationServiceResult{}, err
+	}
+
+	// Refresh the typed Fact Registry before accepting any provider output.
+	if err := s.Engine.loadFactDefinitions(ctx); err != nil {
+		return AuthorizationServiceResult{}, err
+	}
+
+	subject, err := s.SubjectResolver.ResolveAuthorizationSubject(ctx, principal, command.SubjectRef)
+	if err != nil {
+		return AuthorizationServiceResult{}, fmt.Errorf("resolve authorization subject: %w", err)
+	}
+	if strings.TrimSpace(subject.Kind) == "" || strings.TrimSpace(subject.ID) == "" {
+		return AuthorizationServiceResult{}, errors.New("subject resolver returned an incomplete server identity")
+	}
+	resource, err := s.ResourceResolver.ResolveAuthorizationResource(ctx, principal, subject, command.ResourceRef)
+	if err != nil {
+		return AuthorizationServiceResult{}, fmt.Errorf("resolve authorization resource: %w", err)
+	}
+	if strings.TrimSpace(resource.Type) == "" || strings.TrimSpace(resource.ID) == "" {
+		return AuthorizationServiceResult{}, errors.New("resource resolver returned an incomplete server identity")
+	}
+
+	factContext := AuthorizationFactContext{
+		Principal: principal, Subject: subject, Resource: resource,
+		Operation: command.Operation, Scope: command.Scope,
+	}
+	facts, provenance, err := s.loadTrustedFacts(ctx, factContext)
+	if err != nil {
+		return AuthorizationServiceResult{}, err
+	}
+	if err := s.Engine.ContextBuilder.ValidateFacts(facts); err != nil {
+		return AuthorizationServiceResult{}, fmt.Errorf("validate authorization facts: %w", err)
+	}
+
+	request := AuthorizationRequest{
+		DecisionTypeID: command.DecisionTypeID,
+		Operation:      command.Operation,
+		Scope:          command.Scope,
+		Subject:        subject,
+		Resource:       resource,
+		Facts:          facts,
+	}
+	ruleSetPin, err := s.RuleSetResolver.ResolveAuthorizationRuleSet(ctx, AuthorizationRuleSetContext{
+		Principal: principal, DecisionTypeID: command.DecisionTypeID,
+		Operation: command.Operation, Scope: command.Scope,
+		Subject: subject, Resource: resource,
+	})
+	if err != nil {
+		return AuthorizationServiceResult{}, fmt.Errorf("resolve server-pinned authorization Rule Set: %w", err)
+	}
+	if strings.TrimSpace(ruleSetPin.RuleSetID) == "" || ruleSetPin.Version < 1 {
+		return AuthorizationServiceResult{}, errors.New("Rule Set resolver returned an incomplete version pin")
+	}
+	pinned, err := s.Engine.LoadAuthorizationRuleSet(ctx, ruleSetPin.RuleSetID, ruleSetPin.Version)
+	if err != nil {
+		return AuthorizationServiceResult{}, err
+	}
+	decision, err := (AuthorizationEngine{}).EvaluateAuthorizationRuleSet(request, pinned)
+	if err != nil {
+		return AuthorizationServiceResult{}, fmt.Errorf("evaluate authorization Rule Set: %w", err)
+	}
+
+	auditID, err := s.audit(ctx, principal, command, request, pinned.RuleSet, decision, facts, provenance)
+	if err != nil {
+		// An unaudited allow is never returned as a successful authorization.
+		return AuthorizationServiceResult{}, fmt.Errorf("persist authorization decision; request fails closed: %w", err)
+	}
+	return AuthorizationServiceResult{
+		Decision:      decision,
+		PolicyID:      pinned.RuleSet.PolicyID,
+		PolicyVersion: pinned.RuleSet.PolicyVersion,
+		AuditID:       auditID,
+	}, nil
+}
+
+func validateAuthorizationPrincipal(principal AuthorizationPrincipal) error {
+	for field, value := range map[string]string{
+		"principal.kind":       principal.Kind,
+		"principal.id":         principal.ID,
+		"principal.caller":     principal.Caller,
+		"principal.request_id": principal.RequestID,
+	} {
+		if strings.TrimSpace(value) == "" {
+			return fmt.Errorf("%s is required", field)
+		}
+	}
+	return nil
+}
+
+func validateAuthorizationCommand(command AuthorizationCommand) error {
+	for field, value := range map[string]string{
+		"decision_type_id": command.DecisionTypeID,
+		"operation":        command.Operation,
+		"scope":            command.Scope,
+		"subject_ref":      command.SubjectRef,
+		"resource_ref":     command.ResourceRef,
+	} {
+		if strings.TrimSpace(value) == "" {
+			return fmt.Errorf("authorization command: %s is required", field)
+		}
+	}
+	return nil
+}
+
+func (s *AuthorizationService) loadTrustedFacts(ctx context.Context, request AuthorizationFactContext) (map[string]any, map[string]FactSource, error) {
+	providers := append([]AuthorizationFactProvider(nil), s.FactProviders...)
+	sort.Slice(providers, func(i, j int) bool { return providers[i].Name() < providers[j].Name() })
+	facts := make(map[string]any)
+	provenance := make(map[string]FactSource)
+	providerNames := map[string]bool{}
+	factOwners := map[string]string{}
+	for _, provider := range providers {
+		if provider == nil || strings.TrimSpace(provider.Name()) == "" {
+			return nil, nil, errors.New("authorization fact provider has no name")
+		}
+		name := provider.Name()
+		if providerNames[name] {
+			return nil, nil, fmt.Errorf("duplicate authorization fact provider %q", name)
+		}
+		providerNames[name] = true
+		keys := provider.FactKeys()
+		if len(keys) == 0 {
+			return nil, nil, fmt.Errorf("authorization fact provider %q declares no fact keys", name)
+		}
+		providerKeys := map[string]bool{}
+		for _, key := range keys {
+			if strings.TrimSpace(key) == "" || providerKeys[key] {
+				return nil, nil, fmt.Errorf("authorization fact provider %q declares an empty or duplicate fact key %q", name, key)
+			}
+			providerKeys[key] = true
+		}
+		if err := s.Engine.ContextBuilder.ValidateFactKeys(keys); err != nil {
+			return nil, nil, fmt.Errorf("authorization fact provider %q: %w", name, err)
+		}
+		for _, key := range keys {
+			if previous, exists := factOwners[key]; exists {
+				return nil, nil, fmt.Errorf("authorization fact %q is declared by both %q and %q", key, previous, name)
+			}
+			factOwners[key] = name
+		}
+		provided, sourceRef, err := provider.LoadAuthorizationFacts(ctx, request)
+		if err != nil {
+			return nil, nil, fmt.Errorf("authorization fact provider %q: %w", name, err)
+		}
+		for key, value := range provided {
+			if factOwners[key] != name {
+				return nil, nil, fmt.Errorf("authorization fact provider %q returned undeclared fact %q", name, key)
+			}
+			if _, exists := facts[key]; exists {
+				return nil, nil, fmt.Errorf("multiple authorization fact providers returned %q", key)
+			}
+			facts[key] = value
+			provenance[key] = FactSource{Provider: name, SourceRef: sourceRef}
+		}
+	}
+	return facts, provenance, nil
+}
+
+func (s *AuthorizationService) audit(ctx context.Context, principal AuthorizationPrincipal, command AuthorizationCommand, request AuthorizationRequest, ruleSet RuleSet, decision AuthorizationDecision, facts map[string]any, provenance map[string]FactSource) (int64, error) {
+	requestSnapshot := map[string]any{
+		"principal":         principal,
+		"command":           command,
+		"resolved_subject":  request.Subject,
+		"resolved_resource": request.Resource,
+		"selected_policy":   map[string]any{"policy_id": ruleSet.PolicyID, "version": ruleSet.PolicyVersion},
+		"selected_rule_set": map[string]any{"rule_set_id": ruleSet.RuleSetID, "version": ruleSet.Version},
+	}
+	requestRaw, err := json.Marshal(requestSnapshot)
+	if err != nil {
+		return 0, fmt.Errorf("encode authorization request snapshot: %w", err)
+	}
+	factsRaw, err := json.Marshal(facts)
+	if err != nil {
+		return 0, fmt.Errorf("encode authorization facts snapshot: %w", err)
+	}
+	provenanceRaw, err := json.Marshal(provenance)
+	if err != nil {
+		return 0, fmt.Errorf("encode authorization fact provenance: %w", err)
+	}
+	matchedRaw, err := json.Marshal(decision.MatchedRuleIDs)
+	if err != nil {
+		return 0, fmt.Errorf("encode matched rules: %w", err)
+	}
+	missingRaw, err := json.Marshal(decision.MissingContext)
+	if err != nil {
+		return 0, fmt.Errorf("encode missing context: %w", err)
+	}
+
+	var id int64
+	err = s.Engine.DB.QueryRowContext(ctx, `
+		INSERT INTO public.policy_authorization_decisions (
+			correlation_id, actor_kind, actor_id, caller,
+			decision_type_id, operation, scope,
+			subject_kind, subject_id, resource_type, resource_id,
+			policy_id, policy_version, rule_set_id, rule_set_version,
+			outcome, matched_rule_ids, missing_context, rationale,
+			request_snapshot, facts_snapshot, fact_provenance
+		) VALUES (
+			$1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,
+			$16,$17::jsonb,$18::jsonb,$19,$20::jsonb,$21::jsonb,$22::jsonb
+		) RETURNING id
+	`, principal.RequestID, principal.Kind, principal.ID, principal.Caller,
+		command.DecisionTypeID, command.Operation, command.Scope,
+		request.Subject.Kind, request.Subject.ID, request.Resource.Type, request.Resource.ID,
+		ruleSet.PolicyID, ruleSet.PolicyVersion, ruleSet.RuleSetID, ruleSet.Version,
+		decision.Outcome, string(matchedRaw), string(missingRaw), decision.Rationale,
+		string(requestRaw), string(factsRaw), string(provenanceRaw)).Scan(&id)
+	if err != nil {
+		return 0, err
+	}
+	return id, nil
+}
