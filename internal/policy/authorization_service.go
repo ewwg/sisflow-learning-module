@@ -217,6 +217,13 @@ func validateAuthorizationCommand(command AuthorizationCommand) error {
 
 func (s *AuthorizationService) loadTrustedFacts(ctx context.Context, request AuthorizationFactContext, definitions map[string]FactDefinition) (map[string]any, map[string]FactSource, error) {
 	providers := append([]AuthorizationFactProvider(nil), s.FactProviders...)
+	// Validate interface values before sorting: a nil provider would otherwise
+	// panic when the sort comparator calls Name().
+	for _, provider := range providers {
+		if provider == nil {
+			return nil, nil, errors.New("authorization fact provider has no name")
+		}
+	}
 	sort.Slice(providers, func(i, j int) bool { return providers[i].Name() < providers[j].Name() })
 	facts := make(map[string]any)
 	provenance := make(map[string]FactSource)
@@ -246,6 +253,11 @@ func (s *AuthorizationService) loadTrustedFacts(ctx context.Context, request Aut
 			return nil, nil, fmt.Errorf("authorization fact provider %q: %w", name, err)
 		}
 		for _, key := range keys {
+			if definitions[key].Owner != name {
+				return nil, nil, fmt.Errorf("authorization fact provider %q does not own registered fact %q (owner %q)", name, key, definitions[key].Owner)
+			}
+		}
+		for _, key := range keys {
 			if previous, exists := factOwners[key]; exists {
 				return nil, nil, fmt.Errorf("authorization fact %q is declared by both %q and %q", key, previous, name)
 			}
@@ -254,6 +266,9 @@ func (s *AuthorizationService) loadTrustedFacts(ctx context.Context, request Aut
 		provided, sourceRef, err := provider.LoadAuthorizationFacts(ctx, request)
 		if err != nil {
 			return nil, nil, fmt.Errorf("authorization fact provider %q: %w", name, err)
+		}
+		if len(provided) > 0 && strings.TrimSpace(sourceRef) == "" {
+			return nil, nil, fmt.Errorf("authorization fact provider %q returned facts without a source reference", name)
 		}
 		for key, value := range provided {
 			if factOwners[key] != name {
@@ -377,8 +392,12 @@ func loadAuthorizationFactDefinitions(ctx context.Context, db *sql.DB) (map[stri
 
 func validateAuthorizationFactKeys(definitions map[string]FactDefinition, keys []string) error {
 	for _, key := range keys {
-		if _, ok := definitions[key]; !ok {
+		definition, ok := definitions[key]
+		if !ok {
 			return fmt.Errorf("policy fact %q is not registered in the active Fact Registry", key)
+		}
+		if definition.NormativeStatus != "approved" {
+			return fmt.Errorf("policy fact %q is not normatively approved (status %q)", key, definition.NormativeStatus)
 		}
 	}
 	return nil

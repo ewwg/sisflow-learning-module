@@ -44,7 +44,7 @@ func (testAuthorizationRuleSetResolver) ResolveAuthorizationRuleSet(_ context.Co
 
 type testAuthorizationFactProvider struct{}
 
-func (testAuthorizationFactProvider) Name() string       { return "test-clearance-provider" }
+func (testAuthorizationFactProvider) Name() string       { return "clearance-service" }
 func (testAuthorizationFactProvider) FactKeys() []string { return []string{"facts.clearance"} }
 func (testAuthorizationFactProvider) LoadAuthorizationFacts(_ context.Context, request AuthorizationFactContext) (map[string]any, string, error) {
 	if request.Subject.ID != "user-17" || request.Resource.ID != "document-9" {
@@ -149,5 +149,93 @@ func TestAuthorizationServiceRequiresServerSideRuleSetResolver(t *testing.T) {
 	_, err = service.Authorize(context.Background(), AuthorizationPrincipal{Kind: "service", ID: "test", Caller: "test", RequestID: "req"}, AuthorizationCommand{DecisionTypeID: "authorization.operation", Operation: "kb.document.read", Scope: "kb.document", SubjectRef: "self", ResourceRef: "document-9"})
 	if err == nil || !strings.Contains(err.Error(), "Rule Set resolvers") {
 		t.Fatalf("authorization must require a trusted server-side Rule Set resolver, got %v", err)
+	}
+}
+
+func TestAuthorizationServiceRejectsNilFactProviderWithoutPanicking(t *testing.T) {
+	service := &AuthorizationService{FactProviders: []AuthorizationFactProvider{nil}}
+	_, _, err := service.loadTrustedFacts(context.Background(), AuthorizationFactContext{}, map[string]FactDefinition{})
+	if err == nil || !strings.Contains(err.Error(), "provider has no name") {
+		t.Fatalf("expected a validation error for nil provider, got %v", err)
+	}
+}
+
+type mismatchedAuthorizationFactProvider struct{ testAuthorizationFactProvider }
+
+func (mismatchedAuthorizationFactProvider) Name() string { return "different-service" }
+
+func TestAuthorizationServiceRejectsFactProviderThatDoesNotOwnFact(t *testing.T) {
+	service := &AuthorizationService{FactProviders: []AuthorizationFactProvider{mismatchedAuthorizationFactProvider{}}}
+	definitions := map[string]FactDefinition{
+		"facts.clearance": {Key: "facts.clearance", ValueType: "string", Description: "Clearance", Owner: "clearance-service", NormativeStatus: "approved"},
+	}
+	_, _, err := service.loadTrustedFacts(context.Background(), AuthorizationFactContext{}, definitions)
+	if err == nil || !strings.Contains(err.Error(), "does not own registered fact") {
+		t.Fatalf("expected an ownership validation error, got %v", err)
+	}
+}
+
+type missingSourceRefAuthorizationFactProvider struct{ testAuthorizationFactProvider }
+
+func (missingSourceRefAuthorizationFactProvider) LoadAuthorizationFacts(context.Context, AuthorizationFactContext) (map[string]any, string, error) {
+	return map[string]any{"facts.clearance": "approved"}, " ", nil
+}
+
+func TestAuthorizationServiceRejectsFactsWithoutSourceReference(t *testing.T) {
+	service := &AuthorizationService{FactProviders: []AuthorizationFactProvider{missingSourceRefAuthorizationFactProvider{}}}
+	definitions := map[string]FactDefinition{
+		"facts.clearance": {Key: "facts.clearance", ValueType: "string", Description: "Clearance", Owner: "clearance-service", NormativeStatus: "approved"},
+	}
+	_, _, err := service.loadTrustedFacts(context.Background(), AuthorizationFactContext{}, definitions)
+	if err == nil || !strings.Contains(err.Error(), "without a source reference") {
+		t.Fatalf("expected a provenance validation error, got %v", err)
+	}
+}
+
+func TestAuthorizationServiceRejectsUnapprovedFactDefinition(t *testing.T) {
+	definitions := map[string]FactDefinition{
+		"facts.clearance": {Key: "facts.clearance", ValueType: "string", Description: "Clearance", Owner: "clearance-service", NormativeStatus: "draft"},
+	}
+	err := validateAuthorizationFactKeys(definitions, []string{"facts.clearance"})
+	if err == nil || !strings.Contains(err.Error(), "not normatively approved") {
+		t.Fatalf("expected an approval-state validation error, got %v", err)
+	}
+}
+
+func TestAuthorizationServiceAuditsEveryDecisionOutcome(t *testing.T) {
+	for _, outcome := range []string{AuthorizationAllowed, AuthorizationNotAllowed, AuthorizationIndeterminate} {
+		t.Run(outcome, func(t *testing.T) {
+			db, mock, err := sqlmock.New()
+			if err != nil {
+				t.Fatal(err)
+			}
+			defer db.Close()
+			mock.ExpectQuery("INSERT INTO public.policy_authorization_decisions").
+				WillReturnRows(sqlmock.NewRows([]string{"id"}).AddRow(int64(202)))
+			service := &AuthorizationService{DB: db}
+			request := AuthorizationRequest{
+				DecisionTypeID: "authorization.operation", Operation: "kb.document.read", Scope: "kb.document",
+				Subject:  AuthorizationSubject{Kind: "human_user", ID: "user-17"},
+				Resource: AuthorizationResource{Type: "kb_document", ID: "document-9"},
+			}
+			ruleSet := RuleSet{RuleSetID: "authorization.default", Version: 1, PolicyID: "sisflow-authorization", PolicyVersion: 1}
+			decision := AuthorizationDecision{
+				Outcome: outcome, DecisionTypeID: "authorization.operation",
+				MatchedRuleIDs: []string{}, MissingContext: []string{}, Rationale: "test outcome",
+			}
+			id, err := service.audit(context.Background(),
+				AuthorizationPrincipal{Kind: "service", ID: "test", Caller: "test", RequestID: "audit-" + outcome},
+				AuthorizationCommand{DecisionTypeID: "authorization.operation", Operation: "kb.document.read", Scope: "kb.document"},
+				request, ruleSet, decision, map[string]any{}, map[string]FactSource{})
+			if err != nil {
+				t.Fatal(err)
+			}
+			if id != 202 {
+				t.Fatalf("unexpected audit id: %d", id)
+			}
+			if err := mock.ExpectationsWereMet(); err != nil {
+				t.Fatal(err)
+			}
+		})
 	}
 }
