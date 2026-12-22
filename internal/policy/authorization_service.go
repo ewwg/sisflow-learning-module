@@ -2,6 +2,7 @@ package policy
 
 import (
 	"context"
+	"database/sql"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -86,7 +87,9 @@ type AuthorizationServiceResult struct {
 // durable audit. It does not replace legacy enforcement paths until callers
 // are explicitly migrated and parity-tested.
 type AuthorizationService struct {
-	Engine           *Engine
+	// DB configures the standalone authorization runtime. It is independent of
+	// the conversation Engine and its ContextBuilder.
+	DB               *sql.DB
 	SubjectResolver  AuthorizationSubjectResolver
 	ResourceResolver AuthorizationResourceResolver
 	RuleSetResolver  AuthorizationRuleSetResolver
@@ -94,8 +97,9 @@ type AuthorizationService struct {
 }
 
 func (s *AuthorizationService) Authorize(ctx context.Context, principal AuthorizationPrincipal, command AuthorizationCommand) (AuthorizationServiceResult, error) {
-	if s == nil || s.Engine == nil || s.Engine.DB == nil || s.Engine.ContextBuilder == nil {
-		return AuthorizationServiceResult{}, errors.New("authorization service registry, database and Fact Registry are required")
+	db := s.database()
+	if s == nil || db == nil {
+		return AuthorizationServiceResult{}, errors.New("authorization service database and Registry are required")
 	}
 	if s.SubjectResolver == nil || s.ResourceResolver == nil || s.RuleSetResolver == nil {
 		return AuthorizationServiceResult{}, errors.New("server-side subject, resource and Rule Set resolvers are required")
@@ -107,8 +111,10 @@ func (s *AuthorizationService) Authorize(ctx context.Context, principal Authoriz
 		return AuthorizationServiceResult{}, err
 	}
 
-	// Refresh the typed Fact Registry before accepting any provider output.
-	if err := s.Engine.loadFactDefinitions(ctx); err != nil {
+	// Load the typed Fact Registry directly. The generic authorization runtime
+	// must not require the conversation-specific ContextBuilder.
+	definitions, err := loadAuthorizationFactDefinitions(ctx, db)
+	if err != nil {
 		return AuthorizationServiceResult{}, err
 	}
 
@@ -131,11 +137,11 @@ func (s *AuthorizationService) Authorize(ctx context.Context, principal Authoriz
 		Principal: principal, Subject: subject, Resource: resource,
 		Operation: command.Operation, Scope: command.Scope,
 	}
-	facts, provenance, err := s.loadTrustedFacts(ctx, factContext)
+	facts, provenance, err := s.loadTrustedFacts(ctx, factContext, definitions)
 	if err != nil {
 		return AuthorizationServiceResult{}, err
 	}
-	if err := s.Engine.ContextBuilder.ValidateFacts(facts); err != nil {
+	if err := validateAuthorizationFacts(definitions, facts); err != nil {
 		return AuthorizationServiceResult{}, fmt.Errorf("validate authorization facts: %w", err)
 	}
 
@@ -158,7 +164,7 @@ func (s *AuthorizationService) Authorize(ctx context.Context, principal Authoriz
 	if strings.TrimSpace(ruleSetPin.RuleSetID) == "" || ruleSetPin.Version < 1 {
 		return AuthorizationServiceResult{}, errors.New("Rule Set resolver returned an incomplete version pin")
 	}
-	pinned, err := s.Engine.LoadAuthorizationRuleSet(ctx, ruleSetPin.RuleSetID, ruleSetPin.Version)
+	pinned, err := (&Engine{DB: db}).LoadAuthorizationRuleSet(ctx, ruleSetPin.RuleSetID, ruleSetPin.Version)
 	if err != nil {
 		return AuthorizationServiceResult{}, err
 	}
@@ -209,7 +215,7 @@ func validateAuthorizationCommand(command AuthorizationCommand) error {
 	return nil
 }
 
-func (s *AuthorizationService) loadTrustedFacts(ctx context.Context, request AuthorizationFactContext) (map[string]any, map[string]FactSource, error) {
+func (s *AuthorizationService) loadTrustedFacts(ctx context.Context, request AuthorizationFactContext, definitions map[string]FactDefinition) (map[string]any, map[string]FactSource, error) {
 	providers := append([]AuthorizationFactProvider(nil), s.FactProviders...)
 	sort.Slice(providers, func(i, j int) bool { return providers[i].Name() < providers[j].Name() })
 	facts := make(map[string]any)
@@ -236,7 +242,7 @@ func (s *AuthorizationService) loadTrustedFacts(ctx context.Context, request Aut
 			}
 			providerKeys[key] = true
 		}
-		if err := s.Engine.ContextBuilder.ValidateFactKeys(keys); err != nil {
+		if err := validateAuthorizationFactKeys(definitions, keys); err != nil {
 			return nil, nil, fmt.Errorf("authorization fact provider %q: %w", name, err)
 		}
 		for _, key := range keys {
@@ -294,7 +300,11 @@ func (s *AuthorizationService) audit(ctx context.Context, principal Authorizatio
 	}
 
 	var id int64
-	err = s.Engine.DB.QueryRowContext(ctx, `
+	db := s.database()
+	if db == nil {
+		return 0, errors.New("authorization audit database is unavailable")
+	}
+	err = db.QueryRowContext(ctx, `
 		INSERT INTO public.policy_authorization_decisions (
 			correlation_id, actor_kind, actor_id, caller,
 			decision_type_id, operation, scope,
@@ -316,4 +326,73 @@ func (s *AuthorizationService) audit(ctx context.Context, principal Authorizatio
 		return 0, err
 	}
 	return id, nil
+}
+
+func (s *AuthorizationService) database() *sql.DB {
+	if s == nil {
+		return nil
+	}
+	if s.DB != nil {
+		return s.DB
+	}
+	return nil
+}
+
+func loadAuthorizationFactDefinitions(ctx context.Context, db *sql.DB) (map[string]FactDefinition, error) {
+	if db == nil {
+		return nil, errors.New("authorization Fact Registry database is unavailable")
+	}
+	rows, err := db.QueryContext(ctx, `
+		SELECT fact_key, value_type, description, owner, normative_status
+		FROM public.policy_registry_fact_definitions
+		WHERE status = 'active'
+		ORDER BY fact_key
+	`)
+	if err != nil {
+		return nil, fmt.Errorf("load active authorization Fact Registry definitions: %w", err)
+	}
+	defer rows.Close()
+	definitions := make(map[string]FactDefinition)
+	for rows.Next() {
+		var definition FactDefinition
+		if err := rows.Scan(&definition.Key, &definition.ValueType, &definition.Description, &definition.Owner, &definition.NormativeStatus); err != nil {
+			return nil, fmt.Errorf("scan authorization Fact Registry definition: %w", err)
+		}
+		if err := validateFactDefinition(definition); err != nil {
+			return nil, fmt.Errorf("invalid authorization Fact Registry definition: %w", err)
+		}
+		if _, exists := definitions[definition.Key]; exists {
+			return nil, fmt.Errorf("duplicate authorization Fact Registry definition %q", definition.Key)
+		}
+		definitions[definition.Key] = definition
+	}
+	if err := rows.Err(); err != nil {
+		return nil, fmt.Errorf("iterate authorization Fact Registry definitions: %w", err)
+	}
+	if len(definitions) == 0 {
+		return nil, errors.New("active authorization Fact Registry is empty")
+	}
+	return definitions, nil
+}
+
+func validateAuthorizationFactKeys(definitions map[string]FactDefinition, keys []string) error {
+	for _, key := range keys {
+		if _, ok := definitions[key]; !ok {
+			return fmt.Errorf("policy fact %q is not registered in the active Fact Registry", key)
+		}
+	}
+	return nil
+}
+
+func validateAuthorizationFacts(definitions map[string]FactDefinition, facts map[string]any) error {
+	for key, value := range facts {
+		definition, ok := definitions[key]
+		if !ok {
+			return fmt.Errorf("policy fact %q is not registered in the active Fact Registry", key)
+		}
+		if err := validateFactValue(definition, value); err != nil {
+			return err
+		}
+	}
+	return nil
 }

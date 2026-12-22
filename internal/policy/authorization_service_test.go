@@ -83,7 +83,7 @@ func newAuthorizationServiceTest(t *testing.T, auditErr error) (*AuthorizationSe
 	}
 
 	service := &AuthorizationService{
-		Engine:           &Engine{DB: db, ContextBuilder: NewContextBuilder()},
+		DB:               db,
 		SubjectResolver:  testAuthorizationSubjectResolver{},
 		ResourceResolver: testAuthorizationResourceResolver{},
 		RuleSetResolver:  testAuthorizationRuleSetResolver{},
@@ -142,7 +142,7 @@ func TestAuthorizationServiceRequiresServerSideRuleSetResolver(t *testing.T) {
 	}
 	defer db.Close()
 	service := &AuthorizationService{
-		Engine:           &Engine{DB: db, ContextBuilder: NewContextBuilder()},
+		DB:               db,
 		SubjectResolver:  testAuthorizationSubjectResolver{},
 		ResourceResolver: testAuthorizationResourceResolver{},
 	}

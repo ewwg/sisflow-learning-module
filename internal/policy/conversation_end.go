@@ -324,13 +324,6 @@ func (e *Engine) CheckConversationEnd(ctx context.Context, conversationID string
 	if err != nil {
 		return Decision{}, err
 	}
-	// Active conversations use the generic AuthorizationService. Keep the
-	// legacy policy_decisions write during migration so existing readers and
-	// reports remain compatible. Non-active conversations retain the legacy
-	// indeterminate path because lifecycle is a conversation-specific guard.
-	if snapshot.Lifecycle == "active" {
-		return e.checkConversationEndWithAuthorizationService(ctx, snapshot, sourceMessageID)
-	}
 	result := Decision{Decision: "indeterminate", MatchedRuleIDs: []string{}, MissingContext: []string{}, Context: snapshot, Rationale: "Недостаточно подтверждённых серверных данных для решения."}
 	ruleSet, err := e.ActiveRuleSet(ctx, ConversationEndPolicyID)
 	if err != nil {
