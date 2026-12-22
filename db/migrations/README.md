@@ -51,3 +51,16 @@ This migration is the database/data-model stage only. It does not yet switch the
 24. `20261219_04_policy_registry_runtime.sql` — preserves source rule order in normalized rules and extends decision audit records with the exact Rule Set identity and decision type used by the normalized Policy Engine.
 
 25. `20261219_05_policy_fact_registry.sql` — adds the typed, extensible Fact Registry used by trusted Context Providers. The four initial conversation-end facts are draft contracts only; no authoritative providers are seeded because their source services and required normative documents are not present in the repository.
+
+## Knowledge Base v2
+
+Apply the KB foundation in this order when the target database does not already contain it:
+
+1. `20261119_01_kb_schema.sql` — existing atomic-note schema and note relations.
+2. `20261119_02_kb_inbox.sql` — the existing single inbox/review queue.
+3. `20261119_03_kb_seed_topics.sql` — idempotent domain/topic seed.
+4. `20261222_01_kb_documents_and_access.sql` — complete note revision snapshots and relation audit, immutable Git-backed document versions, document relations/search projection, and sync-run diagnostics.
+
+The first three files restore the original KB migration SQL from the preserved `kb-structure` bundle; they do not create a second KB. If the KB schema is already present, check the database's migration ledger and schema before applying. These source migrations use `IF NOT EXISTS`/upserts, but the new v2 migration must still be applied as a whole in a PostgreSQL transaction.
+
+`internal/knowledge` is the centralized read interface. It enforces visibility/status/archive rules for note/document search and retrieval. The AI `DataAccess` delegates `knowledge_base` reads to this package; consumers should not query `kb_notes` or `kb_documents` directly. Git synchronization/write operations are a separate stage and are not implemented by this read-only package.

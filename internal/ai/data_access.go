@@ -8,6 +8,8 @@ import (
 	"fmt"
 	"strings"
 	"time"
+
+	"github.com/sisflow/learning-module/internal/knowledge"
 )
 
 const (
@@ -92,7 +94,7 @@ func DataSources() []DataSource {
 		{ID: "concept_states", Title: "Состояния концепций", Subsystem: "learning_state", Storage: "learning_concept_states", Filters: []string{"concept_id"}, DataClass: "learning_state", Availability: "available", MaxBatchSize: maxDataAccessLimit},
 		{ID: "mechanic_states", Title: "Состояния механик", Subsystem: "learning_state", Storage: "learning_concept_mechanic_states", Filters: []string{"concept_id"}, DataClass: "learning_state", Availability: "available", MaxBatchSize: maxDataAccessLimit},
 		{ID: "review_states", Title: "Состояния повторения evidence", Subsystem: "learning_state", Storage: "learning_evidence_review_states", Filters: []string{"concept_id"}, DataClass: "learning_state", Availability: "available", MaxBatchSize: maxDataAccessLimit},
-		{ID: "knowledge_base", Title: "База знаний SisFlow", Subsystem: "knowledge_base", Storage: "kb_notes + kb_topics + kb_domains", Filters: []string{"query"}, DataClass: "knowledge", Availability: "available", MaxBatchSize: 100, Description: "Читает все заметки владельца, включая private/internal/public; архивные исключены."},
+		{ID: "knowledge_base", Title: "База знаний SisFlow", Subsystem: "knowledge_base", Storage: "Knowledge Access (kb_notes + kb_documents + immutable document versions)", Filters: []string{"query"}, DataClass: "knowledge", Availability: "available", MaxBatchSize: 100, Description: "Единый Knowledge Access ищет reviewed/canonical заметки и текущие версии документов; обычный внутренний AI-потребитель видит только internal/public, private, draft, deprecated и архивные материалы исключены."},
 		{ID: "conversation_history", Title: "История диалогов с ИИ", Subsystem: "ai_conversations", Storage: "ai_conversations + ai_conversation_messages + ai_conversation_message_embeddings", Filters: []string{"query", "from", "to"}, DataClass: "conversation_content", Availability: "available", MaxBatchSize: maxDataAccessLimit, Description: "Общий поиск по беседам всех ролей: pgvector и русский полнотекстовый поиск объединяются; к найденной реплике добавляются соседние реплики для восстановления контекста. Без embeddings работает полнотекстовый поиск."},
 		{ID: "ai_memory", Title: "Долговременная AI Memory", Subsystem: "ai_memory", Storage: "ai_memories + ai_memory_embeddings", Filters: []string{"query"}, DataClass: "personal_context", Availability: "available", MaxBatchSize: 20, Description: "Читается общим search_user_context через MemoryStore с pgvector и полнотекстовым fallback."},
 		{ID: "skill_profiles", Title: "Профили навыков пользователя", Subsystem: "learning_progress", Storage: "user_skill_profiles + skills", Filters: []string{"query"}, DataClass: "learning_state", Availability: "available", MaxBatchSize: maxDataAccessLimit},
@@ -125,6 +127,32 @@ func (d *DataAccess) Read(ctx context.Context, userID string, req DataReadReques
 	}
 	req.Query = strings.TrimSpace(req.Query)
 	result := DataReadResult{SourceID: req.SourceID, Records: []ContextEvidence{}, Limit: limit, Offset: req.Offset, RetrievedAt: time.Now().UTC()}
+	if req.SourceID == "knowledge_base" {
+		if req.Query == "" {
+			return result, errors.New("query is required for knowledge_base reads")
+		}
+		knowledgeLimit := minInt(limit, 100)
+		hits, err := (&knowledge.Store{DB: d.DB}).Search(ctx, knowledge.SearchRequest{
+			Query: req.Query, Limit: knowledgeLimit, Offset: req.Offset,
+			Policy: knowledge.AccessPolicy{Audience: knowledge.AudienceInternal},
+		})
+		if err != nil {
+			return result, fmt.Errorf("read AI source knowledge_base: %w", err)
+		}
+		result.Limit = knowledgeLimit
+		for _, hit := range hits {
+			value, err := json.Marshal(hit)
+			if err != nil {
+				return result, err
+			}
+			result.Records = append(result.Records, ContextEvidence{SourceID: req.SourceID, RecordID: hit.Kind + ":" + hit.Code, ObservedAt: &hit.UpdatedAt, Value: value, ConfidenceKind: DataConfidenceRecorded})
+		}
+		result.Partial = len(result.Records) == result.Limit
+		if result.Partial {
+			result.Warnings = append(result.Warnings, "Результат ограничен limit; для продолжения используйте offset.")
+		}
+		return result, nil
+	}
 	var query string
 	var args []any
 	switch req.SourceID {
@@ -152,12 +180,6 @@ func (d *DataAccess) Read(ctx context.Context, userID string, req DataReadReques
 	case "review_states":
 		query = `SELECT jsonb_build_object('record_id',concept_id::text||':'||evidence_id::text,'observed_at',updated_at,'value',jsonb_build_object('concept_id',concept_id,'evidence_id',evidence_id,'state',state)) FROM public.learning_evidence_review_states WHERE user_id=$1 AND ($2='' OR COALESCE(concept_id::text,'')=$2) ORDER BY updated_at DESC NULLS LAST LIMIT $3 OFFSET $4`
 		args = []any{userID, req.ConceptID, limit, req.Offset}
-	case "knowledge_base":
-		if req.Query == "" {
-			return result, errors.New("query is required for knowledge_base reads")
-		}
-		query = `SELECT jsonb_build_object('record_id',n.code,'observed_at',n.updated_at,'value',jsonb_build_object('code',n.code,'type',n.type,'title',n.title,'summary',COALESCE(n.summary,''),'body_md',n.body_md,'status',n.status,'visibility',n.visibility,'importance',n.importance,'version',n.version,'topic_code',t.code,'topic_title',t.title,'domain_code',d.code,'domain_title',d.title)) FROM public.kb_notes n JOIN public.kb_topics t ON t.id=n.topic_id JOIN public.kb_domains d ON d.id=t.domain_id WHERE n.archived_at IS NULL AND (n.body_tsv @@ plainto_tsquery('russian',$1) OR n.title ILIKE '%'||$1||'%' OR n.code ILIKE '%'||$1||'%') ORDER BY CASE WHEN n.status='canonical' THEN 0 WHEN n.status='reviewed' THEN 1 ELSE 2 END,n.importance DESC,n.updated_at DESC LIMIT $2 OFFSET $3`
-		args = []any{req.Query, minInt(limit, 100), req.Offset}
 	case "conversation_history":
 		// Each result includes nearby dialogue turns. Keep the match count small
 		// so the combined evidence remains within the Orchestrator context budget.
