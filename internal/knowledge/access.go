@@ -13,8 +13,9 @@ import (
 )
 
 var (
-	ErrNotFound       = errors.New("knowledge item not found")
-	ErrInvalidRequest = errors.New("invalid knowledge request")
+	ErrNotFound         = errors.New("knowledge item not found")
+	ErrInvalidRequest   = errors.New("invalid knowledge request")
+	ErrCandidateChanged = errors.New("knowledge candidate changed after authorization")
 )
 
 type Audience string
@@ -45,6 +46,19 @@ type SearchRequest struct {
 	Limit  int
 	Offset int
 	Policy AccessPolicy
+}
+
+// SearchCandidate contains only the minimum server-side metadata required to
+// authorize a KB resource. It deliberately contains no title, summary, body,
+// snippets, or relation data. Content is loaded only after authorization.
+type SearchCandidate struct {
+	Kind       string
+	Code       string
+	Status     string
+	Visibility string
+	Version    int
+	VersionID  int64
+	UpdatedAt  time.Time
 }
 
 type SearchHit struct {
@@ -99,6 +113,125 @@ func normalizeSearchRequest(req SearchRequest) (query string, limit, offset int,
 		return "", 0, 0, fmt.Errorf("%w: offset is out of range", ErrInvalidRequest)
 	}
 	return query, limit, offset, nil
+}
+
+// SearchCandidates performs lexical retrieval without returning any KB content.
+// Status and visibility are intentionally not filtered here: the universal
+// Policy Engine is the only component that decides whether a candidate may be
+// read. Archived records remain outside the searchable resource lifecycle.
+func (s *Store) SearchCandidates(ctx context.Context, query string, limit, offset int) ([]SearchCandidate, error) {
+	if s == nil || s.DB == nil {
+		return nil, errors.New("knowledge database is not configured")
+	}
+	q, limit, offset, err := normalizeSearchRequest(SearchRequest{Query: query, Limit: limit, Offset: offset})
+	if err != nil {
+		return nil, err
+	}
+
+	const searchQuery = `
+		SELECT kind,code,status,visibility,version,version_id,updated_at
+		FROM (
+			SELECT 'note'::text AS kind,n.code,n.status,n.visibility,n.version,
+			       0::bigint AS version_id,n.updated_at,
+			       CASE WHEN n.status='canonical' THEN 0 ELSE 1 END AS status_rank,
+			       n.importance AS importance_rank
+			FROM public.kb_notes n
+			WHERE n.archived_at IS NULL
+			  AND (n.body_tsv @@ plainto_tsquery('russian',$1)
+			       OR n.title ILIKE '%'||$1||'%'
+			       OR n.code ILIKE '%'||$1||'%')
+			UNION ALL
+			SELECT 'document'::text AS kind,d.code,d.status,d.visibility,
+			       v.version_no AS version,v.id AS version_id,d.updated_at,
+			       CASE WHEN d.status='canonical' THEN 0 ELSE 1 END AS status_rank,
+			       0 AS importance_rank
+			FROM public.kb_documents d
+			JOIN public.kb_document_versions v ON v.id=d.current_version_id
+			JOIN public.kb_document_search ds ON ds.document_id=d.id AND ds.version_id=v.id
+			WHERE d.archived_at IS NULL
+			  AND (ds.content_tsv @@ plainto_tsquery('russian',$1)
+			       OR d.title ILIKE '%'||$1||'%'
+			       OR d.code ILIKE '%'||$1||'%')
+		) candidates
+		ORDER BY status_rank,importance_rank DESC,updated_at DESC,kind,code
+		LIMIT $2 OFFSET $3`
+	rows, err := s.DB.QueryContext(ctx, searchQuery, q, limit, offset)
+	if err != nil {
+		return nil, fmt.Errorf("search knowledge candidates: %w", err)
+	}
+	defer rows.Close()
+	out := make([]SearchCandidate, 0)
+	for rows.Next() {
+		var candidate SearchCandidate
+		if err := rows.Scan(&candidate.Kind, &candidate.Code, &candidate.Status, &candidate.Visibility,
+			&candidate.Version, &candidate.VersionID, &candidate.UpdatedAt); err != nil {
+			return nil, fmt.Errorf("scan knowledge candidate: %w", err)
+		}
+		out = append(out, candidate)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, fmt.Errorf("iterate knowledge candidates: %w", err)
+	}
+	return out, nil
+}
+
+// LoadCandidateContent loads the content of a candidate only after its caller
+// has received an allow decision from the Policy Engine. The candidate's
+// status, visibility and version are rechecked in the same SQL statement that
+// reads the body, preventing stale authorization from being applied after a
+// resource update. Relations are deliberately not loaded here.
+func (s *Store) LoadCandidateContent(ctx context.Context, candidate SearchCandidate) (SearchHit, error) {
+	if s == nil || s.DB == nil {
+		return SearchHit{}, errors.New("knowledge database is not configured")
+	}
+	candidate.Code = strings.TrimSpace(candidate.Code)
+	if candidate.Code == "" || candidate.Status == "" || candidate.Visibility == "" || candidate.Version < 1 {
+		return SearchHit{}, fmt.Errorf("%w: incomplete knowledge candidate", ErrInvalidRequest)
+	}
+	var hit SearchHit
+	var err error
+	switch candidate.Kind {
+	case "note":
+		err = s.DB.QueryRowContext(ctx, `
+			SELECT 'note',n.code,n.title,COALESCE(n.summary,''),left(n.body_md,8000),
+			       (length(n.body_md)>8000),n.status,n.visibility,n.version,n.updated_at,
+			       t.code,dm.code
+			FROM public.kb_notes n
+			JOIN public.kb_topics t ON t.id=n.topic_id
+			JOIN public.kb_domains dm ON dm.id=t.domain_id
+			WHERE n.code=$1 AND n.archived_at IS NULL
+			  AND n.status=$2 AND n.visibility=$3 AND n.version=$4 AND n.updated_at=$5`,
+			candidate.Code, candidate.Status, candidate.Visibility, candidate.Version, candidate.UpdatedAt).
+			Scan(&hit.Kind, &hit.Code, &hit.Title, &hit.Summary, &hit.Body, &hit.BodyTruncated,
+				&hit.Status, &hit.Visibility, &hit.Version, &hit.UpdatedAt, &hit.TopicCode, &hit.DomainCode)
+	case "document":
+		if candidate.VersionID < 1 {
+			return SearchHit{}, fmt.Errorf("%w: document candidate has no immutable version id", ErrInvalidRequest)
+		}
+		err = s.DB.QueryRowContext(ctx, `
+			SELECT 'document',d.code,d.title,COALESCE(d.summary,''),left(v.content_md,8000),
+			       (length(v.content_md)>8000),d.status,d.visibility,v.version_no,d.updated_at,
+			       ''::text,''::text
+			FROM public.kb_documents d
+			JOIN public.kb_document_versions v ON v.id=d.current_version_id
+			WHERE d.code=$1 AND d.archived_at IS NULL
+			  AND d.status=$2 AND d.visibility=$3 AND v.version_no=$4
+			  AND v.id=$5 AND d.updated_at=$6`,
+			candidate.Code, candidate.Status, candidate.Visibility, candidate.Version,
+			candidate.VersionID, candidate.UpdatedAt).
+			Scan(&hit.Kind, &hit.Code, &hit.Title, &hit.Summary, &hit.Body, &hit.BodyTruncated,
+				&hit.Status, &hit.Visibility, &hit.Version, &hit.UpdatedAt, &hit.TopicCode, &hit.DomainCode)
+	default:
+		return SearchHit{}, fmt.Errorf("%w: unsupported candidate kind %q", ErrInvalidRequest, candidate.Kind)
+	}
+	if errors.Is(err, sql.ErrNoRows) {
+		return SearchHit{}, ErrCandidateChanged
+	}
+	if err != nil {
+		return SearchHit{}, fmt.Errorf("load authorized knowledge content %s:%s: %w", candidate.Kind, candidate.Code, err)
+	}
+	hit.Relations = json.RawMessage(`[]`)
+	return hit, nil
 }
 
 func (s *Store) Search(ctx context.Context, req SearchRequest) ([]SearchHit, error) {

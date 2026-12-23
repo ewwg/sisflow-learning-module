@@ -36,7 +36,10 @@ type DataSource struct {
 // DataReadRequest is the stable, provider-neutral read contract for the AI
 // Orchestrator. User identity is supplied by the server, not by an LLM/client.
 type DataReadRequest struct {
-	SourceID   string
+	SourceID string
+	// RoleID is resolved by the server-side Orchestrator. It is never accepted
+	// from model-generated tool arguments.
+	RoleID     string
 	SessionID  string
 	CourseID   string
 	ExerciseID string
@@ -82,7 +85,18 @@ var ErrUnknownDataSource = errors.New("unknown AI data source")
 
 // DataAccess is the single read-only gateway for source retrieval. It is safe
 // to inject into an Orchestrator or expose through the internal AI API.
-type DataAccess struct{ DB *sql.DB }
+// KnowledgeBaseAuthorizer checks each KB resource before its content is
+// returned to the model. Implementations must fail closed.
+type KnowledgeBaseAuthorizer interface {
+	AuthorizeKnowledgeRead(context.Context, string, string, string) (bool, error)
+}
+
+// DataAccess is the single read-only gateway for source retrieval. It is safe
+// to inject into an Orchestrator or expose through the internal AI API.
+type DataAccess struct {
+	DB                  *sql.DB
+	KnowledgeAuthorizer KnowledgeBaseAuthorizer
+}
 
 func DataSources() []DataSource {
 	return []DataSource{
@@ -94,7 +108,7 @@ func DataSources() []DataSource {
 		{ID: "concept_states", Title: "Состояния концепций", Subsystem: "learning_state", Storage: "learning_concept_states", Filters: []string{"concept_id"}, DataClass: "learning_state", Availability: "available", MaxBatchSize: maxDataAccessLimit},
 		{ID: "mechanic_states", Title: "Состояния механик", Subsystem: "learning_state", Storage: "learning_concept_mechanic_states", Filters: []string{"concept_id"}, DataClass: "learning_state", Availability: "available", MaxBatchSize: maxDataAccessLimit},
 		{ID: "review_states", Title: "Состояния повторения evidence", Subsystem: "learning_state", Storage: "learning_evidence_review_states", Filters: []string{"concept_id"}, DataClass: "learning_state", Availability: "available", MaxBatchSize: maxDataAccessLimit},
-		{ID: "knowledge_base", Title: "База знаний SisFlow", Subsystem: "knowledge_base", Storage: "Knowledge Access (kb_notes + kb_documents + immutable document versions)", Filters: []string{"query"}, DataClass: "knowledge", Availability: "available", MaxBatchSize: 100, Description: "Единый Knowledge Access ищет reviewed/canonical заметки и текущие версии документов; обычный внутренний AI-потребитель видит только internal/public, private, draft, deprecated и архивные материалы исключены."},
+		{ID: "knowledge_base", Title: "База знаний SisFlow", Subsystem: "knowledge_base", Storage: "Knowledge Access (kb_notes + kb_documents + immutable document versions)", Filters: []string{"query"}, DataClass: "knowledge", Availability: "available", MaxBatchSize: 100, Description: "Единый Knowledge Access ищет кандидатов по KB; каждый материал проверяется универсальным Policy Engine до загрузки содержимого и передачи модели."},
 		{ID: "conversation_history", Title: "История диалогов с ИИ", Subsystem: "ai_conversations", Storage: "ai_conversations + ai_conversation_messages + ai_conversation_message_embeddings", Filters: []string{"query", "from", "to"}, DataClass: "conversation_content", Availability: "available", MaxBatchSize: maxDataAccessLimit, Description: "Общий поиск по беседам всех ролей: pgvector и русский полнотекстовый поиск объединяются; к найденной реплике добавляются соседние реплики для восстановления контекста. Без embeddings работает полнотекстовый поиск."},
 		{ID: "ai_memory", Title: "Долговременная AI Memory", Subsystem: "ai_memory", Storage: "ai_memories + ai_memory_embeddings", Filters: []string{"query"}, DataClass: "personal_context", Availability: "available", MaxBatchSize: 20, Description: "Читается общим search_user_context через MemoryStore с pgvector и полнотекстовым fallback."},
 		{ID: "skill_profiles", Title: "Профили навыков пользователя", Subsystem: "learning_progress", Storage: "user_skill_profiles + skills", Filters: []string{"query"}, DataClass: "learning_state", Availability: "available", MaxBatchSize: maxDataAccessLimit},
@@ -131,25 +145,54 @@ func (d *DataAccess) Read(ctx context.Context, userID string, req DataReadReques
 		if req.Query == "" {
 			return result, errors.New("query is required for knowledge_base reads")
 		}
+		if d.KnowledgeAuthorizer == nil {
+			return result, errors.New("knowledge_base authorization is not configured; access denied")
+		}
+		if strings.TrimSpace(req.RoleID) == "" {
+			return result, errors.New("knowledge_base read requires a server-resolved AI role; access denied")
+		}
 		knowledgeLimit := minInt(limit, 100)
-		hits, err := (&knowledge.Store{DB: d.DB}).Search(ctx, knowledge.SearchRequest{
-			Query: req.Query, Limit: knowledgeLimit, Offset: req.Offset,
-			Policy: knowledge.AccessPolicy{Audience: knowledge.AudienceInternal},
-		})
+		store := &knowledge.Store{DB: d.DB}
+		candidates, err := store.SearchCandidates(ctx, req.Query, knowledgeLimit, req.Offset)
 		if err != nil {
-			return result, fmt.Errorf("read AI source knowledge_base: %w", err)
+			return result, fmt.Errorf("read AI source knowledge_base candidates: %w", err)
 		}
 		result.Limit = knowledgeLimit
-		for _, hit := range hits {
+		for _, candidate := range candidates {
+			resourceType := ""
+			switch candidate.Kind {
+			case "note":
+				resourceType = "kb_note"
+			case "document":
+				resourceType = "kb_document"
+			default:
+				return DataReadResult{SourceID: req.SourceID, Records: []ContextEvidence{}, Limit: knowledgeLimit, Offset: req.Offset, RetrievedAt: time.Now().UTC()}, fmt.Errorf("knowledge_base returned unsupported resource kind %q", candidate.Kind)
+			}
+			allowed, authErr := d.KnowledgeAuthorizer.AuthorizeKnowledgeRead(ctx, req.RoleID, resourceType, candidate.Code)
+			if authErr != nil {
+				// An authorization infrastructure failure invalidates the entire
+				// retrieval; do not return a partially authorized result set.
+				return DataReadResult{SourceID: req.SourceID, Records: []ContextEvidence{}, Limit: knowledgeLimit, Offset: req.Offset, RetrievedAt: time.Now().UTC()}, fmt.Errorf("authorize KB resource %s:%s: %w", resourceType, candidate.Code, authErr)
+			}
+			if !allowed {
+				continue
+			}
+			// Content is fetched only after an allow decision. The store also
+			// verifies that the resource version and policy-relevant attributes
+			// have not changed since candidate discovery.
+			hit, loadErr := store.LoadCandidateContent(ctx, candidate)
+			if loadErr != nil {
+				return DataReadResult{SourceID: req.SourceID, Records: []ContextEvidence{}, Limit: knowledgeLimit, Offset: req.Offset, RetrievedAt: time.Now().UTC()}, fmt.Errorf("load authorized KB resource %s:%s: %w", resourceType, candidate.Code, loadErr)
+			}
 			value, err := json.Marshal(hit)
 			if err != nil {
-				return result, err
+				return DataReadResult{SourceID: req.SourceID, Records: []ContextEvidence{}, Limit: knowledgeLimit, Offset: req.Offset, RetrievedAt: time.Now().UTC()}, err
 			}
 			result.Records = append(result.Records, ContextEvidence{SourceID: req.SourceID, RecordID: hit.Kind + ":" + hit.Code, ObservedAt: &hit.UpdatedAt, Value: value, ConfidenceKind: DataConfidenceRecorded})
 		}
-		result.Partial = len(result.Records) == result.Limit
+		result.Partial = len(candidates) == knowledgeLimit || len(result.Records) == result.Limit
 		if result.Partial {
-			result.Warnings = append(result.Warnings, "Результат ограничен limit; для продолжения используйте offset.")
+			result.Warnings = append(result.Warnings, "Результат ограничен страницей поиска или фильтрацией Policy Engine; для продолжения используйте offset.")
 		}
 		return result, nil
 	}

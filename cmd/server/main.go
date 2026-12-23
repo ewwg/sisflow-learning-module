@@ -602,7 +602,7 @@ func main() {
 	aiContextBuilder := &ai.ContextBuilder{DB: db}
 	aiHandler := &httpapi.AIChatHandler{
 		Service: aiService, DB: db, ContextBuilder: aiContextBuilder,
-		DataAccess: &ai.DataAccess{DB: db}, Prompts: aiPrompts, RoleResolver: aiRoleResolver,
+		DataAccess: &ai.DataAccess{DB: db, KnowledgeAuthorizer: ai.NewKnowledgeBaseAuthorizer(db)}, Prompts: aiPrompts, RoleResolver: aiRoleResolver,
 		ConnectorResolver: aiConnectorResolver, ConnectorHandlers: aiConnectorHandlers,
 		Governance: governanceRuntime,
 	}

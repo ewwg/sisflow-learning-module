@@ -286,7 +286,7 @@ func (o *Orchestrator) ChatWithDecisionAndEmbeddingForRole(ctx context.Context, 
 					log.Printf("[AI][debug] event=ai.context.embedding_unavailable error=%q", embedErr)
 				}
 			}
-			readResults := o.searchUserContext(ctx, userID, args, queryVector, queryVectorModel, currentConversationID, currentHistoryFloorID)
+			readResults := o.searchUserContext(ctx, userID, role, args, queryVector, queryVectorModel, currentConversationID, currentHistoryFloorID)
 			for _, read := range readResults {
 				if read.SourceID != "" && len(read.Records) > 0 {
 					result.SourcesUsed = appendUnique(result.SourcesUsed, read.SourceID)
@@ -474,7 +474,7 @@ func parseSearchUserContextArgs(raw string) (searchUserContextArgs, error) {
 	return args, nil
 }
 
-func (o *Orchestrator) searchUserContext(ctx context.Context, userID string, args searchUserContextArgs, embedding []float64, embeddingModel, currentConversationID string, currentHistoryFloorID int64) []DataReadResult {
+func (o *Orchestrator) searchUserContext(ctx context.Context, userID string, role Role, args searchUserContextArgs, embedding []float64, embeddingModel, currentConversationID string, currentHistoryFloorID int64) []DataReadResult {
 	from, fromErr := parseOptionalRFC3339(args.From)
 	to, toErr := parseOptionalRFC3339(args.To)
 	if fromErr != nil || toErr != nil || (from != nil && to != nil && from.After(*to)) {
@@ -538,7 +538,7 @@ func (o *Orchestrator) searchUserContext(ctx context.Context, userID string, arg
 			results = append(results, DataReadResult{SourceID: sourceID, Warnings: []string{"Структурированные источники SisFlow не подключены."}})
 			continue
 		}
-		request := DataReadRequest{SourceID: sourceID, Query: args.Query, SessionID: args.SessionID, CourseID: args.CourseID,
+		request := DataReadRequest{SourceID: sourceID, RoleID: string(role), Query: args.Query, SessionID: args.SessionID, CourseID: args.CourseID,
 			ExerciseID: args.ExerciseID, ConceptID: args.ConceptID, EventType: args.EventType, From: from, To: to, Limit: args.Limit,
 			QueryEmbedding: embedding, EmbeddingModel: embeddingModel,
 			CurrentConversationID: currentConversationID, CurrentHistoryFloorID: currentHistoryFloorID}
