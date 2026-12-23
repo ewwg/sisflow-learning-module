@@ -58,7 +58,13 @@ func (a *KnowledgeBaseAuthorizerAdapter) AuthorizeKnowledgeRead(ctx context.Cont
 	if err != nil {
 		return false, err
 	}
-	return result.Decision.Outcome == policy.AuthorizationAllowed, nil
+	return knowledgeAuthorizationAllows(result.Decision.Outcome), nil
+}
+
+// Only an explicit allow grants KB content access. Both not_allowed and
+// indeterminate (as well as unknown outcomes) fail closed.
+func knowledgeAuthorizationAllows(outcome string) bool {
+	return outcome == policy.AuthorizationAllowed
 }
 
 type knowledgeAuthorizationSubjectResolver struct{ db *sql.DB }

@@ -23,6 +23,27 @@ func (a *recordingKnowledgeAuthorizer) AuthorizeKnowledgeRead(_ context.Context,
 	return a.allowed[resourceCode], a.err
 }
 
+func TestKnowledgeAuthorizationOutcomeFailsClosed(t *testing.T) {
+	tests := []struct {
+		name    string
+		outcome string
+		want    bool
+	}{
+		{name: "allowed", outcome: policy.AuthorizationAllowed, want: true},
+		{name: "not allowed", outcome: policy.AuthorizationNotAllowed, want: false},
+		{name: "indeterminate", outcome: policy.AuthorizationIndeterminate, want: false},
+		{name: "unknown outcome", outcome: "unexpected", want: false},
+		{name: "empty outcome", outcome: "", want: false},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			if got := knowledgeAuthorizationAllows(tt.outcome); got != tt.want {
+				t.Fatalf("knowledgeAuthorizationAllows(%q) = %t, want %t", tt.outcome, got, tt.want)
+			}
+		})
+	}
+}
+
 func TestDataAccessKnowledgeBaseFailsClosedWithoutPolicyAuthorizer(t *testing.T) {
 	db, mock, err := sqlmock.New()
 	if err != nil {
