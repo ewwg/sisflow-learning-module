@@ -78,72 +78,9 @@ func (s *MemoryStore) SearchWithModel(ctx context.Context, userID, query string,
 	if s == nil || s.DB == nil {
 		return nil, "", errors.New("memory store database is unavailable")
 	}
-	if limit < 1 || limit > 20 {
-		limit = 8
-	}
-
-	readRows := func(rows *sql.Rows) ([]Memory, error) {
-		defer rows.Close()
-		values := make([]Memory, 0)
-		for rows.Next() {
-			var memory Memory
-			if err := rows.Scan(&memory.ID, &memory.Type, &memory.Content, &memory.Importance, &memory.Confidence, &memory.CreatedAt); err != nil {
-				return nil, err
-			}
-			values = append(values, memory)
-		}
-		return values, rows.Err()
-	}
-
-	var vectorResults []Memory
-	var vectorErr error
-	vectorSearchEnabled := len(embedding) == 1536 && strings.TrimSpace(embeddingModel) != ""
-	if vectorSearchEnabled {
-		rows, err := s.DB.QueryContext(ctx, `
-SELECT m.id::text,m.memory_type,m.content,m.importance,m.confidence,m.created_at::text
-FROM public.ai_memories m
-JOIN public.ai_memory_embeddings e ON e.memory_id=m.id
-WHERE m.user_id=$1 AND m.status='active' AND (m.expires_at IS NULL OR m.expires_at>now())
-  AND e.embedding_model=$2
-ORDER BY e.embedding <=> $3::vector
-LIMIT $4`, userID, strings.TrimSpace(embeddingModel), vectorLiteral(embedding), limit)
-		if err != nil {
-			vectorErr = err
-		} else {
-			vectorResults, vectorErr = readRows(rows)
-		}
-	}
-
-	// Always supplement vector search with Russian lexical retrieval. Learning
-	// memories may be newly written, have no embedding yet, or be an exact
-	// topic/skill match that is more useful than a merely semantic neighbour.
-	ftsRows, ftsErr := searchMemoriesFullText(ctx, s.DB, userID, query, limit, "russian")
-	var ftsResults []Memory
-	if ftsErr == nil {
-		ftsResults, ftsErr = readRows(ftsRows)
-	}
-
-	if vectorErr != nil && ftsErr != nil {
-		return nil, "", fmt.Errorf("retrieve AI memories: vector search failed: %v; Russian full-text search failed: %w", vectorErr, ftsErr)
-	}
-	if ftsErr != nil {
-		if len(vectorResults) > 0 {
-			return vectorResults, "pgvector", nil
-		}
-		return nil, "full_text_russian_or", fmt.Errorf("retrieve AI memories by Russian full text: %w", ftsErr)
-	}
-
-	merged := mergeMemoryResults(ftsResults, vectorResults, limit)
-	switch {
-	case len(ftsResults) > 0 && len(vectorResults) > 0:
-		return merged, "hybrid_russian_fts_pgvector", nil
-	case len(vectorResults) > 0:
-		return merged, "pgvector", nil
-	case len(ftsResults) > 0 && vectorSearchEnabled:
-		return merged, "hybrid_fallback_russian_or", nil
-	default:
-		return merged, "full_text_russian_or", nil
-	}
+	// Direct content retrieval bypasses the Policy Engine and is no longer
+	// permitted. Use SearchCandidates, authorize each candidate, then load it.
+	return nil, "", errors.New("direct AI Memory search is disabled; use policy-checked retrieval")
 }
 
 // mergeMemoryResults prioritizes exact Russian lexical matches, then fills the

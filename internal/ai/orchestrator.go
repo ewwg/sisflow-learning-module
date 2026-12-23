@@ -554,7 +554,7 @@ func (o *Orchestrator) searchUserContext(ctx context.Context, userID string, rol
 				results = append(results, DataReadResult{SourceID: sourceID, Warnings: []string{"Не удалось авторизовать чтение AI Memory: " + safeOrchestratorError(err)}})
 				continue
 			}
-			if currentConversationID != "" && len(found) > 0 {
+			if len(found) > 0 {
 				if auditErr := o.Memories.RecordRetrieval(ctx, userID, currentConversationID, args.Query, mode, found); auditErr != nil {
 					// Retrieval audit is part of the read contract: no unaudited memory
 					// content is returned to the model.
