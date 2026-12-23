@@ -2,6 +2,7 @@ package ai
 
 import (
 	"context"
+	"database/sql"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -44,6 +45,7 @@ type Orchestrator struct {
 	LLM                  *Service
 	Data                 DataReader
 	Memories             *MemoryStore
+	MemoryAuthorizer     MemoryReadAuthorizer
 	Governance           *GovernanceRuntime
 	ConnectorAssignments ConnectorAssignmentResolver
 	ConnectorHandlers    *ConnectorHandlerRegistry
@@ -516,14 +518,48 @@ func (o *Orchestrator) searchUserContext(ctx context.Context, userID string, rol
 				results = append(results, DataReadResult{SourceID: sourceID, Warnings: []string{"AI Memory не подключена."}})
 				continue
 			}
-			found, mode, err := o.Memories.SearchWithModel(ctx, userID, args.Query, embedding, embeddingModel, args.Limit)
+			if o.MemoryAuthorizer == nil {
+				results = append(results, DataReadResult{SourceID: sourceID, Warnings: []string{"Чтение AI Memory запрещено: Policy Engine не подключён."}})
+				continue
+			}
+			candidates, mode, err := o.Memories.SearchCandidates(ctx, userID, args.Query, embedding, embeddingModel, args.Limit)
 			if err != nil {
 				results = append(results, DataReadResult{SourceID: sourceID, Warnings: []string{"Не удалось прочитать AI Memory: " + safeOrchestratorError(err)}})
 				continue
 			}
+			found := make([]Memory, 0, len(candidates))
+			for _, candidate := range candidates {
+				allowed, authErr := o.MemoryAuthorizer.AuthorizeMemoryRead(ctx, string(role), userID, candidate.ID)
+				if authErr != nil {
+					found = nil
+					err = fmt.Errorf("authorize AI Memory candidate %q: %w", candidate.ID, authErr)
+					break
+				}
+				if !allowed {
+					continue
+				}
+				memory, loadErr := o.Memories.LoadAuthorizedCandidate(ctx, userID, candidate)
+				if errors.Is(loadErr, sql.ErrNoRows) {
+					// The row changed or expired after candidate search. Do not expose it.
+					continue
+				}
+				if loadErr != nil {
+					found = nil
+					err = loadErr
+					break
+				}
+				found = append(found, memory)
+			}
+			if err != nil {
+				results = append(results, DataReadResult{SourceID: sourceID, Warnings: []string{"Не удалось авторизовать чтение AI Memory: " + safeOrchestratorError(err)}})
+				continue
+			}
 			if currentConversationID != "" && len(found) > 0 {
 				if auditErr := o.Memories.RecordRetrieval(ctx, userID, currentConversationID, args.Query, mode, found); auditErr != nil {
-					log.Printf("[AI][warn] event=ai.memory.retrieval_audit_failed error=%q", auditErr)
+					// Retrieval audit is part of the read contract: no unaudited memory
+					// content is returned to the model.
+					results = append(results, DataReadResult{SourceID: sourceID, Warnings: []string{"Не удалось записать аудит чтения AI Memory; результаты не выданы."}})
+					continue
 				}
 			}
 			data := DataReadResult{SourceID: sourceID, Limit: args.Limit, RetrievedAt: time.Now().UTC(), Records: []ContextEvidence{}}

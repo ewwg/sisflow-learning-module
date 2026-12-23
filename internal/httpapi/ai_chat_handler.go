@@ -383,6 +383,7 @@ func (h *AIChatHandler) chat(w http.ResponseWriter, r *http.Request) {
 
 	orchestration := ai.NewOrchestrator(h.Service, h.DataAccess)
 	orchestration.Memories = h.Memories
+	orchestration.MemoryAuthorizer = ai.NewAIMemoryAuthorizer(h.DB)
 	orchestration.Governance = h.Governance
 	orchestration.ConnectorAssignments = h.ConnectorResolver
 	orchestration.ConnectorHandlers = h.ConnectorHandlers
