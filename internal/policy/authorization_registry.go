@@ -347,7 +347,7 @@ func (AuthorizationEngine) EvaluateAuthorizationRuleSet(req AuthorizationRequest
 }
 
 func authorizationFacts(req AuthorizationRequest) (map[string]any, error) {
-	facts := make(map[string]any, len(req.Facts)+len(req.Subject.Attributes)+len(req.Resource.Attributes)+7)
+	facts := make(map[string]any, len(req.Facts)+len(req.trustedFacts)+len(req.Subject.Attributes)+len(req.Resource.Attributes)+7)
 	for key, value := range req.Facts {
 		facts[key] = value
 	}
@@ -355,20 +355,39 @@ func authorizationFacts(req AuthorizationRequest) (map[string]any, error) {
 		if !strings.HasPrefix(key, "subject.") || key == "subject.kind" || key == "subject.id" {
 			return nil, fmt.Errorf("subject attribute %q is invalid or reserved", key)
 		}
+		if _, exists := facts[key]; exists {
+			return nil, fmt.Errorf("authorization fact %q conflicts with a resolved subject attribute", key)
+		}
 		facts[key] = value
 	}
 	for key, value := range req.Resource.Attributes {
 		if !strings.HasPrefix(key, "resource.") || key == "resource.type" || key == "resource.id" {
 			return nil, fmt.Errorf("resource attribute %q is invalid or reserved", key)
 		}
+		if _, exists := facts[key]; exists {
+			return nil, fmt.Errorf("authorization fact %q conflicts with a resolved resource attribute", key)
+		}
 		facts[key] = value
 	}
-	facts["subject.kind"] = req.Subject.Kind
-	facts["subject.id"] = req.Subject.ID
-	facts["operation.name"] = req.Operation
-	facts["resource.type"] = req.Resource.Type
-	facts["resource.id"] = req.Resource.ID
-	facts["scope"] = req.Scope
+	for key, value := range req.trustedFacts {
+		if _, exists := facts[key]; exists {
+			return nil, fmt.Errorf("trusted authorization fact %q conflicts with another resolved fact", key)
+		}
+		facts[key] = value
+	}
+	for key, value := range map[string]any{
+		"subject.kind":   req.Subject.Kind,
+		"subject.id":     req.Subject.ID,
+		"operation.name": req.Operation,
+		"resource.type":  req.Resource.Type,
+		"resource.id":    req.Resource.ID,
+		"scope":          req.Scope,
+	} {
+		if _, exists := facts[key]; exists {
+			return nil, fmt.Errorf("authorization fact %q conflicts with a canonical request attribute", key)
+		}
+		facts[key] = value
+	}
 	return facts, nil
 }
 

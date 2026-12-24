@@ -1083,10 +1083,17 @@ func (g *GovernanceRuntime) authorizeProcessReadLegacy(ctx context.Context, p go
 		}
 	}
 
-	decision := (governance.PolicyEngine{}).Evaluate(policy, principal, command, "workflow."+p.GraphID, map[string]any{
+	// The legacy eligibility checks above are server-side and authoritative for
+	// this shadow-mode enforcement path. Expose their successful result under
+	// the same namespaced fact required by the process-read rules. Never derive
+	// this fact from caller-supplied tool arguments.
+	attributes := map[string]any{
 		"process_id": p.ID,
 		"actor":      map[string]any{"kind": participantKind},
-	})
+		"resource":   map[string]any{"process": map[string]any{"access": true}},
+	}
+	decision := (governance.PolicyEngine{}).Evaluate(policy, principal, command, "workflow."+p.GraphID, attributes)
+
 	if !decision.Allowed {
 		return fmt.Errorf("process read denied: %s", decision.Reason)
 	}

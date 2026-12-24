@@ -68,12 +68,15 @@ func newAuthorizationServiceTest(t *testing.T, auditErr error) (*AuthorizationSe
 	mock.ExpectQuery("SELECT[\\s\\S]*FROM public.policy_registry_rule_sets rs").
 		WillReturnRows(sqlmock.NewRows([]string{
 			"rule_set_id", "version", "policy_id", "policy_version", "decision_type_id", "scope", "outcomes",
-			"rule_id", "effect", "priority", "rule_order", "conditions", "rationale", "relations",
+			"rule_id", "effect", "priority", "rule_order", "conditions", "rationale",
 		}).AddRow(
 			"authorization.default", 1, "sisflow-authorization", 1, "authorization.operation", "kb.document",
 			[]byte(`["allowed","not_allowed","indeterminate"]`),
-			"allow-active-user", "allowed", 10, 0, []byte(conditions), "Trusted clearance permits access.", []byte(`[]`),
+			"allow-active-user", "allowed", 10, 0, []byte(conditions), "Trusted clearance permits access.",
 		))
+	mock.ExpectQuery("SELECT source_rule_id, target_rule_id, relation_type, metadata").
+		WithArgs("authorization.default", 1).
+		WillReturnRows(sqlmock.NewRows([]string{"source_rule_id", "target_rule_id", "relation_type", "metadata"}))
 
 	insert := mock.ExpectQuery("INSERT INTO public.policy_authorization_decisions")
 	if auditErr != nil {

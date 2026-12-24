@@ -74,7 +74,7 @@ func TestAuthorizationServiceAuthorizeFullPipelineOutcomes(t *testing.T) {
 	outcomes := []byte(`["allowed","not_allowed","indeterminate"]`)
 	columns := []string{
 		"rule_set_id", "version", "policy_id", "policy_version", "decision_type_id", "scope", "outcomes",
-		"rule_id", "effect", "priority", "rule_order", "conditions", "rationale", "relations",
+		"rule_id", "effect", "priority", "rule_order", "conditions", "rationale",
 	}
 
 	tests := []struct {
@@ -130,12 +130,15 @@ func TestAuthorizationServiceAuthorizeFullPipelineOutcomes(t *testing.T) {
 					"authorization.pipeline-test", 1, "sisflow-authorization", 1,
 					"authorization.operation", "kb.document", outcomes,
 					ruleID, test.effects[ruleIndex], 10-ruleIndex, ruleIndex,
-					test.conditions[ruleIndex], fmt.Sprintf("pipeline test rule %s", ruleID), []byte(`[]`),
+					test.conditions[ruleIndex], fmt.Sprintf("pipeline test rule %s", ruleID),
 				)
 			}
 			mock.ExpectQuery("SELECT[\\s\\S]*FROM public.policy_registry_rule_sets rs").
 				WithArgs("authorization.pipeline-test", 1).
 				WillReturnRows(ruleRows)
+			mock.ExpectQuery("SELECT source_rule_id, target_rule_id, relation_type, metadata").
+				WithArgs("authorization.pipeline-test", 1).
+				WillReturnRows(sqlmock.NewRows([]string{"source_rule_id", "target_rule_id", "relation_type", "metadata"}))
 
 			mock.ExpectQuery("INSERT INTO public.policy_authorization_decisions").
 				WithArgs(
@@ -186,5 +189,79 @@ func TestAuthorizationServiceAuthorizeFullPipelineOutcomes(t *testing.T) {
 				t.Fatalf("not all full-pipeline expectations were met: %v", err)
 			}
 		})
+	}
+}
+
+
+type pipelineServerResolvedFactProvider struct{}
+
+func (pipelineServerResolvedFactProvider) Name() string { return "pipeline-process-access" }
+func (pipelineServerResolvedFactProvider) FactKeys() []string {
+	return []string{"resource.process.access"}
+}
+func (pipelineServerResolvedFactProvider) LoadAuthorizationFacts(_ context.Context, _ AuthorizationFactContext) (map[string]any, string, error) {
+	return map[string]any{"resource.process.access": true}, "pipeline-process:record-1", nil
+}
+
+func TestAuthorizationServicePassesProviderOwnedServerResolvedFact(t *testing.T) {
+	db, mock, err := sqlmock.New()
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer db.Close()
+
+	mock.ExpectQuery("SELECT fact_key, value_type, description, owner, normative_status").
+		WillReturnRows(sqlmock.NewRows([]string{"fact_key", "value_type", "description", "owner", "normative_status"}).
+			AddRow("resource.process.access", "boolean", "Process access", "pipeline-process-access", "approved"))
+
+	conditions := []byte(`[{"path":"resource.process.access","operator":"equals","value":true}]`)
+	mock.ExpectQuery("SELECT[\\s\\S]*FROM public.policy_registry_rule_sets rs").
+		WithArgs("authorization.pipeline-test", 1).
+		WillReturnRows(sqlmock.NewRows([]string{
+			"rule_set_id", "version", "policy_id", "policy_version", "decision_type_id", "scope", "outcomes",
+			"rule_id", "effect", "priority", "rule_order", "conditions", "rationale",
+		}).AddRow(
+			"authorization.pipeline-test", 1, "sisflow-authorization", 1,
+			"authorization.operation", "kb.document", []byte(`["allowed","not_allowed","indeterminate"]`),
+			"allow-process-access", AuthorizationAllowed, 10, 0, conditions, "Process access provider confirmed access.",
+		))
+	mock.ExpectQuery("SELECT source_rule_id, target_rule_id, relation_type, metadata").
+		WithArgs("authorization.pipeline-test", 1).
+		WillReturnRows(sqlmock.NewRows([]string{"source_rule_id", "target_rule_id", "relation_type", "metadata"}))
+	mock.ExpectQuery("INSERT INTO public.policy_authorization_decisions").
+		WithArgs(
+			sqlmock.AnyArg(), sqlmock.AnyArg(), sqlmock.AnyArg(), sqlmock.AnyArg(),
+			sqlmock.AnyArg(), sqlmock.AnyArg(), sqlmock.AnyArg(), sqlmock.AnyArg(),
+			sqlmock.AnyArg(), sqlmock.AnyArg(), sqlmock.AnyArg(), sqlmock.AnyArg(),
+			sqlmock.AnyArg(), sqlmock.AnyArg(), sqlmock.AnyArg(), pipelineExpectedOutcome(AuthorizationAllowed),
+			sqlmock.AnyArg(), sqlmock.AnyArg(), sqlmock.AnyArg(), sqlmock.AnyArg(),
+			sqlmock.AnyArg(), sqlmock.AnyArg(),
+		).
+		WillReturnRows(sqlmock.NewRows([]string{"id"}).AddRow(int64(799)))
+
+	service := &AuthorizationService{
+		DB:               db,
+		SubjectResolver:  pipelineSubjectResolver{},
+		ResourceResolver: pipelineResourceResolver{},
+		RuleSetResolver:  pipelineRuleSetResolver{},
+		FactProviders:    []AuthorizationFactProvider{pipelineServerResolvedFactProvider{}},
+	}
+	result, err := service.Authorize(context.Background(), AuthorizationPrincipal{
+		Kind: "service", ID: "pipeline-test", Caller: "authorization-pipeline-test", RequestID: "pipeline-server-fact-request",
+	}, AuthorizationCommand{
+		DecisionTypeID: "authorization.operation",
+		Operation:      "kb.document.read",
+		Scope:          "kb.document",
+		SubjectRef:     "pipeline-self",
+		ResourceRef:    "pipeline-document",
+	})
+	if err != nil {
+		t.Fatalf("Authorize() rejected provider-owned server fact: %v", err)
+	}
+	if result.Decision.Outcome != AuthorizationAllowed || len(result.Decision.MatchedRuleIDs) != 1 || result.Decision.MatchedRuleIDs[0] != "allow-process-access" {
+		t.Fatalf("unexpected decision for provider-owned server fact: %#v", result.Decision)
+	}
+	if err := mock.ExpectationsWereMet(); err != nil {
+		t.Fatalf("not all server-fact pipeline expectations were met: %v", err)
 	}
 }

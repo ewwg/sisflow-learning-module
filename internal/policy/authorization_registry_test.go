@@ -33,8 +33,11 @@ func TestLoadAuthorizationRuleSetLoadsExactPublishedVersion(t *testing.T) {
 	defer db.Close()
 	mock.ExpectQuery(`(?s)SELECT\s+rs\.rule_set_id.*WHERE rs\.rule_set_id = \$1\s+AND rs\.version = \$2`).
 		WithArgs("authorization.default", 3).
-		WillReturnRows(sqlmock.NewRows([]string{"rule_set_id", "version", "policy_id", "policy_version", "decision_type_id", "scope", "outcomes", "rule_id", "effect", "priority", "rule_order", "conditions", "rationale", "relations"}).
-			AddRow("authorization.default", 3, "authorization", 3, "authorization.operation", "kb.document", []byte(`["allowed","not_allowed","indeterminate"]`), "allow-internal", "allowed", 10, 0, []byte(`[{"path":"resource.visibility","operator":"equals","value":"internal"}]`), "Internal resource is allowed.", []byte(`[]`)))
+		WillReturnRows(sqlmock.NewRows([]string{"rule_set_id", "version", "policy_id", "policy_version", "decision_type_id", "scope", "outcomes", "rule_id", "effect", "priority", "rule_order", "conditions", "rationale"}).
+			AddRow("authorization.default", 3, "authorization", 3, "authorization.operation", "kb.document", []byte(`["allowed","not_allowed","indeterminate"]`), "allow-internal", "allowed", 10, 0, []byte(`[{"path":"resource.visibility","operator":"equals","value":"internal"}]`), "Internal resource is allowed."))
+	mock.ExpectQuery(`(?s)SELECT source_rule_id, target_rule_id, relation_type, metadata\s+FROM public\.policy_registry_rule_relations`).
+		WithArgs("authorization.default", 3).
+		WillReturnRows(sqlmock.NewRows([]string{"source_rule_id", "target_rule_id", "relation_type", "metadata"}))
 	got, err := (&Engine{DB: db}).LoadAuthorizationRuleSet(context.Background(), "authorization.default", 3)
 	if err != nil {
 		t.Fatal(err)
@@ -54,7 +57,7 @@ func TestLoadAuthorizationRuleSetRejectsMissingPinnedVersion(t *testing.T) {
 	}
 	defer db.Close()
 	mock.ExpectQuery(`(?s)SELECT\s+rs\.rule_set_id`).WithArgs("authorization.default", 99).
-		WillReturnRows(sqlmock.NewRows([]string{"rule_set_id", "version", "policy_id", "policy_version", "decision_type_id", "scope", "outcomes", "rule_id", "effect", "priority", "rule_order", "conditions", "rationale", "relations"}))
+		WillReturnRows(sqlmock.NewRows([]string{"rule_set_id", "version", "policy_id", "policy_version", "decision_type_id", "scope", "outcomes", "rule_id", "effect", "priority", "rule_order", "conditions", "rationale"}))
 	if _, err := (&Engine{DB: db}).LoadAuthorizationRuleSet(context.Background(), "authorization.default", 99); err == nil {
 		t.Fatal("missing pinned version must fail closed")
 	}

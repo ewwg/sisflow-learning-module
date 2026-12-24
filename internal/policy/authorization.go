@@ -17,6 +17,10 @@ type AuthorizationRequest struct {
 	Subject        AuthorizationSubject
 	Resource       AuthorizationResource
 	Facts          map[string]any
+	// trustedFacts is populated only by AuthorizationService after registered
+	// server-side fact providers have resolved their values. It is deliberately
+	// unexported so external callers cannot inject server-resolved facts.
+	trustedFacts map[string]any
 }
 
 type AuthorizationSubject struct {
@@ -86,28 +90,10 @@ func (AuthorizationEngine) Evaluate(req AuthorizationRequest, ruleSet RuleSet) (
 		return decision, fmt.Errorf("scope mismatch: request %q, Rule Set %q", req.Scope, ruleSet.Scope)
 	}
 
-	facts := make(map[string]any, len(req.Facts)+len(req.Subject.Attributes)+len(req.Resource.Attributes)+7)
-	for key, value := range req.Facts {
-		facts[key] = value
+	facts, err := authorizationFacts(req)
+	if err != nil {
+		return decision, err
 	}
-	for key, value := range req.Subject.Attributes {
-		if !strings.HasPrefix(key, "subject.") || key == "subject.kind" || key == "subject.id" {
-			return decision, fmt.Errorf("subject attribute %q is invalid or reserved", key)
-		}
-		facts[key] = value
-	}
-	for key, value := range req.Resource.Attributes {
-		if !strings.HasPrefix(key, "resource.") || key == "resource.type" || key == "resource.id" {
-			return decision, fmt.Errorf("resource attribute %q is invalid or reserved", key)
-		}
-		facts[key] = value
-	}
-	facts["subject.kind"] = req.Subject.Kind
-	facts["subject.id"] = req.Subject.ID
-	facts["operation.name"] = req.Operation
-	facts["resource.type"] = req.Resource.Type
-	facts["resource.id"] = req.Resource.ID
-	facts["scope"] = req.Scope
 
 	var (
 		matchedAllow []Rule
@@ -188,12 +174,21 @@ func validateAuthorizationRequest(req AuthorizationRequest) error {
 		if key == "" || key != strings.TrimSpace(key) {
 			return fmt.Errorf("authorization request contains an empty or malformed fact key")
 		}
-		if key == "scope" || strings.HasPrefix(key, "subject.") ||
-			strings.HasPrefix(key, "operation.") || strings.HasPrefix(key, "resource.") {
+		if isServerResolvedAuthorizationFact(key) {
 			return fmt.Errorf("authorization fact %q is server-resolved and cannot be overridden", key)
 		}
 	}
+	for key := range req.trustedFacts {
+		if key == "" || key != strings.TrimSpace(key) || !isServerResolvedAuthorizationFact(key) {
+			return fmt.Errorf("trusted authorization fact %q is not a valid server-resolved fact", key)
+		}
+	}
 	return nil
+}
+
+func isServerResolvedAuthorizationFact(key string) bool {
+	return key == "scope" || strings.HasPrefix(key, "subject.") ||
+		strings.HasPrefix(key, "operation.") || strings.HasPrefix(key, "resource.")
 }
 
 func validateAuthorizationRuleSet(ruleSet RuleSet) error {

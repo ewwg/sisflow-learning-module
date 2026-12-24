@@ -53,13 +53,16 @@ func expectNegativePipelineRuleSet(mock sqlmock.Sqlmock) {
 		WithArgs("authorization.pipeline-negative", 1).
 		WillReturnRows(sqlmock.NewRows([]string{
 			"rule_set_id", "version", "policy_id", "policy_version", "decision_type_id", "scope", "outcomes",
-			"rule_id", "effect", "priority", "rule_order", "conditions", "rationale", "relations",
+			"rule_id", "effect", "priority", "rule_order", "conditions", "rationale",
 		}).AddRow(
 			"authorization.pipeline-negative", 1, "sisflow-authorization", 1,
 			"authorization.operation", "kb.document", []byte(`["allowed","not_allowed","indeterminate"]`),
 			"pipeline-negative-allow", AuthorizationAllowed, 10, 0, conditions,
-			"Pipeline negative test allow rule.", []byte(`[]`),
+			"Pipeline negative test allow rule.",
 		))
+	mock.ExpectQuery("SELECT source_rule_id, target_rule_id, relation_type, metadata").
+		WithArgs("authorization.pipeline-negative", 1).
+		WillReturnRows(sqlmock.NewRows([]string{"source_rule_id", "target_rule_id", "relation_type", "metadata"}))
 }
 
 func TestAuthorizationServiceAuthorizeFailsClosedAcrossPipelineStages(t *testing.T) {
@@ -203,7 +206,7 @@ func TestAuthorizationServiceAuthorizeFailsClosedAcrossPipelineStages(t *testing
 						WithArgs("authorization.pipeline-negative", test.ruleSetVersion).
 						WillReturnRows(sqlmock.NewRows([]string{
 							"rule_set_id", "version", "policy_id", "policy_version", "decision_type_id", "scope", "outcomes",
-							"rule_id", "effect", "priority", "rule_order", "conditions", "rationale", "relations",
+							"rule_id", "effect", "priority", "rule_order", "conditions", "rationale",
 						}))
 				} else {
 					expectNegativePipelineRuleSet(mock)

@@ -182,13 +182,23 @@ func (s *AuthorizationService) Authorize(ctx context.Context, principal Authoriz
 		return AuthorizationServiceResult{}, fmt.Errorf("validate authorization facts: %w", err)
 	}
 
+	callerFacts := make(map[string]any, len(facts))
+	trustedFacts := make(map[string]any)
+	for key, value := range facts {
+		if isServerResolvedAuthorizationFact(key) {
+			trustedFacts[key] = value
+		} else {
+			callerFacts[key] = value
+		}
+	}
 	request := AuthorizationRequest{
 		DecisionTypeID: command.DecisionTypeID,
 		Operation:      command.Operation,
 		Scope:          command.Scope,
 		Subject:        subject,
 		Resource:       resource,
-		Facts:          facts,
+		Facts:          callerFacts,
+		trustedFacts:   trustedFacts,
 	}
 	stageStarted = authorizationStageStart(db, "rule_set.resolve_pin")
 	ruleSetPin, err := s.RuleSetResolver.ResolveAuthorizationRuleSet(ctx, AuthorizationRuleSetContext{
