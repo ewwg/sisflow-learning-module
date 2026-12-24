@@ -14,6 +14,7 @@ import (
 	_ "github.com/lib/pq"
 
 	"github.com/sisflow/learning-module/internal/governance"
+	"github.com/sisflow/learning-module/internal/policy"
 )
 
 // TestGovernanceProcessReadAuthorizationPostgresE2E exercises the actual
@@ -157,7 +158,7 @@ func TestGovernanceProcessReadAuthorizationPostgresE2E(t *testing.T) {
 		t.Fatalf("generate isolated fixture suffix: %v", err)
 	}
 
-	var processID, directiveID, assignmentID string
+	var processID, decoyProcessID, directiveID, assignmentID string
 	cleanup := func() {
 		cleanCtx, cleanCancel := context.WithTimeout(context.Background(), 15*time.Second)
 		defer cleanCancel()
@@ -166,6 +167,15 @@ func TestGovernanceProcessReadAuthorizationPostgresE2E(t *testing.T) {
 				DELETE FROM public.policy_authorization_decisions
 				WHERE caller='governance.process_read' AND resource_type='workflow' AND resource_id=$1
 			`, processID)
+		}
+		if decoyProcessID != "" {
+			_, _ = db.ExecContext(cleanCtx, `
+				DELETE FROM public.policy_authorization_decisions
+				WHERE (caller='governance.process_read' OR caller='governance.security_e2e')
+				  AND resource_type='workflow' AND resource_id=$1
+			`, decoyProcessID)
+			_, _ = db.ExecContext(cleanCtx, `DELETE FROM public.governance_process_events WHERE process_id=$1::uuid`, decoyProcessID)
+			_, _ = db.ExecContext(cleanCtx, `DELETE FROM public.governance_process_instances WHERE id=$1::uuid`, decoyProcessID)
 		}
 		if assignmentID != "" {
 			_, _ = db.ExecContext(cleanCtx, `DELETE FROM public.governance_assignment_dispatch_events WHERE assignment_id=$1::uuid`, assignmentID)
@@ -211,6 +221,19 @@ func TestGovernanceProcessReadAuthorizationPostgresE2E(t *testing.T) {
 		t.Fatalf("insert active Trainer assignment: %v", err)
 	}
 
+	// A second real process provides a resource that exists in PostgreSQL but
+	// is not the process bound into the SubjectRef. It deliberately has no
+	// Trainer assignment.
+	if err := db.QueryRowContext(ctx, `
+		INSERT INTO public.governance_process_instances
+			(graph_id,graph_version,current_node,status,context,created_by,
+			 organization_graph_id,organization_version,policy_graph_id,policy_version)
+		VALUES ($1,$2,'execution','running','{}'::jsonb,'local-user',$3,$4,$5,$6)
+		RETURNING id::text
+	`, workflowID, workflowVersion, organizationID, organizationVersion, policyID, policyVersion).Scan(&decoyProcessID); err != nil {
+		t.Fatalf("insert isolated unassigned Governance process: %v", err)
+	}
+
 	process, err := store.GetProcess(ctx, processID)
 	if err != nil {
 		t.Fatalf("load isolated process: %v", err)
@@ -254,6 +277,93 @@ func TestGovernanceProcessReadAuthorizationPostgresE2E(t *testing.T) {
 				}
 			}
 		})
+	}
+
+	// Exercise the real PostgreSQL-backed AuthorizationService directly.
+	// SubjectRef is resolved against the first process; ResourceRef is then
+	// deliberately substituted with a different, existing process. The
+	// server-side Subject/Resource binding guard must reject this before
+	// facts are loaded or an audit decision is written.
+	authorizer, err := newGovernanceProcessReadAuthorizer(db)
+	if err != nil {
+		t.Fatalf("create PostgreSQL-backed Governance authorizer: %v", err)
+	}
+	mismatchRequestID := "governance-security-e2e-binding:" + suffix
+	_, mismatchErr := authorizer.service.Authorize(ctx,
+		policy.AuthorizationPrincipal{
+			Kind: "governance_participant", ID: "trainer",
+			Caller: "governance.security_e2e", RequestID: mismatchRequestID,
+		},
+		policy.AuthorizationCommand{
+			DecisionTypeID: "governance.action", Operation: "process.read", Scope: "governance",
+			SubjectRef: "trainer|" + processID, ResourceRef: decoyProcessID,
+		},
+	)
+	if mismatchErr == nil {
+		t.Fatal("AuthorizationService accepted a ResourceRef for a process different from the process bound to SubjectRef")
+	}
+	var mismatchAuditCount int
+	if err := db.QueryRowContext(ctx, `
+		SELECT count(*) FROM public.policy_authorization_decisions
+		WHERE correlation_id=$1
+	`, mismatchRequestID).Scan(&mismatchAuditCount); err != nil {
+		t.Fatalf("check audit absence for rejected subject/resource substitution: %v", err)
+	}
+	if mismatchAuditCount != 0 {
+		t.Fatalf("subject/resource substitution wrote %d audit decisions before resolution completed; want 0", mismatchAuditCount)
+	}
+
+	// Positive control for the provider's source of truth: the Trainer is
+	// authenticated and has a valid role, but has no assignment, initiation,
+	// or ownership relation to the decoy process. The real provider must read
+	// PostgreSQL and return resource.process.access=false.
+	negativeRequestID := "governance-security-e2e-unassigned:" + suffix
+	negativeResult, err := authorizer.service.Authorize(ctx,
+		policy.AuthorizationPrincipal{
+			Kind: "governance_participant", ID: "trainer",
+			Caller: "governance.security_e2e", RequestID: negativeRequestID,
+		},
+		policy.AuthorizationCommand{
+			DecisionTypeID: "governance.action", Operation: "process.read", Scope: "governance",
+			SubjectRef: "trainer|" + decoyProcessID, ResourceRef: decoyProcessID,
+		},
+	)
+	if err != nil {
+		t.Fatalf("authorize Trainer against unassigned real PostgreSQL process: %v", err)
+	}
+	if negativeResult.Decision.Outcome != policy.AuthorizationNotAllowed {
+		t.Fatalf("unassigned Trainer outcome=%q, want %q", negativeResult.Decision.Outcome, policy.AuthorizationNotAllowed)
+	}
+	var outcome string
+	var factsRaw, provenanceRaw []byte
+	if err := db.QueryRowContext(ctx, `
+		SELECT outcome, facts_snapshot, fact_provenance
+		FROM public.policy_authorization_decisions
+		WHERE id=$1
+	`, negativeResult.AuditID).Scan(&outcome, &factsRaw, &provenanceRaw); err != nil {
+		t.Fatalf("read PostgreSQL audit for unassigned Trainer: %v", err)
+	}
+	if outcome != policy.AuthorizationNotAllowed {
+		t.Fatalf("persisted unassigned Trainer outcome=%q, want %q", outcome, policy.AuthorizationNotAllowed)
+	}
+	var facts map[string]any
+	if err := json.Unmarshal(factsRaw, &facts); err != nil {
+		t.Fatalf("decode unassigned Trainer facts snapshot: %v", err)
+	}
+	if allowed, ok := facts["resource.process.access"].(bool); !ok || allowed {
+		t.Fatalf("PostgreSQL-backed resource.process.access=%v, want false", facts["resource.process.access"])
+	}
+	var provenance map[string]struct {
+		Provider  string `json:"provider"`
+		SourceRef string `json:"source_ref"`
+	}
+	if err := json.Unmarshal(provenanceRaw, &provenance); err != nil {
+		t.Fatalf("decode unassigned Trainer fact provenance: %v", err)
+	}
+	source, ok := provenance["resource.process.access"]
+	if !ok || source.Provider != "governance-process-access-fact-provider" ||
+		source.SourceRef != "governance-process:"+decoyProcessID {
+		t.Fatalf("unexpected PostgreSQL fact provenance: %#v", source)
 	}
 
 	// A syntactically valid but nonexistent process must be rejected before

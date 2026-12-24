@@ -111,17 +111,35 @@ func (r governanceProcessSubjectResolver) ResolveAuthorizationSubject(ctx contex
 		return policy.AuthorizationSubject{}, errors.New("resolved Governance participant has no kind")
 	}
 	attributes := map[string]any{"subject.role.any": true}
+	attributes["subject.governance.process_id"] = process.ID
 	for _, roleID := range resolved.Roles {
 		attributes["subject.role."+roleID] = true
 	}
 	return policy.AuthorizationSubject{Kind: participantKind, ID: principal.ID, Attributes: attributes}, nil
 }
 
+func validateGovernanceProcessSubjectBinding(subject policy.AuthorizationSubject, processID string) error {
+	if strings.TrimSpace(subject.ID) == "" {
+		return errors.New("Governance subject identity is required")
+	}
+	boundProcessID, ok := subject.Attributes["subject.governance.process_id"].(string)
+	if !ok || strings.TrimSpace(boundProcessID) == "" {
+		return errors.New("Governance subject is not bound to a resolved process")
+	}
+	if strings.TrimSpace(boundProcessID) != strings.TrimSpace(processID) {
+		return fmt.Errorf("Governance subject process %q does not match resource process %q", boundProcessID, processID)
+	}
+	return nil
+}
+
 type governanceProcessResourceResolver struct{ db *sql.DB }
 
-func (r governanceProcessResourceResolver) ResolveAuthorizationResource(ctx context.Context, _ policy.AuthorizationPrincipal, _ policy.AuthorizationSubject, ref string) (policy.AuthorizationResource, error) {
+func (r governanceProcessResourceResolver) ResolveAuthorizationResource(ctx context.Context, _ policy.AuthorizationPrincipal, subject policy.AuthorizationSubject, ref string) (policy.AuthorizationResource, error) {
 	if r.db == nil || strings.TrimSpace(ref) == "" {
 		return policy.AuthorizationResource{}, errors.New("Governance process resource reference is required")
+	}
+	if err := validateGovernanceProcessSubjectBinding(subject, ref); err != nil {
+		return policy.AuthorizationResource{}, err
 	}
 	process, err := governance.NewGraphStore(r.db).GetProcess(ctx, ref)
 	if err != nil {
