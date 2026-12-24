@@ -6,8 +6,11 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"log"
+	"os"
 	"sort"
 	"strings"
+	"time"
 )
 
 // AuthorizationPrincipal is created by trusted server middleware. It must not
@@ -96,6 +99,29 @@ type AuthorizationService struct {
 	FactProviders    []AuthorizationFactProvider
 }
 
+func authorizationDiagnosticsEnabled() bool {
+	return strings.TrimSpace(os.Getenv("SISFLOW_AUTHORIZATION_DIAGNOSTICS")) == "1"
+}
+
+func authorizationStageStart(db *sql.DB, stage string) time.Time {
+	started := time.Now()
+	if authorizationDiagnosticsEnabled() {
+		stats := db.Stats()
+		log.Printf("AuthorizationService stage start: stage=%s db_open=%d db_in_use=%d db_idle=%d db_wait_count=%d db_wait_duration=%s",
+			stage, stats.OpenConnections, stats.InUse, stats.Idle, stats.WaitCount, stats.WaitDuration)
+	}
+	return started
+}
+
+func authorizationStageEnd(ctx context.Context, db *sql.DB, stage string, started time.Time, err error) {
+	if !authorizationDiagnosticsEnabled() {
+		return
+	}
+	stats := db.Stats()
+	log.Printf("AuthorizationService stage end: stage=%s duration=%s db_open=%d db_in_use=%d db_idle=%d db_wait_count=%d db_wait_duration=%s ctx_err=%v err=%v",
+		stage, time.Since(started), stats.OpenConnections, stats.InUse, stats.Idle, stats.WaitCount, stats.WaitDuration, ctx.Err(), err)
+}
+
 func (s *AuthorizationService) Authorize(ctx context.Context, principal AuthorizationPrincipal, command AuthorizationCommand) (AuthorizationServiceResult, error) {
 	db := s.database()
 	if s == nil || db == nil {
@@ -113,19 +139,25 @@ func (s *AuthorizationService) Authorize(ctx context.Context, principal Authoriz
 
 	// Load the typed Fact Registry directly. The generic authorization runtime
 	// must not require the conversation-specific ContextBuilder.
+	stageStarted := authorizationStageStart(db, "fact_registry.load")
 	definitions, err := loadAuthorizationFactDefinitions(ctx, db)
+	authorizationStageEnd(ctx, db, "fact_registry.load", stageStarted, err)
 	if err != nil {
 		return AuthorizationServiceResult{}, err
 	}
 
+	stageStarted = authorizationStageStart(db, "subject.resolve")
 	subject, err := s.SubjectResolver.ResolveAuthorizationSubject(ctx, principal, command.SubjectRef)
+	authorizationStageEnd(ctx, db, "subject.resolve", stageStarted, err)
 	if err != nil {
 		return AuthorizationServiceResult{}, fmt.Errorf("resolve authorization subject: %w", err)
 	}
 	if strings.TrimSpace(subject.Kind) == "" || strings.TrimSpace(subject.ID) == "" {
 		return AuthorizationServiceResult{}, errors.New("subject resolver returned an incomplete server identity")
 	}
+	stageStarted = authorizationStageStart(db, "resource.resolve")
 	resource, err := s.ResourceResolver.ResolveAuthorizationResource(ctx, principal, subject, command.ResourceRef)
+	authorizationStageEnd(ctx, db, "resource.resolve", stageStarted, err)
 	if err != nil {
 		return AuthorizationServiceResult{}, fmt.Errorf("resolve authorization resource: %w", err)
 	}
@@ -137,11 +169,16 @@ func (s *AuthorizationService) Authorize(ctx context.Context, principal Authoriz
 		Principal: principal, Subject: subject, Resource: resource,
 		Operation: command.Operation, Scope: command.Scope,
 	}
+	stageStarted = authorizationStageStart(db, "facts.load_all")
 	facts, provenance, err := s.loadTrustedFacts(ctx, factContext, definitions)
+	authorizationStageEnd(ctx, db, "facts.load_all", stageStarted, err)
 	if err != nil {
 		return AuthorizationServiceResult{}, err
 	}
-	if err := validateAuthorizationFacts(definitions, facts); err != nil {
+	stageStarted = authorizationStageStart(db, "facts.validate")
+	err = validateAuthorizationFacts(definitions, facts)
+	authorizationStageEnd(ctx, db, "facts.validate", stageStarted, err)
+	if err != nil {
 		return AuthorizationServiceResult{}, fmt.Errorf("validate authorization facts: %w", err)
 	}
 
@@ -153,27 +190,35 @@ func (s *AuthorizationService) Authorize(ctx context.Context, principal Authoriz
 		Resource:       resource,
 		Facts:          facts,
 	}
+	stageStarted = authorizationStageStart(db, "rule_set.resolve_pin")
 	ruleSetPin, err := s.RuleSetResolver.ResolveAuthorizationRuleSet(ctx, AuthorizationRuleSetContext{
 		Principal: principal, DecisionTypeID: command.DecisionTypeID,
 		Operation: command.Operation, Scope: command.Scope,
 		Subject: subject, Resource: resource,
 	})
+	authorizationStageEnd(ctx, db, "rule_set.resolve_pin", stageStarted, err)
 	if err != nil {
 		return AuthorizationServiceResult{}, fmt.Errorf("resolve server-pinned authorization Rule Set: %w", err)
 	}
 	if strings.TrimSpace(ruleSetPin.RuleSetID) == "" || ruleSetPin.Version < 1 {
 		return AuthorizationServiceResult{}, errors.New("Rule Set resolver returned an incomplete version pin")
 	}
+	stageStarted = authorizationStageStart(db, "rule_set.load_normalized")
 	pinned, err := (&Engine{DB: db}).LoadAuthorizationRuleSet(ctx, ruleSetPin.RuleSetID, ruleSetPin.Version)
+	authorizationStageEnd(ctx, db, "rule_set.load_normalized", stageStarted, err)
 	if err != nil {
 		return AuthorizationServiceResult{}, err
 	}
+	stageStarted = authorizationStageStart(db, "policy.evaluate")
 	decision, err := (AuthorizationEngine{}).EvaluateAuthorizationRuleSet(request, pinned)
+	authorizationStageEnd(ctx, db, "policy.evaluate", stageStarted, err)
 	if err != nil {
 		return AuthorizationServiceResult{}, fmt.Errorf("evaluate authorization Rule Set: %w", err)
 	}
 
+	stageStarted = authorizationStageStart(db, "audit.persist")
 	auditID, err := s.audit(ctx, principal, command, request, pinned.RuleSet, decision, facts, provenance)
+	authorizationStageEnd(ctx, db, "audit.persist", stageStarted, err)
 	if err != nil {
 		// An unaudited allow is never returned as a successful authorization.
 		return AuthorizationServiceResult{}, fmt.Errorf("persist authorization decision; request fails closed: %w", err)
@@ -263,7 +308,10 @@ func (s *AuthorizationService) loadTrustedFacts(ctx context.Context, request Aut
 			}
 			factOwners[key] = name
 		}
+		stageName := "fact_provider." + name
+		stageStarted := authorizationStageStart(s.database(), stageName)
 		provided, sourceRef, err := provider.LoadAuthorizationFacts(ctx, request)
+		authorizationStageEnd(ctx, s.database(), stageName, stageStarted, err)
 		if err != nil {
 			return nil, nil, fmt.Errorf("authorization fact provider %q: %w", name, err)
 		}
@@ -383,9 +431,6 @@ func loadAuthorizationFactDefinitions(ctx context.Context, db *sql.DB) (map[stri
 	}
 	if err := rows.Err(); err != nil {
 		return nil, fmt.Errorf("iterate authorization Fact Registry definitions: %w", err)
-	}
-	if len(definitions) == 0 {
-		return nil, errors.New("active authorization Fact Registry is empty")
 	}
 	return definitions, nil
 }

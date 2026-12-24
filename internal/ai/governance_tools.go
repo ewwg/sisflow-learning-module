@@ -8,6 +8,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"log"
 	"reflect"
 	"strings"
 
@@ -20,18 +21,24 @@ import (
 // executing AI role. The actor is supplied by the server-side chat runtime;
 // it is never accepted as a tool argument.
 type GovernanceRuntime struct {
-	DB            *sql.DB
-	Store         *governance.GraphStore
-	Selection     governance.GraphSelection
-	Conversations *ConversationStore
-	PolicyEngine  *policy.Engine
+	DB                       *sql.DB
+	Store                    *governance.GraphStore
+	Selection                governance.GraphSelection
+	Conversations            *ConversationStore
+	PolicyEngine             *policy.Engine
+	ProcessReadAuthorization *governanceProcessReadAuthorizer
 }
 
 func NewGovernanceRuntime(db *sql.DB, selection governance.GraphSelection, outboxes ...*notifications.PolicyOutbox) *GovernanceRuntime {
 	if db == nil {
 		return nil
 	}
-	return &GovernanceRuntime{DB: db, Store: governance.NewGraphStore(db, outboxes...), Selection: selection, Conversations: &ConversationStore{DB: db}, PolicyEngine: &policy.Engine{DB: db, ContextBuilder: policy.NewContextBuilder()}}
+	runtime := &GovernanceRuntime{DB: db, Store: governance.NewGraphStore(db, outboxes...), Selection: selection, Conversations: &ConversationStore{DB: db}, PolicyEngine: &policy.Engine{DB: db, ContextBuilder: policy.NewContextBuilder()}}
+	processReadAuthorization, err := newGovernanceProcessReadAuthorizer(db)
+	if err == nil {
+		runtime.ProcessReadAuthorization = processReadAuthorization
+	}
+	return runtime
 }
 
 func (g *GovernanceRuntime) Tool() ToolDefinition {
@@ -949,9 +956,46 @@ func (g *GovernanceRuntime) requireRoleGovernancePermission(ctx context.Context,
 	return fmt.Errorf("Governance denied: role %q does not allow command %q", role, command)
 }
 
-// authorizeProcessRead applies the Policy Graph pinned to the process; a read
-// tool is not an implicit Owner bypass and remains default-deny.
+// authorizeProcessRead runs the generic Registry runtime in shadow mode while
+// the existing Governance path remains the temporary enforcement baseline.
+// Every request is evaluated and audited by AuthorizationService; mismatches
+// are logged for E2E parity review. The legacy path is removed only after parity.
 func (g *GovernanceRuntime) authorizeProcessRead(ctx context.Context, p governance.Process, actor, command string) error {
+	if g == nil {
+		return fmt.Errorf("Governance runtime is unavailable")
+	}
+	if g.Store == nil || g.Store.DB == nil {
+		return fmt.Errorf("Governance process store is unavailable")
+	}
+	if g.ProcessReadAuthorization == nil {
+		authorizer, err := newGovernanceProcessReadAuthorizer(g.Store.DB)
+		if err != nil {
+			return fmt.Errorf("initialize Governance process AuthorizationService: %w", err)
+		}
+		g.ProcessReadAuthorization = authorizer
+	}
+	var registryDecision policy.AuthorizationDecision
+	var registryErr error
+	if g.ProcessReadAuthorization == nil {
+		registryErr = fmt.Errorf("Governance process AuthorizationService is unavailable")
+	} else {
+		registryDecision, registryErr = g.ProcessReadAuthorization.Authorize(ctx, actor, p, command)
+	}
+	legacyErr := g.authorizeProcessReadLegacy(ctx, p, actor, command)
+	expectedOutcome := policy.AuthorizationNotAllowed
+	if legacyErr == nil {
+		expectedOutcome = policy.AuthorizationAllowed
+	}
+	if registryErr != nil || registryDecision.Outcome != expectedOutcome {
+		log.Printf("Governance process authorization parity mismatch: process=%s actor=%s operation=%s registry_outcome=%s registry_error=%v expected_outcome=%s legacy_error=%v", p.ID, actor, command, registryDecision.Outcome, registryErr, expectedOutcome, legacyErr)
+	}
+	return legacyErr
+}
+
+// authorizeProcessReadLegacy remains the temporary enforcement baseline until
+// Registry-vs-legacy E2E parity is established. It is not a second Policy
+// Engine; this code is removed at cutover.
+func (g *GovernanceRuntime) authorizeProcessReadLegacy(ctx context.Context, p governance.Process, actor, command string) error {
 	if p.OrganizationGraphID == "" || p.PolicyGraphID == "" || p.OrganizationVersion < 1 || p.PolicyVersion < 1 {
 		return fmt.Errorf("process has no pinned authority graphs")
 	}

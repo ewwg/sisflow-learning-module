@@ -239,3 +239,35 @@ func TestAuthorizationServiceAuditsEveryDecisionOutcome(t *testing.T) {
 		})
 	}
 }
+
+func TestAuthorizationFactRegistryMayBeEmptyWhenNoFactsAreProvided(t *testing.T) {
+	db, mock, err := sqlmock.New()
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer db.Close()
+	mock.ExpectQuery("SELECT fact_key, value_type, description, owner, normative_status").
+		WillReturnRows(sqlmock.NewRows([]string{"fact_key", "value_type", "description", "owner", "normative_status"}))
+
+	definitions, err := loadAuthorizationFactDefinitions(context.Background(), db)
+	if err != nil {
+		t.Fatalf("empty Fact Registry must be valid when no provider facts are required: %v", err)
+	}
+	if len(definitions) != 0 {
+		t.Fatalf("expected no active fact definitions, got %d", len(definitions))
+	}
+	if err := validateAuthorizationFacts(definitions, map[string]any{}); err != nil {
+		t.Fatalf("empty trusted fact set must validate: %v", err)
+	}
+	if err := mock.ExpectationsWereMet(); err != nil {
+		t.Fatal(err)
+	}
+}
+
+func TestAuthorizationFactRegistryStillRejectsUnregisteredProviderFacts(t *testing.T) {
+	service := &AuthorizationService{FactProviders: []AuthorizationFactProvider{testAuthorizationFactProvider{}}}
+	_, _, err := service.loadTrustedFacts(context.Background(), AuthorizationFactContext{}, map[string]FactDefinition{})
+	if err == nil || !strings.Contains(err.Error(), "not registered") {
+		t.Fatalf("provider facts must remain registered and approved, got %v", err)
+	}
+}

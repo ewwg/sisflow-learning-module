@@ -30,8 +30,9 @@ type AuthorizationRuleSet struct {
 
 // LoadAuthorizationRuleSet loads one exact published Rule Set version and its
 // normalized rules and relations. The parent policy document must also be
-// published. This function is generic: it does not assume conversation.end or
-// any particular scope/decision type.
+// published. Rule relations are fetched separately: repeating one aggregated
+// relation JSON value on every rule row causes a multiplicative result payload
+// for dense relation graphs (e.g. pairwise overrides).
 func (e *Engine) LoadAuthorizationRuleSet(ctx context.Context, ruleSetID string, version int) (AuthorizationRuleSet, error) {
 	if e == nil || e.DB == nil {
 		return AuthorizationRuleSet{}, errors.New("policy registry database unavailable")
@@ -55,18 +56,7 @@ func (e *Engine) LoadAuthorizationRuleSet(ctx context.Context, ruleSetID string,
 			r.priority,
 			r.rule_order,
 			r.conditions,
-			r.rationale,
-			COALESCE((
-				SELECT jsonb_agg(jsonb_build_object(
-					'source_rule_id', rel.source_rule_id,
-					'target_rule_id', rel.target_rule_id,
-					'relation_type', rel.relation_type,
-					'metadata', rel.metadata
-				) ORDER BY rel.source_rule_id, rel.target_rule_id, rel.relation_type)
-				FROM public.policy_registry_rule_relations rel
-				WHERE rel.rule_set_id = rs.rule_set_id
-				  AND rel.rule_set_version = rs.version
-			), '[]'::jsonb) AS relations
+			r.rationale
 		FROM public.policy_registry_rule_sets rs
 		JOIN public.policy_registry_documents d
 		  ON d.policy_id = rs.policy_id
@@ -84,7 +74,6 @@ func (e *Engine) LoadAuthorizationRuleSet(ctx context.Context, ruleSetID string,
 	if err != nil {
 		return AuthorizationRuleSet{}, fmt.Errorf("load published Rule Set %s v%d: %w", ruleSetID, version, err)
 	}
-	defer rows.Close()
 
 	var out AuthorizationRuleSet
 	initialized := false
@@ -93,15 +82,16 @@ func (e *Engine) LoadAuthorizationRuleSet(ctx context.Context, ruleSetID string,
 			rowRuleSetID, policyID, decisionTypeID, scope string
 			ruleID, effect, rationale                     sql.NullString
 			priority, order                               sql.NullInt64
-			outcomesRaw, conditionsRaw, relationsRaw      []byte
+			outcomesRaw, conditionsRaw                    []byte
 			ruleSetVersion, policyVersion                 int
 		)
 		if err := rows.Scan(
 			&rowRuleSetID, &ruleSetVersion, &policyID, &policyVersion,
 			&decisionTypeID, &scope, &outcomesRaw,
 			&ruleID, &effect, &priority, &order, &conditionsRaw,
-			&rationale, &relationsRaw,
+			&rationale,
 		); err != nil {
+			rows.Close()
 			return AuthorizationRuleSet{}, fmt.Errorf("scan normalized Rule Set %s v%d: %w", ruleSetID, version, err)
 		}
 		if !initialized {
@@ -112,27 +102,26 @@ func (e *Engine) LoadAuthorizationRuleSet(ctx context.Context, ruleSetID string,
 				Rules: make([]Rule, 0),
 			}
 			if err := json.Unmarshal(outcomesRaw, &out.RuleSet.Outcomes); err != nil {
+				rows.Close()
 				return AuthorizationRuleSet{}, fmt.Errorf("decode outcomes for Rule Set %s v%d: %w", ruleSetID, version, err)
-			}
-			if len(relationsRaw) > 0 {
-				if err := json.Unmarshal(relationsRaw, &out.Relations); err != nil {
-					return AuthorizationRuleSet{}, fmt.Errorf("decode relations for Rule Set %s v%d: %w", ruleSetID, version, err)
-				}
 			}
 			initialized = true
 		} else if rowRuleSetID != out.RuleSet.RuleSetID || ruleSetVersion != out.RuleSet.Version ||
 			policyID != out.RuleSet.PolicyID || policyVersion != out.RuleSet.PolicyVersion ||
 			decisionTypeID != out.RuleSet.DecisionTypeID || scope != out.RuleSet.Scope {
+			rows.Close()
 			return AuthorizationRuleSet{}, errors.New("normalized Rule Set query returned inconsistent metadata")
 		}
 		if !ruleID.Valid {
 			continue
 		}
 		if !effect.Valid || !priority.Valid || !order.Valid || !rationale.Valid {
+			rows.Close()
 			return AuthorizationRuleSet{}, fmt.Errorf("normalized rule %s has incomplete fields", ruleID.String)
 		}
 		var conditions []Condition
 		if err := json.Unmarshal(conditionsRaw, &conditions); err != nil {
+			rows.Close()
 			return AuthorizationRuleSet{}, fmt.Errorf("decode conditions for rule %s: %w", ruleID.String, err)
 		}
 		out.RuleSet.Rules = append(out.RuleSet.Rules, Rule{
@@ -141,11 +130,47 @@ func (e *Engine) LoadAuthorizationRuleSet(ctx context.Context, ruleSetID string,
 		})
 	}
 	if err := rows.Err(); err != nil {
+		rows.Close()
 		return AuthorizationRuleSet{}, fmt.Errorf("iterate normalized Rule Set %s v%d: %w", ruleSetID, version, err)
+	}
+	if err := rows.Close(); err != nil {
+		return AuthorizationRuleSet{}, fmt.Errorf("close normalized Rule Set rows %s v%d: %w", ruleSetID, version, err)
 	}
 	if !initialized {
 		return AuthorizationRuleSet{}, fmt.Errorf("published Rule Set %s v%d not found", ruleSetID, version)
 	}
+
+	// Load the relation set exactly once. The relation table primary key starts
+	// with (rule_set_id, rule_set_version), so this is a bounded indexed lookup.
+	relationRows, err := e.DB.QueryContext(ctx, `
+		SELECT source_rule_id, target_rule_id, relation_type, metadata
+		FROM public.policy_registry_rule_relations
+		WHERE rule_set_id = $1 AND rule_set_version = $2
+		ORDER BY source_rule_id, target_rule_id, relation_type
+	`, ruleSetID, version)
+	if err != nil {
+		return AuthorizationRuleSet{}, fmt.Errorf("load normalized Rule Set relations %s v%d: %w", ruleSetID, version, err)
+	}
+	out.Relations = make([]AuthorizationRuleRelation, 0)
+	for relationRows.Next() {
+		var relation AuthorizationRuleRelation
+		if err := relationRows.Scan(
+			&relation.SourceRuleID, &relation.TargetRuleID,
+			&relation.RelationType, &relation.Metadata,
+		); err != nil {
+			relationRows.Close()
+			return AuthorizationRuleSet{}, fmt.Errorf("scan normalized Rule Set relations %s v%d: %w", ruleSetID, version, err)
+		}
+		out.Relations = append(out.Relations, relation)
+	}
+	if err := relationRows.Err(); err != nil {
+		relationRows.Close()
+		return AuthorizationRuleSet{}, fmt.Errorf("iterate normalized Rule Set relations %s v%d: %w", ruleSetID, version, err)
+	}
+	if err := relationRows.Close(); err != nil {
+		return AuthorizationRuleSet{}, fmt.Errorf("close normalized Rule Set relations %s v%d: %w", ruleSetID, version, err)
+	}
+
 	if err := validateAuthorizationRuleSet(out.RuleSet); err != nil {
 		return AuthorizationRuleSet{}, fmt.Errorf("invalid published Rule Set %s v%d: %w", ruleSetID, version, err)
 	}
