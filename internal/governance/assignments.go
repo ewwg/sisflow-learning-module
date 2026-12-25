@@ -1107,9 +1107,6 @@ func (s *GraphStore) loadAuthorizedProcessTx(ctx context.Context, tx *sql.Tx, pr
 		}
 		decision = (PolicyEngine{}).Evaluate(policy, principal, command, resource, attrs)
 	}
-	if !decision.Allowed {
-		return p, org, policy, principal, fmt.Errorf("%s denied: %s", command, decision.Reason)
-	}
 	targetSubjectID := recipientID
 	if targetSubjectID == "" {
 		if value, ok := attrs["participant_id"].(string); ok {
@@ -1121,8 +1118,18 @@ func (s *GraphStore) loadAuthorizedProcessTx(ctx context.Context, tx *sql.Tx, pr
 			targetSubjectID = value
 		}
 	}
-	if err := s.authorizeIAC(ctx, IACAccessRequest{SubjectID: actorID, OperationID: command, ObjectType: "workflow", ObjectID: p.ID, Resource: resource, TargetSubjectID: targetSubjectID, Attributes: attrs, OrganizationGraphID: p.OrganizationGraphID, OrganizationVersion: p.OrganizationVersion, PolicyGraphID: p.PolicyGraphID, PolicyVersion: p.PolicyVersion}); err != nil {
-		return p, org, policy, principal, err
+	registryRequest := GovernanceRegistryAuthorizationRequest{
+		ActorID: actorID, Process: p, Operation: command, Resource: resource,
+		TargetID: targetSubjectID,
+	}
+	if !decision.Allowed {
+		s.evaluateRegistryShadow(ctx, registryRequest, false)
+		return p, org, policy, principal, fmt.Errorf("%s denied: %s", command, decision.Reason)
+	}
+	iacErr := s.authorizeIAC(ctx, IACAccessRequest{SubjectID: actorID, OperationID: command, ObjectType: "workflow", ObjectID: p.ID, Resource: resource, TargetSubjectID: targetSubjectID, Attributes: attrs, OrganizationGraphID: p.OrganizationGraphID, OrganizationVersion: p.OrganizationVersion, PolicyGraphID: p.PolicyGraphID, PolicyVersion: p.PolicyVersion})
+	s.evaluateRegistryShadow(ctx, registryRequest, iacErr == nil)
+	if iacErr != nil {
+		return p, org, policy, principal, iacErr
 	}
 	return p, org, policy, principal, nil
 }

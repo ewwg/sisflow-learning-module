@@ -100,10 +100,13 @@ func (s *GraphStore) DecideAnalysis(ctx context.Context, processID, participantI
 	attrs := map[string]any{"process_id": processID, "workflow_id": p.GraphID, "approved": approved}
 	decision := (PolicyEngine{}).Evaluate(policy, principal, "analysis.decide", resource, attrs)
 	if !decision.Allowed {
+		s.evaluateRegistryShadow(ctx, GovernanceRegistryAuthorizationRequest{ActorID: participantID, Process: p, Operation: "analysis.decide", Resource: resource}, false)
 		return Process{}, fmt.Errorf("analysis decision denied: %s", decision.Reason)
 	}
-	if err := s.authorizeIAC(ctx, IACAccessRequest{SubjectID: participantID, OperationID: "analysis.decide", ObjectType: "workflow", ObjectID: processID, Resource: resource, Attributes: attrs, OrganizationGraphID: p.OrganizationGraphID, OrganizationVersion: p.OrganizationVersion, PolicyGraphID: p.PolicyGraphID, PolicyVersion: p.PolicyVersion}); err != nil {
-		return Process{}, err
+	iacErr := s.authorizeIAC(ctx, IACAccessRequest{SubjectID: participantID, OperationID: "analysis.decide", ObjectType: "workflow", ObjectID: processID, Resource: resource, Attributes: attrs, OrganizationGraphID: p.OrganizationGraphID, OrganizationVersion: p.OrganizationVersion, PolicyGraphID: p.PolicyGraphID, PolicyVersion: p.PolicyVersion})
+	s.evaluateRegistryShadow(ctx, GovernanceRegistryAuthorizationRequest{ActorID: participantID, Process: p, Operation: "analysis.decide", Resource: resource}, iacErr == nil)
+	if iacErr != nil {
+		return Process{}, iacErr
 	}
 
 	decidedAt := time.Now().UTC()

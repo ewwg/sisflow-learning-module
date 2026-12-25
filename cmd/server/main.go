@@ -528,8 +528,11 @@ func main() {
 	// executor reuses the ordinary conversation store and Orchestrator; no role
 	// specific executor or model routing is introduced.
 	if db != nil {
+		governanceExecutorStore := governance.NewGraphStore(db)
+		governanceExecutorStore.SetIACAuthorizer(iacAuthorizer)
+		governanceExecutorStore.SetRegistryAuthorizer(governanceRuntime.Store.RegistryAuthorizer)
 		if err := governanceExecutors.RegisterDefault(governanceAIExecutor{
-			graphs: governance.NewGraphStore(db), roles: aiRoleResolver,
+			graphs: governanceExecutorStore, roles: aiRoleResolver,
 			prompts:       aiPrompts,
 			conversations: aiConversations, orchestrator: governanceOrchestrator,
 			notifications: notificationService,
@@ -543,9 +546,11 @@ func main() {
 	governanceDispatch := governance.NewDispatchEngine(db, governanceExecutors)
 	if db != nil {
 		governanceDispatch.Store.SetIACAuthorizer(iacAuthorizer)
+		governanceDispatch.Store.SetRegistryAuthorizer(governanceRuntime.Store.RegistryAuthorizer)
 		governanceDispatch.OnResultSubmitted = func(ctx context.Context, assignment governance.Assignment) error {
 			store := governance.NewGraphStore(db)
 			store.SetIACAuthorizer(iacAuthorizer)
+			store.SetRegistryAuthorizer(governanceRuntime.Store.RegistryAuthorizer)
 			if err := runGovernanceAssignmentReview(ctx, store, aiRoleResolver, aiPrompts, governanceOrchestrator, assignment); err != nil {
 				return err
 			}
@@ -598,7 +603,11 @@ func main() {
 		}()
 		log.Printf("[Governance][requests] interdepartmental request deadline worker started")
 	}
-	mux.Handle("/api/v1/governance/", &httpapi.GovernanceHandler{DB: db, Dispatch: governanceDispatch, GraphSelection: cfg.Governance, PolicyOutbox: policyOutbox, IACAuthorizer: iacAuthorizer})
+	var governanceRegistryAuthorizer governance.GovernanceRegistryAuthorizer
+	if governanceRuntime != nil && governanceRuntime.Store != nil {
+		governanceRegistryAuthorizer = governanceRuntime.Store.RegistryAuthorizer
+	}
+	mux.Handle("/api/v1/governance/", &httpapi.GovernanceHandler{DB: db, Dispatch: governanceDispatch, GraphSelection: cfg.Governance, PolicyOutbox: policyOutbox, IACAuthorizer: iacAuthorizer, RegistryAuthorizer: governanceRegistryAuthorizer})
 	aiContextBuilder := &ai.ContextBuilder{DB: db}
 	aiHandler := &httpapi.AIChatHandler{
 		Service: aiService, DB: db, ContextBuilder: aiContextBuilder,

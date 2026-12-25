@@ -15,18 +15,20 @@ import (
 const maxGovernanceRequestBytes = 256 << 10
 
 type GovernanceHandler struct {
-	Registry       *governance.Registry
-	Commands       *governance.CommandRegistry
-	DB             *sql.DB
-	Dispatch       *governance.DispatchEngine
-	GraphSelection governance.GraphSelection // active graph versions loaded from server config
-	PolicyOutbox   *notifications.PolicyOutbox
-	IACAuthorizer  governance.IACAccessAuthorizer
+	Registry           *governance.Registry
+	Commands           *governance.CommandRegistry
+	DB                 *sql.DB
+	Dispatch           *governance.DispatchEngine
+	GraphSelection     governance.GraphSelection // active graph versions loaded from server config
+	PolicyOutbox       *notifications.PolicyOutbox
+	IACAuthorizer      governance.IACAccessAuthorizer
+	RegistryAuthorizer governance.GovernanceRegistryAuthorizer
 }
 
 func (h *GovernanceHandler) graphStore() *governance.GraphStore {
 	store := governance.NewGraphStore(h.DB, h.PolicyOutbox)
 	store.SetIACAuthorizer(h.IACAuthorizer)
+	store.SetRegistryAuthorizer(h.RegistryAuthorizer)
 	return store
 }
 

@@ -102,6 +102,9 @@ func (s *GraphStore) StartProcessWithAuthority(ctx context.Context, workflowID s
 	if err = tx.Commit(); err != nil {
 		return Process{}, err
 	}
+	s.evaluateRegistryShadow(ctx, GovernanceRegistryAuthorizationRequest{
+		ActorID: participantID, Process: p, Operation: "workflow.start", Resource: "workflow." + workflowID,
+	}, true)
 	return p, nil
 }
 

@@ -43,27 +43,58 @@ func newGovernanceProcessReadAuthorizer(db *sql.DB) (*governanceProcessReadAutho
 }
 
 func (a *governanceProcessReadAuthorizer) Authorize(ctx context.Context, actor string, process governance.Process, operation string) (policy.AuthorizationDecision, error) {
+	return a.AuthorizeOperation(ctx, actor, process, operation, "workflow."+process.GraphID, "")
+}
+
+// AuthorizeOperation evaluates one existing-process Governance operation using
+// the process-pinned Policy Graph -> immutable Registry Rule Set pin. It is
+// initially used in Shadow Mode; legacy Governance/IAC enforcement remains
+// authoritative until parity acceptance.
+func (a *governanceProcessReadAuthorizer) AuthorizeOperation(ctx context.Context, actor string, process governance.Process, operation, resource, targetID string) (policy.AuthorizationDecision, error) {
 	if a == nil || a.service == nil {
-		return policy.AuthorizationDecision{}, errors.New("Governance process AuthorizationService is unavailable")
+		return policy.AuthorizationDecision{}, errors.New("Governance AuthorizationService is unavailable")
 	}
 	actor = strings.TrimSpace(actor)
 	if actor == "" || strings.TrimSpace(process.ID) == "" {
 		return policy.AuthorizationDecision{}, errors.New("trusted Governance actor and process identity are required")
 	}
-	if operation != "process.read" && operation != "process.events.read" {
-		return policy.AuthorizationDecision{}, fmt.Errorf("unsupported Governance process read operation %q", operation)
+	if strings.TrimSpace(operation) == "" || strings.TrimSpace(resource) == "" {
+		return policy.AuthorizationDecision{}, errors.New("Governance operation and resource are required")
 	}
-	requestID := fmt.Sprintf("governance-process-read:%d:%d", time.Now().UTC().UnixNano(), governanceProcessAuthorizationSequence.Add(1))
-	result, err := a.service.Authorize(ctx, policy.AuthorizationPrincipal{
-		Kind: "governance_participant", ID: actor, Caller: "governance.process_read", RequestID: requestID,
-	}, policy.AuthorizationCommand{
-		DecisionTypeID: "governance.action", Operation: operation, Scope: "governance",
-		SubjectRef: actor + "|" + process.ID, ResourceRef: process.ID,
+	requestID := fmt.Sprintf("governance:%d:%d", time.Now().UTC().UnixNano(), governanceProcessAuthorizationSequence.Add(1))
+	resourceRef, err := json.Marshal(governanceProcessResourceRef{
+		ProcessID: process.ID, Resource: resource, TargetID: targetID,
 	})
 	if err != nil {
-		return policy.AuthorizationDecision{}, fmt.Errorf("Governance process authorization failed closed: %w", err)
+		return policy.AuthorizationDecision{}, fmt.Errorf("encode trusted Governance resource reference: %w", err)
+	}
+	result, err := a.service.Authorize(ctx, policy.AuthorizationPrincipal{
+		Kind: "governance_participant", ID: actor, Caller: "governance.runtime", RequestID: requestID,
+	}, policy.AuthorizationCommand{
+		DecisionTypeID: "governance.action", Operation: operation, Scope: "governance",
+		SubjectRef: actor + "|" + process.ID, ResourceRef: string(resourceRef),
+	})
+	if err != nil {
+		return policy.AuthorizationDecision{}, fmt.Errorf("Governance AuthorizationService failed closed: %w", err)
 	}
 	return result.Decision, nil
+}
+
+func (a *governanceProcessReadAuthorizer) AuthorizeGovernanceOperation(ctx context.Context, request governance.GovernanceRegistryAuthorizationRequest) (governance.GovernanceRegistryAuthorizationDecision, error) {
+	decision, err := a.AuthorizeOperation(ctx, request.ActorID, request.Process, request.Operation, request.Resource, request.TargetID)
+	if err != nil {
+		return governance.GovernanceRegistryAuthorizationDecision{}, err
+	}
+	return governance.GovernanceRegistryAuthorizationDecision{
+		Outcome: decision.Outcome, RuleSetID: decision.RuleSetID,
+		RuleSetVersion: decision.RuleSetVersion, Rationale: decision.Rationale,
+	}, nil
+}
+
+type governanceProcessResourceRef struct {
+	ProcessID string `json:"process_id"`
+	Resource  string `json:"resource"`
+	TargetID  string `json:"target_id,omitempty"`
 }
 
 type governanceProcessSubjectResolver struct{ db *sql.DB }
@@ -112,6 +143,13 @@ func (r governanceProcessSubjectResolver) ResolveAuthorizationSubject(ctx contex
 	}
 	attributes := map[string]any{"subject.role.any": true}
 	attributes["subject.governance.process_id"] = process.ID
+	attributes["subject.governance.organization_graph.id"] = process.OrganizationGraphID
+	attributes["subject.governance.organization_graph.version"] = process.OrganizationVersion
+	attributes["subject.governance.policy_graph.id"] = process.PolicyGraphID
+	attributes["subject.governance.policy_graph.version"] = process.PolicyVersion
+	for _, role := range org.Roles {
+		attributes["subject.role."+role.ID] = false
+	}
 	for _, roleID := range resolved.Roles {
 		attributes["subject.role."+roleID] = true
 	}
@@ -138,15 +176,30 @@ func (r governanceProcessResourceResolver) ResolveAuthorizationResource(ctx cont
 	if r.db == nil || strings.TrimSpace(ref) == "" {
 		return policy.AuthorizationResource{}, errors.New("Governance process resource reference is required")
 	}
-	if err := validateGovernanceProcessSubjectBinding(subject, ref); err != nil {
+	var resolvedRef governanceProcessResourceRef
+	if err := json.Unmarshal([]byte(ref), &resolvedRef); err != nil {
+		return policy.AuthorizationResource{}, fmt.Errorf("decode trusted Governance resource reference: %w", err)
+	}
+	processID := strings.TrimSpace(resolvedRef.ProcessID)
+	resourceName := strings.TrimSpace(resolvedRef.Resource)
+	if processID == "" || resourceName == "" {
+		return policy.AuthorizationResource{}, errors.New("Governance process id and resource name are required")
+	}
+	if err := validateGovernanceProcessSubjectBinding(subject, processID); err != nil {
 		return policy.AuthorizationResource{}, err
 	}
-	process, err := governance.NewGraphStore(r.db).GetProcess(ctx, ref)
+	process, err := governance.NewGraphStore(r.db).GetProcess(ctx, processID)
 	if err != nil {
 		return policy.AuthorizationResource{}, fmt.Errorf("resolve Governance process resource: %w", err)
 	}
 	if process.GraphType != governance.GraphWorkflow || process.PolicyGraphID == "" || process.PolicyVersion < 1 || process.OrganizationGraphID == "" || process.OrganizationVersion < 1 {
 		return policy.AuthorizationResource{}, errors.New("Governance process has incomplete pinned authority context")
+	}
+	if subject.Attributes["subject.governance.organization_graph.id"] != process.OrganizationGraphID ||
+		subject.Attributes["subject.governance.organization_graph.version"] != process.OrganizationVersion ||
+		subject.Attributes["subject.governance.policy_graph.id"] != process.PolicyGraphID ||
+		subject.Attributes["subject.governance.policy_graph.version"] != process.PolicyVersion {
+		return policy.AuthorizationResource{}, errors.New("Governance process authority pins changed between subject and resource resolution")
 	}
 	store := governance.NewGraphStore(r.db)
 	_, policyStatus, err := store.Get(ctx, governance.GraphPolicy, process.PolicyGraphID, process.PolicyVersion)
@@ -156,15 +209,83 @@ func (r governanceProcessResourceResolver) ResolveAuthorizationResource(ctx cont
 	if policyStatus != "published" {
 		return policy.AuthorizationResource{}, errors.New("process-pinned Governance Policy Graph is not published")
 	}
-	return policy.AuthorizationResource{Type: "workflow", ID: process.ID, Attributes: map[string]any{
-		"resource.matches.workflow.*":         true,
-		"resource.created_by":                 process.CreatedBy,
+	orgDoc, orgStatus, err := store.Get(ctx, governance.GraphOrganization, process.OrganizationGraphID, process.OrganizationVersion)
+	if err != nil {
+		return policy.AuthorizationResource{}, fmt.Errorf("load process-pinned Organization Graph for target: %w", err)
+	}
+	if orgStatus != "published" {
+		return policy.AuthorizationResource{}, errors.New("process-pinned Organization Graph is not published")
+	}
+	var org governance.OrganizationGraph
+	if err := json.Unmarshal(orgDoc.Definition, &org); err != nil {
+		return policy.AuthorizationResource{}, fmt.Errorf("decode process-pinned Organization Graph for target: %w", err)
+	}
+	attributes := map[string]any{
+		"resource.matches.*":                  true,
 		"resource.process.graph_id":           process.GraphID,
 		"resource.policy_graph.id":            process.PolicyGraphID,
 		"resource.policy_graph.version":       process.PolicyVersion,
 		"resource.organization_graph.id":      process.OrganizationGraphID,
 		"resource.organization_graph.version": process.OrganizationVersion,
-	}}, nil
+	}
+	if strings.HasPrefix(resourceName, "assignment.") {
+		assignmentID := strings.TrimPrefix(resourceName, "assignment.")
+		var createdBy string
+		if err := r.db.QueryRowContext(ctx, `SELECT created_by FROM public.governance_assignments WHERE id=$1::uuid AND process_id=$2::uuid`, assignmentID, processID).Scan(&createdBy); err != nil {
+			return policy.AuthorizationResource{}, fmt.Errorf("resolve assignment creator from persisted Governance record: %w", err)
+		}
+		attributes["resource.created_by"] = createdBy
+	}
+	for _, pattern := range []string{"workflow.*", "assignment.*", "directive.*", "code.*", "code.sanction.*", "code.violation.*", "department.*", "department.administrative_apparatus", "department.methodology", "department.profile_block", "department.regime_control", "organization.*", "participant.*", "uncodified.violation.*", "owner"} {
+		attributes["resource.matches."+pattern] = governanceResourceMatches(pattern, resourceName)
+	}
+	if targetID := strings.TrimSpace(resolvedRef.TargetID); targetID != "" {
+		var target *governance.Participant
+		for i := range org.Participants {
+			if org.Participants[i].ID == targetID {
+				target = &org.Participants[i]
+				break
+			}
+		}
+		if target == nil || target.Status != "active" {
+			return policy.AuthorizationResource{}, fmt.Errorf("Governance target participant %q is not active", targetID)
+		}
+		attributes["resource.target.kind"] = target.Kind
+		for _, role := range org.Roles {
+			attributes["resource.target.role."+role.ID] = false
+		}
+		for _, roleID := range governanceActiveParticipantRoles(org, targetID, "workflow."+process.GraphID) {
+			attributes["resource.target.role."+roleID] = true
+		}
+	}
+	return policy.AuthorizationResource{Type: "workflow", ID: process.ID, Attributes: attributes}, nil
+}
+
+func governanceResourceMatches(pattern, resource string) bool {
+	if pattern == "*" {
+		return true
+	}
+	if pattern == resource {
+		return true
+	}
+	if strings.HasSuffix(pattern, ".*") {
+		return strings.HasPrefix(resource, strings.TrimSuffix(pattern, "*"))
+	}
+	return false
+}
+
+func governanceActiveParticipantRoles(org governance.OrganizationGraph, participantID, resource string) []string {
+	roles := make([]string, 0)
+	for _, assignment := range org.RoleAssignments {
+		if assignment.ParticipantID != participantID || assignment.Status != "active" {
+			continue
+		}
+		if assignment.Scope != "" && !governanceResourceMatches(assignment.Scope, resource) {
+			continue
+		}
+		roles = append(roles, assignment.RoleID)
+	}
+	return roles
 }
 
 type governanceProcessRuleSetResolver struct{ db *sql.DB }

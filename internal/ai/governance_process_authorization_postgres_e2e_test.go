@@ -87,33 +87,33 @@ func TestGovernanceProcessReadAuthorizationPostgresE2E(t *testing.T) {
 	}
 
 	const policyID = "sisflow-ai-governance-policy"
-	const policyVersion = 16
-	var policyStatus string
+	var policyVersion int
 	if err := db.QueryRowContext(ctx, `
-		SELECT status FROM public.governance_graph_definitions
-		WHERE graph_type='policy' AND graph_id=$1 AND version=$2
-	`, policyID, policyVersion).Scan(&policyStatus); err != nil {
-		t.Fatalf("Governance Policy Graph %s@%d is required: %v", policyID, policyVersion, err)
-	}
-	if policyStatus != "published" {
-		t.Fatalf("Governance Policy Graph %s@%d status=%q, want published", policyID, policyVersion, policyStatus)
+		SELECT version FROM public.governance_graph_definitions
+		WHERE graph_type='policy' AND graph_id=$1 AND status='published'
+		ORDER BY version DESC LIMIT 1
+	`, policyID).Scan(&policyVersion); err != nil {
+		t.Fatalf("published Governance Policy Graph %s is required: %v", policyID, err)
 	}
 
-	var pinnedRuleSetVersion int
+	var registryPolicyVersion, pinnedRuleSetVersion int
 	if err := db.QueryRowContext(ctx, `
-		SELECT p.rule_set_version
+		SELECT rs.policy_version, p.rule_set_version
 		FROM public.governance_policy_registry_pins p
+		JOIN public.policy_registry_rule_sets rs
+		  ON rs.rule_set_id=p.rule_set_id AND rs.version=p.rule_set_version
 		JOIN public.policy_registry_documents d
-		  ON d.policy_id='sisflow-governance-access'
-		 AND d.version=2 AND d.status='published'
+		  ON d.policy_id=rs.policy_id AND d.version=rs.policy_version AND d.status='published'
 		WHERE p.graph_type='policy'
 		  AND p.policy_graph_id=$1 AND p.policy_graph_version=$2
 		  AND p.rule_set_id='sisflow-governance-access.default'
-	`, policyID, policyVersion).Scan(&pinnedRuleSetVersion); err != nil {
+		  AND rs.policy_id='sisflow-governance-access'
+		  AND rs.decision_type_id='governance.action' AND rs.scope='governance'
+	`, policyID, policyVersion).Scan(&registryPolicyVersion, &pinnedRuleSetVersion); err != nil {
 		t.Fatalf("published Governance Registry Rule Set pin for %s@%d is required: %v", policyID, policyVersion, err)
 	}
-	if pinnedRuleSetVersion != 2 {
-		t.Fatalf("Governance Rule Set pin version=%d, want 2", pinnedRuleSetVersion)
+	if registryPolicyVersion < 1 || pinnedRuleSetVersion < 1 {
+		t.Fatalf("invalid Governance Registry pin: policy version=%d, Rule Set version=%d", registryPolicyVersion, pinnedRuleSetVersion)
 	}
 
 	store := governance.NewGraphStore(db)
@@ -165,13 +165,13 @@ func TestGovernanceProcessReadAuthorizationPostgresE2E(t *testing.T) {
 		if processID != "" {
 			_, _ = db.ExecContext(cleanCtx, `
 				DELETE FROM public.policy_authorization_decisions
-				WHERE caller='governance.process_read' AND resource_type='workflow' AND resource_id=$1
+				WHERE caller='governance.runtime' AND resource_type='workflow' AND resource_id=$1
 			`, processID)
 		}
 		if decoyProcessID != "" {
 			_, _ = db.ExecContext(cleanCtx, `
 				DELETE FROM public.policy_authorization_decisions
-				WHERE (caller='governance.process_read' OR caller='governance.security_e2e')
+				WHERE (caller='governance.runtime' OR caller='governance.security_e2e')
 				  AND resource_type='workflow' AND resource_id=$1
 			`, decoyProcessID)
 			_, _ = db.ExecContext(cleanCtx, `DELETE FROM public.governance_process_events WHERE process_id=$1::uuid`, decoyProcessID)
@@ -288,6 +288,21 @@ func TestGovernanceProcessReadAuthorizationPostgresE2E(t *testing.T) {
 	if err != nil {
 		t.Fatalf("create PostgreSQL-backed Governance authorizer: %v", err)
 	}
+	// Direct AuthorizationService calls must use the same structured trusted
+	// resource reference as AuthorizeOperation. A bare process UUID is no
+	// longer a valid ResourceRef after the resolver began validating the
+	// process/resource/target tuple.
+	resourceRefFor := func(processID string) string {
+		t.Helper()
+		raw, marshalErr := json.Marshal(governanceProcessResourceRef{
+			ProcessID: processID,
+			Resource:  "workflow." + process.GraphID,
+		})
+		if marshalErr != nil {
+			t.Fatalf("encode trusted Governance resource reference: %v", marshalErr)
+		}
+		return string(raw)
+	}
 	mismatchRequestID := "governance-security-e2e-binding:" + suffix
 	_, mismatchErr := authorizer.service.Authorize(ctx,
 		policy.AuthorizationPrincipal{
@@ -296,7 +311,7 @@ func TestGovernanceProcessReadAuthorizationPostgresE2E(t *testing.T) {
 		},
 		policy.AuthorizationCommand{
 			DecisionTypeID: "governance.action", Operation: "process.read", Scope: "governance",
-			SubjectRef: "trainer|" + processID, ResourceRef: decoyProcessID,
+			SubjectRef: "trainer|" + processID, ResourceRef: resourceRefFor(decoyProcessID),
 		},
 	)
 	if mismatchErr == nil {
@@ -325,7 +340,7 @@ func TestGovernanceProcessReadAuthorizationPostgresE2E(t *testing.T) {
 		},
 		policy.AuthorizationCommand{
 			DecisionTypeID: "governance.action", Operation: "process.read", Scope: "governance",
-			SubjectRef: "trainer|" + decoyProcessID, ResourceRef: decoyProcessID,
+			SubjectRef: "trainer|" + decoyProcessID, ResourceRef: resourceRefFor(decoyProcessID),
 		},
 	)
 	if err != nil {
@@ -375,12 +390,13 @@ func TestGovernanceProcessReadAuthorizationPostgresE2E(t *testing.T) {
 	}
 
 	// The Registry must have independently evaluated and audited all four
-	// requests against the exact process-pinned Policy Graph v16 -> Rule Set v2.
+	// requests against the exact process-pinned Policy Graph and its immutable
+	// Registry Rule Set pin discovered above.
 	rows, err := db.QueryContext(ctx, `
 		SELECT operation, subject_id, outcome, policy_id, policy_version,
 		       rule_set_id, rule_set_version, facts_snapshot, fact_provenance
 		FROM public.policy_authorization_decisions
-		WHERE caller='governance.process_read'
+		WHERE caller='governance.runtime'
 		  AND resource_type='workflow' AND resource_id=$1
 		ORDER BY id
 	`, process.ID)
@@ -410,8 +426,8 @@ func TestGovernanceProcessReadAuthorizationPostgresE2E(t *testing.T) {
 		if outcome != wantOutcome {
 			t.Errorf("%s outcome=%q, want %q", key, outcome, wantOutcome)
 		}
-		if auditedPolicyID != "sisflow-governance-access" || auditedPolicyVersion != 2 ||
-			ruleSetID != "sisflow-governance-access.default" || ruleSetVersion != 2 {
+		if auditedPolicyID != "sisflow-governance-access" || auditedPolicyVersion != registryPolicyVersion ||
+			ruleSetID != "sisflow-governance-access.default" || ruleSetVersion != pinnedRuleSetVersion {
 			t.Errorf("%s used unexpected policy pin %s@%d / %s@%d",
 				key, auditedPolicyID, auditedPolicyVersion, ruleSetID, ruleSetVersion)
 		}

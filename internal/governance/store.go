@@ -8,6 +8,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"log"
 	"strings"
 	"time"
 
@@ -18,11 +19,12 @@ var ErrGraphNotFound = errors.New("governance graph not found")
 var ErrProcessNotFound = errors.New("governance process not found")
 
 type GraphStore struct {
-	DB            *sql.DB
-	Registry      *Registry
-	Commands      *CommandRegistry
-	PolicyOutbox  *notifications.PolicyOutbox
-	IACAuthorizer IACAccessAuthorizer
+	DB                 *sql.DB
+	Registry           *Registry
+	Commands           *CommandRegistry
+	PolicyOutbox       *notifications.PolicyOutbox
+	IACAuthorizer      IACAccessAuthorizer
+	RegistryAuthorizer GovernanceRegistryAuthorizer
 }
 
 func NewGraphStore(db *sql.DB, outboxes ...*notifications.PolicyOutbox) *GraphStore {
@@ -40,6 +42,55 @@ func (s *GraphStore) SetIACAuthorizer(authorizer IACAccessAuthorizer) {
 	if s != nil {
 		s.IACAuthorizer = authorizer
 	}
+}
+
+// SetRegistryAuthorizer attaches the universal Policy Registry shadow adapter.
+// It is observational only until Governance parity is accepted and Enforcement
+// is explicitly switched in a later migration stage.
+func (s *GraphStore) SetRegistryAuthorizer(authorizer GovernanceRegistryAuthorizer) {
+	if s != nil {
+		s.RegistryAuthorizer = authorizer
+	}
+}
+
+func (s *GraphStore) evaluateRegistryShadow(ctx context.Context, request GovernanceRegistryAuthorizationRequest, legacyAllowed bool) {
+	if s == nil || s.RegistryAuthorizer == nil {
+		return
+	}
+	decision, err := s.RegistryAuthorizer.AuthorizeGovernanceOperation(ctx, request)
+	expected := "not_allowed"
+	if legacyAllowed {
+		expected = "allowed"
+	}
+	if err != nil {
+		log.Printf("Governance Registry shadow evaluation failed: operation=%s process=%s actor=%s expected=%s error=%v", request.Operation, request.Process.ID, request.ActorID, expected, err)
+		return
+	}
+	if decision.Outcome != expected {
+		log.Printf("Governance Registry authorization parity mismatch: operation=%s process=%s actor=%s registry=%s expected=%s rule_set=%s@%d rationale=%q", request.Operation, request.Process.ID, request.ActorID, decision.Outcome, expected, decision.RuleSetID, decision.RuleSetVersion, decision.Rationale)
+	}
+}
+
+func (s *GraphStore) evaluateRegistryShadowForProcess(ctx context.Context, processID, actorID, operation, resource string, attributes map[string]any, legacyAllowed bool) {
+	if s == nil || s.RegistryAuthorizer == nil {
+		return
+	}
+	process, err := s.GetProcess(ctx, processID)
+	if err != nil {
+		log.Printf("Governance Registry shadow could not resolve process: operation=%s process=%s actor=%s error=%v", operation, processID, actorID, err)
+		return
+	}
+	targetID := ""
+	for _, key := range []string{"assignee_id", "recipient_id", "participant_id", "assigned_to"} {
+		if value, ok := attributes[key].(string); ok && strings.TrimSpace(value) != "" {
+			targetID = strings.TrimSpace(value)
+			break
+		}
+	}
+	s.evaluateRegistryShadow(ctx, GovernanceRegistryAuthorizationRequest{
+		ActorID: actorID, Process: process, Operation: operation, Resource: resource,
+		TargetID: targetID,
+	}, legacyAllowed)
 }
 
 func (s *GraphStore) authorizeIAC(ctx context.Context, request IACAccessRequest) error {
@@ -377,10 +428,13 @@ func (s *GraphStore) AdvanceProcess(ctx context.Context, processID, command stri
 	}
 	decision := (PolicyEngine{}).Evaluate(policy, principal, command, resource, attributes)
 	if !decision.Allowed {
+		s.evaluateRegistryShadowForProcess(ctx, processID, principal.ID, command, resource, attributes, false)
 		return Process{}, fmt.Errorf("workflow transition denied: %s", decision.Reason)
 	}
-	if err := s.authorizeIAC(ctx, IACAccessRequest{SubjectID: principal.ID, OperationID: command, ObjectType: "workflow", ObjectID: processID, Resource: resource, Attributes: attributes, OrganizationGraphID: principal.OrganizationGraphID, OrganizationVersion: principal.OrganizationVersion, PolicyGraphID: policy.ID, PolicyVersion: policy.Version}); err != nil {
-		return Process{}, err
+	iacErr := s.authorizeIAC(ctx, IACAccessRequest{SubjectID: principal.ID, OperationID: command, ObjectType: "workflow", ObjectID: processID, Resource: resource, Attributes: attributes, OrganizationGraphID: principal.OrganizationGraphID, OrganizationVersion: principal.OrganizationVersion, PolicyGraphID: policy.ID, PolicyVersion: policy.Version})
+	s.evaluateRegistryShadowForProcess(ctx, processID, principal.ID, command, resource, attributes, iacErr == nil)
+	if iacErr != nil {
+		return Process{}, iacErr
 	}
 	if contextPatch == nil {
 		contextPatch = map[string]any{}

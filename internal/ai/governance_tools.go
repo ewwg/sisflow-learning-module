@@ -37,6 +37,7 @@ func NewGovernanceRuntime(db *sql.DB, selection governance.GraphSelection, outbo
 	processReadAuthorization, err := newGovernanceProcessReadAuthorizer(db)
 	if err == nil {
 		runtime.ProcessReadAuthorization = processReadAuthorization
+		runtime.Store.SetRegistryAuthorizer(processReadAuthorization)
 	}
 	return runtime
 }
