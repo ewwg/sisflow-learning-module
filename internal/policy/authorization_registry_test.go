@@ -25,13 +25,13 @@ func authorizationRegistryFixture() (AuthorizationRequest, AuthorizationRuleSet)
 	return req, set
 }
 
-func TestLoadAuthorizationRuleSetLoadsExactPublishedVersion(t *testing.T) {
+func TestLoadAuthorizationRuleSetLoadsExactPinnedVersionIncludingRetiredDocument(t *testing.T) {
 	db, mock, err := sqlmock.New()
 	if err != nil {
 		t.Fatal(err)
 	}
 	defer db.Close()
-	mock.ExpectQuery(`(?s)SELECT\s+rs\.rule_set_id.*WHERE rs\.rule_set_id = \$1\s+AND rs\.version = \$2`).
+	mock.ExpectQuery(`(?s)SELECT\s+rs\.rule_set_id.*d\.status IN \(.+retired.+\).*WHERE rs\.rule_set_id = \$1\s+AND rs\.version = \$2`).
 		WithArgs("authorization.default", 3).
 		WillReturnRows(sqlmock.NewRows([]string{"rule_set_id", "version", "policy_id", "policy_version", "decision_type_id", "scope", "outcomes", "rule_id", "effect", "priority", "rule_order", "conditions", "rationale"}).
 			AddRow("authorization.default", 3, "authorization", 3, "authorization.operation", "kb.document", []byte(`["allowed","not_allowed","indeterminate"]`), "allow-internal", "allowed", 10, 0, []byte(`[{"path":"resource.visibility","operator":"equals","value":"internal"}]`), "Internal resource is allowed."))

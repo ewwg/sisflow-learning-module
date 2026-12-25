@@ -1,0 +1,371 @@
+package ai
+
+import (
+	"context"
+	"database/sql"
+	"fmt"
+	"os"
+	"strings"
+	"testing"
+	"time"
+
+	_ "github.com/lib/pq"
+
+	"github.com/sisflow/learning-module/internal/governance"
+	"github.com/sisflow/learning-module/internal/iac"
+)
+
+// TestGovernanceAuthorizationLifecyclePostgresE2E exercises every participant-
+// facing Governance operation in the Stage 6.5 parity acceptance matrix through
+// the real PostgreSQL-backed domain methods. It never inserts parity or Policy
+// Registry audit rows directly. The only direct state updates below simulate
+// Dispatch worker outcomes (failed / processing / review_failed), after which
+// the real retry and assignment methods perform the authorized transitions.
+func TestGovernanceAuthorizationLifecyclePostgresE2E(t *testing.T) {
+	dsn := strings.TrimSpace(os.Getenv("SISFLOW_TEST_DATABASE_URL"))
+	if dsn == "" {
+		t.Skip("set SISFLOW_TEST_DATABASE_URL to run Governance lifecycle authorization PostgreSQL E2E")
+	}
+
+	ctx, cancel := context.WithTimeout(context.Background(), 240*time.Second)
+	defer cancel()
+
+	db, err := sql.Open("postgres", dsn)
+	if err != nil {
+		t.Fatalf("open PostgreSQL: %v", err)
+	}
+	t.Cleanup(func() { _ = db.Close() })
+	db.SetMaxOpenConns(12)
+	db.SetMaxIdleConns(6)
+	if err := db.PingContext(ctx); err != nil {
+		t.Fatalf("ping PostgreSQL: %v", err)
+	}
+
+	const policyID = "sisflow-ai-governance-policy"
+	var workflowID, organizationID string
+	var workflowVersion, organizationVersion, policyVersion int
+	if err := db.QueryRowContext(ctx, `
+		SELECT graph_id, version FROM public.governance_graph_definitions
+		WHERE graph_type='workflow' AND graph_id='management-assignment-lifecycle' AND status='published'
+		ORDER BY version DESC LIMIT 1`).Scan(&workflowID, &workflowVersion); err != nil {
+		t.Fatalf("published management-assignment-lifecycle Workflow Graph is required: %v", err)
+	}
+	if workflowVersion < 4 {
+		t.Fatalf("Workflow Graph %s@%d is older than required v4", workflowID, workflowVersion)
+	}
+	if err := db.QueryRowContext(ctx, `
+		SELECT graph_id, version FROM public.governance_graph_definitions
+		WHERE graph_type='organization' AND graph_id='sisflow-organization' AND status='published'
+		ORDER BY version DESC LIMIT 1`).Scan(&organizationID, &organizationVersion); err != nil {
+		t.Fatalf("published SisFlow Organization Graph is required: %v", err)
+	}
+	if err := db.QueryRowContext(ctx, `
+		SELECT version FROM public.governance_graph_definitions
+		WHERE graph_type='policy' AND graph_id=$1 AND status='published'
+		ORDER BY version DESC LIMIT 1`, policyID).Scan(&policyVersion); err != nil {
+		t.Fatalf("published Governance Policy Graph %s is required: %v", policyID, err)
+	}
+
+	// The reauthorization scenario deliberately changes the policy pin. Use the
+	// immediately preceding published version; v16 contains the explicit Owner
+	// reauthorization grant and is expected alongside the current v17 baseline.
+	var previousPolicyVersion int
+	if err := db.QueryRowContext(ctx, `
+		SELECT version FROM public.governance_graph_definitions
+		WHERE graph_type='policy' AND graph_id=$1 AND status='published' AND version < $2
+		ORDER BY version DESC LIMIT 1`, policyID, policyVersion).Scan(&previousPolicyVersion); err != nil {
+		t.Fatalf("a preceding published Governance Policy Graph is required to exercise a real policy-pin change: %v", err)
+	}
+
+	runtime := NewGovernanceRuntime(db, governance.GraphSelection{
+		Organization: governance.GraphReference{GraphID: organizationID, Version: organizationVersion},
+		Policy:       governance.GraphReference{GraphID: policyID, Version: policyVersion},
+		Workflow:     governance.GraphReference{GraphID: workflowID, Version: workflowVersion},
+	})
+	if runtime == nil || runtime.Store == nil || runtime.ProcessReadAuthorization == nil {
+		t.Fatal("Governance runtime and Registry shadow authorizer must initialize")
+	}
+	if err := runtime.Store.VerifyAuthorizationParitySchema(ctx); err != nil {
+		t.Fatalf("verify Stage 6.5 parity schema: %v", err)
+	}
+	iacAuthorizer, err := iac.NewPostgresGovernanceAuthorizer(db, organizationID, policyID)
+	if err != nil {
+		t.Fatalf("initialize PostgreSQL IAC authorizer: %v", err)
+	}
+	if err := iacAuthorizer.VerifySchema(ctx, db); err != nil {
+		t.Fatalf("verify IAC audit schema: %v", err)
+	}
+	runtime.Store.SetIACAuthorizer(iacAuthorizer)
+
+	var suffix string
+	if err := db.QueryRowContext(ctx, `SELECT replace(gen_random_uuid()::text, '-', '')`).Scan(&suffix); err != nil {
+		t.Fatalf("generate isolated E2E suffix: %v", err)
+	}
+
+	var mainProcessID, rejectedProcessID, reauthorizedProcessID, directiveID, assignmentID string
+	cleanup := func() {
+		cleanCtx, cleanCancel := context.WithTimeout(context.Background(), 20*time.Second)
+		defer cleanCancel()
+		if assignmentID != "" {
+			_, _ = db.ExecContext(cleanCtx, `DELETE FROM public.governance_assignment_dispatch_events WHERE assignment_id=$1::uuid`, assignmentID)
+			_, _ = db.ExecContext(cleanCtx, `DELETE FROM public.governance_assignment_dispatch WHERE assignment_id=$1::uuid`, assignmentID)
+			_, _ = db.ExecContext(cleanCtx, `DELETE FROM public.governance_assignment_events WHERE assignment_id=$1::uuid`, assignmentID)
+			_, _ = db.ExecContext(cleanCtx, `DELETE FROM public.governance_assignment_schedule_slots WHERE assignment_id=$1::uuid`, assignmentID)
+			_, _ = db.ExecContext(cleanCtx, `DELETE FROM public.governance_assignments WHERE id=$1::uuid`, assignmentID)
+		}
+		if directiveID != "" {
+			_, _ = db.ExecContext(cleanCtx, `DELETE FROM public.governance_directive_events WHERE directive_id=$1::uuid`, directiveID)
+			_, _ = db.ExecContext(cleanCtx, `DELETE FROM public.governance_directives WHERE id=$1::uuid`, directiveID)
+		}
+		for _, processID := range []string{mainProcessID, rejectedProcessID, reauthorizedProcessID} {
+			if processID == "" {
+				continue
+			}
+			_, _ = db.ExecContext(cleanCtx, `DELETE FROM public.governance_process_events WHERE process_id=$1::uuid`, processID)
+			_, _ = db.ExecContext(cleanCtx, `DELETE FROM public.governance_process_instances WHERE id=$1::uuid`, processID)
+		}
+	}
+	t.Cleanup(cleanup)
+
+	startProcess := func(label string, pinnedPolicyVersion int) governance.Process {
+		t.Helper()
+		p, startErr := runtime.Store.StartProcessWithAuthority(ctx, workflowID, workflowVersion,
+			organizationID, organizationVersion, policyID, pinnedPolicyVersion, "owner",
+			map[string]any{"purpose": "Stage 6.5 authorization lifecycle E2E", "test_suffix": suffix, "scenario": label})
+		if startErr != nil {
+			t.Fatalf("start %s process through StartProcessWithAuthority: %v", label, startErr)
+		}
+		if p.ID == "" || p.CurrentNode != "order" || p.Status != "running" {
+			t.Fatalf("unexpected %s process start state: %#v", label, p)
+		}
+		return p
+	}
+
+	// Main approved branch: workflow.start -> workflow.advance -> analysis.decide(true).
+	mainProcess := startProcess("approved", policyVersion)
+	mainProcessID = mainProcess.ID
+	mainProcess, err = runtime.Store.AdvanceProcessWithAuthority(ctx, mainProcess.ID, "owner", "workflow.advance", nil)
+	if err != nil {
+		t.Fatalf("advance approved process to analysis: %v", err)
+	}
+	mainProcess, err = runtime.Store.DecideAnalysis(ctx, mainProcess.ID, "owner", true, "E2E authorization parity: approve analysis")
+	if err != nil {
+		t.Fatalf("record approved Owner analysis decision: %v", err)
+	}
+	if mainProcess.CurrentNode != "directive" || mainProcess.Status != "running" {
+		t.Fatalf("approved analysis must advance to directive, got node=%q status=%q", mainProcess.CurrentNode, mainProcess.Status)
+	}
+
+	// Rejection branch: independently exercise analysis.decide(false) and its
+	// terminal transition. This process is intentionally separate from the
+	// approved branch so neither decision can overwrite the other.
+	rejectedProcess := startProcess("rejected", policyVersion)
+	rejectedProcessID = rejectedProcess.ID
+	rejectedProcess, err = runtime.Store.AdvanceProcessWithAuthority(ctx, rejectedProcess.ID, "owner", "workflow.advance", nil)
+	if err != nil {
+		t.Fatalf("advance rejected process to analysis: %v", err)
+	}
+	rejectedProcess, err = runtime.Store.DecideAnalysis(ctx, rejectedProcess.ID, "owner", false, "E2E authorization parity: reject analysis")
+	if err != nil {
+		t.Fatalf("record rejected Owner analysis decision: %v", err)
+	}
+	if rejectedProcess.CurrentNode != "finished" || rejectedProcess.Status != "completed" {
+		t.Fatalf("rejected analysis must finish the process, got node=%q status=%q", rejectedProcess.CurrentNode, rejectedProcess.Status)
+	}
+
+	// Reauthorization gets its own running process so the real policy pin can
+	// change from the current published version to the previous published one
+	// without changing the policy snapshot used by the assignment lifecycle.
+	reauthProcess := startProcess("policy-reauthorization", policyVersion)
+	reauthorizedProcessID = reauthProcess.ID
+	reauthProcess, err = runtime.Store.ReauthorizeProcessPolicy(ctx, reauthProcess.ID, "owner", policyID, previousPolicyVersion,
+		fmt.Sprintf("Stage 6.5 E2E policy pin change %d -> %d", policyVersion, previousPolicyVersion))
+	if err != nil {
+		t.Fatalf("reauthorize process policy from v%d to v%d: %v", policyVersion, previousPolicyVersion, err)
+	}
+	if reauthProcess.PolicyVersion != previousPolicyVersion {
+		t.Fatalf("reauthorized process policy version=%d, want %d", reauthProcess.PolicyVersion, previousPolicyVersion)
+	}
+
+	// Directive and assignment creation are performed through their actual
+	// transactional GraphStore methods after the approved analysis decision.
+	directive, err := runtime.Store.CreateDirective(ctx, mainProcess.ID, "owner",
+		"Stage 6.5 E2E directive "+suffix, "Exercise Governance authorization lifecycle commands.")
+	if err != nil {
+		t.Fatalf("create directive through Governance service: %v", err)
+	}
+	directiveID = directive.ID
+	assignment, err := runtime.Store.CreateAssignmentWithExecution(ctx, directive.ID, "owner", "trainer",
+		"Stage 6.5 E2E assignment "+suffix, "Exercise real assignment authorization operations.", nil)
+	if err != nil {
+		t.Fatalf("create Trainer assignment through Governance service: %v", err)
+	}
+	assignmentID = assignment.ID
+
+	// Read operations use the same public AI Governance runtime entry point as
+	// production. Trainer is the actual assignee, not a caller-supplied role.
+	trainerCtx := WithGovernanceParticipant(ctx, "trainer")
+	readProcessJSON := fmt.Sprintf(`{"operation":"read_process","process_id":%q}`, mainProcess.ID)
+	if _, err := runtime.Execute(trainerCtx, RoleTrainer, readProcessJSON); err != nil {
+		t.Fatalf("assigned Trainer process.read: %v", err)
+	}
+	readEventsJSON := fmt.Sprintf(`{"operation":"read_process_events","process_id":%q}`, mainProcess.ID)
+	if _, err := runtime.Execute(trainerCtx, RoleTrainer, readEventsJSON); err != nil {
+		t.Fatalf("assigned Trainer process.events.read: %v", err)
+	}
+
+	// Retry execution: simulate the durable terminal worker failure, then invoke
+	// the real Owner retry method. This must emit assignment.retry_execution.
+	if _, err := db.ExecContext(ctx, `UPDATE public.governance_assignment_dispatch
+		SET status='failed',last_error='E2E simulated terminal execution failure',updated_at=now()
+		WHERE assignment_id=$1::uuid`, assignment.ID); err != nil {
+		t.Fatalf("seed terminal Dispatch execution failure: %v", err)
+	}
+	if _, err := runtime.Store.RetryFailedAssignmentExecution(ctx, assignment.ID, "owner"); err != nil {
+		t.Fatalf("retry failed assignment execution through Owner method: %v", err)
+	}
+
+	acknowledgeAndStart := func(cycle string) {
+		t.Helper()
+		if _, err := runtime.Store.AcknowledgeAssignment(ctx, assignment.ID, "trainer", "trainer"); err != nil {
+			t.Fatalf("acknowledge assignment (%s): %v", cycle, err)
+		}
+		if _, err := runtime.Store.StartAssignment(ctx, assignment.ID, "trainer", "trainer"); err != nil {
+			t.Fatalf("start assignment (%s): %v", cycle, err)
+		}
+	}
+
+	// Exercise both executor-to-Owner interaction loops. Each resolution starts
+	// a fresh execution cycle, so the assigned Trainer explicitly acknowledges
+	// and starts again before the next action.
+	acknowledgeAndStart("initial")
+	if _, err := runtime.Store.AssignmentAction(ctx, assignment.ID, "trainer", "block", map[string]any{"comment": "E2E blocker"}); err != nil {
+		t.Fatalf("report assignment blocker: %v", err)
+	}
+	if _, err := runtime.Store.AssignmentAction(ctx, assignment.ID, "owner", "resolve_blocker", map[string]any{"comment": "E2E blocker resolved"}); err != nil {
+		t.Fatalf("resolve assignment blocker: %v", err)
+	}
+
+	acknowledgeAndStart("after-blocker")
+	if _, err := runtime.Store.AssignmentAction(ctx, assignment.ID, "trainer", "clarification", map[string]any{"comment": "E2E clarification request"}); err != nil {
+		t.Fatalf("request assignment clarification: %v", err)
+	}
+	if _, err := runtime.Store.AssignmentAction(ctx, assignment.ID, "owner", "resolve_clarification", map[string]any{"comment": "E2E clarification answered"}); err != nil {
+		t.Fatalf("resolve assignment clarification: %v", err)
+	}
+
+	acknowledgeAndStart("after-clarification")
+	activeAssignment, err := runtime.Store.GetAssignment(ctx, assignment.ID)
+	if err != nil {
+		t.Fatalf("load started assignment: %v", err)
+	}
+	if activeAssignment.ExecutionID == "" {
+		t.Fatal("started assignment must have a durable execution ID")
+	}
+	if _, err := db.ExecContext(ctx, `UPDATE public.governance_assignment_dispatch
+		SET status='processing',locked_until=NULL,last_error=NULL,updated_at=now()
+		WHERE assignment_id=$1::uuid AND execution_id=$2::uuid`, assignment.ID, activeAssignment.ExecutionID); err != nil {
+		t.Fatalf("simulate Dispatch claim for active execution: %v", err)
+	}
+	if _, err := runtime.Store.AssignmentAction(ctx, assignment.ID, "trainer", "submit", map[string]any{
+		"execution_id": activeAssignment.ExecutionID,
+		"result":       map[string]any{"summary": "Stage 6.5 authorization E2E result", "test_suffix": suffix},
+	}); err != nil {
+		t.Fatalf("submit assignment result through assigned executor: %v", err)
+	}
+
+	// Retry review: simulate the terminal Owner-review worker failure, then use
+	// the actual Owner retry API. Finally review and approve the submitted result.
+	if _, err := db.ExecContext(ctx, `UPDATE public.governance_assignment_dispatch
+		SET status='review_failed',last_error='E2E simulated terminal review failure',updated_at=now()
+		WHERE assignment_id=$1::uuid`, assignment.ID); err != nil {
+		t.Fatalf("seed terminal Dispatch review failure: %v", err)
+	}
+	if _, err := runtime.Store.RetryFailedAssignmentReview(ctx, assignment.ID, "owner"); err != nil {
+		t.Fatalf("retry failed assignment review through Owner method: %v", err)
+	}
+	if _, err := runtime.Store.AssignmentAction(ctx, assignment.ID, "owner", "approve", map[string]any{"comment": "E2E review approved"}); err != nil {
+		t.Fatalf("approve submitted assignment result: %v", err)
+	}
+
+	// Verify every expected operation was emitted by these real application
+	// paths, both analysis branches were recorded, and every observation has a
+	// correlated append-only Registry audit decision.
+	expected := []string{
+		"workflow.start", "workflow.advance", "process.policy.reauthorize", "analysis.decide",
+		"directive.issue", "assignment.create", "assignment.acknowledge", "assignment.start",
+		"assignment.report_blocked", "assignment.request_clarification", "assignment.resolve_blocker",
+		"assignment.resolve_clarification", "assignment.submit_result", "assignment.review_result",
+		"assignment.retry_execution", "assignment.retry_review", "process.read", "process.events.read",
+	}
+	rows, err := db.QueryContext(ctx, `
+		SELECT operation, count(*), count(*) FILTER (WHERE parity_status='match'),
+		       count(*) FILTER (WHERE parity_status<>'match')
+		FROM public.governance_authorization_parity_observations
+		WHERE process_id IN ($1::uuid,$2::uuid,$3::uuid)
+		GROUP BY operation ORDER BY operation`, mainProcess.ID, rejectedProcess.ID, reauthProcess.ID)
+	if err != nil {
+		t.Fatalf("query lifecycle parity observations: %v", err)
+	}
+	type opCount struct{ total, matches, nonMatches int }
+	seen := make(map[string]opCount)
+	for rows.Next() {
+		var operation string
+		var counts opCount
+		if err := rows.Scan(&operation, &counts.total, &counts.matches, &counts.nonMatches); err != nil {
+			rows.Close()
+			t.Fatalf("scan lifecycle parity operation: %v", err)
+		}
+		seen[operation] = counts
+	}
+	if err := rows.Err(); err != nil {
+		rows.Close()
+		t.Fatalf("iterate lifecycle parity observations: %v", err)
+	}
+	rows.Close()
+	for _, operation := range expected {
+		counts, ok := seen[operation]
+		if !ok || counts.total == 0 {
+			t.Errorf("operation %s emitted no durable parity observation", operation)
+			continue
+		}
+		if counts.nonMatches != 0 || counts.matches != counts.total {
+			t.Errorf("operation %s parity total=%d matches=%d non_matches=%d", operation, counts.total, counts.matches, counts.nonMatches)
+		}
+	}
+
+	for _, approved := range []string{"true", "false"} {
+		var count int
+		if err := db.QueryRowContext(ctx, `
+			SELECT count(*) FROM public.governance_authorization_parity_observations
+			WHERE operation='analysis.decide' AND process_id IN ($1::uuid,$2::uuid)
+			  AND details->'attributes'->>'approved'=$3 AND parity_status='match'`,
+			mainProcess.ID, rejectedProcess.ID, approved).Scan(&count); err != nil {
+			t.Fatalf("count analysis.decide approved=%s observations: %v", approved, err)
+		}
+		if count == 0 {
+			t.Errorf("analysis.decide approved=%s branch has no matching observation", approved)
+		}
+	}
+
+	var brokenLinks, duplicateIDs int
+	if err := db.QueryRowContext(ctx, `
+		SELECT count(*) FROM public.governance_authorization_parity_observations p
+		LEFT JOIN public.policy_authorization_decisions a ON a.id=p.registry_audit_id
+		WHERE p.process_id IN ($1::uuid,$2::uuid,$3::uuid)
+		  AND (p.registry_audit_id IS NULL OR a.id IS NULL OR a.correlation_id IS DISTINCT FROM p.request_id)`,
+		mainProcess.ID, rejectedProcess.ID, reauthProcess.ID).Scan(&brokenLinks); err != nil {
+		t.Fatalf("verify Registry audit links: %v", err)
+	}
+	if err := db.QueryRowContext(ctx, `
+		SELECT count(*) FROM (
+			SELECT request_id FROM public.governance_authorization_parity_observations
+			WHERE process_id IN ($1::uuid,$2::uuid,$3::uuid)
+			GROUP BY request_id HAVING count(*)>1
+		) duplicates`, mainProcess.ID, rejectedProcess.ID, reauthProcess.ID).Scan(&duplicateIDs); err != nil {
+		t.Fatalf("verify parity request ID uniqueness: %v", err)
+	}
+	if brokenLinks != 0 || duplicateIDs != 0 {
+		t.Fatalf("lifecycle parity integrity broken_audit_links=%d duplicate_request_ids=%d", brokenLinks, duplicateIDs)
+	}
+}

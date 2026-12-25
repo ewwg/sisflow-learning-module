@@ -55,3 +55,36 @@ func TestGovernanceLegacyOutcomeAfterIAC(t *testing.T) {
 		})
 	}
 }
+
+// TestGovernanceParityOperationCatalog prevents the parity acceptance matrix
+// from silently drifting away from the server's registered Governance commands.
+// Read operations are authorized by the AI/application adapter and are audited
+// separately, so only command-registry operations belong in this assertion.
+func TestGovernanceParityOperationCatalog(t *testing.T) {
+	operations := []string{
+		"workflow.start",
+		"workflow.advance",
+		"process.policy.reauthorize",
+		"analysis.decide",
+		"directive.issue",
+		"assignment.create",
+		"assignment.acknowledge",
+		"assignment.start",
+		"assignment.report_blocked",
+		"assignment.request_clarification",
+		"assignment.resolve_blocker",
+		"assignment.resolve_clarification",
+		"assignment.submit_result",
+		"assignment.review_result",
+		"assignment.retry_execution",
+		"assignment.retry_review",
+	}
+	commands := DefaultCommands()
+	for _, operation := range operations {
+		t.Run(operation, func(t *testing.T) {
+			if _, ok := commands.Lookup(operation); !ok {
+				t.Fatalf("parity operation %q is not registered in the Governance command catalog", operation)
+			}
+		})
+	}
+}

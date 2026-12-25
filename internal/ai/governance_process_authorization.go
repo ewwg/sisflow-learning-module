@@ -239,11 +239,16 @@ func (r governanceProcessResourceResolver) ResolveAuthorizationResource(ctx cont
 	}
 	if strings.HasPrefix(resourceName, "assignment.") {
 		assignmentID := strings.TrimPrefix(resourceName, "assignment.")
-		var createdBy string
-		if err := r.db.QueryRowContext(ctx, `SELECT created_by FROM public.governance_assignments WHERE id=$1::uuid AND process_id=$2::uuid`, assignmentID, processID).Scan(&createdBy); err != nil {
-			return policy.AuthorizationResource{}, fmt.Errorf("resolve assignment creator from persisted Governance record: %w", err)
+		// Assignment creation is authorized against the wildcard collection
+		// resource before the assignment row exists. Only resolve created_by
+		// when the request names one concrete persisted assignment.
+		if assignmentID != "" && assignmentID != "*" {
+			var createdBy string
+			if err := r.db.QueryRowContext(ctx, `SELECT created_by FROM public.governance_assignments WHERE id=$1::uuid AND process_id=$2::uuid`, assignmentID, processID).Scan(&createdBy); err != nil {
+				return policy.AuthorizationResource{}, fmt.Errorf("resolve assignment creator from persisted Governance record: %w", err)
+			}
+			attributes["resource.created_by"] = createdBy
 		}
-		attributes["resource.created_by"] = createdBy
 	}
 	for _, pattern := range []string{"workflow.*", "assignment.*", "directive.*", "code.*", "code.sanction.*", "code.violation.*", "department.*", "department.administrative_apparatus", "department.methodology", "department.profile_block", "department.regime_control", "organization.*", "participant.*", "uncodified.violation.*", "owner"} {
 		attributes["resource.matches."+pattern] = governanceResourceMatches(pattern, resourceName)
@@ -315,7 +320,8 @@ func (r governanceProcessRuleSetResolver) ResolveAuthorizationRuleSet(ctx contex
 		JOIN public.policy_registry_rule_sets rs
 		  ON rs.rule_set_id=p.rule_set_id AND rs.version=p.rule_set_version
 		JOIN public.policy_registry_documents d
-		  ON d.policy_id=rs.policy_id AND d.version=rs.policy_version AND d.status='published'
+		  ON d.policy_id=rs.policy_id AND d.version=rs.policy_version
+		 AND d.status IN ('published','retired')
 		WHERE p.graph_type='policy'
 		  AND p.policy_graph_id=$1 AND p.policy_graph_version=$2
 		  AND rs.policy_id=$3 AND rs.decision_type_id=$4 AND rs.scope=$5`,

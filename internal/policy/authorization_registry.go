@@ -28,9 +28,10 @@ type AuthorizationRuleSet struct {
 	Relations []AuthorizationRuleRelation
 }
 
-// LoadAuthorizationRuleSet loads one exact published Rule Set version and its
-// normalized rules and relations. The parent policy document must also be
-// published. Rule relations are fetched separately: repeating one aggregated
+// LoadAuthorizationRuleSet loads one exact immutable Rule Set version and its
+// normalized rules and relations. Its parent policy document may be published
+// or retired: a retired document remains valid for processes pinned to it.
+// Rule relations are fetched separately: repeating one aggregated
 // relation JSON value on every rule row causes a multiplicative result payload
 // for dense relation graphs (e.g. pairwise overrides).
 func (e *Engine) LoadAuthorizationRuleSet(ctx context.Context, ruleSetID string, version int) (AuthorizationRuleSet, error) {
@@ -61,7 +62,7 @@ func (e *Engine) LoadAuthorizationRuleSet(ctx context.Context, ruleSetID string,
 		JOIN public.policy_registry_documents d
 		  ON d.policy_id = rs.policy_id
 		 AND d.version = rs.policy_version
-		 AND d.status = 'published'
+		 AND d.status IN ('published','retired')
 		JOIN public.policy_registry_decision_types dt
 		  ON dt.decision_type_id = rs.decision_type_id
 		LEFT JOIN public.policy_registry_rules r
