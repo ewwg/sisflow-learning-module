@@ -79,6 +79,7 @@ type AuthorizationFactProvider interface {
 }
 
 type AuthorizationServiceResult struct {
+	RequestID     string                `json:"request_id"`
 	Decision      AuthorizationDecision `json:"decision"`
 	PolicyID      string                `json:"policy_id"`
 	PolicyVersion int                   `json:"policy_version"`
@@ -234,6 +235,7 @@ func (s *AuthorizationService) Authorize(ctx context.Context, principal Authoriz
 		return AuthorizationServiceResult{}, fmt.Errorf("persist authorization decision; request fails closed: %w", err)
 	}
 	return AuthorizationServiceResult{
+		RequestID:     principal.RequestID,
 		Decision:      decision,
 		PolicyID:      pinned.RuleSet.PolicyID,
 		PolicyVersion: pinned.RuleSet.PolicyVersion,

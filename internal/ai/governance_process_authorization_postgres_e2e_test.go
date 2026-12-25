@@ -279,6 +279,48 @@ func TestGovernanceProcessReadAuthorizationPostgresE2E(t *testing.T) {
 		})
 	}
 
+	// Stage 6.5 persists the comparison independently from the Registry's
+	// decision audit. All four process read attempts (including the two denials)
+	// must have a durable parity observation with the same process identity.
+	var parityTotal, parityMatches, parityMismatches, parityErrors, correlatedAudits int
+	if err := db.QueryRowContext(ctx, `
+		SELECT count(*),
+		       count(*) FILTER (WHERE parity_status='match'),
+		       count(*) FILTER (WHERE parity_status='mismatch'),
+		       count(*) FILTER (WHERE parity_status='evaluation_error'),
+		       count(*) FILTER (WHERE registry_audit_id IS NOT NULL)
+		FROM public.governance_authorization_parity_observations
+		WHERE process_id=$1::uuid AND operation IN ('process.read','process.events.read')
+	`, processID).Scan(&parityTotal, &parityMatches, &parityMismatches, &parityErrors, &correlatedAudits); err != nil {
+		t.Fatalf("read durable Governance parity observations: %v", err)
+	}
+	if parityTotal != 4 || parityMatches != 4 || parityMismatches != 0 || parityErrors != 0 || correlatedAudits != 4 {
+		t.Fatalf("Governance read parity observations total=%d matches=%d mismatches=%d errors=%d correlated_audits=%d; want 4/4/0/0/4", parityTotal, parityMatches, parityMismatches, parityErrors, correlatedAudits)
+	}
+	var correlationMismatches int
+	if err := db.QueryRowContext(ctx, `
+		SELECT count(*)
+		FROM public.governance_authorization_parity_observations p
+		JOIN public.policy_authorization_decisions a ON a.id=p.registry_audit_id
+		WHERE p.process_id=$1::uuid AND p.operation IN ('process.read','process.events.read')
+		  AND a.correlation_id IS DISTINCT FROM p.request_id
+	`, processID).Scan(&correlationMismatches); err != nil {
+		t.Fatalf("verify Registry audit correlation ids: %v", err)
+	}
+	if correlationMismatches != 0 {
+		t.Fatalf("%d Registry audits do not match parity request IDs", correlationMismatches)
+	}
+	var parityObservationID int64
+	if err := db.QueryRowContext(ctx, `SELECT max(id) FROM public.governance_authorization_parity_observations WHERE process_id=$1::uuid`, processID).Scan(&parityObservationID); err != nil {
+		t.Fatalf("load parity observation id for append-only checks: %v", err)
+	}
+	if _, err := db.ExecContext(ctx, `UPDATE public.governance_authorization_parity_observations SET legacy_gate='tampered' WHERE id=$1`, parityObservationID); err == nil {
+		t.Fatal("Governance parity observation UPDATE unexpectedly succeeded")
+	}
+	if _, err := db.ExecContext(ctx, `DELETE FROM public.governance_authorization_parity_observations WHERE id=$1`, parityObservationID); err == nil {
+		t.Fatal("Governance parity observation DELETE unexpectedly succeeded")
+	}
+
 	// Exercise the real PostgreSQL-backed AuthorizationService directly.
 	// SubjectRef is resolved against the first process; ResourceRef is then
 	// deliberately substituted with a different, existing process. The

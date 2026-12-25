@@ -520,6 +520,11 @@ func main() {
 		aiConversations = &ai.ConversationStore{DB: db, RoleResolver: aiRoleResolver}
 		governanceRuntime = ai.NewGovernanceRuntime(db, cfg.Governance, policyOutbox)
 		governanceRuntime.Store.SetIACAuthorizer(iacAuthorizer)
+		if err := governanceRuntime.Store.VerifyAuthorizationParitySchema(context.Background()); err != nil {
+			// Stage 6.5 is observational; schema absence must be visible but must
+			// not silently switch or block the still-authoritative legacy gates.
+			log.Printf("[Governance][authorization-parity] %v", err)
+		}
 		governanceOrchestrator = ai.NewOrchestrator(aiService, nil)
 		governanceOrchestrator.Governance = governanceRuntime
 		governanceOrchestrator.GovernanceOnly = true

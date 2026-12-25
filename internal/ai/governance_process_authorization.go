@@ -51,22 +51,29 @@ func (a *governanceProcessReadAuthorizer) Authorize(ctx context.Context, actor s
 // initially used in Shadow Mode; legacy Governance/IAC enforcement remains
 // authoritative until parity acceptance.
 func (a *governanceProcessReadAuthorizer) AuthorizeOperation(ctx context.Context, actor string, process governance.Process, operation, resource, targetID string) (policy.AuthorizationDecision, error) {
+	decision, _, err := a.authorizeOperationResult(ctx, actor, process, operation, resource, targetID, "")
+	return decision, err
+}
+
+func (a *governanceProcessReadAuthorizer) authorizeOperationResult(ctx context.Context, actor string, process governance.Process, operation, resource, targetID, requestID string) (policy.AuthorizationDecision, policy.AuthorizationServiceResult, error) {
 	if a == nil || a.service == nil {
-		return policy.AuthorizationDecision{}, errors.New("Governance AuthorizationService is unavailable")
+		return policy.AuthorizationDecision{}, policy.AuthorizationServiceResult{}, errors.New("Governance AuthorizationService is unavailable")
 	}
 	actor = strings.TrimSpace(actor)
 	if actor == "" || strings.TrimSpace(process.ID) == "" {
-		return policy.AuthorizationDecision{}, errors.New("trusted Governance actor and process identity are required")
+		return policy.AuthorizationDecision{}, policy.AuthorizationServiceResult{}, errors.New("trusted Governance actor and process identity are required")
 	}
 	if strings.TrimSpace(operation) == "" || strings.TrimSpace(resource) == "" {
-		return policy.AuthorizationDecision{}, errors.New("Governance operation and resource are required")
+		return policy.AuthorizationDecision{}, policy.AuthorizationServiceResult{}, errors.New("Governance operation and resource are required")
 	}
-	requestID := fmt.Sprintf("governance:%d:%d", time.Now().UTC().UnixNano(), governanceProcessAuthorizationSequence.Add(1))
+	if strings.TrimSpace(requestID) == "" {
+		requestID = fmt.Sprintf("governance:%d:%d", time.Now().UTC().UnixNano(), governanceProcessAuthorizationSequence.Add(1))
+	}
 	resourceRef, err := json.Marshal(governanceProcessResourceRef{
 		ProcessID: process.ID, Resource: resource, TargetID: targetID,
 	})
 	if err != nil {
-		return policy.AuthorizationDecision{}, fmt.Errorf("encode trusted Governance resource reference: %w", err)
+		return policy.AuthorizationDecision{}, policy.AuthorizationServiceResult{}, fmt.Errorf("encode trusted Governance resource reference: %w", err)
 	}
 	result, err := a.service.Authorize(ctx, policy.AuthorizationPrincipal{
 		Kind: "governance_participant", ID: actor, Caller: "governance.runtime", RequestID: requestID,
@@ -75,19 +82,21 @@ func (a *governanceProcessReadAuthorizer) AuthorizeOperation(ctx context.Context
 		SubjectRef: actor + "|" + process.ID, ResourceRef: string(resourceRef),
 	})
 	if err != nil {
-		return policy.AuthorizationDecision{}, fmt.Errorf("Governance AuthorizationService failed closed: %w", err)
+		return policy.AuthorizationDecision{}, policy.AuthorizationServiceResult{}, fmt.Errorf("Governance AuthorizationService failed closed: %w", err)
 	}
-	return result.Decision, nil
+	return result.Decision, result, nil
 }
 
 func (a *governanceProcessReadAuthorizer) AuthorizeGovernanceOperation(ctx context.Context, request governance.GovernanceRegistryAuthorizationRequest) (governance.GovernanceRegistryAuthorizationDecision, error) {
-	decision, err := a.AuthorizeOperation(ctx, request.ActorID, request.Process, request.Operation, request.Resource, request.TargetID)
+	decision, result, err := a.authorizeOperationResult(ctx, request.ActorID, request.Process, request.Operation, request.Resource, request.TargetID, request.RequestID)
 	if err != nil {
 		return governance.GovernanceRegistryAuthorizationDecision{}, err
 	}
 	return governance.GovernanceRegistryAuthorizationDecision{
-		Outcome: decision.Outcome, RuleSetID: decision.RuleSetID,
-		RuleSetVersion: decision.RuleSetVersion, Rationale: decision.Rationale,
+		RequestID: result.RequestID, Outcome: decision.Outcome, PolicyID: result.PolicyID, PolicyVersion: result.PolicyVersion,
+		RuleSetID: decision.RuleSetID, RuleSetVersion: decision.RuleSetVersion,
+		AuditID: result.AuditID, MatchedRuleIDs: decision.MatchedRuleIDs,
+		MissingContext: decision.MissingContext, Rationale: decision.Rationale,
 	}, nil
 }
 

@@ -1123,11 +1123,16 @@ func (s *GraphStore) loadAuthorizedProcessTx(ctx context.Context, tx *sql.Tx, pr
 		TargetID: targetSubjectID,
 	}
 	if !decision.Allowed {
-		s.evaluateRegistryShadow(ctx, registryRequest, false)
+		registryRequest.LegacyOutcome = GovernanceAuthorizationNotAllowed
+		registryRequest.LegacyGate = "policy_engine"
+		registryRequest.LegacyReason = decision.Reason
+		s.evaluateRegistryShadow(ctx, registryRequest)
 		return p, org, policy, principal, fmt.Errorf("%s denied: %s", command, decision.Reason)
 	}
-	iacErr := s.authorizeIAC(ctx, IACAccessRequest{SubjectID: actorID, OperationID: command, ObjectType: "workflow", ObjectID: p.ID, Resource: resource, TargetSubjectID: targetSubjectID, Attributes: attrs, OrganizationGraphID: p.OrganizationGraphID, OrganizationVersion: p.OrganizationVersion, PolicyGraphID: p.PolicyGraphID, PolicyVersion: p.PolicyVersion})
-	s.evaluateRegistryShadow(ctx, registryRequest, iacErr == nil)
+	iacRequest := IACAccessRequest{SubjectID: actorID, OperationID: command, ObjectType: "workflow", ObjectID: p.ID, Resource: resource, TargetSubjectID: targetSubjectID, Attributes: attrs, OrganizationGraphID: p.OrganizationGraphID, OrganizationVersion: p.OrganizationVersion, PolicyGraphID: p.PolicyGraphID, PolicyVersion: p.PolicyVersion}
+	iacDecision, iacErr := s.authorizeIACWithDecision(ctx, iacRequest)
+	registryRequest.LegacyOutcome, registryRequest.LegacyGate, registryRequest.LegacyReason = governanceLegacyOutcomeAfterIAC(iacDecision, iacErr)
+	s.evaluateRegistryShadow(ctx, registryRequest)
 	if iacErr != nil {
 		return p, org, policy, principal, iacErr
 	}

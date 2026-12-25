@@ -8,7 +8,6 @@ import (
 	"errors"
 	"fmt"
 	"io"
-	"log"
 	"reflect"
 	"strings"
 
@@ -974,31 +973,26 @@ func (g *GovernanceRuntime) authorizeProcessRead(ctx context.Context, p governan
 			return fmt.Errorf("initialize Governance process AuthorizationService: %w", err)
 		}
 		g.ProcessReadAuthorization = authorizer
+		g.Store.SetRegistryAuthorizer(authorizer)
 	}
-	var registryDecision policy.AuthorizationDecision
-	var registryErr error
-	if g.ProcessReadAuthorization == nil {
-		registryErr = fmt.Errorf("Governance process AuthorizationService is unavailable")
-	} else {
-		registryDecision, registryErr = g.ProcessReadAuthorization.Authorize(ctx, actor, p, command)
+	legacyOutcome, legacyErr := g.authorizeProcessReadLegacy(ctx, p, actor, command)
+	legacyReason := ""
+	if legacyErr != nil {
+		legacyReason = legacyErr.Error()
 	}
-	legacyErr := g.authorizeProcessReadLegacy(ctx, p, actor, command)
-	expectedOutcome := policy.AuthorizationNotAllowed
-	if legacyErr == nil {
-		expectedOutcome = policy.AuthorizationAllowed
-	}
-	if registryErr != nil || registryDecision.Outcome != expectedOutcome {
-		log.Printf("Governance process authorization parity mismatch: process=%s actor=%s operation=%s registry_outcome=%s registry_error=%v expected_outcome=%s legacy_error=%v", p.ID, actor, command, registryDecision.Outcome, registryErr, expectedOutcome, legacyErr)
-	}
+	g.Store.ObserveRegistryShadow(ctx, governance.GovernanceRegistryAuthorizationRequest{
+		ActorID: actor, Process: p, Operation: command, Resource: "workflow." + p.GraphID,
+		LegacyOutcome: legacyOutcome, LegacyGate: "process_read_legacy", LegacyReason: legacyReason,
+	})
 	return legacyErr
 }
 
 // authorizeProcessReadLegacy remains the temporary enforcement baseline until
 // Registry-vs-legacy E2E parity is established. It is not a second Policy
 // Engine; this code is removed at cutover.
-func (g *GovernanceRuntime) authorizeProcessReadLegacy(ctx context.Context, p governance.Process, actor, command string) error {
+func (g *GovernanceRuntime) authorizeProcessReadLegacy(ctx context.Context, p governance.Process, actor, command string) (string, error) {
 	if p.OrganizationGraphID == "" || p.PolicyGraphID == "" || p.OrganizationVersion < 1 || p.PolicyVersion < 1 {
-		return fmt.Errorf("process has no pinned authority graphs")
+		return governance.GovernanceAuthorizationIndeterminate, fmt.Errorf("process has no pinned authority graphs")
 	}
 
 	// Process reads are limited to the active assignee, the assignment
@@ -1025,33 +1019,33 @@ func (g *GovernanceRuntime) authorizeProcessReadLegacy(ctx context.Context, p go
 		    WHERE id=$1::uuid AND created_by=$2
 		  )`, p.ID, actor).Scan(&assigned, &initiated, &localInitiated, &processInitiator)
 	if err != nil {
-		return fmt.Errorf("verify process assignment access: %w", err)
+		return governance.GovernanceAuthorizationIndeterminate, fmt.Errorf("verify process assignment access: %w", err)
 	}
 
 	orgDoc, orgStatus, err := g.Store.Get(ctx, governance.GraphOrganization, p.OrganizationGraphID, p.OrganizationVersion)
 	if err != nil {
-		return err
+		return governance.GovernanceAuthorizationIndeterminate, err
 	}
 	policyDoc, policyStatus, err := g.Store.Get(ctx, governance.GraphPolicy, p.PolicyGraphID, p.PolicyVersion)
 	if err != nil {
-		return err
+		return governance.GovernanceAuthorizationIndeterminate, err
 	}
 	if orgStatus != "published" || policyStatus != "published" {
-		return fmt.Errorf("process authority graphs must be published")
+		return governance.GovernanceAuthorizationIndeterminate, fmt.Errorf("process authority graphs must be published")
 	}
 
 	var org governance.OrganizationGraph
 	var policy governance.PolicyGraph
 	if err = json.Unmarshal(orgDoc.Definition, &org); err != nil {
-		return err
+		return governance.GovernanceAuthorizationIndeterminate, err
 	}
 	if err = json.Unmarshal(policyDoc.Definition, &policy); err != nil {
-		return err
+		return governance.GovernanceAuthorizationIndeterminate, err
 	}
 
 	principal, err := (governance.AuthorityEngine{}).ResolvePrincipal(org, actor, "workflow."+p.GraphID)
 	if err != nil {
-		return err
+		return governance.GovernanceAuthorizationIndeterminate, err
 	}
 
 	if !assigned && !initiated && localInitiated {
@@ -1073,7 +1067,7 @@ func (g *GovernanceRuntime) authorizeProcessReadLegacy(ctx context.Context, p go
 		}
 	}
 	if !assigned && !initiated {
-		return fmt.Errorf("process read denied: participant %q is neither an active assignee nor an authorized initiator/reviewer on process %q", actor, p.ID)
+		return governance.GovernanceAuthorizationNotAllowed, fmt.Errorf("process read denied: participant %q is neither an active assignee nor an authorized initiator/reviewer on process %q", actor, p.ID)
 	}
 
 	participantKind := ""
@@ -1096,8 +1090,8 @@ func (g *GovernanceRuntime) authorizeProcessReadLegacy(ctx context.Context, p go
 	decision := (governance.PolicyEngine{}).Evaluate(policy, principal, command, "workflow."+p.GraphID, attributes)
 
 	if !decision.Allowed {
-		return fmt.Errorf("process read denied: %s", decision.Reason)
+		return governance.GovernanceAuthorizationNotAllowed, fmt.Errorf("process read denied: %s", decision.Reason)
 	}
 
-	return nil
+	return governance.GovernanceAuthorizationAllowed, nil
 }

@@ -53,30 +53,103 @@ func (s *GraphStore) SetRegistryAuthorizer(authorizer GovernanceRegistryAuthoriz
 	}
 }
 
-func (s *GraphStore) evaluateRegistryShadow(ctx context.Context, request GovernanceRegistryAuthorizationRequest, legacyAllowed bool) {
-	if s == nil || s.RegistryAuthorizer == nil {
+func (s *GraphStore) evaluateRegistryShadow(ctx context.Context, request GovernanceRegistryAuthorizationRequest) {
+	if s == nil || s.DB == nil {
 		return
 	}
-	decision, err := s.RegistryAuthorizer.AuthorizeGovernanceOperation(ctx, request)
-	expected := "not_allowed"
-	if legacyAllowed {
-		expected = "allowed"
+	var decision GovernanceRegistryAuthorizationDecision
+	var registryErr error
+	if request.RequestID == "" {
+		request.RequestID = fmt.Sprintf("governance-shadow:%d:%s:%s", time.Now().UTC().UnixNano(), request.Operation, request.ActorID)
 	}
-	if err != nil {
-		log.Printf("Governance Registry shadow evaluation failed: operation=%s process=%s actor=%s expected=%s error=%v", request.Operation, request.Process.ID, request.ActorID, expected, err)
+	if request.LegacyOutcome != GovernanceAuthorizationAllowed && request.LegacyOutcome != GovernanceAuthorizationNotAllowed && request.LegacyOutcome != GovernanceAuthorizationIndeterminate && request.LegacyOutcome != GovernanceAuthorizationNotComparable {
+		request.LegacyOutcome = GovernanceAuthorizationNotComparable
+		if request.LegacyGate == "" {
+			request.LegacyGate = "invalid_legacy_outcome"
+		}
+	}
+	if request.LegacyOutcome == GovernanceAuthorizationNotComparable {
+		status := GovernanceParityNotComparable
+		if err := s.persistGovernanceParityObservation(ctx, request, decision, status, nil); err != nil {
+			log.Printf("Governance Registry parity observation persistence failed: operation=%s process=%s actor=%s status=%s error=%v", request.Operation, request.Process.ID, request.ActorID, status, err)
+		}
 		return
 	}
-	if decision.Outcome != expected {
-		log.Printf("Governance Registry authorization parity mismatch: operation=%s process=%s actor=%s registry=%s expected=%s rule_set=%s@%d rationale=%q", request.Operation, request.Process.ID, request.ActorID, decision.Outcome, expected, decision.RuleSetID, decision.RuleSetVersion, decision.Rationale)
+	if s.RegistryAuthorizer == nil {
+		registryErr = fmt.Errorf("Governance Registry authorizer is not configured")
+	} else {
+		decision, registryErr = s.RegistryAuthorizer.AuthorizeGovernanceOperation(ctx, request)
+	}
+	if registryErr == nil && decision.RequestID != request.RequestID {
+		registryErr = fmt.Errorf("Governance Registry correlation id %q does not match parity request %q", decision.RequestID, request.RequestID)
+	}
+	if registryErr == nil && decision.Outcome != GovernanceAuthorizationAllowed && decision.Outcome != GovernanceAuthorizationNotAllowed && decision.Outcome != GovernanceAuthorizationIndeterminate {
+		registryErr = fmt.Errorf("Governance Registry returned invalid outcome %q", decision.Outcome)
+	}
+	status := governanceParityStatus(request.LegacyOutcome, decision.Outcome, registryErr)
+	if registryErr != nil {
+		log.Printf("Governance Registry shadow evaluation failed: operation=%s process=%s actor=%s legacy=%s gate=%s error=%v", request.Operation, request.Process.ID, request.ActorID, request.LegacyOutcome, request.LegacyGate, registryErr)
+	} else if status == GovernanceParityMismatch {
+		log.Printf("Governance Registry authorization parity mismatch: operation=%s process=%s actor=%s registry=%s legacy=%s gate=%s rule_set=%s@%d rationale=%q", request.Operation, request.Process.ID, request.ActorID, decision.Outcome, request.LegacyOutcome, request.LegacyGate, decision.RuleSetID, decision.RuleSetVersion, decision.Rationale)
+	}
+	if err := s.persistGovernanceParityObservation(ctx, request, decision, status, registryErr); err != nil {
+		// Shadow persistence is observational and must never change the legacy
+		// operation result. A persistence failure is visible for acceptance review.
+		log.Printf("Governance Registry parity observation persistence failed: operation=%s process=%s actor=%s status=%s error=%v", request.Operation, request.Process.ID, request.ActorID, status, err)
 	}
 }
 
-func (s *GraphStore) evaluateRegistryShadowForProcess(ctx context.Context, processID, actorID, operation, resource string, attributes map[string]any, legacyAllowed bool) {
-	if s == nil || s.RegistryAuthorizer == nil {
+// ObserveRegistryShadow exposes the same observational comparison to application
+// paths (such as process reads) whose legacy decision is made outside GraphStore.
+func (s *GraphStore) ObserveRegistryShadow(ctx context.Context, request GovernanceRegistryAuthorizationRequest) {
+	s.evaluateRegistryShadow(ctx, request)
+}
+
+func (s *GraphStore) persistGovernanceParityObservation(ctx context.Context, request GovernanceRegistryAuthorizationRequest, decision GovernanceRegistryAuthorizationDecision, status string, registryErr error) error {
+	details, err := json.Marshal(map[string]any{
+		"legacy_gate": request.LegacyGate, "legacy_reason": request.LegacyReason,
+		"registry_rationale": decision.Rationale, "matched_rule_ids": decision.MatchedRuleIDs,
+		"missing_context": decision.MissingContext, "attributes": request.Attributes,
+	})
+	if err != nil {
+		return fmt.Errorf("encode parity observation details: %w", err)
+	}
+	errorText := ""
+	if registryErr != nil {
+		errorText = registryErr.Error()
+	}
+	processID := strings.TrimSpace(request.Process.ID)
+	if processID == "" {
+		processID = ""
+	}
+	_, err = s.DB.ExecContext(ctx, `
+		INSERT INTO public.governance_authorization_parity_observations (
+		 request_id, operation, actor_id, process_id, resource, target_id,
+		 workflow_graph_id, workflow_graph_version, organization_graph_id, organization_version,
+		 source_policy_graph_id, source_policy_version, legacy_outcome, legacy_gate,
+		 registry_outcome, registry_policy_id, registry_policy_version, registry_rule_set_id,
+		 registry_rule_set_version, registry_audit_id, parity_status, registry_error, details
+		) VALUES ($1,$2,$3,NULLIF($4,'')::uuid,$5,NULLIF($6,''),$7,$8,$9,$10,$11,$12,$13,$14,
+		 NULLIF($15,''),NULLIF($16,''),NULLIF($17,0),NULLIF($18,''),NULLIF($19,0),NULLIF($20,0),$21,NULLIF($22,''),$23::jsonb)
+	`, request.RequestID, request.Operation, request.ActorID, processID, request.Resource, request.TargetID,
+		request.Process.GraphID, request.Process.GraphVersion, request.Process.OrganizationGraphID, request.Process.OrganizationVersion,
+		request.Process.PolicyGraphID, request.Process.PolicyVersion, request.LegacyOutcome, request.LegacyGate,
+		decision.Outcome, decision.PolicyID, decision.PolicyVersion, decision.RuleSetID, decision.RuleSetVersion,
+		decision.AuditID, status, errorText, string(details))
+	if err != nil {
+		return fmt.Errorf("insert Governance parity observation: %w", err)
+	}
+	return nil
+}
+
+func (s *GraphStore) evaluateRegistryShadowForProcess(ctx context.Context, processID, actorID, operation, resource string, attributes map[string]any, legacyOutcome, legacyGate, legacyReason string) {
+	if s == nil {
 		return
 	}
 	process, err := s.GetProcess(ctx, processID)
 	if err != nil {
+		request := GovernanceRegistryAuthorizationRequest{ActorID: actorID, Operation: operation, Resource: resource, LegacyOutcome: legacyOutcome, LegacyGate: legacyGate, LegacyReason: legacyReason, Attributes: attributes}
+		s.evaluateRegistryShadow(ctx, request)
 		log.Printf("Governance Registry shadow could not resolve process: operation=%s process=%s actor=%s error=%v", operation, processID, actorID, err)
 		return
 	}
@@ -89,8 +162,50 @@ func (s *GraphStore) evaluateRegistryShadowForProcess(ctx context.Context, proce
 	}
 	s.evaluateRegistryShadow(ctx, GovernanceRegistryAuthorizationRequest{
 		ActorID: actorID, Process: process, Operation: operation, Resource: resource,
-		TargetID: targetID,
-	}, legacyAllowed)
+		TargetID: targetID, LegacyOutcome: legacyOutcome, LegacyGate: legacyGate,
+		LegacyReason: legacyReason, Attributes: attributes,
+	})
+}
+
+// VerifyAuthorizationParitySchema checks that Stage 6.5 durable observations
+// and their append-only trigger are installed. It does not change Enforcement.
+func (s *GraphStore) VerifyAuthorizationParitySchema(ctx context.Context) error {
+	if s == nil || s.DB == nil {
+		return fmt.Errorf("Governance database is not configured")
+	}
+	var exists bool
+	err := s.DB.QueryRowContext(ctx, `
+		SELECT to_regclass('public.governance_authorization_parity_observations') IS NOT NULL
+		 AND EXISTS (
+		   SELECT 1 FROM pg_trigger
+		   WHERE tgrelid=to_regclass('public.governance_authorization_parity_observations')
+		     AND tgname='trg_governance_authorization_parity_append_only'
+		     AND NOT tgisinternal
+		 )
+	`).Scan(&exists)
+	if err != nil {
+		return fmt.Errorf("verify Governance parity observation schema: %w", err)
+	}
+	if !exists {
+		return fmt.Errorf("Governance parity observation schema or append-only trigger is missing; apply db/migrations/20261225_02_governance_authorization_parity_observations.sql")
+	}
+	return nil
+}
+
+func (s *GraphStore) authorizeIACWithDecision(ctx context.Context, request IACAccessRequest) (IACAccessDecision, error) {
+	if s == nil || s.IACAuthorizer == nil {
+		// Preserve the historical optional-IAC behavior in Shadow Mode, but
+		// classify the legacy decision as indeterminate at the call site.
+		return IACAccessDecision{Allowed: true, Effect: "not_configured", Reason: "IAC authorizer is not configured"}, nil
+	}
+	decision, err := s.IACAuthorizer.AuthorizeGovernance(ctx, request)
+	if err != nil {
+		return IACAccessDecision{}, fmt.Errorf("IAC authorization evaluation failed: %w", err)
+	}
+	if !decision.Allowed {
+		return decision, fmt.Errorf("IAC denied %s: %s", request.OperationID, decision.Reason)
+	}
+	return decision, nil
 }
 
 func (s *GraphStore) authorizeIAC(ctx context.Context, request IACAccessRequest) error {
@@ -405,6 +520,13 @@ func (s *GraphStore) StartProcess(ctx context.Context, kind GraphType, id string
 	if err = tx.Commit(); err != nil {
 		return Process{}, err
 	}
+	s.evaluateRegistryShadow(ctx, GovernanceRegistryAuthorizationRequest{
+		ActorID: actor, Process: p, Operation: "workflow.start", Resource: "workflow." + id,
+		LegacyOutcome: GovernanceAuthorizationNotComparable,
+		LegacyGate:    "legacy_start_without_authority_pins",
+		LegacyReason:  "GraphStore.StartProcess does not persist Organization/Policy pins required by the Registry resolver",
+		Attributes:    policyAttributes,
+	})
 	return p, nil
 }
 
@@ -428,11 +550,13 @@ func (s *GraphStore) AdvanceProcess(ctx context.Context, processID, command stri
 	}
 	decision := (PolicyEngine{}).Evaluate(policy, principal, command, resource, attributes)
 	if !decision.Allowed {
-		s.evaluateRegistryShadowForProcess(ctx, processID, principal.ID, command, resource, attributes, false)
+		s.evaluateRegistryShadowForProcess(ctx, processID, principal.ID, command, resource, attributes, GovernanceAuthorizationNotAllowed, "policy_engine", decision.Reason)
 		return Process{}, fmt.Errorf("workflow transition denied: %s", decision.Reason)
 	}
-	iacErr := s.authorizeIAC(ctx, IACAccessRequest{SubjectID: principal.ID, OperationID: command, ObjectType: "workflow", ObjectID: processID, Resource: resource, Attributes: attributes, OrganizationGraphID: principal.OrganizationGraphID, OrganizationVersion: principal.OrganizationVersion, PolicyGraphID: policy.ID, PolicyVersion: policy.Version})
-	s.evaluateRegistryShadowForProcess(ctx, processID, principal.ID, command, resource, attributes, iacErr == nil)
+	iacRequest := IACAccessRequest{SubjectID: principal.ID, OperationID: command, ObjectType: "workflow", ObjectID: processID, Resource: resource, Attributes: attributes, OrganizationGraphID: principal.OrganizationGraphID, OrganizationVersion: principal.OrganizationVersion, PolicyGraphID: policy.ID, PolicyVersion: policy.Version}
+	iacDecision, iacErr := s.authorizeIACWithDecision(ctx, iacRequest)
+	legacyOutcome, legacyGate, legacyReason := governanceLegacyOutcomeAfterIAC(iacDecision, iacErr)
+	s.evaluateRegistryShadowForProcess(ctx, processID, principal.ID, command, resource, attributes, legacyOutcome, legacyGate, legacyReason)
 	if iacErr != nil {
 		return Process{}, iacErr
 	}

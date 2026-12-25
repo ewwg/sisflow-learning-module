@@ -57,16 +57,28 @@ func (s *GraphStore) StartProcessWithAuthority(ctx context.Context, workflowID s
 		return Process{}, fmt.Errorf("resolve process starter: %w", err)
 	}
 	decision := (PolicyEngine{}).Evaluate(policy, principal, "workflow.start", "workflow."+workflowID, map[string]any{"workflow_id": workflowID})
+	startShadow := GovernanceRegistryAuthorizationRequest{ActorID: participantID, Operation: "workflow.start", Resource: "workflow." + workflowID, Attributes: map[string]any{"workflow_id": workflowID}}
 	if !decision.Allowed {
+		_ = tx.Rollback()
+		startShadow.LegacyOutcome = GovernanceAuthorizationNotComparable
+		startShadow.LegacyGate = "policy_engine_denied_before_process_creation"
+		startShadow.LegacyReason = decision.Reason
+		s.evaluateRegistryShadow(ctx, startShadow)
 		return Process{}, fmt.Errorf("workflow start denied: %s", decision.Reason)
 	}
-	if err := s.authorizeIAC(ctx, IACAccessRequest{
+	iacDecision, iacErr := s.authorizeIACWithDecision(ctx, IACAccessRequest{
 		SubjectID: participantID, OperationID: "workflow.start", ObjectType: "workflow", ObjectID: workflowID,
 		Resource: "workflow." + workflowID, Attributes: map[string]any{"workflow_id": workflowID},
 		OrganizationGraphID: organizationID, OrganizationVersion: organizationVersion,
 		PolicyGraphID: policyID, PolicyVersion: policyVersion,
-	}); err != nil {
-		return Process{}, err
+	})
+	startShadow.LegacyOutcome, startShadow.LegacyGate, startShadow.LegacyReason = governanceLegacyOutcomeAfterIAC(iacDecision, iacErr)
+	if iacErr != nil {
+		_ = tx.Rollback()
+		startShadow.LegacyOutcome = GovernanceAuthorizationNotComparable
+		startShadow.LegacyGate = "iac_blocked_before_process_creation"
+		s.evaluateRegistryShadow(ctx, startShadow)
+		return Process{}, iacErr
 	}
 	command, ok := s.Commands.Lookup("workflow.start")
 	if !ok || command.ExecutionState != "runtime_control" {
@@ -102,9 +114,8 @@ func (s *GraphStore) StartProcessWithAuthority(ctx context.Context, workflowID s
 	if err = tx.Commit(); err != nil {
 		return Process{}, err
 	}
-	s.evaluateRegistryShadow(ctx, GovernanceRegistryAuthorizationRequest{
-		ActorID: participantID, Process: p, Operation: "workflow.start", Resource: "workflow." + workflowID,
-	}, true)
+	startShadow.Process = p
+	s.evaluateRegistryShadow(ctx, startShadow)
 	return p, nil
 }
 
@@ -283,11 +294,24 @@ func (s *GraphStore) ReauthorizeProcessPolicy(ctx context.Context, processID, pa
 		return Process{}, err
 	}
 	decision := (PolicyEngine{}).Evaluate(policy, principal, "process.policy.reauthorize", "workflow."+p.GraphID, map[string]any{"process_id": processID, "from_policy_graph_id": p.PolicyGraphID, "from_policy_version": p.PolicyVersion, "to_policy_graph_id": policyID, "to_policy_version": policyVersion})
+	reauthAttrs := map[string]any{"process_id": processID, "from_policy_graph_id": p.PolicyGraphID, "from_policy_version": p.PolicyVersion, "to_policy_graph_id": policyID, "to_policy_version": policyVersion}
+	reauthShadow := GovernanceRegistryAuthorizationRequest{ActorID: participantID, Process: p, Operation: "process.policy.reauthorize", Resource: "workflow." + p.GraphID, Attributes: reauthAttrs}
 	if !decision.Allowed {
+		_ = tx.Rollback()
+		reauthShadow.LegacyOutcome = GovernanceAuthorizationNotComparable
+		reauthShadow.LegacyGate = "policy_engine_denied_before_pin_switch"
+		reauthShadow.LegacyReason = decision.Reason
+		s.evaluateRegistryShadow(ctx, reauthShadow)
 		return Process{}, fmt.Errorf("process policy reauthorization denied: %s", decision.Reason)
 	}
-	if err := s.authorizeIAC(ctx, IACAccessRequest{SubjectID: participantID, OperationID: "process.policy.reauthorize", ObjectType: "workflow", ObjectID: processID, Resource: "workflow." + p.GraphID, Attributes: map[string]any{"process_id": processID, "from_policy_graph_id": p.PolicyGraphID, "from_policy_version": p.PolicyVersion, "to_policy_graph_id": policyID, "to_policy_version": policyVersion}, OrganizationGraphID: p.OrganizationGraphID, OrganizationVersion: p.OrganizationVersion, PolicyGraphID: policyID, PolicyVersion: policyVersion}); err != nil {
-		return Process{}, err
+	iacDecision, iacErr := s.authorizeIACWithDecision(ctx, IACAccessRequest{SubjectID: participantID, OperationID: "process.policy.reauthorize", ObjectType: "workflow", ObjectID: processID, Resource: "workflow." + p.GraphID, Attributes: reauthAttrs, OrganizationGraphID: p.OrganizationGraphID, OrganizationVersion: p.OrganizationVersion, PolicyGraphID: policyID, PolicyVersion: policyVersion})
+	reauthShadow.LegacyOutcome, reauthShadow.LegacyGate, reauthShadow.LegacyReason = governanceLegacyOutcomeAfterIAC(iacDecision, iacErr)
+	if iacErr != nil {
+		_ = tx.Rollback()
+		reauthShadow.LegacyOutcome = GovernanceAuthorizationNotComparable
+		reauthShadow.LegacyGate = "iac_blocked_before_pin_switch"
+		s.evaluateRegistryShadow(ctx, reauthShadow)
+		return Process{}, iacErr
 	}
 	// The transaction-local marker is consumed only by the immutable-pin trigger
 	// and is scoped to this exact process row.
@@ -310,6 +334,8 @@ func (s *GraphStore) ReauthorizeProcessPolicy(ctx context.Context, processID, pa
 	if err = tx.Commit(); err != nil {
 		return Process{}, err
 	}
+	reauthShadow.Process = p
+	s.evaluateRegistryShadow(ctx, reauthShadow)
 	return p, nil
 }
 

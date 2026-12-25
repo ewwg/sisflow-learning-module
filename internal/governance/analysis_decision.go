@@ -99,12 +99,18 @@ func (s *GraphStore) DecideAnalysis(ctx context.Context, processID, participantI
 	}
 	attrs := map[string]any{"process_id": processID, "workflow_id": p.GraphID, "approved": approved}
 	decision := (PolicyEngine{}).Evaluate(policy, principal, "analysis.decide", resource, attrs)
+	registryRequest := GovernanceRegistryAuthorizationRequest{ActorID: participantID, Process: p, Operation: "analysis.decide", Resource: resource, Attributes: attrs}
 	if !decision.Allowed {
-		s.evaluateRegistryShadow(ctx, GovernanceRegistryAuthorizationRequest{ActorID: participantID, Process: p, Operation: "analysis.decide", Resource: resource}, false)
+		registryRequest.LegacyOutcome = GovernanceAuthorizationNotAllowed
+		registryRequest.LegacyGate = "policy_engine"
+		registryRequest.LegacyReason = decision.Reason
+		s.evaluateRegistryShadow(ctx, registryRequest)
 		return Process{}, fmt.Errorf("analysis decision denied: %s", decision.Reason)
 	}
-	iacErr := s.authorizeIAC(ctx, IACAccessRequest{SubjectID: participantID, OperationID: "analysis.decide", ObjectType: "workflow", ObjectID: processID, Resource: resource, Attributes: attrs, OrganizationGraphID: p.OrganizationGraphID, OrganizationVersion: p.OrganizationVersion, PolicyGraphID: p.PolicyGraphID, PolicyVersion: p.PolicyVersion})
-	s.evaluateRegistryShadow(ctx, GovernanceRegistryAuthorizationRequest{ActorID: participantID, Process: p, Operation: "analysis.decide", Resource: resource}, iacErr == nil)
+	iacRequest := IACAccessRequest{SubjectID: participantID, OperationID: "analysis.decide", ObjectType: "workflow", ObjectID: processID, Resource: resource, Attributes: attrs, OrganizationGraphID: p.OrganizationGraphID, OrganizationVersion: p.OrganizationVersion, PolicyGraphID: p.PolicyGraphID, PolicyVersion: p.PolicyVersion}
+	iacDecision, iacErr := s.authorizeIACWithDecision(ctx, iacRequest)
+	registryRequest.LegacyOutcome, registryRequest.LegacyGate, registryRequest.LegacyReason = governanceLegacyOutcomeAfterIAC(iacDecision, iacErr)
+	s.evaluateRegistryShadow(ctx, registryRequest)
 	if iacErr != nil {
 		return Process{}, iacErr
 	}
