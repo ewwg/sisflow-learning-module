@@ -105,6 +105,33 @@ func (s *GraphStore) ObserveRegistryShadow(ctx context.Context, request Governan
 	s.evaluateRegistryShadow(ctx, request)
 }
 
+// ObserveRegistryDecision persists a decision that was already evaluated by
+// the Registry adapter. Unlike ObserveRegistryShadow, it does not evaluate the
+// policy a second time. Persistence errors are returned so Enforcement callers
+// can fail closed when the correlated observation cannot be recorded.
+func (s *GraphStore) ObserveRegistryDecision(ctx context.Context, request GovernanceRegistryAuthorizationRequest, decision GovernanceRegistryAuthorizationDecision, registryErr error) error {
+	if s == nil || s.DB == nil {
+		return fmt.Errorf("Governance database is not configured")
+	}
+	if strings.TrimSpace(request.RequestID) == "" {
+		return fmt.Errorf("Governance Registry request ID is required")
+	}
+	if registryErr == nil && decision.RequestID != request.RequestID {
+		registryErr = fmt.Errorf("Governance Registry correlation id %q does not match request %q", decision.RequestID, request.RequestID)
+	}
+	if registryErr == nil && decision.Outcome != GovernanceAuthorizationAllowed && decision.Outcome != GovernanceAuthorizationNotAllowed && decision.Outcome != GovernanceAuthorizationIndeterminate {
+		registryErr = fmt.Errorf("Governance Registry returned invalid outcome %q", decision.Outcome)
+	}
+	if request.LegacyOutcome != GovernanceAuthorizationAllowed && request.LegacyOutcome != GovernanceAuthorizationNotAllowed && request.LegacyOutcome != GovernanceAuthorizationIndeterminate && request.LegacyOutcome != GovernanceAuthorizationNotComparable {
+		request.LegacyOutcome = GovernanceAuthorizationNotComparable
+	}
+	status := governanceParityStatus(request.LegacyOutcome, decision.Outcome, registryErr)
+	if err := s.persistGovernanceParityObservation(ctx, request, decision, status, registryErr); err != nil {
+		return err
+	}
+	return registryErr
+}
+
 func (s *GraphStore) persistGovernanceParityObservation(ctx context.Context, request GovernanceRegistryAuthorizationRequest, decision GovernanceRegistryAuthorizationDecision, status string, registryErr error) error {
 	details, err := json.Marshal(map[string]any{
 		"legacy_gate": request.LegacyGate, "legacy_reason": request.LegacyReason,
@@ -531,6 +558,12 @@ func (s *GraphStore) StartProcess(ctx context.Context, kind GraphType, id string
 }
 
 func (s *GraphStore) AdvanceProcess(ctx context.Context, processID, command string, principal Principal, policy PolicyGraph, resource string, attributes, contextPatch map[string]any) (Process, error) {
+	// Direct legacy callers retain their existing path. Runtime-authorized
+	// transitions enter through AdvanceProcessWithAuthority below.
+	return s.advanceProcess(ctx, processID, command, principal, policy, resource, attributes, contextPatch, false)
+}
+
+func (s *GraphStore) advanceProcess(ctx context.Context, processID, command string, principal Principal, policy PolicyGraph, resource string, attributes, contextPatch map[string]any, enforceRegistry bool) (Process, error) {
 	if s == nil || s.DB == nil {
 		return Process{}, fmt.Errorf("governance database is not configured")
 	}
@@ -548,15 +581,36 @@ func (s *GraphStore) AdvanceProcess(ctx context.Context, processID, command stri
 	if resource == "" {
 		return Process{}, fmt.Errorf("resource is required for policy evaluation")
 	}
+	var registryProcess Process
+	if enforceRegistry {
+		var err error
+		registryProcess, err = s.GetProcess(ctx, processID)
+		if err != nil {
+			return Process{}, fmt.Errorf("load process before Registry authorization: %w", err)
+		}
+	}
+
 	decision := (PolicyEngine{}).Evaluate(policy, principal, command, resource, attributes)
 	if !decision.Allowed {
-		s.evaluateRegistryShadowForProcess(ctx, processID, principal.ID, command, resource, attributes, GovernanceAuthorizationNotAllowed, "policy_engine", decision.Reason)
+		if enforceRegistry {
+			if err := s.enforceRegistryProcessOperation(ctx, registryProcess, principal.ID, command, resource, attributes, GovernanceAuthorizationNotAllowed, "policy_engine", decision.Reason); err != nil {
+				return Process{}, err
+			}
+		} else {
+			s.evaluateRegistryShadowForProcess(ctx, processID, principal.ID, command, resource, attributes, GovernanceAuthorizationNotAllowed, "policy_engine", decision.Reason)
+		}
 		return Process{}, fmt.Errorf("workflow transition denied: %s", decision.Reason)
 	}
 	iacRequest := IACAccessRequest{SubjectID: principal.ID, OperationID: command, ObjectType: "workflow", ObjectID: processID, Resource: resource, Attributes: attributes, OrganizationGraphID: principal.OrganizationGraphID, OrganizationVersion: principal.OrganizationVersion, PolicyGraphID: policy.ID, PolicyVersion: policy.Version}
 	iacDecision, iacErr := s.authorizeIACWithDecision(ctx, iacRequest)
 	legacyOutcome, legacyGate, legacyReason := governanceLegacyOutcomeAfterIAC(iacDecision, iacErr)
-	s.evaluateRegistryShadowForProcess(ctx, processID, principal.ID, command, resource, attributes, legacyOutcome, legacyGate, legacyReason)
+	if enforceRegistry {
+		if err := s.enforceRegistryProcessOperation(ctx, registryProcess, principal.ID, command, resource, attributes, legacyOutcome, legacyGate, legacyReason); err != nil {
+			return Process{}, err
+		}
+	} else {
+		s.evaluateRegistryShadowForProcess(ctx, processID, principal.ID, command, resource, attributes, legacyOutcome, legacyGate, legacyReason)
+	}
 	if iacErr != nil {
 		return Process{}, iacErr
 	}
@@ -640,6 +694,48 @@ func (s *GraphStore) AdvanceProcess(ctx context.Context, processID, command stri
 		return Process{}, err
 	}
 	return p, nil
+}
+
+// enforceRegistryProcessOperation makes the Registry decision authoritative
+// for a pinned, existing process operation. The legacy result is recorded only
+// for parity; it cannot grant access when the Registry denies or is indeterminate.
+func (s *GraphStore) enforceRegistryProcessOperation(ctx context.Context, process Process, actor, operation, resource string, attributes map[string]any, legacyOutcome, legacyGate, legacyReason string) error {
+	request := GovernanceRegistryAuthorizationRequest{
+		ActorID: actor, Process: process, Operation: operation, Resource: resource,
+		LegacyOutcome: legacyOutcome, LegacyGate: legacyGate, LegacyReason: legacyReason,
+		RequestID:  fmt.Sprintf("governance-enforcement:%d:%s:%s", time.Now().UTC().UnixNano(), process.ID, operation),
+		Attributes: attributes,
+	}
+	var registryDecision GovernanceRegistryAuthorizationDecision
+	var registryErr error
+	if s == nil || s.RegistryAuthorizer == nil {
+		registryErr = fmt.Errorf("Governance Registry authorizer is not configured")
+	} else {
+		registryDecision, registryErr = s.RegistryAuthorizer.AuthorizeGovernanceOperation(ctx, request)
+	}
+	if err := s.ObserveRegistryDecision(ctx, request, registryDecision, registryErr); err != nil {
+		return fmt.Errorf("Governance Registry enforcement failed closed: %w", err)
+	}
+	if err := governanceRegistryEnforcementError(registryDecision, registryErr); err != nil {
+		return err
+	}
+	return nil
+}
+
+func governanceRegistryEnforcementError(decision GovernanceRegistryAuthorizationDecision, registryErr error) error {
+	if registryErr != nil {
+		return fmt.Errorf("Governance Registry evaluation failed closed: %w", registryErr)
+	}
+	switch decision.Outcome {
+	case GovernanceAuthorizationAllowed:
+		return nil
+	case GovernanceAuthorizationNotAllowed:
+		return fmt.Errorf("Governance Registry denied operation: %s", decision.Rationale)
+	case GovernanceAuthorizationIndeterminate:
+		return fmt.Errorf("Governance Registry decision is indeterminate; operation denied: %s", decision.Rationale)
+	default:
+		return fmt.Errorf("Governance Registry returned invalid authorization outcome %q", decision.Outcome)
+	}
 }
 
 // analysis is a reserved Governance namespace. It may only be changed

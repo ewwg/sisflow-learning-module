@@ -180,7 +180,10 @@ func (s *GraphStore) advanceProcessWithAuthority(ctx context.Context, processID,
 	// AdvanceProcess applies the IAC gate after its existing Policy Engine gate.
 	// This also covers the Dispatch-owned internal transition.
 	// Existing AdvanceProcess performs the row lock and atomic transition/event write.
-	return s.AdvanceProcess(ctx, processID, command, principal, policy, resource, attributes, contextPatch)
+	// Participant-initiated transitions are Registry-enforced. The Dispatch-
+	// owned assignment -> execution transition remains on its separate trusted
+	// internal path and is not silently folded into this cutover slice.
+	return s.advanceProcess(ctx, processID, command, principal, policy, resource, attributes, contextPatch, !dispatchInternal)
 }
 
 // EnsureProcessExecutionStage moves a pinned process from assignment to

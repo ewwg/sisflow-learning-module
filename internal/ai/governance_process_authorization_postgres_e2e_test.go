@@ -18,12 +18,9 @@ import (
 )
 
 // TestGovernanceProcessReadAuthorizationPostgresE2E exercises the actual
-// Governance tool execution path against PostgreSQL. It verifies both the
-// Registry decision/audit and the currently active enforcement path.
-//
-// IMPORTANT: this test deliberately documents the current shadow-mode
-// cutover state: authorizeProcessRead returns the legacy enforcement result.
-// The Registry must independently produce the same result and write its audit.
+// Governance tool execution path against PostgreSQL. It verifies that the
+// process-pinned Registry decision is authoritative and that its correlated
+// decision/parity audits are persisted before process data is returned.
 func TestGovernanceProcessReadAuthorizationPostgresE2E(t *testing.T) {
 	dsn := strings.TrimSpace(os.Getenv("SISFLOW_TEST_DATABASE_URL"))
 	if dsn == "" {
@@ -270,10 +267,10 @@ func TestGovernanceProcessReadAuthorizationPostgresE2E(t *testing.T) {
 					t.Fatalf("expected operation to be denied for unassigned actor %s", tc.actor)
 				}
 				// A timeout, Registry failure, missing data, or any unrelated
-				// error is not proof of a policy denial. The legacy enforcement
-				// path must return its explicit authorization-denied result.
-				if !strings.Contains(callErr.Error(), "process read denied:") {
-					t.Fatalf("expected explicit process authorization denial for %s, got unrelated error: %v", tc.actor, callErr)
+				// error is not proof of a policy denial. Registry must return its
+				// explicit authorization-denied result.
+				if !strings.Contains(callErr.Error(), "Governance Registry denied operation:") {
+					t.Fatalf("expected explicit Registry authorization denial for %s, got unrelated error: %v", tc.actor, callErr)
 				}
 			}
 		})

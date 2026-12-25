@@ -100,6 +100,22 @@ func (a *governanceProcessReadAuthorizer) AuthorizeGovernanceOperation(ctx conte
 	}, nil
 }
 
+func governanceRegistryEnforcementError(decision governance.GovernanceRegistryAuthorizationDecision, registryErr error) error {
+	if registryErr != nil {
+		return fmt.Errorf("Governance Registry authorization failed closed: %w", registryErr)
+	}
+	switch decision.Outcome {
+	case governance.GovernanceAuthorizationAllowed:
+		return nil
+	case governance.GovernanceAuthorizationNotAllowed:
+		return fmt.Errorf("Governance Registry denied operation: %s", decision.Rationale)
+	case governance.GovernanceAuthorizationIndeterminate:
+		return fmt.Errorf("Governance Registry decision is indeterminate: %s", decision.Rationale)
+	default:
+		return fmt.Errorf("Governance Registry returned invalid enforcement outcome %q", decision.Outcome)
+	}
+}
+
 type governanceProcessResourceRef struct {
 	ProcessID string `json:"process_id"`
 	Resource  string `json:"resource"`

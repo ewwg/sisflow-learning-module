@@ -10,6 +10,7 @@ import (
 	"io"
 	"reflect"
 	"strings"
+	"time"
 
 	"github.com/sisflow/learning-module/internal/governance"
 	"github.com/sisflow/learning-module/internal/policy"
@@ -956,10 +957,9 @@ func (g *GovernanceRuntime) requireRoleGovernancePermission(ctx context.Context,
 	return fmt.Errorf("Governance denied: role %q does not allow command %q", role, command)
 }
 
-// authorizeProcessRead runs the generic Registry runtime in shadow mode while
-// the existing Governance path remains the temporary enforcement baseline.
-// Every request is evaluated and audited by AuthorizationService; mismatches
-// are logged for E2E parity review. The legacy path is removed only after parity.
+// authorizeProcessRead enforces the process-pinned Policy Registry decision.
+// The former process-read gate is retained only as a parity observation; it
+// cannot grant access when the Registry denies or cannot decide.
 func (g *GovernanceRuntime) authorizeProcessRead(ctx context.Context, p governance.Process, actor, command string) error {
 	if g == nil {
 		return fmt.Errorf("Governance runtime is unavailable")
@@ -975,21 +975,28 @@ func (g *GovernanceRuntime) authorizeProcessRead(ctx context.Context, p governan
 		g.ProcessReadAuthorization = authorizer
 		g.Store.SetRegistryAuthorizer(authorizer)
 	}
+	request := governance.GovernanceRegistryAuthorizationRequest{
+		RequestID: fmt.Sprintf("governance-enforced:%d:%d", time.Now().UTC().UnixNano(), governanceProcessAuthorizationSequence.Add(1)),
+		ActorID:   actor, Process: p, Operation: command, Resource: "workflow." + p.GraphID,
+		LegacyOutcome: governance.GovernanceAuthorizationIndeterminate,
+		LegacyGate:    "process_read_legacy_parity_only",
+	}
+	registryDecision, registryErr := g.ProcessReadAuthorization.AuthorizeGovernanceOperation(ctx, request)
 	legacyOutcome, legacyErr := g.authorizeProcessReadLegacy(ctx, p, actor, command)
 	legacyReason := ""
 	if legacyErr != nil {
 		legacyReason = legacyErr.Error()
 	}
-	g.Store.ObserveRegistryShadow(ctx, governance.GovernanceRegistryAuthorizationRequest{
-		ActorID: actor, Process: p, Operation: command, Resource: "workflow." + p.GraphID,
-		LegacyOutcome: legacyOutcome, LegacyGate: "process_read_legacy", LegacyReason: legacyReason,
-	})
-	return legacyErr
+	request.LegacyOutcome = legacyOutcome
+	request.LegacyReason = legacyReason
+	if err := g.Store.ObserveRegistryDecision(ctx, request, registryDecision, registryErr); err != nil {
+		return fmt.Errorf("persist Governance Registry enforcement audit: %w", err)
+	}
+	return governanceRegistryEnforcementError(registryDecision, registryErr)
 }
 
-// authorizeProcessReadLegacy remains the temporary enforcement baseline until
-// Registry-vs-legacy E2E parity is established. It is not a second Policy
-// Engine; this code is removed at cutover.
+// authorizeProcessReadLegacy is retained only to produce comparison telemetry
+// during the staged migration. Its result never grants access to process data.
 func (g *GovernanceRuntime) authorizeProcessReadLegacy(ctx context.Context, p governance.Process, actor, command string) (string, error) {
 	if p.OrganizationGraphID == "" || p.PolicyGraphID == "" || p.OrganizationVersion < 1 || p.PolicyVersion < 1 {
 		return governance.GovernanceAuthorizationIndeterminate, fmt.Errorf("process has no pinned authority graphs")
