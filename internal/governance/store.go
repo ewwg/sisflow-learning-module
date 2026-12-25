@@ -194,6 +194,34 @@ func (s *GraphStore) evaluateRegistryShadowForProcess(ctx context.Context, proce
 	})
 }
 
+// enforceRegistryRequest evaluates the universal Registry exactly once, persists
+// the correlated decision, and fails closed on resolver, engine, audit, or
+// parity-observation errors. Legacy Policy Engine and IAC results are evidence
+// for parity only; they cannot grant access when the Registry denies.
+func (s *GraphStore) enforceRegistryRequest(ctx context.Context, request GovernanceRegistryAuthorizationRequest) error {
+	if s == nil || s.DB == nil {
+		return fmt.Errorf("Governance database is not configured")
+	}
+	if strings.TrimSpace(request.RequestID) == "" {
+		request.RequestID = fmt.Sprintf("governance-enforcement:%d:%s:%s:%s",
+			time.Now().UTC().UnixNano(), request.Operation, request.ActorID, request.Process.ID)
+	}
+	var decision GovernanceRegistryAuthorizationDecision
+	var registryErr error
+	if s.RegistryAuthorizer == nil {
+		registryErr = fmt.Errorf("Governance Registry authorizer is not configured")
+	} else {
+		decision, registryErr = s.RegistryAuthorizer.AuthorizeGovernanceOperation(ctx, request)
+	}
+	if err := s.ObserveRegistryDecision(ctx, request, decision, registryErr); err != nil {
+		return fmt.Errorf("Governance Registry decision/audit persistence failed closed: %w", err)
+	}
+	if err := governanceRegistryEnforcementError(decision, nil); err != nil {
+		return err
+	}
+	return nil
+}
+
 // VerifyAuthorizationParitySchema checks that Stage 6.5 durable observations
 // and their append-only trigger are installed. It does not change Enforcement.
 func (s *GraphStore) VerifyAuthorizationParitySchema(ctx context.Context) error {

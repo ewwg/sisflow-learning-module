@@ -1126,13 +1126,17 @@ func (s *GraphStore) loadAuthorizedProcessTx(ctx context.Context, tx *sql.Tx, pr
 		registryRequest.LegacyOutcome = GovernanceAuthorizationNotAllowed
 		registryRequest.LegacyGate = "policy_engine"
 		registryRequest.LegacyReason = decision.Reason
-		s.evaluateRegistryShadow(ctx, registryRequest)
+		if enforceErr := s.enforceRegistryRequest(ctx, registryRequest); enforceErr != nil {
+			return p, org, policy, principal, enforceErr
+		}
 		return p, org, policy, principal, fmt.Errorf("%s denied: %s", command, decision.Reason)
 	}
 	iacRequest := IACAccessRequest{SubjectID: actorID, OperationID: command, ObjectType: "workflow", ObjectID: p.ID, Resource: resource, TargetSubjectID: targetSubjectID, Attributes: attrs, OrganizationGraphID: p.OrganizationGraphID, OrganizationVersion: p.OrganizationVersion, PolicyGraphID: p.PolicyGraphID, PolicyVersion: p.PolicyVersion}
 	iacDecision, iacErr := s.authorizeIACWithDecision(ctx, iacRequest)
 	registryRequest.LegacyOutcome, registryRequest.LegacyGate, registryRequest.LegacyReason = governanceLegacyOutcomeAfterIAC(iacDecision, iacErr)
-	s.evaluateRegistryShadow(ctx, registryRequest)
+	if enforceErr := s.enforceRegistryRequest(ctx, registryRequest); enforceErr != nil {
+		return p, org, policy, principal, enforceErr
+	}
 	if iacErr != nil {
 		return p, org, policy, principal, iacErr
 	}

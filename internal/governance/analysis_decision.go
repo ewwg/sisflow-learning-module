@@ -104,13 +104,17 @@ func (s *GraphStore) DecideAnalysis(ctx context.Context, processID, participantI
 		registryRequest.LegacyOutcome = GovernanceAuthorizationNotAllowed
 		registryRequest.LegacyGate = "policy_engine"
 		registryRequest.LegacyReason = decision.Reason
-		s.evaluateRegistryShadow(ctx, registryRequest)
+		if enforceErr := s.enforceRegistryRequest(ctx, registryRequest); enforceErr != nil {
+			return Process{}, enforceErr
+		}
 		return Process{}, fmt.Errorf("analysis decision denied: %s", decision.Reason)
 	}
 	iacRequest := IACAccessRequest{SubjectID: participantID, OperationID: "analysis.decide", ObjectType: "workflow", ObjectID: processID, Resource: resource, Attributes: attrs, OrganizationGraphID: p.OrganizationGraphID, OrganizationVersion: p.OrganizationVersion, PolicyGraphID: p.PolicyGraphID, PolicyVersion: p.PolicyVersion}
 	iacDecision, iacErr := s.authorizeIACWithDecision(ctx, iacRequest)
 	registryRequest.LegacyOutcome, registryRequest.LegacyGate, registryRequest.LegacyReason = governanceLegacyOutcomeAfterIAC(iacDecision, iacErr)
-	s.evaluateRegistryShadow(ctx, registryRequest)
+	if enforceErr := s.enforceRegistryRequest(ctx, registryRequest); enforceErr != nil {
+		return Process{}, enforceErr
+	}
 	if iacErr != nil {
 		return Process{}, iacErr
 	}

@@ -68,7 +68,9 @@ func (r governanceNegativeRuleSetResolver) ResolveAuthorizationRuleSet(context.C
 // authorization paths through real PostgreSQL-backed domain methods and the
 // real AuthorizationService/Registry. It verifies explicit denial, missing
 // fact => indeterminate, and fail-closed provider/Registry/audit failures.
-// Shadow Mode remains observational: this test does not switch Enforcement.
+// Enforcement Mode is active for participant-facing Governance operations:
+// Registry denial is authoritative, while parity observations retain the
+// independently evaluated legacy outcome for comparison.
 func TestGovernanceAuthorizationNegativePostgresE2E(t *testing.T) {
 	dsn := strings.TrimSpace(os.Getenv("SISFLOW_TEST_DATABASE_URL"))
 	if dsn == "" {
@@ -159,6 +161,53 @@ func TestGovernanceAuthorizationNegativePostgresE2E(t *testing.T) {
 		t.Fatalf("start isolated process through Governance service: %v", err)
 	}
 	processID = process.ID
+	var startLegacy, startRegistry, startParity string
+	var startAuditID sql.NullInt64
+	if err := db.QueryRowContext(ctx, `
+		SELECT legacy_outcome,registry_outcome,parity_status,registry_audit_id
+		FROM public.governance_authorization_parity_observations
+		WHERE operation='workflow.start' AND actor_id='owner' AND workflow_graph_id=$1
+		  AND workflow_graph_version=$2 AND organization_graph_id=$3 AND organization_version=$4
+		  AND source_policy_graph_id=$5 AND source_policy_version=$6
+		ORDER BY id DESC LIMIT 1`, workflowID, workflowVersion, organizationID, organizationVersion, policyID, policyVersion).
+		Scan(&startLegacy, &startRegistry, &startParity, &startAuditID); err != nil {
+		t.Fatalf("load workflow.start Enforcement observation: %v", err)
+	}
+	if startLegacy != governance.GovernanceAuthorizationAllowed || startRegistry != governance.GovernanceAuthorizationAllowed || startParity != governance.GovernanceParityMatch || !startAuditID.Valid {
+		t.Fatalf("workflow.start Enforcement legacy=%q registry=%q parity=%q audit=%v; want allowed/allowed/match/audited", startLegacy, startRegistry, startParity, startAuditID)
+	}
+	// A valid non-Owner participant must be denied before a process row or
+	// process_started event can be created.
+	deniedStartSuffix := suffix + "-denied-start"
+	if _, deniedStartErr := runtime.Store.StartProcessWithAuthority(ctx, workflowID, workflowVersion,
+		organizationID, organizationVersion, policyID, policyVersion, "trainer",
+		map[string]any{"purpose": "Stage 6.6 denied workflow.start E2E", "test_suffix": deniedStartSuffix}); deniedStartErr == nil {
+		t.Fatal("Trainer workflow.start unexpectedly succeeded")
+	}
+	var deniedStartRows, deniedStartEvents int
+	if err := db.QueryRowContext(ctx, `SELECT count(*) FROM public.governance_process_instances WHERE context->>'test_suffix'=$1`, deniedStartSuffix).Scan(&deniedStartRows); err != nil {
+		t.Fatalf("verify denied workflow.start did not create a process: %v", err)
+	}
+	if err := db.QueryRowContext(ctx, `SELECT count(*) FROM public.governance_process_events e JOIN public.governance_process_instances p ON p.id=e.process_id WHERE p.context->>'test_suffix'=$1 AND e.event_type='process_started'`, deniedStartSuffix).Scan(&deniedStartEvents); err != nil {
+		t.Fatalf("verify denied workflow.start did not create process_started: %v", err)
+	}
+	if deniedStartRows != 0 || deniedStartEvents != 0 {
+		t.Fatalf("denied workflow.start created process rows=%d process_started events=%d; want 0/0", deniedStartRows, deniedStartEvents)
+	}
+	var deniedStartLegacy, deniedStartRegistry, deniedStartParity string
+	var deniedStartAudit sql.NullInt64
+	if err := db.QueryRowContext(ctx, `
+		SELECT legacy_outcome,registry_outcome,parity_status,registry_audit_id
+		FROM public.governance_authorization_parity_observations
+		WHERE operation='workflow.start' AND actor_id='trainer'
+		  AND details->'attributes'->>'workflow_id'=$1
+		ORDER BY id DESC LIMIT 1`, workflowID).
+		Scan(&deniedStartLegacy, &deniedStartRegistry, &deniedStartParity, &deniedStartAudit); err != nil {
+		t.Fatalf("load denied workflow.start parity/audit: %v", err)
+	}
+	if deniedStartLegacy != governance.GovernanceAuthorizationNotAllowed || deniedStartRegistry != governance.GovernanceAuthorizationNotAllowed || deniedStartParity != governance.GovernanceParityMatch || !deniedStartAudit.Valid {
+		t.Fatalf("denied workflow.start legacy=%q registry=%q parity=%q audit=%v; want not_allowed/not_allowed/match/audited", deniedStartLegacy, deniedStartRegistry, deniedStartParity, deniedStartAudit)
+	}
 	process, err = runtime.Store.AdvanceProcessWithAuthority(ctx, process.ID, "owner", "workflow.advance", nil)
 	if err != nil {
 		t.Fatalf("advance isolated process to analysis: %v", err)
@@ -167,13 +216,39 @@ func TestGovernanceAuthorizationNegativePostgresE2E(t *testing.T) {
 		t.Fatalf("unexpected process state before negative decision: node=%q status=%q", process.CurrentNode, process.Status)
 	}
 
+	// Reauthorization must select the target Policy Graph pin in the Registry,
+	// persist its decision, and only then switch the process pin.
+	process, err = runtime.Store.ReauthorizeProcessPolicy(ctx, process.ID, "owner", policyID, policyVersion,
+		"Stage 6.6 E2E: verify target Policy Graph pin is used by Registry.")
+	if err != nil {
+		t.Fatalf("reauthorize process against its selected published Policy Graph: %v", err)
+	}
+	var reauthLegacy, reauthRegistry, reauthParity string
+	var reauthAuditID sql.NullInt64
+	var auditedTargetPolicyID sql.NullString
+	var auditedTargetPolicyVersion sql.NullInt64
+	if err := db.QueryRowContext(ctx, `
+		SELECT p.legacy_outcome,p.registry_outcome,p.parity_status,p.registry_audit_id,
+		       a.request_snapshot #>> '{resolved_resource,Attributes,resource.policy_graph.id}',
+		       (a.request_snapshot #>> '{resolved_resource,Attributes,resource.policy_graph.version}')::bigint
+		FROM public.governance_authorization_parity_observations p
+		JOIN public.policy_authorization_decisions a ON a.id=p.registry_audit_id
+		WHERE p.process_id=$1::uuid AND p.operation='process.policy.reauthorize'
+		ORDER BY p.id DESC LIMIT 1`, process.ID).
+		Scan(&reauthLegacy, &reauthRegistry, &reauthParity, &reauthAuditID, &auditedTargetPolicyID, &auditedTargetPolicyVersion); err != nil {
+		t.Fatalf("load process.policy.reauthorize target-pin audit: %v", err)
+	}
+	if reauthLegacy != governance.GovernanceAuthorizationAllowed || reauthRegistry != governance.GovernanceAuthorizationAllowed || reauthParity != governance.GovernanceParityMatch || !reauthAuditID.Valid || !auditedTargetPolicyID.Valid || auditedTargetPolicyID.String != policyID || !auditedTargetPolicyVersion.Valid || int(auditedTargetPolicyVersion.Int64) != policyVersion {
+		t.Fatalf("process.policy.reauthorize legacy=%q registry=%q parity=%q audit=%v target_policy=%v@%v; want allowed/allowed/match/audited target %s@%d", reauthLegacy, reauthRegistry, reauthParity, reauthAuditID, auditedTargetPolicyID, auditedTargetPolicyVersion, policyID, policyVersion)
+	}
+
 	// Negative scenario 1: a valid active participant without Owner authority
 	// attempts analysis.decide. Both the legacy Policy Engine and Registry must
 	// deny; no decision or process event may be persisted.
 	_, deniedErr := runtime.Store.DecideAnalysis(ctx, process.ID, "trainer", true,
 		"Stage 6.5.4 negative test: Trainer must not decide Owner analysis.")
-	if deniedErr == nil || !strings.Contains(deniedErr.Error(), "analysis decision denied:") {
-		t.Fatalf("Trainer analysis.decide must be explicitly denied by legacy policy, got %v", deniedErr)
+	if deniedErr == nil || !strings.Contains(deniedErr.Error(), "Governance Registry denied operation:") {
+		t.Fatalf("Trainer analysis.decide must be denied by Governance Registry Enforcement, got %v", deniedErr)
 	}
 	var currentNode, status string
 	var contextHasAnalysis bool
