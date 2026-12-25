@@ -334,6 +334,26 @@ func TestGovernanceAuthorizationLifecyclePostgresE2E(t *testing.T) {
 		}
 	}
 
+	// Every successful start must be linked to its created process and to the
+	// exact durable AuthorizationService decision audit; no second Registry
+	// evaluation is performed to manufacture this observation.
+	var startObservations, distinctStartProcesses, brokenStartAuditLinks int
+	if err := db.QueryRowContext(ctx, `
+		SELECT count(*), count(DISTINCT p.process_id),
+		       count(*) FILTER (WHERE p.registry_audit_id IS NULL OR a.id IS NULL
+		                         OR a.correlation_id IS DISTINCT FROM p.request_id)
+		FROM public.governance_authorization_parity_observations p
+		LEFT JOIN public.policy_authorization_decisions a ON a.id=p.registry_audit_id
+		WHERE p.operation='workflow.start'
+		  AND p.process_id IN ($1::uuid,$2::uuid,$3::uuid)`,
+		mainProcess.ID, rejectedProcess.ID, reauthProcess.ID).Scan(&startObservations, &distinctStartProcesses, &brokenStartAuditLinks); err != nil {
+		t.Fatalf("verify workflow.start process correlation and Registry audit links: %v", err)
+	}
+	if startObservations != 3 || distinctStartProcesses != 3 || brokenStartAuditLinks != 0 {
+		t.Fatalf("workflow.start observations=%d want=3 distinct_processes=%d want=3 broken_audit_links=%d want=0",
+			startObservations, distinctStartProcesses, brokenStartAuditLinks)
+	}
+
 	for _, approved := range []string{"true", "false"} {
 		var count int
 		if err := db.QueryRowContext(ctx, `

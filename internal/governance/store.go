@@ -113,6 +113,23 @@ func (s *GraphStore) ObserveRegistryDecision(ctx context.Context, request Govern
 	if s == nil || s.DB == nil {
 		return fmt.Errorf("Governance database is not configured")
 	}
+	return observeGovernanceRegistryDecision(ctx, s.DB, request, decision, registryErr)
+}
+
+// ObserveRegistryDecisionTx writes the already-evaluated Registry decision in
+// the caller's transaction. It never invokes the Registry or AuthorizationService.
+func (s *GraphStore) ObserveRegistryDecisionTx(ctx context.Context, tx *sql.Tx, request GovernanceRegistryAuthorizationRequest, decision GovernanceRegistryAuthorizationDecision, registryErr error) error {
+	if s == nil || s.DB == nil || tx == nil {
+		return fmt.Errorf("Governance database transaction is not configured")
+	}
+	return observeGovernanceRegistryDecision(ctx, tx, request, decision, registryErr)
+}
+
+type governanceParityObservationExecutor interface {
+	ExecContext(context.Context, string, ...any) (sql.Result, error)
+}
+
+func observeGovernanceRegistryDecision(ctx context.Context, exec governanceParityObservationExecutor, request GovernanceRegistryAuthorizationRequest, decision GovernanceRegistryAuthorizationDecision, registryErr error) error {
 	if strings.TrimSpace(request.RequestID) == "" {
 		return fmt.Errorf("Governance Registry request ID is required")
 	}
@@ -126,13 +143,20 @@ func (s *GraphStore) ObserveRegistryDecision(ctx context.Context, request Govern
 		request.LegacyOutcome = GovernanceAuthorizationNotComparable
 	}
 	status := governanceParityStatus(request.LegacyOutcome, decision.Outcome, registryErr)
-	if err := s.persistGovernanceParityObservation(ctx, request, decision, status, registryErr); err != nil {
+	if err := persistGovernanceParityObservationWithExecutor(ctx, exec, request, decision, status, registryErr); err != nil {
 		return err
 	}
 	return registryErr
 }
 
 func (s *GraphStore) persistGovernanceParityObservation(ctx context.Context, request GovernanceRegistryAuthorizationRequest, decision GovernanceRegistryAuthorizationDecision, status string, registryErr error) error {
+	if s == nil || s.DB == nil {
+		return fmt.Errorf("Governance database is not configured")
+	}
+	return persistGovernanceParityObservationWithExecutor(ctx, s.DB, request, decision, status, registryErr)
+}
+
+func persistGovernanceParityObservationWithExecutor(ctx context.Context, exec governanceParityObservationExecutor, request GovernanceRegistryAuthorizationRequest, decision GovernanceRegistryAuthorizationDecision, status string, registryErr error) error {
 	details, err := json.Marshal(map[string]any{
 		"legacy_gate": request.LegacyGate, "legacy_reason": request.LegacyReason,
 		"registry_rationale": decision.Rationale, "matched_rule_ids": decision.MatchedRuleIDs,
@@ -149,7 +173,7 @@ func (s *GraphStore) persistGovernanceParityObservation(ctx context.Context, req
 	if processID == "" {
 		processID = ""
 	}
-	_, err = s.DB.ExecContext(ctx, `
+	_, err = exec.ExecContext(ctx, `
 		INSERT INTO public.governance_authorization_parity_observations (
 		 request_id, operation, actor_id, process_id, resource, target_id,
 		 workflow_graph_id, workflow_graph_version, organization_graph_id, organization_version,
@@ -198,32 +222,33 @@ func (s *GraphStore) evaluateRegistryShadowForProcess(ctx context.Context, proce
 // the correlated decision, and fails closed on resolver, engine, audit, or
 // parity-observation errors. Legacy Policy Engine and IAC results are evidence
 // for parity only; they cannot grant access when the Registry denies.
-func (s *GraphStore) enforceRegistryRequest(ctx context.Context, request GovernanceRegistryAuthorizationRequest) error {
+func (s *GraphStore) evaluateRegistryRequest(ctx context.Context, request GovernanceRegistryAuthorizationRequest) (GovernanceRegistryAuthorizationRequest, GovernanceRegistryAuthorizationDecision, error) {
 	if s == nil || s.DB == nil {
-		return fmt.Errorf("Governance database is not configured")
+		return request, GovernanceRegistryAuthorizationDecision{}, fmt.Errorf("Governance database is not configured")
 	}
 	if strings.TrimSpace(request.RequestID) == "" {
 		request.RequestID = fmt.Sprintf("governance-enforcement:%d:%s:%s:%s",
 			time.Now().UTC().UnixNano(), request.Operation, request.ActorID, request.Process.ID)
 	}
-	var decision GovernanceRegistryAuthorizationDecision
-	var registryErr error
 	if s.RegistryAuthorizer == nil {
-		registryErr = fmt.Errorf("Governance Registry authorizer is not configured")
-	} else {
-		decision, registryErr = s.RegistryAuthorizer.AuthorizeGovernanceOperation(ctx, request)
+		return request, GovernanceRegistryAuthorizationDecision{}, fmt.Errorf("Governance Registry authorizer is not configured")
 	}
+	decision, err := s.RegistryAuthorizer.AuthorizeGovernanceOperation(ctx, request)
+	return request, decision, err
+}
+
+// enforceRegistryRequest evaluates the universal Registry exactly once, persists
+// the correlated decision, and fails closed on resolver, engine, audit, or
+// parity-observation errors. Legacy Policy Engine and IAC results are evidence
+// for parity only; they cannot grant access when the Registry denies.
+func (s *GraphStore) enforceRegistryRequest(ctx context.Context, request GovernanceRegistryAuthorizationRequest) error {
+	request, decision, registryErr := s.evaluateRegistryRequest(ctx, request)
 	if err := s.ObserveRegistryDecision(ctx, request, decision, registryErr); err != nil {
 		return fmt.Errorf("Governance Registry decision/audit persistence failed closed: %w", err)
 	}
-	if err := governanceRegistryEnforcementError(decision, nil); err != nil {
-		return err
-	}
-	return nil
+	return governanceRegistryEnforcementError(decision, nil)
 }
 
-// VerifyAuthorizationParitySchema checks that Stage 6.5 durable observations
-// and their append-only trigger are installed. It does not change Enforcement.
 func (s *GraphStore) VerifyAuthorizationParitySchema(ctx context.Context) error {
 	if s == nil || s.DB == nil {
 		return fmt.Errorf("Governance database is not configured")

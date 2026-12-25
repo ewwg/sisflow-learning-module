@@ -104,15 +104,18 @@ func (s *GraphStore) StartProcessWithAuthority(ctx context.Context, workflowID s
 		}
 		return Process{}, iacErr
 	}
-	// Release the graph-validation transaction before AuthorizationService uses
-	// the shared DB pool. Re-open and revalidate the exact published pins before INSERT.
-	if tx != nil {
-		_ = tx.Rollback()
-		tx = nil
+	// Evaluate Registry once while no SQL transaction is held. The Authorization
+	// Service writes its own durable decision audit. The parity observation is
+	// inserted later in the process transaction, after the new process ID exists.
+	startRequest, registryDecision, registryErr := s.evaluateRegistryRequest(ctx, startRequest)
+	if registryErr != nil || registryDecision.Outcome != GovernanceAuthorizationAllowed {
+		if observeErr := s.ObserveRegistryDecision(ctx, startRequest, registryDecision, registryErr); observeErr != nil {
+			return Process{}, fmt.Errorf("persist denied workflow.start Registry observation: %w", observeErr)
+		}
+		return Process{}, governanceRegistryEnforcementError(registryDecision, nil)
 	}
-	if err = s.enforceRegistryRequest(ctx, startRequest); err != nil {
-		return Process{}, err
-	}
+
+	// Re-open and revalidate the exact published pins before INSERT.
 	tx, err = s.DB.BeginTx(ctx, nil)
 	if err != nil {
 		return Process{}, err
@@ -156,6 +159,12 @@ func (s *GraphStore) StartProcessWithAuthority(ctx context.Context, workflowID s
 	metadata, _ := json.Marshal(map[string]any{"workflow_version": workflowVersion, "organization_graph_id": organizationID, "organization_version": organizationVersion, "policy_graph_id": policyID, "policy_version": policyVersion, "authorization_rule": decision.RuleID})
 	if _, err = tx.ExecContext(ctx, `INSERT INTO public.governance_process_events(process_id,event_type,actor_id,to_node,metadata) VALUES($1::uuid,'process_started',$2,$3,$4::jsonb)`, p.ID, participantID, p.CurrentNode, string(metadata)); err != nil {
 		return Process{}, err
+	}
+	// Persist the exact decision already evaluated above. Do not call Registry
+	// again: process creation and its correlated parity observation commit atomically.
+	startRequest.Process = p
+	if err = s.ObserveRegistryDecisionTx(ctx, tx, startRequest, registryDecision, nil); err != nil {
+		return Process{}, fmt.Errorf("persist workflow.start parity observation in process transaction: %w", err)
 	}
 	if err = tx.Commit(); err != nil {
 		return Process{}, err
