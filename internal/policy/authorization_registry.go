@@ -254,9 +254,13 @@ func (AuthorizationEngine) EvaluateAuthorizationRuleSet(req AuthorizationRequest
 		case "overrides":
 			if sourceMatch {
 				suppressed[relation.TargetRuleID] = true
-			} else if len(sourceMissing) > 0 {
-				relationIndeterminate = "Нельзя определить действие связи overrides: отсутствуют факты для исходного правила."
+			} else if len(sourceMissing) > 0 &&
+				(targetMatch || len(targetMissing) > 0) {
+				relationIndeterminate = "Нельзя определить действие связи overrides: отсутствуют факты для потенциально конфликтующих правил."
 				for _, key := range sourceMissing {
+					relationMissing[key] = true
+				}
+				for _, key := range targetMissing {
 					relationMissing[key] = true
 				}
 			}

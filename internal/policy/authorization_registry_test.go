@@ -133,6 +133,19 @@ func TestAuthorizationRelations(t *testing.T) {
 			t.Fatalf("missing fact must remain indeterminate: %#v", got)
 		}
 	})
+	t.Run("overrides ignores unresolved source when target cannot match", func(t *testing.T) {
+		req, set := authorizationRegistryFixture()
+		set.RuleSet.Rules[0].When = []Condition{{Path: "subject.id", Operator: "equals", Value: "not-trainer"}}
+		set.RuleSet.Rules[1].When = []Condition{{Path: "facts.approval", Operator: "equals", Value: true}}
+		set.Relations = []AuthorizationRuleRelation{{SourceRuleID: "deny-trainer", TargetRuleID: "allow-internal", RelationType: "overrides"}}
+		got, err := (AuthorizationEngine{}).EvaluateAuthorizationRuleSet(req, set)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if got.Rationale == "Нельзя определить действие связи overrides: отсутствуют факты для потенциально конфликтующих правил." {
+			t.Fatalf("irrelevant override relation made the decision indeterminate: %#v", got)
+		}
+	})
 }
 
 func TestAuthorizationRelationsRejectInvalidReferencesAndTypes(t *testing.T) {

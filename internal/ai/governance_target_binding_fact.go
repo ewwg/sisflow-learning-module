@@ -3,6 +3,7 @@ package ai
 import (
 	"context"
 	"fmt"
+	"strings"
 
 	"github.com/sisflow/learning-module/internal/policy"
 )
@@ -23,10 +24,15 @@ func (governanceTargetBindingFactProvider) FactKeys() []string {
 func (governanceTargetBindingFactProvider) LoadAuthorizationFacts(_ context.Context, request policy.AuthorizationFactContext) (map[string]any, string, error) {
 	switch request.Operation {
 	case "assignment.read", "assignment.schedule.create", "governance.interactions.read":
-		// Subject and Resource identities are resolved by trusted server
-		// resolvers. Derive the registered fact from those canonical identities.
-		sameSubject := request.Resource.ID == request.Subject.ID
-		source := fmt.Sprintf("governance-target-binding:%s:%s:%s", request.Operation, request.Subject.ID, request.Resource.ID)
+		// Resource.ID can identify a process rather than its target. TargetID
+		// is populated separately by the trusted resource resolver.
+		targetID := strings.TrimSpace(request.Resource.TargetID)
+		subjectID := strings.TrimSpace(request.Subject.ID)
+		if targetID == "" || subjectID == "" {
+			return nil, "", fmt.Errorf("Governance target binding requires resolved subject and target identities")
+		}
+		sameSubject := targetID == subjectID
+		source := fmt.Sprintf("governance-target-binding:%s:%s:%s", request.Operation, subjectID, targetID)
 		return map[string]any{"resource.target.is_subject": sameSubject}, source, nil
 	default:
 		// Do not manufacture a fact for operations whose resource has no target.

@@ -21,23 +21,29 @@ func TestGovernanceTargetBindingFactProvider(t *testing.T) {
 		operation   string
 		subjectID   string
 		resourceID  string
+		targetID    string
 		wantPresent bool
 		want        bool
+		wantErr     bool
 	}{
-		{name: "own interaction", operation: "governance.interactions.read", subjectID: "trainer", resourceID: "trainer", wantPresent: true, want: true},
-		{name: "not own interaction", operation: "governance.interactions.read", subjectID: "trainer", resourceID: "owner", wantPresent: true, want: false},
-		{name: "missing binding fails closed", operation: "governance.interactions.read", subjectID: "trainer", resourceID: "", wantPresent: true, want: false},
-		{name: "unrelated operation", operation: "workflow.advance", subjectID: "trainer", resourceID: "trainer", wantPresent: false},
+		{name: "own interaction", operation: "governance.interactions.read", subjectID: "trainer", resourceID: "interaction-id", targetID: "trainer", wantPresent: true, want: true},
+		{name: "not own interaction", operation: "governance.interactions.read", subjectID: "trainer", resourceID: "interaction-id", targetID: "owner", wantPresent: true, want: false},
+		{name: "process resource uses resolved target", operation: "assignment.read", subjectID: "trainer", resourceID: "process-id", targetID: "trainer", wantPresent: true, want: true},
+		{name: "missing target fails closed", operation: "governance.interactions.read", subjectID: "trainer", resourceID: "interaction-id", wantErr: true},
+		{name: "unrelated operation", operation: "workflow.advance", subjectID: "trainer", resourceID: "process-id", targetID: "trainer", wantPresent: false},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			facts, source, err := provider.LoadAuthorizationFacts(context.Background(), policy.AuthorizationFactContext{
 				Operation: tt.operation,
 				Subject:   policy.AuthorizationSubject{ID: tt.subjectID},
-				Resource:  policy.AuthorizationResource{ID: tt.resourceID},
+				Resource:  policy.AuthorizationResource{ID: tt.resourceID, TargetID: tt.targetID},
 			})
+			if (err != nil) != tt.wantErr {
+				t.Fatalf("error = %v, wantErr %v", err, tt.wantErr)
+			}
 			if err != nil {
-				t.Fatal(err)
+				return
 			}
 			value, present := facts["resource.target.is_subject"]
 			if present != tt.wantPresent {

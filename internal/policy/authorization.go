@@ -32,6 +32,7 @@ type AuthorizationSubject struct {
 type AuthorizationResource struct {
 	Type       string
 	ID         string
+	TargetID   string
 	Attributes map[string]any
 }
 
