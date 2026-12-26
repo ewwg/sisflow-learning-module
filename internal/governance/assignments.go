@@ -873,6 +873,23 @@ func (s *GraphStore) CreateAssignmentScheduleSlot(ctx context.Context, assignmen
 	if currentProcessID != authorizedProcessID {
 		return AssignmentScheduleSlot{}, fmt.Errorf("assignment process changed during schedule authorization; retry")
 	}
+	var lockedProcess Process
+	err = tx.QueryRowContext(ctx, `SELECT id::text,graph_type,graph_id,graph_version,COALESCE(organization_graph_id,''),COALESCE(organization_version,0),COALESCE(policy_graph_id,''),COALESCE(policy_version,0),current_node,status,created_by,created_at,updated_at FROM public.governance_process_instances WHERE id=$1::uuid FOR SHARE`, authorizedProcessID).Scan(
+		&lockedProcess.ID, &lockedProcess.GraphType, &lockedProcess.GraphID, &lockedProcess.GraphVersion,
+		&lockedProcess.OrganizationGraphID, &lockedProcess.OrganizationVersion, &lockedProcess.PolicyGraphID, &lockedProcess.PolicyVersion,
+		&lockedProcess.CurrentNode, &lockedProcess.Status, &lockedProcess.CreatedBy, &lockedProcess.CreatedAt, &lockedProcess.UpdatedAt,
+	)
+	if err != nil {
+		return AssignmentScheduleSlot{}, fmt.Errorf("recheck pinned process under schedule transaction: %w", err)
+	}
+	if lockedProcess.ID != process.ID || lockedProcess.GraphType != process.GraphType ||
+		lockedProcess.GraphID != process.GraphID || lockedProcess.GraphVersion != process.GraphVersion ||
+		lockedProcess.OrganizationGraphID != process.OrganizationGraphID || lockedProcess.OrganizationVersion != process.OrganizationVersion ||
+		lockedProcess.PolicyGraphID != process.PolicyGraphID || lockedProcess.PolicyVersion != process.PolicyVersion ||
+		lockedProcess.CurrentNode != process.CurrentNode || lockedProcess.Status != process.Status ||
+		!lockedProcess.UpdatedAt.Equal(process.UpdatedAt) {
+		return AssignmentScheduleSlot{}, fmt.Errorf("process state or authority pins changed after schedule authorization; retry")
+	}
 	if assignedTo != participantID {
 		return AssignmentScheduleSlot{}, fmt.Errorf("assignment does not belong to this participant")
 	}

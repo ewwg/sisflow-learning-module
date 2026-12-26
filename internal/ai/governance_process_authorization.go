@@ -59,7 +59,7 @@ func (a *governanceProcessReadAuthorizer) authorizeOperationResult(ctx context.C
 	return a.authorizeOperationResultWithPolicyPin(ctx, actor, process, operation, resource, targetID, requestID, "", 0)
 }
 
-func (a *governanceProcessReadAuthorizer) authorizeOperationResultWithPolicyPin(ctx context.Context, actor string, process governance.Process, operation, resource, targetID, requestID, policyGraphID string, policyVersion int) (policy.AuthorizationDecision, policy.AuthorizationServiceResult, error) {
+func (a *governanceProcessReadAuthorizer) authorizeOperationResultWithPolicyPin(ctx context.Context, actor string, process governance.Process, operation, resource, targetID, requestID, policyGraphID string, policyVersion int, authorizationAttributes ...map[string]any) (policy.AuthorizationDecision, policy.AuthorizationServiceResult, error) {
 	if a == nil || a.service == nil {
 		return policy.AuthorizationDecision{}, policy.AuthorizationServiceResult{}, errors.New("Governance AuthorizationService is unavailable")
 	}
@@ -76,9 +76,13 @@ func (a *governanceProcessReadAuthorizer) authorizeOperationResultWithPolicyPin(
 	if strings.TrimSpace(requestID) == "" {
 		requestID = fmt.Sprintf("governance:%d:%d", time.Now().UTC().UnixNano(), governanceProcessAuthorizationSequence.Add(1))
 	}
+	var actionAttributes map[string]any
+	if len(authorizationAttributes) > 0 {
+		actionAttributes = authorizationAttributes[0]
+	}
 	resourceRef, err := json.Marshal(governanceProcessResourceRef{
 		ProcessID: process.ID, Resource: resource, TargetID: targetID,
-		PolicyGraphID: policyGraphID, PolicyVersion: policyVersion,
+		PolicyGraphID: policyGraphID, PolicyVersion: policyVersion, Attributes: actionAttributes,
 	})
 	if err != nil {
 		return policy.AuthorizationDecision{}, policy.AuthorizationServiceResult{}, fmt.Errorf("encode trusted Governance resource reference: %w", err)
@@ -117,7 +121,7 @@ func (a *governanceProcessReadAuthorizer) authorizeWorkflowStart(ctx context.Con
 		WorkflowID: p.GraphID, WorkflowVersion: p.GraphVersion,
 		OrganizationGraphID: p.OrganizationGraphID, OrganizationVersion: p.OrganizationVersion,
 		PolicyGraphID: p.PolicyGraphID, PolicyVersion: p.PolicyVersion,
-		Resource: request.Resource,
+		Resource: request.Resource, Attributes: request.Attributes,
 	}
 	refRaw, err := json.Marshal(ref)
 	if err != nil {
@@ -161,7 +165,7 @@ func (a *governanceProcessReadAuthorizer) AuthorizeGovernanceOperation(ctx conte
 			return governance.GovernanceRegistryAuthorizationDecision{}, errors.New("target Governance Policy Graph pin is required for reauthorization")
 		}
 	}
-	decision, result, err := a.authorizeOperationResultWithPolicyPin(ctx, request.ActorID, request.Process, request.Operation, request.Resource, request.TargetID, request.RequestID, policyGraphID, policyVersion)
+	decision, result, err := a.authorizeOperationResultWithPolicyPin(ctx, request.ActorID, request.Process, request.Operation, request.Resource, request.TargetID, request.RequestID, policyGraphID, policyVersion, request.Attributes)
 	if err != nil {
 		return governance.GovernanceRegistryAuthorizationDecision{}, err
 	}
@@ -189,22 +193,33 @@ func governanceRegistryEnforcementError(decision governance.GovernanceRegistryAu
 	}
 }
 
+func addGovernanceActionAttributes(destination map[string]any, source map[string]any) {
+	// Only this server-derived dispatch marker is currently admitted as an
+	// action fact. Other request attributes must be promoted through an
+	// explicit trusted fact provider or a separately reviewed allowlist.
+	if value, ok := source["dispatch_internal"].(bool); ok {
+		destination["resource.action.dispatch_internal"] = value
+	}
+}
+
 type governanceProcessResourceRef struct {
-	ProcessID     string `json:"process_id"`
-	Resource      string `json:"resource"`
-	TargetID      string `json:"target_id,omitempty"`
-	PolicyGraphID string `json:"policy_graph_id,omitempty"`
-	PolicyVersion int    `json:"policy_version,omitempty"`
+	ProcessID     string         `json:"process_id"`
+	Resource      string         `json:"resource"`
+	TargetID      string         `json:"target_id,omitempty"`
+	PolicyGraphID string         `json:"policy_graph_id,omitempty"`
+	PolicyVersion int            `json:"policy_version,omitempty"`
+	Attributes    map[string]any `json:"attributes,omitempty"`
 }
 
 type governancePreStartRef struct {
-	WorkflowID          string `json:"workflow_id"`
-	WorkflowVersion     int    `json:"workflow_version"`
-	OrganizationGraphID string `json:"organization_graph_id"`
-	OrganizationVersion int    `json:"organization_version"`
-	PolicyGraphID       string `json:"policy_graph_id"`
-	PolicyVersion       int    `json:"policy_version"`
-	Resource            string `json:"resource"`
+	WorkflowID          string         `json:"workflow_id"`
+	WorkflowVersion     int            `json:"workflow_version"`
+	OrganizationGraphID string         `json:"organization_graph_id"`
+	OrganizationVersion int            `json:"organization_version"`
+	PolicyGraphID       string         `json:"policy_graph_id"`
+	PolicyVersion       int            `json:"policy_version"`
+	Resource            string         `json:"resource"`
+	Attributes          map[string]any `json:"attributes,omitempty"`
 }
 
 type governancePreStartSubjectResolver struct{ db *sql.DB }
@@ -304,6 +319,7 @@ func (r governancePreStartResourceResolver) ResolveAuthorizationResource(ctx con
 		"resource.organization_graph.id":      pin.OrganizationGraphID,
 		"resource.organization_graph.version": pin.OrganizationVersion,
 	}
+	addGovernanceActionAttributes(attributes, pin.Attributes)
 	for _, pattern := range []string{"workflow.*", "assignment.*", "directive.*", "code.*", "code.sanction.*", "code.violation.*", "department.*", "department.administrative_apparatus", "department.methodology", "department.profile_block", "department.regime_control", "organization.*", "participant.*", "uncodified.violation.*", "owner"} {
 		attributes["resource.matches."+pattern] = governanceResourceMatches(pattern, pin.Resource)
 	}
@@ -311,12 +327,13 @@ func (r governancePreStartResourceResolver) ResolveAuthorizationResource(ctx con
 }
 
 type governanceInteractionRef struct {
-	OrganizationGraphID string `json:"organization_graph_id"`
-	OrganizationVersion int    `json:"organization_version"`
-	PolicyGraphID       string `json:"policy_graph_id"`
-	PolicyVersion       int    `json:"policy_version"`
-	Resource            string `json:"resource"`
-	TargetID            string `json:"target_id"`
+	OrganizationGraphID string         `json:"organization_graph_id"`
+	OrganizationVersion int            `json:"organization_version"`
+	PolicyGraphID       string         `json:"policy_graph_id"`
+	PolicyVersion       int            `json:"policy_version"`
+	Resource            string         `json:"resource"`
+	TargetID            string         `json:"target_id"`
+	Attributes          map[string]any `json:"attributes,omitempty"`
 }
 
 func (a *governanceProcessReadAuthorizer) authorizeProcesslessInteraction(ctx context.Context, request governance.GovernanceRegistryAuthorizationRequest) (governance.GovernanceRegistryAuthorizationDecision, error) {
@@ -336,7 +353,7 @@ func (a *governanceProcessReadAuthorizer) authorizeProcesslessInteraction(ctx co
 	ref := governanceInteractionRef{
 		OrganizationGraphID: p.OrganizationGraphID, OrganizationVersion: p.OrganizationVersion,
 		PolicyGraphID: p.PolicyGraphID, PolicyVersion: p.PolicyVersion,
-		Resource: request.Resource, TargetID: request.TargetID,
+		Resource: request.Resource, TargetID: request.TargetID, Attributes: request.Attributes,
 	}
 	refRaw, err := json.Marshal(ref)
 	if err != nil {
@@ -475,6 +492,7 @@ func (r governanceInteractionResourceResolver) ResolveAuthorizationResource(ctx 
 		"resource.organization_graph.version": ref.OrganizationVersion,
 		"resource.target.kind":                targetKind,
 	}
+	addGovernanceActionAttributes(attrs, ref.Attributes)
 	for _, role := range org.Roles {
 		attrs["resource.target.role."+role.ID] = false
 	}
@@ -628,6 +646,7 @@ func (r governanceProcessResourceResolver) ResolveAuthorizationResource(ctx cont
 		"resource.organization_graph.id":      process.OrganizationGraphID,
 		"resource.organization_graph.version": process.OrganizationVersion,
 	}
+	addGovernanceActionAttributes(attributes, resolvedRef.Attributes)
 	if strings.HasPrefix(resourceName, "assignment.") {
 		assignmentID := strings.TrimPrefix(resourceName, "assignment.")
 		// Assignment creation is authorized against the wildcard collection

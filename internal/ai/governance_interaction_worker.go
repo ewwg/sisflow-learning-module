@@ -263,38 +263,14 @@ func (w *GovernanceInteractionWorker) persistReply(ctx context.Context, role Rol
 	if err := w.Governance.requireRoleGovernancePermission(ctx, role.ID, command); err != nil {
 		return err
 	}
-	orgDoc, orgStatus, err := w.Governance.Store.Get(ctx, governance.GraphOrganization, original.OrganizationGraphID, original.OrganizationVersion)
-	if err != nil {
-		return err
-	}
-	policyDoc, policyStatus, err := w.Governance.Store.Get(ctx, governance.GraphPolicy, original.PolicyGraphID, original.PolicyVersion)
-	if err != nil {
-		return err
-	}
-	if orgStatus != "published" || policyStatus != "published" {
-		return fmt.Errorf("cannot reply: pinned Organization/Policy Graph is not published")
-	}
-	var org governance.OrganizationGraph
-	var policy governance.PolicyGraph
-	if err = json.Unmarshal(orgDoc.Definition, &org); err != nil {
-		return err
-	}
-	if err = json.Unmarshal(policyDoc.Definition, &policy); err != nil {
-		return err
-	}
 	attrs := map[string]any{"interaction_type": kind, "recipient_id": original.From, "process_id": original.ProcessID, "related_id": original.ID}
-	resource := interactionResource(original.ProcessID)
-	decision := (governance.AuthorityEngine{}).AuthorizeForRecipient(org, policy, actor, original.From, command, resource, attrs)
-	if !decision.Decision.Allowed {
-		return fmt.Errorf("Governance interaction reply denied: %s", decision.Decision.Reason)
-	}
-	if err := w.Governance.Store.AuthorizeIAC(ctx, governance.IACAccessRequest{
-		SubjectID: actor, OperationID: command, ObjectType: "governance_interaction", ObjectID: "runtime",
-		Resource: resource, TargetSubjectID: original.From, Attributes: attrs,
-		OrganizationGraphID: original.OrganizationGraphID, OrganizationVersion: original.OrganizationVersion,
-		PolicyGraphID: original.PolicyGraphID, PolicyVersion: original.PolicyVersion,
-	}); err != nil {
-		return err
+	// Replies are new Governance operations. Authorize them through the same
+	// process-pinned Registry path as user-created interactions; do not let the
+	// legacy AuthorityEngine/IAC evaluators independently grant or deny them.
+	if err := w.Governance.authorizePinnedGovernanceInteraction(ctx, actor, original.From,
+		original.OrganizationGraphID, original.OrganizationVersion,
+		original.PolicyGraphID, original.PolicyVersion, original.ProcessID, command, attrs); err != nil {
+		return fmt.Errorf("authorize Governance interaction reply through Registry: %w", err)
 	}
 	// A previous attempt may already have persisted any supported reply type.
 	// Reuse that durable reply instead of trying to create a second response
@@ -319,7 +295,7 @@ func (w *GovernanceInteractionWorker) persistReply(ctx context.Context, role Rol
 	}
 	payload, _ := json.Marshal(map[string]any{"in_reply_to": original.ID, "response_to_type": original.Type})
 	var responseID string
-	err = w.DB.QueryRowContext(ctx, `INSERT INTO public.governance_interactions
+	err := w.DB.QueryRowContext(ctx, `INSERT INTO public.governance_interactions
 		(interaction_type,status,process_id,related_id,sender_id,recipient_id,title,body,payload,organization_graph_id,organization_version,policy_graph_id,policy_version)
 		VALUES($1,'delivered',NULLIF($2,'')::uuid,$3::uuid,$4,$5,$6,$7,$8::jsonb,$9,$10,$11,$12)
 		ON CONFLICT (related_id,sender_id) WHERE related_id IS NOT NULL DO NOTHING

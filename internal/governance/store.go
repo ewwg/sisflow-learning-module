@@ -634,6 +634,22 @@ func (s *GraphStore) advanceProcess(ctx context.Context, processID, command stri
 	if p.Status != "running" {
 		return Process{}, fmt.Errorf("process is %s", p.Status)
 	}
+	registryProcessChanged :=
+		p.ID != registryProcess.ID ||
+			p.GraphType != registryProcess.GraphType ||
+			p.GraphID != registryProcess.GraphID ||
+			p.GraphVersion != registryProcess.GraphVersion ||
+			p.OrganizationGraphID != registryProcess.OrganizationGraphID ||
+			p.OrganizationVersion != registryProcess.OrganizationVersion ||
+			p.PolicyGraphID != registryProcess.PolicyGraphID ||
+			p.PolicyVersion != registryProcess.PolicyVersion ||
+			p.CurrentNode != registryProcess.CurrentNode ||
+			p.Status != registryProcess.Status ||
+			!p.UpdatedAt.Equal(registryProcess.UpdatedAt)
+
+	if enforceRegistry && registryProcessChanged {
+		return Process{}, fmt.Errorf("process state or authority pins changed after Registry authorization; retry against the current process")
+	}
 	if err = json.Unmarshal(ctxRaw, &p.Context); err != nil {
 		return Process{}, err
 	}

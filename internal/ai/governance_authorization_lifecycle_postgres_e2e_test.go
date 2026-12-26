@@ -102,6 +102,34 @@ func TestGovernanceAuthorizationLifecyclePostgresE2E(t *testing.T) {
 		t.Fatalf("generate isolated E2E suffix: %v", err)
 	}
 
+	// Exercise the processless interaction reply authorization path used by
+	// GovernanceInteractionWorker.persistReply. The reply is authorized against
+	// the published pins and must produce a correlated Registry audit record.
+	replyCorrelation := "stage67-e2e-reply:" + suffix
+	replyAttrs := map[string]any{
+		"interaction_type": "report", "recipient_id": "methodology-head",
+		"process_id": "", "related_id": replyCorrelation,
+	}
+	if err := runtime.authorizePinnedGovernanceInteraction(ctx, "owner", "methodology-head",
+		organizationID, organizationVersion, policyID, policyVersion, "",
+		"governance.report.submit", replyAttrs); err != nil {
+		t.Fatalf("authorize processless Governance reply through Registry: %v", err)
+	}
+	var replyAuditCount int
+	if err := db.QueryRowContext(ctx, `
+		SELECT count(*)
+		FROM public.governance_authorization_parity_observations p
+		JOIN public.policy_authorization_decisions a ON a.id=p.registry_audit_id
+		WHERE p.operation='governance.report.submit' AND p.actor_id='owner'
+		  AND p.target_id='methodology-head' AND p.registry_outcome='allowed'
+		  AND p.details->'attributes'->>'related_id'=$1
+		  AND a.correlation_id=p.request_id`, replyCorrelation).Scan(&replyAuditCount); err != nil {
+		t.Fatalf("verify Registry audit for processless Governance reply: %v", err)
+	}
+	if replyAuditCount != 1 {
+		t.Fatalf("processless Governance reply Registry audit count=%d, want=1", replyAuditCount)
+	}
+
 	var mainProcessID, rejectedProcessID, reauthorizedProcessID, directiveID, assignmentID string
 	cleanup := func() {
 		cleanCtx, cleanCancel := context.WithTimeout(context.Background(), 20*time.Second)

@@ -81,8 +81,13 @@ func (g *GovernanceRuntime) authorizeGovernanceInteraction(ctx context.Context, 
 		attrs = map[string]any{}
 	}
 	attrs["recipient_id"] = recipient
+	// Generate the correlation ID before calling AuthorizationService so the
+	// exact same ID is used by Registry, the returned decision and the durable
+	// Governance parity/audit observation.
+	requestID := fmt.Sprintf("governance:%d:%d", time.Now().UTC().UnixNano(), governanceProcessAuthorizationSequence.Add(1))
 	request := governance.GovernanceRegistryAuthorizationRequest{
 		ActorID: actor, Process: process, Operation: command, Resource: interactionResource(process.ID), TargetID: recipient,
+		RequestID:     requestID,
 		LegacyOutcome: governance.GovernanceAuthorizationNotComparable,
 		LegacyGate:    "legacy_interaction_authority_retired", Attributes: attrs,
 	}
