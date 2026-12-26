@@ -6,7 +6,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
-	"log"
+	//"log"
 	"strings"
 	"time"
 
@@ -32,8 +32,8 @@ type governanceInteraction struct {
 }
 
 func (g *GovernanceRuntime) interactionAuthority(ctx context.Context, actor, recipient, processID, command string, attrs map[string]any) (string, int, string, int, error) {
+	var process governance.Process
 	var orgRef, policyRef governance.GraphReference
-	resource := "interaction.*"
 	if strings.TrimSpace(processID) != "" {
 		p, err := g.Store.GetProcess(ctx, processID)
 		if err != nil {
@@ -42,75 +42,55 @@ func (g *GovernanceRuntime) interactionAuthority(ctx context.Context, actor, rec
 		if p.OrganizationGraphID == "" || p.PolicyGraphID == "" || p.OrganizationVersion < 1 || p.PolicyVersion < 1 {
 			return "", 0, "", 0, fmt.Errorf("process has no pinned Organization/Policy graphs")
 		}
+		process = p
 		orgRef = governance.GraphReference{GraphID: p.OrganizationGraphID, Version: p.OrganizationVersion}
 		policyRef = governance.GraphReference{GraphID: p.PolicyGraphID, Version: p.PolicyVersion}
-		resource = "process." + p.ID
 	} else {
 		if err := g.Selection.Validate(); err != nil {
 			return "", 0, "", 0, fmt.Errorf("active Governance graph selection is invalid: %w", err)
 		}
 		orgRef, policyRef = g.Selection.Organization, g.Selection.Policy
+		process = governance.Process{
+			GraphType: governance.GraphWorkflow, GraphID: g.Selection.Workflow.GraphID, GraphVersion: g.Selection.Workflow.Version,
+			OrganizationGraphID: orgRef.GraphID, OrganizationVersion: orgRef.Version,
+			PolicyGraphID: policyRef.GraphID, PolicyVersion: policyRef.Version,
+		}
 	}
-	orgDoc, orgStatus, err := g.Store.Get(ctx, governance.GraphOrganization, orgRef.GraphID, orgRef.Version)
-	if err != nil {
-		return "", 0, "", 0, err
+	if attrs == nil {
+		attrs = map[string]any{}
 	}
-	policyDoc, policyStatus, err := g.Store.Get(ctx, governance.GraphPolicy, policyRef.GraphID, policyRef.Version)
-	if err != nil {
-		return "", 0, "", 0, err
-	}
-	if orgStatus != "published" || policyStatus != "published" {
-		return "", 0, "", 0, fmt.Errorf("interaction authority graphs must be published")
-	}
-	var org governance.OrganizationGraph
-	var policy governance.PolicyGraph
-	if err = json.Unmarshal(orgDoc.Definition, &org); err != nil {
-		return "", 0, "", 0, err
-	}
-	if err = json.Unmarshal(policyDoc.Definition, &policy); err != nil {
-		return "", 0, "", 0, err
-	}
-	if _, recipientErr := (governance.AuthorityEngine{}).ResolvePrincipal(org, recipient, resource); recipientErr != nil {
-		validRecipients := activeGovernanceInteractionRecipients(org, resource)
-		return "", 0, "", 0, fmt.Errorf(
-			"recipient_id %q is not an active participant with a role in pinned Organization Graph %s@v%d: %v; valid participant IDs: %s",
-			recipient, orgRef.GraphID, orgRef.Version, recipientErr, strings.Join(validRecipients, ", "),
-		)
-	}
-	log.Printf(
-		"governance interaction authorization: actor=%q recipient=%q command=%q resource=%q process_id=%q org=%s@%d policy=%s@%d",
-		actor,
-		recipient,
-		command,
-		resource,
-		processID,
-		orgRef.GraphID,
-		orgRef.Version,
-		policyRef.GraphID,
-		policyRef.Version,
-	)
-
-	log.Printf(
-		"DEBUG organization decoded: graph=%s@%d participants=%+v recipient=%q",
-		orgRef.GraphID,
-		orgRef.Version,
-		org.Participants,
-		recipient,
-	)
-
-	decision := (governance.AuthorityEngine{}).AuthorizeForRecipient(org, policy, actor, recipient, command, resource, attrs)
-	if !decision.Decision.Allowed {
-		return "", 0, "", 0, fmt.Errorf("Governance interaction denied: %s", decision.Decision.Reason)
-	}
-	if err := g.Store.AuthorizeIAC(ctx, governance.IACAccessRequest{
-		SubjectID: actor, OperationID: command, ObjectType: "governance_interaction", ObjectID: "runtime",
-		Resource: resource, TargetSubjectID: recipient, Attributes: attrs,
-		OrganizationGraphID: orgRef.GraphID, OrganizationVersion: orgRef.Version,
-		PolicyGraphID: policyRef.GraphID, PolicyVersion: policyRef.Version,
-	}); err != nil {
+	attrs["recipient_id"] = recipient
+	attrs["process_id"] = strings.TrimSpace(processID)
+	if err := g.authorizeGovernanceInteraction(ctx, actor, recipient, process, command, attrs); err != nil {
 		return "", 0, "", 0, err
 	}
 	return orgRef.GraphID, orgRef.Version, policyRef.GraphID, policyRef.Version, nil
+}
+
+func (g *GovernanceRuntime) authorizeGovernanceInteraction(ctx context.Context, actor, recipient string, process governance.Process, command string, attrs map[string]any) error {
+	if g == nil || g.Store == nil || g.ProcessReadAuthorization == nil {
+		return fmt.Errorf("Governance Registry AuthorizationService is unavailable")
+	}
+	if strings.TrimSpace(actor) == "" || strings.TrimSpace(recipient) == "" {
+		return fmt.Errorf("trusted Governance actor and recipient are required")
+	}
+	if process.OrganizationGraphID == "" || process.PolicyGraphID == "" || process.OrganizationVersion < 1 || process.PolicyVersion < 1 {
+		return fmt.Errorf("Governance interaction requires pinned Organization and Policy graphs")
+	}
+	if attrs == nil {
+		attrs = map[string]any{}
+	}
+	attrs["recipient_id"] = recipient
+	request := governance.GovernanceRegistryAuthorizationRequest{
+		ActorID: actor, Process: process, Operation: command, Resource: interactionResource(process.ID), TargetID: recipient,
+		LegacyOutcome: governance.GovernanceAuthorizationNotComparable,
+		LegacyGate:    "legacy_interaction_authority_retired", Attributes: attrs,
+	}
+	decision, registryErr := g.ProcessReadAuthorization.AuthorizeGovernanceOperation(ctx, request)
+	if err := g.Store.ObserveRegistryDecision(ctx, request, decision, registryErr); err != nil {
+		return fmt.Errorf("persist Governance interaction Registry decision: %w", err)
+	}
+	return governanceRegistryEnforcementError(decision, nil)
 }
 
 func activeGovernanceInteractionRecipients(org governance.OrganizationGraph, resource string) []string {

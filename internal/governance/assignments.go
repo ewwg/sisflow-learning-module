@@ -817,7 +817,10 @@ func validateAssignmentSubmitExecution(startedAt sql.NullTime, dispatchStatus st
 
 // CreateAssignmentScheduleSlot adds a calendar slot without mutating assignment identity.
 func (s *GraphStore) CreateAssignmentScheduleSlot(ctx context.Context, assignmentID, participantID, actorID string, startsAt time.Time, durationMinutes int, mode string) (AssignmentScheduleSlot, error) {
-	if participantID == "" || actorID == "" {
+	if s == nil || s.DB == nil {
+		return AssignmentScheduleSlot{}, fmt.Errorf("governance database is not configured")
+	}
+	if strings.TrimSpace(participantID) == "" || strings.TrimSpace(actorID) == "" {
 		return AssignmentScheduleSlot{}, fmt.Errorf("participant and actor are required")
 	}
 	if durationMinutes < 1 || durationMinutes > 1440 {
@@ -829,16 +832,46 @@ func (s *GraphStore) CreateAssignmentScheduleSlot(ctx context.Context, assignmen
 	if mode != "fixed" && mode != "recommended" {
 		return AssignmentScheduleSlot{}, fmt.Errorf("schedule_mode must be fixed or recommended")
 	}
+	var authorizedProcessID string
+	if err := s.DB.QueryRowContext(ctx, `SELECT process_id::text FROM public.governance_assignments WHERE id=$1::uuid`, assignmentID).Scan(&authorizedProcessID); errors.Is(err, sql.ErrNoRows) {
+		return AssignmentScheduleSlot{}, ErrAssignmentNotFound
+	} else if err != nil {
+		return AssignmentScheduleSlot{}, err
+	}
+	process, err := s.GetProcess(ctx, authorizedProcessID)
+	if err != nil {
+		return AssignmentScheduleSlot{}, fmt.Errorf("load pinned process for assignment schedule authorization: %w", err)
+	}
+	if process.OrganizationGraphID == "" || process.PolicyGraphID == "" || process.OrganizationVersion < 1 || process.PolicyVersion < 1 {
+		return AssignmentScheduleSlot{}, fmt.Errorf("assignment schedule requires a process with pinned Organization and Policy graphs")
+	}
+	attrs := map[string]any{
+		"process_id": process.ID, "assignment_id": assignmentID, "participant_id": participantID,
+		"starts_at": startsAt.UTC().Format(time.RFC3339Nano), "duration_minutes": durationMinutes, "schedule_mode": mode,
+	}
+	request := GovernanceRegistryAuthorizationRequest{
+		ActorID: actorID, Process: process, Operation: "assignment.schedule.create",
+		Resource: "assignment." + assignmentID, TargetID: participantID,
+		LegacyOutcome: GovernanceAuthorizationNotComparable, LegacyGate: "no_legacy_schedule_authorizer",
+		Attributes: attrs,
+	}
+	if err := s.enforceRegistryRequest(ctx, request); err != nil {
+		return AssignmentScheduleSlot{}, err
+	}
+
 	tx, err := s.DB.BeginTx(ctx, nil)
 	if err != nil {
 		return AssignmentScheduleSlot{}, err
 	}
 	defer tx.Rollback()
-	var assignedTo, status string
-	if err = tx.QueryRowContext(ctx, `SELECT assigned_to,status FROM public.governance_assignments WHERE id=$1::uuid FOR UPDATE`, assignmentID).Scan(&assignedTo, &status); errors.Is(err, sql.ErrNoRows) {
+	var assignedTo, status, currentProcessID string
+	if err = tx.QueryRowContext(ctx, `SELECT assigned_to,status,process_id::text FROM public.governance_assignments WHERE id=$1::uuid FOR UPDATE`, assignmentID).Scan(&assignedTo, &status, &currentProcessID); errors.Is(err, sql.ErrNoRows) {
 		return AssignmentScheduleSlot{}, ErrAssignmentNotFound
 	} else if err != nil {
 		return AssignmentScheduleSlot{}, err
+	}
+	if currentProcessID != authorizedProcessID {
+		return AssignmentScheduleSlot{}, fmt.Errorf("assignment process changed during schedule authorization; retry")
 	}
 	if assignedTo != participantID {
 		return AssignmentScheduleSlot{}, fmt.Errorf("assignment does not belong to this participant")
@@ -1126,20 +1159,17 @@ func (s *GraphStore) loadAuthorizedProcessTx(ctx context.Context, tx *sql.Tx, pr
 		registryRequest.LegacyOutcome = GovernanceAuthorizationNotAllowed
 		registryRequest.LegacyGate = "policy_engine"
 		registryRequest.LegacyReason = decision.Reason
-		if enforceErr := s.enforceRegistryRequest(ctx, registryRequest); enforceErr != nil {
-			return p, org, policy, principal, enforceErr
-		}
-		return p, org, policy, principal, fmt.Errorf("%s denied: %s", command, decision.Reason)
 	}
 	iacRequest := IACAccessRequest{SubjectID: actorID, OperationID: command, ObjectType: "workflow", ObjectID: p.ID, Resource: resource, TargetSubjectID: targetSubjectID, Attributes: attrs, OrganizationGraphID: p.OrganizationGraphID, OrganizationVersion: p.OrganizationVersion, PolicyGraphID: p.PolicyGraphID, PolicyVersion: p.PolicyVersion}
 	iacDecision, iacErr := s.authorizeIACWithDecision(ctx, iacRequest)
-	registryRequest.LegacyOutcome, registryRequest.LegacyGate, registryRequest.LegacyReason = governanceLegacyOutcomeAfterIAC(iacDecision, iacErr)
+	if registryRequest.LegacyOutcome == GovernanceAuthorizationAllowed || registryRequest.LegacyOutcome == "" {
+		registryRequest.LegacyOutcome, registryRequest.LegacyGate, registryRequest.LegacyReason = governanceLegacyOutcomeAfterIAC(iacDecision, iacErr)
+	}
 	if enforceErr := s.enforceRegistryRequest(ctx, registryRequest); enforceErr != nil {
 		return p, org, policy, principal, enforceErr
 	}
-	if iacErr != nil {
-		return p, org, policy, principal, iacErr
-	}
+	// IAC remains parity evidence. The Registry decision is authoritative.
+	_ = iacErr
 	return p, org, policy, principal, nil
 }
 

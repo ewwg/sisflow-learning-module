@@ -530,90 +530,33 @@ func (s *GraphStore) Get(ctx context.Context, kind GraphType, id string, version
 }
 
 func (s *GraphStore) StartProcess(ctx context.Context, kind GraphType, id string, version int, principal Principal, policy PolicyGraph, policyAttributes, processContext map[string]any) (Process, error) {
-	if s == nil || s.DB == nil {
-		return Process{}, fmt.Errorf("governance database is not configured")
-	}
 	if kind != GraphWorkflow {
 		return Process{}, fmt.Errorf("only workflow graphs can start processes")
 	}
-	if principal.ID == "" || (principal.Role == "" && principal.Authority != "superuser") {
-		return Process{}, fmt.Errorf("trusted principal identity and role are required")
+	if !principal.trusted || strings.TrimSpace(principal.ID) == "" {
+		return Process{}, fmt.Errorf("StartProcess requires a server-resolved trusted principal")
 	}
-	actor := principal.ID
-	startCommand, ok := s.Commands.Lookup("workflow.start")
-	if !ok || startCommand.ExecutionState != "runtime_control" {
-		return Process{}, fmt.Errorf("workflow.start is not enabled for process control")
+	if strings.TrimSpace(principal.OrganizationGraphID) == "" || principal.OrganizationVersion < 1 || strings.TrimSpace(policy.ID) == "" || policy.Version < 1 {
+		return Process{}, fmt.Errorf("StartProcess requires pinned Organization and Policy graph versions; use StartProcessWithAuthority")
 	}
-	decision := (PolicyEngine{}).Evaluate(policy, principal, "workflow.start", "workflow."+id, policyAttributes)
-	if !decision.Allowed {
-		return Process{}, fmt.Errorf("workflow start denied: %s", decision.Reason)
-	}
-	if processContext == nil {
-		processContext = map[string]any{}
-	}
-	if err := validateProcessContextInput(processContext); err != nil {
-		return Process{}, err
-	}
-	tx, err := s.DB.BeginTx(ctx, nil)
-	if err != nil {
-		return Process{}, err
-	}
-	defer tx.Rollback()
-	var raw []byte
-	err = tx.QueryRowContext(ctx, `SELECT definition FROM public.governance_graph_definitions WHERE graph_type=$1 AND graph_id=$2 AND version=$3 AND status='published'`, kind, id, version).Scan(&raw)
-	if errors.Is(err, sql.ErrNoRows) {
-		return Process{}, ErrGraphNotFound
-	}
-	if err != nil {
-		return Process{}, err
-	}
-	var doc Document
-	if err = json.Unmarshal(raw, &doc); err != nil {
-		return Process{}, err
-	}
-	if err = ValidateDocument(doc, s.Registry, s.Commands); err != nil {
-		return Process{}, err
-	}
-	var graph WorkflowGraph
-	if err = json.Unmarshal(doc.Definition, &graph); err != nil {
-		return Process{}, err
-	}
-	ctxJSON, err := json.Marshal(processContext)
-	if err != nil {
-		return Process{}, err
-	}
-	var p Process
-	err = tx.QueryRowContext(ctx, `INSERT INTO public.governance_process_instances(graph_type,graph_id,graph_version,current_node,status,context,created_by) VALUES($1,$2,$3,$4,'running',$5::jsonb,$6) RETURNING id::text,created_at,updated_at`, kind, id, version, graph.Entry, string(ctxJSON), actor).Scan(&p.ID, &p.CreatedAt, &p.UpdatedAt)
-	if err != nil {
-		return Process{}, err
-	}
-	p.GraphType = kind
-	p.GraphID = id
-	p.GraphVersion = version
-	p.CurrentNode = graph.Entry
-	p.Status = "running"
-	p.Context = processContext
-	p.CreatedBy = actor
-	if _, err = tx.ExecContext(ctx, `INSERT INTO public.governance_process_events(process_id,event_type,actor_id,to_node,metadata) VALUES($1::uuid,'process_started',$2,$3,$4::jsonb)`, p.ID, actor, p.CurrentNode, string(ctxJSON)); err != nil {
-		return Process{}, err
-	}
-	if err = tx.Commit(); err != nil {
-		return Process{}, err
-	}
-	s.evaluateRegistryShadow(ctx, GovernanceRegistryAuthorizationRequest{
-		ActorID: actor, Process: p, Operation: "workflow.start", Resource: "workflow." + id,
-		LegacyOutcome: GovernanceAuthorizationNotComparable,
-		LegacyGate:    "legacy_start_without_authority_pins",
-		LegacyReason:  "GraphStore.StartProcess does not persist Organization/Policy pins required by the Registry resolver",
-		Attributes:    policyAttributes,
-	})
-	return p, nil
+	return s.StartProcessWithAuthority(ctx, id, version,
+		principal.OrganizationGraphID, principal.OrganizationVersion,
+		policy.ID, policy.Version, principal.ID, processContext, policyAttributes)
 }
 
 func (s *GraphStore) AdvanceProcess(ctx context.Context, processID, command string, principal Principal, policy PolicyGraph, resource string, attributes, contextPatch map[string]any) (Process, error) {
-	// Direct legacy callers retain their existing path. Runtime-authorized
-	// transitions enter through AdvanceProcessWithAuthority below.
-	return s.advanceProcess(ctx, processID, command, principal, policy, resource, attributes, contextPatch, false)
+	if !principal.trusted || strings.TrimSpace(principal.ID) == "" {
+		return Process{}, fmt.Errorf("AdvanceProcess requires a server-resolved trusted principal")
+	}
+	process, err := s.GetProcess(ctx, processID)
+	if err != nil {
+		return Process{}, err
+	}
+	canonicalResource := "workflow." + process.GraphID
+	if strings.TrimSpace(resource) != "" && resource != canonicalResource {
+		return Process{}, fmt.Errorf("workflow resource %q does not match process resource %q", resource, canonicalResource)
+	}
+	return s.advanceProcessWithAuthority(ctx, processID, principal.ID, command, contextPatch, false, attributes)
 }
 
 func (s *GraphStore) advanceProcess(ctx context.Context, processID, command string, principal Principal, policy PolicyGraph, resource string, attributes, contextPatch map[string]any, enforceRegistry bool) (Process, error) {
@@ -644,19 +587,19 @@ func (s *GraphStore) advanceProcess(ctx context.Context, processID, command stri
 	}
 
 	decision := (PolicyEngine{}).Evaluate(policy, principal, command, resource, attributes)
+	legacyOutcome, legacyGate, legacyReason := GovernanceAuthorizationAllowed, "policy_engine", ""
 	if !decision.Allowed {
-		if enforceRegistry {
-			if err := s.enforceRegistryProcessOperation(ctx, registryProcess, principal.ID, command, resource, attributes, GovernanceAuthorizationNotAllowed, "policy_engine", decision.Reason); err != nil {
-				return Process{}, err
-			}
-		} else {
-			s.evaluateRegistryShadowForProcess(ctx, processID, principal.ID, command, resource, attributes, GovernanceAuthorizationNotAllowed, "policy_engine", decision.Reason)
+		legacyOutcome, legacyReason = GovernanceAuthorizationNotAllowed, decision.Reason
+		if !enforceRegistry {
+			s.evaluateRegistryShadowForProcess(ctx, processID, principal.ID, command, resource, attributes, legacyOutcome, legacyGate, legacyReason)
+			return Process{}, fmt.Errorf("workflow transition denied: %s", decision.Reason)
 		}
-		return Process{}, fmt.Errorf("workflow transition denied: %s", decision.Reason)
 	}
 	iacRequest := IACAccessRequest{SubjectID: principal.ID, OperationID: command, ObjectType: "workflow", ObjectID: processID, Resource: resource, Attributes: attributes, OrganizationGraphID: principal.OrganizationGraphID, OrganizationVersion: principal.OrganizationVersion, PolicyGraphID: policy.ID, PolicyVersion: policy.Version}
 	iacDecision, iacErr := s.authorizeIACWithDecision(ctx, iacRequest)
-	legacyOutcome, legacyGate, legacyReason := governanceLegacyOutcomeAfterIAC(iacDecision, iacErr)
+	if legacyOutcome == GovernanceAuthorizationAllowed || legacyOutcome == "" {
+		legacyOutcome, legacyGate, legacyReason = governanceLegacyOutcomeAfterIAC(iacDecision, iacErr)
+	}
 	if enforceRegistry {
 		if err := s.enforceRegistryProcessOperation(ctx, registryProcess, principal.ID, command, resource, attributes, legacyOutcome, legacyGate, legacyReason); err != nil {
 			return Process{}, err
@@ -664,9 +607,10 @@ func (s *GraphStore) advanceProcess(ctx context.Context, processID, command stri
 	} else {
 		s.evaluateRegistryShadowForProcess(ctx, processID, principal.ID, command, resource, attributes, legacyOutcome, legacyGate, legacyReason)
 	}
-	if iacErr != nil {
+	if iacErr != nil && !enforceRegistry {
 		return Process{}, iacErr
 	}
+	// In Registry Enforcement mode, IAC is parity evidence only.
 	if contextPatch == nil {
 		contextPatch = map[string]any{}
 	}

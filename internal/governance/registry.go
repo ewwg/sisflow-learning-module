@@ -173,6 +173,7 @@ func DefaultCommands() *CommandRegistry {
 		{ID: "assignment.create", Description: "Create a management assignment"},
 		{ID: "assignment.acknowledge", Description: "Record that the assigned executor has seen the assignment"},
 		{ID: "assignment.start", Description: "Release an acknowledged assignment to its registered executor"},
+		{ID: "assignment.schedule.create", Description: "Create a schedule slot for an active assignment"},
 		{ID: "assignment.retry_execution", Description: "Owner-authorized restart of a failed assignment execution cycle"},
 		{ID: "assignment.retry_review", Description: "Owner-authorized retry of a failed review handoff without restarting execution"},
 		{ID: "assignment.report_blocked", Description: "Report that an assignment is blocked"},

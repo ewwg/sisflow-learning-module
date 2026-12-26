@@ -147,6 +147,9 @@ func (a *governanceProcessReadAuthorizer) AuthorizeGovernanceOperation(ctx conte
 	if request.Operation == "workflow.start" && strings.TrimSpace(request.Process.ID) == "" {
 		return a.authorizeWorkflowStart(ctx, request)
 	}
+	if strings.TrimSpace(request.Process.ID) == "" && strings.HasPrefix(request.Operation, "governance.") {
+		return a.authorizeProcesslessInteraction(ctx, request)
+	}
 	policyGraphID := ""
 	policyVersion := 0
 	if request.Operation == "process.policy.reauthorize" {
@@ -307,6 +310,183 @@ func (r governancePreStartResourceResolver) ResolveAuthorizationResource(ctx con
 	return policy.AuthorizationResource{Type: "workflow", ID: pin.WorkflowID, Attributes: attributes}, nil
 }
 
+type governanceInteractionRef struct {
+	OrganizationGraphID string `json:"organization_graph_id"`
+	OrganizationVersion int    `json:"organization_version"`
+	PolicyGraphID       string `json:"policy_graph_id"`
+	PolicyVersion       int    `json:"policy_version"`
+	Resource            string `json:"resource"`
+	TargetID            string `json:"target_id"`
+}
+
+func (a *governanceProcessReadAuthorizer) authorizeProcesslessInteraction(ctx context.Context, request governance.GovernanceRegistryAuthorizationRequest) (governance.GovernanceRegistryAuthorizationDecision, error) {
+	if a == nil || a.service == nil {
+		return governance.GovernanceRegistryAuthorizationDecision{}, errors.New("Governance AuthorizationService is unavailable")
+	}
+	p := request.Process
+	if strings.TrimSpace(request.ActorID) == "" || strings.TrimSpace(request.TargetID) == "" ||
+		strings.TrimSpace(p.OrganizationGraphID) == "" || p.OrganizationVersion < 1 ||
+		strings.TrimSpace(p.PolicyGraphID) == "" || p.PolicyVersion < 1 || request.Resource != "interaction.*" {
+		return governance.GovernanceRegistryAuthorizationDecision{}, errors.New("processless Governance interaction requires trusted actor, target and complete published graph pins")
+	}
+	requestID := strings.TrimSpace(request.RequestID)
+	if requestID == "" {
+		requestID = fmt.Sprintf("governance:%d:%d", time.Now().UTC().UnixNano(), governanceProcessAuthorizationSequence.Add(1))
+	}
+	ref := governanceInteractionRef{
+		OrganizationGraphID: p.OrganizationGraphID, OrganizationVersion: p.OrganizationVersion,
+		PolicyGraphID: p.PolicyGraphID, PolicyVersion: p.PolicyVersion,
+		Resource: request.Resource, TargetID: request.TargetID,
+	}
+	refRaw, err := json.Marshal(ref)
+	if err != nil {
+		return governance.GovernanceRegistryAuthorizationDecision{}, fmt.Errorf("encode trusted Governance interaction references: %w", err)
+	}
+	service := *a.service
+	service.SubjectResolver = governanceInteractionSubjectResolver{db: a.service.DB}
+	service.ResourceResolver = governanceInteractionResourceResolver{db: a.service.DB}
+	result, err := service.Authorize(ctx, policy.AuthorizationPrincipal{
+		Kind: "governance_participant", ID: request.ActorID, Caller: "governance.runtime", RequestID: requestID,
+	}, policy.AuthorizationCommand{
+		DecisionTypeID: "governance.action", Operation: request.Operation, Scope: "governance",
+		SubjectRef: string(refRaw), ResourceRef: string(refRaw),
+	})
+	if err != nil {
+		return governance.GovernanceRegistryAuthorizationDecision{}, fmt.Errorf("Governance interaction AuthorizationService failed closed: %w", err)
+	}
+	d := result.Decision
+	return governance.GovernanceRegistryAuthorizationDecision{
+		RequestID: result.RequestID, Outcome: d.Outcome, PolicyID: result.PolicyID, PolicyVersion: result.PolicyVersion,
+		RuleSetID: d.RuleSetID, RuleSetVersion: d.RuleSetVersion, AuditID: result.AuditID,
+		MatchedRuleIDs: d.MatchedRuleIDs, MissingContext: d.MissingContext, Rationale: d.Rationale,
+	}, nil
+}
+
+type governanceInteractionSubjectResolver struct{ db *sql.DB }
+
+func (r governanceInteractionSubjectResolver) ResolveAuthorizationSubject(ctx context.Context, principal policy.AuthorizationPrincipal, raw string) (policy.AuthorizationSubject, error) {
+	if r.db == nil || principal.Kind != "governance_participant" {
+		return policy.AuthorizationSubject{}, errors.New("invalid Governance interaction subject resolver context")
+	}
+	var ref governanceInteractionRef
+	if err := json.Unmarshal([]byte(raw), &ref); err != nil {
+		return policy.AuthorizationSubject{}, fmt.Errorf("decode Governance interaction subject reference: %w", err)
+	}
+	if ref.OrganizationGraphID == "" || ref.OrganizationVersion < 1 || ref.PolicyGraphID == "" || ref.PolicyVersion < 1 || ref.Resource != "interaction.*" || ref.TargetID == "" {
+		return policy.AuthorizationSubject{}, errors.New("Governance interaction subject reference has incomplete pins")
+	}
+	store := governance.NewGraphStore(r.db)
+	doc, status, err := store.Get(ctx, governance.GraphOrganization, ref.OrganizationGraphID, ref.OrganizationVersion)
+	if err != nil || status != "published" {
+		if err != nil {
+			return policy.AuthorizationSubject{}, fmt.Errorf("load interaction Organization Graph: %w", err)
+		}
+		return policy.AuthorizationSubject{}, errors.New("interaction Organization Graph is not published")
+	}
+	var org governance.OrganizationGraph
+	if err := json.Unmarshal(doc.Definition, &org); err != nil {
+		return policy.AuthorizationSubject{}, err
+	}
+	resolved, err := (governance.AuthorityEngine{}).ResolvePrincipal(org, principal.ID, ref.Resource)
+	if err != nil {
+		return policy.AuthorizationSubject{}, fmt.Errorf("resolve interaction actor from Organization Graph: %w", err)
+	}
+	kind := ""
+	for _, participant := range org.Participants {
+		if participant.ID == principal.ID {
+			kind = participant.Kind
+			break
+		}
+	}
+	if kind == "" {
+		return policy.AuthorizationSubject{}, errors.New("interaction actor has no participant kind")
+	}
+	attrs := map[string]any{
+		"subject.role.any":                              true,
+		"subject.governance.organization_graph.id":      ref.OrganizationGraphID,
+		"subject.governance.organization_graph.version": ref.OrganizationVersion,
+		"subject.governance.policy_graph.id":            ref.PolicyGraphID,
+		"subject.governance.policy_graph.version":       ref.PolicyVersion,
+	}
+	for _, role := range org.Roles {
+		attrs["subject.role."+role.ID] = false
+	}
+	for _, roleID := range resolved.Roles {
+		attrs["subject.role."+roleID] = true
+	}
+	return policy.AuthorizationSubject{Kind: kind, ID: principal.ID, Attributes: attrs}, nil
+}
+
+type governanceInteractionResourceResolver struct{ db *sql.DB }
+
+func (r governanceInteractionResourceResolver) ResolveAuthorizationResource(ctx context.Context, _ policy.AuthorizationPrincipal, subject policy.AuthorizationSubject, raw string) (policy.AuthorizationResource, error) {
+	if r.db == nil {
+		return policy.AuthorizationResource{}, errors.New("Governance interaction resource database is unavailable")
+	}
+	var ref governanceInteractionRef
+	if err := json.Unmarshal([]byte(raw), &ref); err != nil {
+		return policy.AuthorizationResource{}, fmt.Errorf("decode Governance interaction resource reference: %w", err)
+	}
+	if ref.OrganizationGraphID == "" || ref.OrganizationVersion < 1 || ref.PolicyGraphID == "" || ref.PolicyVersion < 1 || ref.Resource != "interaction.*" || ref.TargetID == "" {
+		return policy.AuthorizationResource{}, errors.New("Governance interaction resource reference has incomplete pins")
+	}
+	if subject.Attributes["subject.governance.organization_graph.id"] != ref.OrganizationGraphID || subject.Attributes["subject.governance.organization_graph.version"] != ref.OrganizationVersion ||
+		subject.Attributes["subject.governance.policy_graph.id"] != ref.PolicyGraphID || subject.Attributes["subject.governance.policy_graph.version"] != ref.PolicyVersion {
+		return policy.AuthorizationResource{}, errors.New("Governance interaction subject/resource graph pins do not match")
+	}
+	store := governance.NewGraphStore(r.db)
+	orgDoc, orgStatus, err := store.Get(ctx, governance.GraphOrganization, ref.OrganizationGraphID, ref.OrganizationVersion)
+	if err != nil || orgStatus != "published" {
+		if err != nil {
+			return policy.AuthorizationResource{}, fmt.Errorf("load interaction Organization Graph: %w", err)
+		}
+		return policy.AuthorizationResource{}, errors.New("interaction Organization Graph is not published")
+	}
+	if _, status, err := store.Get(ctx, governance.GraphPolicy, ref.PolicyGraphID, ref.PolicyVersion); err != nil || status != "published" {
+		if err != nil {
+			return policy.AuthorizationResource{}, fmt.Errorf("load interaction Policy Graph: %w", err)
+		}
+		return policy.AuthorizationResource{}, errors.New("interaction Policy Graph is not published")
+	}
+	var org governance.OrganizationGraph
+	if err := json.Unmarshal(orgDoc.Definition, &org); err != nil {
+		return policy.AuthorizationResource{}, err
+	}
+	target, err := (governance.AuthorityEngine{}).ResolvePrincipal(org, ref.TargetID, ref.Resource)
+	if err != nil {
+		return policy.AuthorizationResource{}, fmt.Errorf("resolve interaction target from Organization Graph: %w", err)
+	}
+	targetKind := ""
+	for _, participant := range org.Participants {
+		if participant.ID == ref.TargetID {
+			targetKind = participant.Kind
+			break
+		}
+	}
+	if targetKind == "" {
+		return policy.AuthorizationResource{}, errors.New("interaction target has no participant kind")
+	}
+	attrs := map[string]any{
+		"resource.matches.*":                  true,
+		"resource.matches.interaction.*":      true,
+		"resource.policy_graph.id":            ref.PolicyGraphID,
+		"resource.policy_graph.version":       ref.PolicyVersion,
+		"resource.organization_graph.id":      ref.OrganizationGraphID,
+		"resource.organization_graph.version": ref.OrganizationVersion,
+		"resource.target.kind":                targetKind,
+	}
+	for _, role := range org.Roles {
+		attrs["resource.target.role."+role.ID] = false
+	}
+	for _, roleID := range target.Roles {
+		attrs["resource.target.role."+roleID] = true
+	}
+	for _, pattern := range []string{"workflow.*", "process.*", "interaction.*", "assignment.*", "directive.*", "code.*", "code.sanction.*", "code.violation.*", "department.*", "department.administrative_apparatus", "department.methodology", "department.profile_block", "department.regime_control", "organization.*", "participant.*", "uncodified.violation.*", "owner"} {
+		attrs["resource.matches."+pattern] = governanceResourceMatches(pattern, ref.Resource)
+	}
+	return policy.AuthorizationResource{Type: "governance_interaction", ID: ref.TargetID, Attributes: attrs}, nil
+}
+
 type governanceProcessSubjectResolver struct{ db *sql.DB }
 
 func (r governanceProcessSubjectResolver) ResolveAuthorizationSubject(ctx context.Context, principal policy.AuthorizationPrincipal, ref string) (policy.AuthorizationSubject, error) {
@@ -461,7 +641,7 @@ func (r governanceProcessResourceResolver) ResolveAuthorizationResource(ctx cont
 			attributes["resource.created_by"] = createdBy
 		}
 	}
-	for _, pattern := range []string{"workflow.*", "assignment.*", "directive.*", "code.*", "code.sanction.*", "code.violation.*", "department.*", "department.administrative_apparatus", "department.methodology", "department.profile_block", "department.regime_control", "organization.*", "participant.*", "uncodified.violation.*", "owner"} {
+	for _, pattern := range []string{"workflow.*", "process.*", "interaction.*", "assignment.*", "directive.*", "code.*", "code.sanction.*", "code.violation.*", "department.*", "department.administrative_apparatus", "department.methodology", "department.profile_block", "department.regime_control", "organization.*", "participant.*", "uncodified.violation.*", "owner"} {
 		attributes["resource.matches."+pattern] = governanceResourceMatches(pattern, resourceName)
 	}
 	if targetID := strings.TrimSpace(resolvedRef.TargetID); targetID != "" {

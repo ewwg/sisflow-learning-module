@@ -13,7 +13,7 @@ import (
 // StartProcessWithAuthority loads all three published graph versions inside one
 // transaction, resolves the actor from the Organization Graph, authorizes the
 // start command, and pins all versions to the process instance.
-func (s *GraphStore) StartProcessWithAuthority(ctx context.Context, workflowID string, workflowVersion int, organizationID string, organizationVersion int, policyID string, policyVersion int, participantID string, processContext map[string]any) (Process, error) {
+func (s *GraphStore) StartProcessWithAuthority(ctx context.Context, workflowID string, workflowVersion int, organizationID string, organizationVersion int, policyID string, policyVersion int, participantID string, processContext map[string]any, authorizationAttributes ...map[string]any) (Process, error) {
 	if s == nil || s.DB == nil {
 		return Process{}, fmt.Errorf("governance database is not configured")
 	}
@@ -65,7 +65,15 @@ func (s *GraphStore) StartProcessWithAuthority(ctx context.Context, workflowID s
 	// transaction before IAC/Registry services use the shared DB pool.
 	_ = tx.Rollback()
 	tx = nil
-	attrs := map[string]any{"workflow_id": workflowID}
+	attrs := map[string]any{}
+	for _, extra := range authorizationAttributes {
+		for key, value := range extra {
+			if strings.TrimSpace(key) != "" {
+				attrs[key] = value
+			}
+		}
+	}
+	attrs["workflow_id"] = workflowID
 	decision := (PolicyEngine{}).Evaluate(policy, principal, "workflow.start", resource, attrs)
 	startRequest := GovernanceRegistryAuthorizationRequest{
 		ActorID: participantID,
@@ -78,31 +86,14 @@ func (s *GraphStore) StartProcessWithAuthority(ctx context.Context, workflowID s
 		startRequest.LegacyOutcome = GovernanceAuthorizationNotAllowed
 		startRequest.LegacyGate = "policy_engine"
 		startRequest.LegacyReason = decision.Reason
-		if tx != nil {
-			_ = tx.Rollback()
-			tx = nil
-		}
-		if enforceErr := s.enforceRegistryRequest(ctx, startRequest); enforceErr != nil {
-			return Process{}, enforceErr
-		}
-		return Process{}, fmt.Errorf("workflow start denied: %s", decision.Reason)
-	}
-	iacDecision, iacErr := s.authorizeIACWithDecision(ctx, IACAccessRequest{
-		SubjectID: participantID, OperationID: "workflow.start", ObjectType: "workflow", ObjectID: workflowID,
-		Resource: resource, Attributes: attrs,
-		OrganizationGraphID: organizationID, OrganizationVersion: organizationVersion,
-		PolicyGraphID: policyID, PolicyVersion: policyVersion,
-	})
-	startRequest.LegacyOutcome, startRequest.LegacyGate, startRequest.LegacyReason = governanceLegacyOutcomeAfterIAC(iacDecision, iacErr)
-	if iacErr != nil {
-		if tx != nil {
-			_ = tx.Rollback()
-			tx = nil
-		}
-		if enforceErr := s.enforceRegistryRequest(ctx, startRequest); enforceErr != nil {
-			return Process{}, enforceErr
-		}
-		return Process{}, iacErr
+	} else {
+		iacDecision, iacErr := s.authorizeIACWithDecision(ctx, IACAccessRequest{
+			SubjectID: participantID, OperationID: "workflow.start", ObjectType: "workflow", ObjectID: workflowID,
+			Resource: resource, Attributes: attrs,
+			OrganizationGraphID: organizationID, OrganizationVersion: organizationVersion,
+			PolicyGraphID: policyID, PolicyVersion: policyVersion,
+		})
+		startRequest.LegacyOutcome, startRequest.LegacyGate, startRequest.LegacyReason = governanceLegacyOutcomeAfterIAC(iacDecision, iacErr)
 	}
 	// Evaluate Registry once while no SQL transaction is held. The Authorization
 	// Service writes its own durable decision audit. The parity observation is
@@ -175,13 +166,13 @@ func (s *GraphStore) StartProcessWithAuthority(ctx context.Context, workflowID s
 
 // AdvanceProcessWithAuthority re-resolves the actor against the immutable
 // Organization and Policy versions pinned when the process was started.
-func (s *GraphStore) AdvanceProcessWithAuthority(ctx context.Context, processID, participantID, command string, contextPatch map[string]any) (Process, error) {
-	return s.advanceProcessWithAuthority(ctx, processID, participantID, command, contextPatch, false)
+func (s *GraphStore) AdvanceProcessWithAuthority(ctx context.Context, processID, participantID, command string, contextPatch map[string]any, authorizationAttributes ...map[string]any) (Process, error) {
+	return s.advanceProcessWithAuthority(ctx, processID, participantID, command, contextPatch, false, authorizationAttributes...)
 }
 
 // advanceProcessWithAuthority permits the assignment-to-execution transition
 // only for the dispatch engine after an explicitly started assignment is claimed.
-func (s *GraphStore) advanceProcessWithAuthority(ctx context.Context, processID, participantID, command string, contextPatch map[string]any, dispatchInternal bool) (Process, error) {
+func (s *GraphStore) advanceProcessWithAuthority(ctx context.Context, processID, participantID, command string, contextPatch map[string]any, dispatchInternal bool, authorizationAttributes ...map[string]any) (Process, error) {
 	p, err := s.GetProcess(ctx, processID)
 	if err != nil {
 		return Process{}, err
@@ -230,18 +221,22 @@ func (s *GraphStore) advanceProcessWithAuthority(ctx context.Context, processID,
 	if err != nil {
 		return Process{}, fmt.Errorf("resolve process actor: %w", err)
 	}
-	attributes := map[string]any{"process_id": processID, "workflow_id": p.GraphID}
-	// AdvanceProcess applies the IAC gate after its existing Policy Engine gate.
-	// This also covers the Dispatch-owned internal transition.
-	// Existing AdvanceProcess performs the row lock and atomic transition/event write.
-	// Participant-initiated transitions are Registry-enforced. The Dispatch-
-	// owned assignment -> execution transition remains on its separate trusted
-	// internal path and is not silently folded into this cutover slice.
-	return s.advanceProcess(ctx, processID, command, principal, policy, resource, attributes, contextPatch, !dispatchInternal)
+	attributes := map[string]any{}
+	for _, extra := range authorizationAttributes {
+		for key, value := range extra {
+			if strings.TrimSpace(key) != "" {
+				attributes[key] = value
+			}
+		}
+	}
+	attributes["process_id"] = processID
+	attributes["workflow_id"] = p.GraphID
+	attributes["dispatch_internal"] = dispatchInternal
+	// Both participant and Dispatch-owned transitions are subject to the same
+	// Registry decision. Dispatch ownership is a server-resolved context fact.
+	return s.advanceProcess(ctx, processID, command, principal, policy, resource, attributes, contextPatch, true)
 }
 
-// EnsureProcessExecutionStage moves a pinned process from assignment to
-// execution exactly once. Repeated dispatch retries are idempotent when the
 // process is already at execution.
 func (s *GraphStore) EnsureProcessExecutionStage(ctx context.Context, processID string) error {
 	process, err := s.GetProcess(ctx, processID)
@@ -369,26 +364,9 @@ func (s *GraphStore) ReauthorizeProcessPolicy(ctx context.Context, processID, pa
 		reauthRequest.LegacyOutcome = GovernanceAuthorizationNotAllowed
 		reauthRequest.LegacyGate = "policy_engine"
 		reauthRequest.LegacyReason = decision.Reason
-		if tx != nil {
-			_ = tx.Rollback()
-			tx = nil
-		}
-		if enforceErr := s.enforceRegistryRequest(ctx, reauthRequest); enforceErr != nil {
-			return Process{}, enforceErr
-		}
-		return Process{}, fmt.Errorf("process policy reauthorization denied: %s", decision.Reason)
-	}
-	iacDecision, iacErr := s.authorizeIACWithDecision(ctx, IACAccessRequest{SubjectID: participantID, OperationID: "process.policy.reauthorize", ObjectType: "workflow", ObjectID: processID, Resource: resource, Attributes: reauthAttrs, OrganizationGraphID: p.OrganizationGraphID, OrganizationVersion: p.OrganizationVersion, PolicyGraphID: policyID, PolicyVersion: policyVersion})
-	reauthRequest.LegacyOutcome, reauthRequest.LegacyGate, reauthRequest.LegacyReason = governanceLegacyOutcomeAfterIAC(iacDecision, iacErr)
-	if iacErr != nil {
-		if tx != nil {
-			_ = tx.Rollback()
-			tx = nil
-		}
-		if enforceErr := s.enforceRegistryRequest(ctx, reauthRequest); enforceErr != nil {
-			return Process{}, enforceErr
-		}
-		return Process{}, iacErr
+	} else {
+		iacDecision, iacErr := s.authorizeIACWithDecision(ctx, IACAccessRequest{SubjectID: participantID, OperationID: "process.policy.reauthorize", ObjectType: "workflow", ObjectID: processID, Resource: resource, Attributes: reauthAttrs, OrganizationGraphID: p.OrganizationGraphID, OrganizationVersion: p.OrganizationVersion, PolicyGraphID: policyID, PolicyVersion: policyVersion})
+		reauthRequest.LegacyOutcome, reauthRequest.LegacyGate, reauthRequest.LegacyReason = governanceLegacyOutcomeAfterIAC(iacDecision, iacErr)
 	}
 	// Do not hold a process row lock while AuthorizationService resolves facts
 	// and writes its independent durable audit using the shared DB pool.

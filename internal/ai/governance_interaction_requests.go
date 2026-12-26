@@ -386,32 +386,25 @@ func (g *GovernanceRuntime) closeInterdepartmentalRequest(ctx context.Context, a
 }
 
 func (g *GovernanceRuntime) authorizePinnedGovernanceInteraction(ctx context.Context, actor, recipient, orgID string, orgVersion int, policyID string, policyVersion int, processID, command string, attrs map[string]any) error {
-	orgDoc, orgStatus, err := g.Store.Get(ctx, governance.GraphOrganization, orgID, orgVersion)
-	if err != nil {
-		return err
+	if g == nil || g.Store == nil || g.ProcessReadAuthorization == nil {
+		return fmt.Errorf("Governance Registry AuthorizationService is unavailable")
 	}
-	policyDoc, policyStatus, err := g.Store.Get(ctx, governance.GraphPolicy, policyID, policyVersion)
-	if err != nil {
-		return err
+	var process governance.Process
+	if strings.TrimSpace(processID) != "" {
+		p, err := g.Store.GetProcess(ctx, processID)
+		if err != nil {
+			return err
+		}
+		if p.OrganizationGraphID != orgID || p.OrganizationVersion != orgVersion || p.PolicyGraphID != policyID || p.PolicyVersion != policyVersion {
+			return fmt.Errorf("interaction graph pins no longer match the process-pinned authority")
+		}
+		process = p
+	} else {
+		process = governance.Process{
+			GraphType:           governance.GraphWorkflow,
+			OrganizationGraphID: orgID, OrganizationVersion: orgVersion,
+			PolicyGraphID: policyID, PolicyVersion: policyVersion,
+		}
 	}
-	if orgStatus != "published" || policyStatus != "published" {
-		return fmt.Errorf("pinned Organization/Policy Graph is not published")
-	}
-	var org governance.OrganizationGraph
-	var policy governance.PolicyGraph
-	if err = json.Unmarshal(orgDoc.Definition, &org); err != nil {
-		return err
-	}
-	if err = json.Unmarshal(policyDoc.Definition, &policy); err != nil {
-		return err
-	}
-	resource := interactionResource(processID)
-	if _, err = (governance.AuthorityEngine{}).ResolvePrincipal(org, recipient, resource); err != nil {
-		return fmt.Errorf("recipient is not active in pinned Organization Graph: %w", err)
-	}
-	decision := (governance.AuthorityEngine{}).AuthorizeForRecipient(org, policy, actor, recipient, command, resource, attrs)
-	if !decision.Decision.Allowed {
-		return fmt.Errorf("Governance interaction denied: %s", decision.Decision.Reason)
-	}
-	return g.Store.AuthorizeIAC(ctx, governance.IACAccessRequest{SubjectID: actor, OperationID: command, ObjectType: "governance_interaction", ObjectID: "runtime", Resource: resource, TargetSubjectID: recipient, Attributes: attrs, OrganizationGraphID: orgID, OrganizationVersion: orgVersion, PolicyGraphID: policyID, PolicyVersion: policyVersion})
+	return g.authorizeGovernanceInteraction(ctx, actor, recipient, process, command, attrs)
 }

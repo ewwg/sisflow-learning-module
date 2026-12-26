@@ -99,25 +99,26 @@ func (s *GraphStore) DecideAnalysis(ctx context.Context, processID, participantI
 	}
 	attrs := map[string]any{"process_id": processID, "workflow_id": p.GraphID, "approved": approved}
 	decision := (PolicyEngine{}).Evaluate(policy, principal, "analysis.decide", resource, attrs)
-	registryRequest := GovernanceRegistryAuthorizationRequest{ActorID: participantID, Process: p, Operation: "analysis.decide", Resource: resource, Attributes: attrs}
+	registryRequest := GovernanceRegistryAuthorizationRequest{
+		ActorID: participantID, Process: p, Operation: "analysis.decide",
+		Resource: resource, LegacyOutcome: GovernanceAuthorizationAllowed,
+		LegacyGate: "policy_engine", Attributes: attrs,
+	}
 	if !decision.Allowed {
 		registryRequest.LegacyOutcome = GovernanceAuthorizationNotAllowed
 		registryRequest.LegacyGate = "policy_engine"
 		registryRequest.LegacyReason = decision.Reason
-		if enforceErr := s.enforceRegistryRequest(ctx, registryRequest); enforceErr != nil {
-			return Process{}, enforceErr
-		}
-		return Process{}, fmt.Errorf("analysis decision denied: %s", decision.Reason)
 	}
 	iacRequest := IACAccessRequest{SubjectID: participantID, OperationID: "analysis.decide", ObjectType: "workflow", ObjectID: processID, Resource: resource, Attributes: attrs, OrganizationGraphID: p.OrganizationGraphID, OrganizationVersion: p.OrganizationVersion, PolicyGraphID: p.PolicyGraphID, PolicyVersion: p.PolicyVersion}
 	iacDecision, iacErr := s.authorizeIACWithDecision(ctx, iacRequest)
-	registryRequest.LegacyOutcome, registryRequest.LegacyGate, registryRequest.LegacyReason = governanceLegacyOutcomeAfterIAC(iacDecision, iacErr)
+	if registryRequest.LegacyOutcome == GovernanceAuthorizationAllowed {
+		registryRequest.LegacyOutcome, registryRequest.LegacyGate, registryRequest.LegacyReason = governanceLegacyOutcomeAfterIAC(iacDecision, iacErr)
+	}
 	if enforceErr := s.enforceRegistryRequest(ctx, registryRequest); enforceErr != nil {
 		return Process{}, enforceErr
 	}
-	if iacErr != nil {
-		return Process{}, iacErr
-	}
+	// IAC remains parity evidence. The Registry decision is authoritative.
+	_ = iacErr
 
 	decidedAt := time.Now().UTC()
 	analysisContext := map[string]any{}
