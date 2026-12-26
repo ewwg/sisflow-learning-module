@@ -19,10 +19,10 @@ func authorizationFixture() (AuthorizationRequest, RuleSet) {
 		Outcomes: []string{"allowed", "not_allowed", "indeterminate"},
 		Rules: []Rule{
 			{ID: "deny-private", Effect: "not_allowed", Priority: 100, Order: 0,
-				When: []Condition{{Path: "resource.visibility", Operator: "equals", Value: "private"}},
+				When:      []Condition{{Path: "resource.visibility", Operator: "equals", Value: "private"}},
 				Rationale: "Private resource is denied."},
 			{ID: "allow-internal", Effect: "allowed", Priority: 10, Order: 1,
-				When: []Condition{{Path: "resource.visibility", Operator: "equals", Value: "internal"}},
+				When:      []Condition{{Path: "resource.visibility", Operator: "equals", Value: "internal"}},
 				Rationale: "Internal resource is allowed."},
 		},
 	}
@@ -44,7 +44,7 @@ func TestAuthorizationEngineDenyOverridesAllow(t *testing.T) {
 	req, rules := authorizationFixture()
 	rules.Rules = append(rules.Rules, Rule{
 		ID: "deny-trainer", Effect: "not_allowed", Priority: 1, Order: 2,
-		When: []Condition{{Path: "subject.id", Operator: "equals", Value: "trainer"}},
+		When:      []Condition{{Path: "subject.id", Operator: "equals", Value: "trainer"}},
 		Rationale: "This subject is denied.",
 	})
 	got, err := (AuthorizationEngine{}).Evaluate(req, rules)
@@ -60,7 +60,7 @@ func TestAuthorizationEngineMissingPotentialDenyIsIndeterminate(t *testing.T) {
 	req, rules := authorizationFixture()
 	rules.Rules = append(rules.Rules, Rule{
 		ID: "deny-unconfirmed", Effect: "not_allowed", Priority: 1000, Order: 2,
-		When: []Condition{{Path: "facts.review_status", Operator: "equals", Value: "blocked"}},
+		When:      []Condition{{Path: "facts.review_status", Operator: "equals", Value: "blocked"}},
 		Rationale: "Blocked review.",
 	})
 	got, err := (AuthorizationEngine{}).Evaluate(req, rules)
@@ -88,6 +88,38 @@ func TestAuthorizationEngineKnownMismatchMakesDenyInapplicable(t *testing.T) {
 	}
 	if got.Outcome != AuthorizationAllowed {
 		t.Fatalf("a known mismatch should make the deny rule inapplicable: %#v", got)
+	}
+}
+
+func TestAuthorizationEngineMissingPotentialAllowIsIndeterminate(t *testing.T) {
+	req, rules := authorizationFixture()
+	rules.Rules = []Rule{{
+		ID: "allow-after-process-access", Effect: AuthorizationAllowed, Priority: 10, Order: 0,
+		When:      []Condition{{Path: "resource.process.access", Operator: "equals", Value: true}},
+		Rationale: "Process access is confirmed.",
+	}}
+	got, err := (AuthorizationEngine{}).Evaluate(req, rules)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got.Outcome != AuthorizationIndeterminate || len(got.MissingContext) != 1 || got.MissingContext[0] != "resource.process.access" {
+		t.Fatalf("missing allow fact must remain indeterminate, not default-deny: %#v", got)
+	}
+}
+
+func TestAuthorizationEngineKnownAllowRemainsAllowedWithOtherUnknownAllow(t *testing.T) {
+	req, rules := authorizationFixture()
+	rules.Rules = append(rules.Rules, Rule{
+		ID: "allow-needs-extra-fact", Effect: AuthorizationAllowed, Priority: 20, Order: 2,
+		When:      []Condition{{Path: "facts.extra_approval", Operator: "equals", Value: true}},
+		Rationale: "Extra approval is present.",
+	})
+	got, err := (AuthorizationEngine{}).Evaluate(req, rules)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got.Outcome != AuthorizationAllowed {
+		t.Fatalf("a separately matched allow must remain sufficient: %#v", got)
 	}
 }
 
@@ -137,7 +169,7 @@ func TestAuthorizationEnginePreservesExplicitFalseFact(t *testing.T) {
 	req.Subject.Attributes = map[string]any{"subject.suspended": false}
 	rules.Rules = []Rule{{
 		ID: "deny-suspended", Effect: "not_allowed", Priority: 1,
-		When: []Condition{{Path: "subject.suspended", Operator: "equals", Value: false}},
+		When:      []Condition{{Path: "subject.suspended", Operator: "equals", Value: false}},
 		Rationale: "Explicit false condition.",
 	}}
 	got, err := (AuthorizationEngine{}).Evaluate(req, rules)

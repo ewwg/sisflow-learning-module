@@ -98,6 +98,7 @@ func (AuthorizationEngine) Evaluate(req AuthorizationRequest, ruleSet RuleSet) (
 	var (
 		matchedAllow []Rule
 		matchedDeny  []Rule
+		unknownAllow bool
 		unknownDeny  bool
 		missing      = map[string]struct{}{}
 	)
@@ -125,8 +126,13 @@ func (AuthorizationEngine) Evaluate(req AuthorizationRequest, ruleSet RuleSet) (
 			}
 			continue
 		}
-		if len(unresolved) > 0 && rule.Effect == AuthorizationNotAllowed {
-			unknownDeny = true
+		if len(unresolved) > 0 {
+			switch rule.Effect {
+			case AuthorizationNotAllowed:
+				unknownDeny = true
+			case AuthorizationAllowed:
+				unknownAllow = true
+			}
 		}
 	}
 
@@ -148,6 +154,9 @@ func (AuthorizationEngine) Evaluate(req AuthorizationRequest, ruleSet RuleSet) (
 		decision.Outcome = AuthorizationAllowed
 		decision.MatchedRuleIDs = ruleIDs(matchedAllow)
 		decision.Rationale = matchedAllow[0].Rationale
+	case unknownAllow:
+		decision.Outcome = AuthorizationIndeterminate
+		decision.Rationale = "Нельзя подтвердить применимость разрешающего правила: отсутствуют необходимые факты."
 	default:
 		decision.Outcome = AuthorizationNotAllowed
 		decision.Rationale = "Ни одно разрешающее правило не совпало; действует запрет по умолчанию."

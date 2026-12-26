@@ -1,0 +1,2096 @@
+{
+  "contract_version": 1,
+  "graph_id": "sisflow-ai-governance-policy",
+  "version": 19,
+  "rules": [
+    {
+      "id": "owner-can-start-workflow",
+      "subject_role": "owner",
+      "command": "workflow.start",
+      "resource": "workflow.*",
+      "effect": "allow",
+      "priority": 100
+    },
+    {
+      "id": "owner-can-governance-role-command",
+      "subject_role": "owner",
+      "command": "governance.role.command",
+      "resource": "*",
+      "effect": "allow",
+      "priority": 100,
+      "target_kind": "agent"
+    },
+    {
+      "id": "owner-can-issue-directives",
+      "subject_role": "owner",
+      "command": "directive.issue",
+      "resource": "directive.*",
+      "effect": "allow",
+      "priority": 100
+    },
+    {
+      "id": "owner-can-assign-ai-roles",
+      "subject_role": "owner",
+      "command": "assignment.create",
+      "resource": "assignment.*",
+      "effect": "allow",
+      "priority": 100,
+      "target_kind": "agent"
+    },
+    {
+      "id": "owner-can-assign-learner",
+      "subject_role": "owner",
+      "command": "assignment.create",
+      "resource": "assignment.*",
+      "effect": "allow",
+      "priority": 100,
+      "target_role": "learner"
+    },
+    {
+      "id": "owner-can-retry-assignment-review",
+      "subject_role": "owner",
+      "command": "assignment.retry_review",
+      "resource": "assignment.*",
+      "effect": "allow",
+      "priority": 100
+    },
+    {
+      "id": "owner-cannot-assign-self",
+      "subject_role": "owner",
+      "command": "assignment.create",
+      "resource": "assignment.*",
+      "effect": "deny",
+      "priority": 200,
+      "target_role": "owner"
+    },
+    {
+      "id": "owner-can-governance-message-send",
+      "subject_role": "owner",
+      "command": "governance.message.send",
+      "resource": "*",
+      "effect": "allow",
+      "priority": 100,
+      "target_kind": "agent"
+    },
+    {
+      "id": "owner-can-governance-report-submit",
+      "subject_role": "owner",
+      "command": "governance.report.submit",
+      "resource": "*",
+      "effect": "allow",
+      "priority": 100,
+      "target_kind": "agent"
+    },
+    {
+      "id": "owner-can-governance-request-send",
+      "subject_role": "owner",
+      "command": "governance.request.send",
+      "resource": "*",
+      "effect": "allow",
+      "priority": 100,
+      "target_kind": "agent"
+    },
+    {
+      "id": "owner-can-governance-recommendation-send",
+      "subject_role": "owner",
+      "command": "governance.recommendation.send",
+      "resource": "*",
+      "effect": "allow",
+      "priority": 100,
+      "target_kind": "agent"
+    },
+    {
+      "id": "owner-can-governance-consultation-open",
+      "subject_role": "owner",
+      "command": "governance.consultation.open",
+      "resource": "*",
+      "effect": "allow",
+      "priority": 100,
+      "target_kind": "agent"
+    },
+    {
+      "id": "curator-can-issue-directives",
+      "subject_role": "curator",
+      "command": "directive.issue",
+      "resource": "directive.*",
+      "effect": "allow",
+      "priority": 100
+    },
+    {
+      "id": "curator-can-assign-ai-roles",
+      "subject_role": "curator",
+      "command": "assignment.create",
+      "resource": "assignment.*",
+      "effect": "allow",
+      "priority": 100,
+      "target_kind": "agent"
+    },
+    {
+      "id": "curator-can-assign-learner",
+      "subject_role": "curator",
+      "command": "assignment.create",
+      "resource": "assignment.*",
+      "effect": "allow",
+      "priority": 100,
+      "target_role": "learner"
+    },
+    {
+      "id": "curator-cannot-assign-owner",
+      "subject_role": "curator",
+      "command": "assignment.create",
+      "resource": "assignment.*",
+      "effect": "deny",
+      "priority": 200,
+      "target_role": "owner"
+    },
+    {
+      "id": "curator-can-governance-message-send",
+      "subject_role": "curator",
+      "command": "governance.message.send",
+      "resource": "*",
+      "effect": "allow",
+      "priority": 100,
+      "target_kind": "agent"
+    },
+    {
+      "id": "curator-can-governance-report-submit",
+      "subject_role": "curator",
+      "command": "governance.report.submit",
+      "resource": "*",
+      "effect": "allow",
+      "priority": 100,
+      "target_kind": "agent"
+    },
+    {
+      "id": "curator-can-governance-request-send",
+      "subject_role": "curator",
+      "command": "governance.request.send",
+      "resource": "*",
+      "effect": "allow",
+      "priority": 100,
+      "target_kind": "agent"
+    },
+    {
+      "id": "curator-can-governance-recommendation-send",
+      "subject_role": "curator",
+      "command": "governance.recommendation.send",
+      "resource": "*",
+      "effect": "allow",
+      "priority": 100,
+      "target_kind": "agent"
+    },
+    {
+      "id": "curator-can-governance-consultation-open",
+      "subject_role": "curator",
+      "command": "governance.consultation.open",
+      "resource": "*",
+      "effect": "allow",
+      "priority": 100,
+      "target_kind": "agent"
+    },
+    {
+      "id": "trainer-can-issue-directives",
+      "subject_role": "trainer",
+      "command": "directive.issue",
+      "resource": "directive.*",
+      "effect": "allow",
+      "priority": 100
+    },
+    {
+      "id": "trainer-can-assign-ai-roles",
+      "subject_role": "trainer",
+      "command": "assignment.create",
+      "resource": "assignment.*",
+      "effect": "allow",
+      "priority": 100,
+      "target_kind": "agent"
+    },
+    {
+      "id": "trainer-can-assign-learner",
+      "subject_role": "trainer",
+      "command": "assignment.create",
+      "resource": "assignment.*",
+      "effect": "allow",
+      "priority": 100,
+      "target_role": "learner"
+    },
+    {
+      "id": "trainer-cannot-assign-owner",
+      "subject_role": "trainer",
+      "command": "assignment.create",
+      "resource": "assignment.*",
+      "effect": "deny",
+      "priority": 200,
+      "target_role": "owner"
+    },
+    {
+      "id": "trainer-can-governance-message-send",
+      "subject_role": "trainer",
+      "command": "governance.message.send",
+      "resource": "*",
+      "effect": "allow",
+      "priority": 100,
+      "target_kind": "agent"
+    },
+    {
+      "id": "trainer-can-governance-report-submit",
+      "subject_role": "trainer",
+      "command": "governance.report.submit",
+      "resource": "*",
+      "effect": "allow",
+      "priority": 100,
+      "target_kind": "agent"
+    },
+    {
+      "id": "trainer-can-governance-request-send",
+      "subject_role": "trainer",
+      "command": "governance.request.send",
+      "resource": "*",
+      "effect": "allow",
+      "priority": 100,
+      "target_kind": "agent"
+    },
+    {
+      "id": "trainer-can-governance-recommendation-send",
+      "subject_role": "trainer",
+      "command": "governance.recommendation.send",
+      "resource": "*",
+      "effect": "allow",
+      "priority": 100,
+      "target_kind": "agent"
+    },
+    {
+      "id": "trainer-can-governance-consultation-open",
+      "subject_role": "trainer",
+      "command": "governance.consultation.open",
+      "resource": "*",
+      "effect": "allow",
+      "priority": 100,
+      "target_kind": "agent"
+    },
+    {
+      "id": "psychologist-can-issue-directives",
+      "subject_role": "psychologist",
+      "command": "directive.issue",
+      "resource": "directive.*",
+      "effect": "allow",
+      "priority": 100
+    },
+    {
+      "id": "psychologist-can-assign-ai-roles",
+      "subject_role": "psychologist",
+      "command": "assignment.create",
+      "resource": "assignment.*",
+      "effect": "allow",
+      "priority": 100,
+      "target_kind": "agent"
+    },
+    {
+      "id": "psychologist-can-assign-learner",
+      "subject_role": "psychologist",
+      "command": "assignment.create",
+      "resource": "assignment.*",
+      "effect": "allow",
+      "priority": 100,
+      "target_role": "learner"
+    },
+    {
+      "id": "psychologist-cannot-assign-owner",
+      "subject_role": "psychologist",
+      "command": "assignment.create",
+      "resource": "assignment.*",
+      "effect": "deny",
+      "priority": 200,
+      "target_role": "owner"
+    },
+    {
+      "id": "psychologist-can-governance-message-send",
+      "subject_role": "psychologist",
+      "command": "governance.message.send",
+      "resource": "*",
+      "effect": "allow",
+      "priority": 100,
+      "target_kind": "agent"
+    },
+    {
+      "id": "psychologist-can-governance-report-submit",
+      "subject_role": "psychologist",
+      "command": "governance.report.submit",
+      "resource": "*",
+      "effect": "allow",
+      "priority": 100,
+      "target_kind": "agent"
+    },
+    {
+      "id": "psychologist-can-governance-request-send",
+      "subject_role": "psychologist",
+      "command": "governance.request.send",
+      "resource": "*",
+      "effect": "allow",
+      "priority": 100,
+      "target_kind": "agent"
+    },
+    {
+      "id": "psychologist-can-governance-recommendation-send",
+      "subject_role": "psychologist",
+      "command": "governance.recommendation.send",
+      "resource": "*",
+      "effect": "allow",
+      "priority": 100,
+      "target_kind": "agent"
+    },
+    {
+      "id": "psychologist-can-governance-consultation-open",
+      "subject_role": "psychologist",
+      "command": "governance.consultation.open",
+      "resource": "*",
+      "effect": "allow",
+      "priority": 100,
+      "target_kind": "agent"
+    },
+    {
+      "id": "content_provider-can-issue-directives",
+      "subject_role": "content_provider",
+      "command": "directive.issue",
+      "resource": "directive.*",
+      "effect": "allow",
+      "priority": 100
+    },
+    {
+      "id": "content_provider-can-assign-ai-roles",
+      "subject_role": "content_provider",
+      "command": "assignment.create",
+      "resource": "assignment.*",
+      "effect": "allow",
+      "priority": 100,
+      "target_kind": "agent"
+    },
+    {
+      "id": "content_provider-cannot-assign-owner",
+      "subject_role": "content_provider",
+      "command": "assignment.create",
+      "resource": "assignment.*",
+      "effect": "deny",
+      "priority": 200,
+      "target_role": "owner"
+    },
+    {
+      "id": "content_provider-can-governance-message-send",
+      "subject_role": "content_provider",
+      "command": "governance.message.send",
+      "resource": "*",
+      "effect": "allow",
+      "priority": 100,
+      "target_kind": "agent"
+    },
+    {
+      "id": "content_provider-can-governance-report-submit",
+      "subject_role": "content_provider",
+      "command": "governance.report.submit",
+      "resource": "*",
+      "effect": "allow",
+      "priority": 100,
+      "target_kind": "agent"
+    },
+    {
+      "id": "content_provider-can-governance-request-send",
+      "subject_role": "content_provider",
+      "command": "governance.request.send",
+      "resource": "*",
+      "effect": "allow",
+      "priority": 100,
+      "target_kind": "agent"
+    },
+    {
+      "id": "content_provider-can-governance-recommendation-send",
+      "subject_role": "content_provider",
+      "command": "governance.recommendation.send",
+      "resource": "*",
+      "effect": "allow",
+      "priority": 100,
+      "target_kind": "agent"
+    },
+    {
+      "id": "content_provider-can-governance-consultation-open",
+      "subject_role": "content_provider",
+      "command": "governance.consultation.open",
+      "resource": "*",
+      "effect": "allow",
+      "priority": 100,
+      "target_kind": "agent"
+    },
+    {
+      "id": "learner-can-acknowledge",
+      "subject_role": "learner",
+      "command": "assignment.acknowledge",
+      "resource": "assignment.*",
+      "effect": "allow",
+      "priority": 100
+    },
+    {
+      "id": "learner-can-start",
+      "subject_role": "learner",
+      "command": "assignment.start",
+      "resource": "assignment.*",
+      "effect": "allow",
+      "priority": 100
+    },
+    {
+      "id": "learner-can-submit-result",
+      "subject_role": "learner",
+      "command": "assignment.submit_result",
+      "resource": "assignment.*",
+      "effect": "allow",
+      "priority": 100
+    },
+    {
+      "id": "learner-can-report-blocked",
+      "subject_role": "learner",
+      "command": "assignment.report_blocked",
+      "resource": "assignment.*",
+      "effect": "allow",
+      "priority": 100
+    },
+    {
+      "id": "learner-can-request-clarification",
+      "subject_role": "learner",
+      "command": "assignment.request_clarification",
+      "resource": "assignment.*",
+      "effect": "allow",
+      "priority": 100
+    },
+    {
+      "id": "learner-cannot-create-assignments",
+      "subject_role": "learner",
+      "command": "assignment.create",
+      "resource": "assignment.*",
+      "effect": "deny",
+      "priority": 200
+    },
+    {
+      "id": "owner-can-advance-workflow",
+      "subject_role": "owner",
+      "command": "workflow.advance",
+      "resource": "workflow.*",
+      "effect": "allow",
+      "priority": 100
+    },
+    {
+      "id": "owner-can-complete-process",
+      "subject_role": "owner",
+      "command": "process.complete",
+      "resource": "workflow.*",
+      "effect": "allow",
+      "priority": 100
+    },
+    {
+      "id": "owner-can-review-assignment-results",
+      "subject_role": "owner",
+      "command": "assignment.review_result",
+      "resource": "assignment.*",
+      "effect": "allow",
+      "priority": 100
+    },
+    {
+      "id": "owner-can-resolve-assignment-blockers",
+      "subject_role": "owner",
+      "command": "assignment.resolve_blocker",
+      "resource": "assignment.*",
+      "effect": "allow",
+      "priority": 100
+    },
+    {
+      "id": "owner-can-resolve-assignment-clarifications",
+      "subject_role": "owner",
+      "command": "assignment.resolve_clarification",
+      "resource": "assignment.*",
+      "effect": "allow",
+      "priority": 100
+    },
+    {
+      "id": "owner-can-reauthorize-process-policy",
+      "subject_role": "owner",
+      "command": "process.policy.reauthorize",
+      "resource": "workflow.*",
+      "effect": "allow",
+      "priority": 100
+    },
+    {
+      "id": "owner-can-acknowledge-own-ai-assignment",
+      "subject_role": "owner",
+      "command": "assignment.acknowledge",
+      "resource": "assignment.*",
+      "effect": "allow",
+      "priority": 100
+    },
+    {
+      "id": "owner-can-start-own-ai-assignment",
+      "subject_role": "owner",
+      "command": "assignment.start",
+      "resource": "assignment.*",
+      "effect": "allow",
+      "priority": 100
+    },
+    {
+      "id": "owner-can-submit-result-own-ai-assignment",
+      "subject_role": "owner",
+      "command": "assignment.submit_result",
+      "resource": "assignment.*",
+      "effect": "allow",
+      "priority": 100
+    },
+    {
+      "id": "owner-can-report-blocked-own-ai-assignment",
+      "subject_role": "owner",
+      "command": "assignment.report_blocked",
+      "resource": "assignment.*",
+      "effect": "allow",
+      "priority": 100
+    },
+    {
+      "id": "owner-can-request-clarification-own-ai-assignment",
+      "subject_role": "owner",
+      "command": "assignment.request_clarification",
+      "resource": "assignment.*",
+      "effect": "allow",
+      "priority": 100
+    },
+    {
+      "id": "curator-can-acknowledge-own-ai-assignment",
+      "subject_role": "curator",
+      "command": "assignment.acknowledge",
+      "resource": "assignment.*",
+      "effect": "allow",
+      "priority": 100
+    },
+    {
+      "id": "curator-can-start-own-ai-assignment",
+      "subject_role": "curator",
+      "command": "assignment.start",
+      "resource": "assignment.*",
+      "effect": "allow",
+      "priority": 100
+    },
+    {
+      "id": "curator-can-submit-result-own-ai-assignment",
+      "subject_role": "curator",
+      "command": "assignment.submit_result",
+      "resource": "assignment.*",
+      "effect": "allow",
+      "priority": 100
+    },
+    {
+      "id": "curator-can-report-blocked-own-ai-assignment",
+      "subject_role": "curator",
+      "command": "assignment.report_blocked",
+      "resource": "assignment.*",
+      "effect": "allow",
+      "priority": 100
+    },
+    {
+      "id": "curator-can-request-clarification-own-ai-assignment",
+      "subject_role": "curator",
+      "command": "assignment.request_clarification",
+      "resource": "assignment.*",
+      "effect": "allow",
+      "priority": 100
+    },
+    {
+      "id": "trainer-can-acknowledge-own-ai-assignment",
+      "subject_role": "trainer",
+      "command": "assignment.acknowledge",
+      "resource": "assignment.*",
+      "effect": "allow",
+      "priority": 100
+    },
+    {
+      "id": "trainer-can-start-own-ai-assignment",
+      "subject_role": "trainer",
+      "command": "assignment.start",
+      "resource": "assignment.*",
+      "effect": "allow",
+      "priority": 100
+    },
+    {
+      "id": "trainer-can-submit-result-own-ai-assignment",
+      "subject_role": "trainer",
+      "command": "assignment.submit_result",
+      "resource": "assignment.*",
+      "effect": "allow",
+      "priority": 100
+    },
+    {
+      "id": "trainer-can-report-blocked-own-ai-assignment",
+      "subject_role": "trainer",
+      "command": "assignment.report_blocked",
+      "resource": "assignment.*",
+      "effect": "allow",
+      "priority": 100
+    },
+    {
+      "id": "trainer-can-request-clarification-own-ai-assignment",
+      "subject_role": "trainer",
+      "command": "assignment.request_clarification",
+      "resource": "assignment.*",
+      "effect": "allow",
+      "priority": 100
+    },
+    {
+      "id": "psychologist-can-acknowledge-own-ai-assignment",
+      "subject_role": "psychologist",
+      "command": "assignment.acknowledge",
+      "resource": "assignment.*",
+      "effect": "allow",
+      "priority": 100
+    },
+    {
+      "id": "psychologist-can-start-own-ai-assignment",
+      "subject_role": "psychologist",
+      "command": "assignment.start",
+      "resource": "assignment.*",
+      "effect": "allow",
+      "priority": 100
+    },
+    {
+      "id": "psychologist-can-submit-result-own-ai-assignment",
+      "subject_role": "psychologist",
+      "command": "assignment.submit_result",
+      "resource": "assignment.*",
+      "effect": "allow",
+      "priority": 100
+    },
+    {
+      "id": "psychologist-can-report-blocked-own-ai-assignment",
+      "subject_role": "psychologist",
+      "command": "assignment.report_blocked",
+      "resource": "assignment.*",
+      "effect": "allow",
+      "priority": 100
+    },
+    {
+      "id": "psychologist-can-request-clarification-own-ai-assignment",
+      "subject_role": "psychologist",
+      "command": "assignment.request_clarification",
+      "resource": "assignment.*",
+      "effect": "allow",
+      "priority": 100
+    },
+    {
+      "id": "content_provider-can-acknowledge-own-ai-assignment",
+      "subject_role": "content_provider",
+      "command": "assignment.acknowledge",
+      "resource": "assignment.*",
+      "effect": "allow",
+      "priority": 100
+    },
+    {
+      "id": "content_provider-can-start-own-ai-assignment",
+      "subject_role": "content_provider",
+      "command": "assignment.start",
+      "resource": "assignment.*",
+      "effect": "allow",
+      "priority": 100
+    },
+    {
+      "id": "content_provider-can-submit-result-own-ai-assignment",
+      "subject_role": "content_provider",
+      "command": "assignment.submit_result",
+      "resource": "assignment.*",
+      "effect": "allow",
+      "priority": 100
+    },
+    {
+      "id": "content_provider-can-report-blocked-own-ai-assignment",
+      "subject_role": "content_provider",
+      "command": "assignment.report_blocked",
+      "resource": "assignment.*",
+      "effect": "allow",
+      "priority": 100
+    },
+    {
+      "id": "content_provider-can-request-clarification-own-ai-assignment",
+      "subject_role": "content_provider",
+      "command": "assignment.request_clarification",
+      "resource": "assignment.*",
+      "effect": "allow",
+      "priority": 100
+    },
+    {
+      "id": "content_provider-cannot-assign-learner",
+      "subject_role": "content_provider",
+      "command": "assignment.create",
+      "resource": "assignment.*",
+      "effect": "deny",
+      "priority": 200,
+      "target_role": "learner"
+    },
+    {
+      "id": "curator-can-review-own-assignment-result",
+      "subject_role": "curator",
+      "command": "assignment.review_result",
+      "resource": "assignment.*",
+      "effect": "allow",
+      "priority": 100,
+      "conditions": [
+        {
+          "path": "created_by",
+          "operator": "equals",
+          "value": "curator"
+        }
+      ]
+    },
+    {
+      "id": "trainer-can-review-own-assignment-result",
+      "subject_role": "trainer",
+      "command": "assignment.review_result",
+      "resource": "assignment.*",
+      "effect": "allow",
+      "priority": 100,
+      "conditions": [
+        {
+          "path": "created_by",
+          "operator": "equals",
+          "value": "trainer"
+        }
+      ]
+    },
+    {
+      "id": "psychologist-can-review-own-assignment-result",
+      "subject_role": "psychologist",
+      "command": "assignment.review_result",
+      "resource": "assignment.*",
+      "effect": "allow",
+      "priority": 100,
+      "conditions": [
+        {
+          "path": "created_by",
+          "operator": "equals",
+          "value": "psychologist"
+        }
+      ]
+    },
+    {
+      "id": "content_provider-can-review-own-assignment-result",
+      "subject_role": "content_provider",
+      "command": "assignment.review_result",
+      "resource": "assignment.*",
+      "effect": "allow",
+      "priority": 100,
+      "conditions": [
+        {
+          "path": "created_by",
+          "operator": "equals",
+          "value": "content-provider"
+        }
+      ]
+    },
+    {
+      "id": "content_provider-cannot-assign-human",
+      "subject_role": "content_provider",
+      "command": "assignment.create",
+      "resource": "assignment.*",
+      "effect": "deny",
+      "priority": 200,
+      "target_kind": "human"
+    },
+    {
+      "id": "girlfriend-can-governance-message-send",
+      "subject_role": "girlfriend",
+      "command": "governance.message.send",
+      "resource": "*",
+      "effect": "allow",
+      "priority": 60,
+      "target_kind": "agent"
+    },
+    {
+      "id": "girlfriend-can-governance-report-submit",
+      "subject_role": "girlfriend",
+      "command": "governance.report.submit",
+      "resource": "*",
+      "effect": "allow",
+      "priority": 60,
+      "target_kind": "agent"
+    },
+    {
+      "id": "girlfriend-can-governance-request-send",
+      "subject_role": "girlfriend",
+      "command": "governance.request.send",
+      "resource": "*",
+      "effect": "allow",
+      "priority": 60,
+      "target_kind": "agent"
+    },
+    {
+      "id": "girlfriend-can-governance-recommendation-send",
+      "subject_role": "girlfriend",
+      "command": "governance.recommendation.send",
+      "resource": "*",
+      "effect": "allow",
+      "priority": 60,
+      "target_kind": "agent"
+    },
+    {
+      "id": "girlfriend-can-governance-consultation-open",
+      "subject_role": "girlfriend",
+      "command": "governance.consultation.open",
+      "resource": "*",
+      "effect": "allow",
+      "priority": 60,
+      "target_kind": "agent"
+    },
+    {
+      "id": "girlfriend-can-acknowledge-own-ai-assignment",
+      "subject_role": "girlfriend",
+      "command": "assignment.acknowledge",
+      "resource": "*",
+      "effect": "allow",
+      "priority": 60
+    },
+    {
+      "id": "girlfriend-can-start-own-ai-assignment",
+      "subject_role": "girlfriend",
+      "command": "assignment.start",
+      "resource": "*",
+      "effect": "allow",
+      "priority": 60
+    },
+    {
+      "id": "girlfriend-can-submit-result-own-ai-assignment",
+      "subject_role": "girlfriend",
+      "command": "assignment.submit_result",
+      "resource": "*",
+      "effect": "allow",
+      "priority": 60
+    },
+    {
+      "id": "girlfriend-can-report-blocked-own-ai-assignment",
+      "subject_role": "girlfriend",
+      "command": "assignment.report_blocked",
+      "resource": "*",
+      "effect": "allow",
+      "priority": 60
+    },
+    {
+      "id": "girlfriend-can-request-clarification-own-ai-assignment",
+      "subject_role": "girlfriend",
+      "command": "assignment.request_clarification",
+      "resource": "*",
+      "effect": "allow",
+      "priority": 60
+    },
+    {
+      "id": "girlfriend-can-review-own-assignment-result",
+      "subject_role": "girlfriend",
+      "command": "assignment.review_result",
+      "resource": "*",
+      "effect": "allow",
+      "priority": 60
+    },
+    {
+      "id": "agent-can-read-assigned-process",
+      "subject_role": "*",
+      "command": "process.read",
+      "resource": "workflow.*",
+      "effect": "allow",
+      "priority": 100,
+      "conditions": [
+        {
+          "path": "actor.kind",
+          "operator": "equals",
+          "value": "agent"
+        },
+        {
+          "path": "resource.process.access",
+          "operator": "equals",
+          "value": true
+        }
+      ]
+    },
+    {
+      "id": "agent-can-read-events-of-assigned-process",
+      "subject_role": "*",
+      "command": "process.events.read",
+      "resource": "workflow.*",
+      "effect": "allow",
+      "priority": 100,
+      "conditions": [
+        {
+          "path": "actor.kind",
+          "operator": "equals",
+          "value": "agent"
+        },
+        {
+          "path": "resource.process.access",
+          "operator": "equals",
+          "value": true
+        }
+      ]
+    },
+    {
+      "id": "owner-can-decide-analysis",
+      "subject_role": "owner",
+      "command": "analysis.decide",
+      "resource": "workflow.*",
+      "effect": "allow",
+      "priority": 100
+    },
+    {
+      "id": "owner-can-retry-failed-assignment-execution",
+      "subject_role": "owner",
+      "command": "assignment.retry_execution",
+      "resource": "assignment.*",
+      "effect": "allow",
+      "priority": 100
+    },
+    {
+      "id": "methodology-head-can-organize-own-department",
+      "subject_role": "methodology_head",
+      "command": "methodology.department.organize",
+      "resource": "department.methodology",
+      "effect": "allow",
+      "priority": 70
+    },
+    {
+      "id": "methodology-head-can-set-methodological-standards",
+      "subject_role": "methodology_head",
+      "command": "methodology.standard.set",
+      "resource": "department.methodology",
+      "effect": "allow",
+      "priority": 70
+    },
+    {
+      "id": "methodology-head-can-review-programs",
+      "subject_role": "methodology_head",
+      "command": "methodology.program.review",
+      "resource": "department.methodology",
+      "effect": "allow",
+      "priority": 70
+    },
+    {
+      "id": "methodology-head-can-review-learning-materials",
+      "subject_role": "methodology_head",
+      "command": "methodology.material.review",
+      "resource": "department.methodology",
+      "effect": "allow",
+      "priority": 70
+    },
+    {
+      "id": "methodology-head-can-assign-department-executors",
+      "subject_role": "methodology_head",
+      "command": "methodology.executor.assign",
+      "resource": "department.methodology",
+      "effect": "allow",
+      "priority": 70
+    },
+    {
+      "id": "methodology-head-must-escalate-systemic-changes",
+      "subject_role": "methodology_head",
+      "command": "methodology.change.propose",
+      "resource": "organization.*",
+      "effect": "allow",
+      "priority": 70
+    },
+    {
+      "id": "owner-retains-control-methodology-department-organize",
+      "subject_role": "owner",
+      "command": "methodology.department.organize",
+      "resource": "*",
+      "effect": "allow",
+      "priority": 100
+    },
+    {
+      "id": "owner-retains-control-methodology-standard-set",
+      "subject_role": "owner",
+      "command": "methodology.standard.set",
+      "resource": "*",
+      "effect": "allow",
+      "priority": 100
+    },
+    {
+      "id": "owner-retains-control-methodology-program-review",
+      "subject_role": "owner",
+      "command": "methodology.program.review",
+      "resource": "*",
+      "effect": "allow",
+      "priority": 100
+    },
+    {
+      "id": "owner-retains-control-methodology-material-review",
+      "subject_role": "owner",
+      "command": "methodology.material.review",
+      "resource": "*",
+      "effect": "allow",
+      "priority": 100
+    },
+    {
+      "id": "owner-retains-control-methodology-executor-assign",
+      "subject_role": "owner",
+      "command": "methodology.executor.assign",
+      "resource": "*",
+      "effect": "allow",
+      "priority": 100
+    },
+    {
+      "id": "owner-retains-control-methodology-change-propose",
+      "subject_role": "owner",
+      "command": "methodology.change.propose",
+      "resource": "*",
+      "effect": "allow",
+      "priority": 100
+    },
+    {
+      "id": "owner-can-override-methodology-department",
+      "subject_role": "owner",
+      "command": "methodology.department.override",
+      "resource": "department.*",
+      "effect": "allow",
+      "priority": 200
+    },
+    {
+      "id": "regime-control-head-inspection-conduct",
+      "subject_role": "regime_control_head",
+      "command": "regime_control.inspection.conduct",
+      "resource": "department.regime_control",
+      "effect": "allow",
+      "priority": 70
+    },
+    {
+      "id": "regime-control-head-information-request",
+      "subject_role": "regime_control_head",
+      "command": "regime_control.information.request",
+      "resource": "organization.*",
+      "effect": "allow",
+      "priority": 70
+    },
+    {
+      "id": "regime-control-head-explanation-request",
+      "subject_role": "regime_control_head",
+      "command": "regime_control.explanation.request",
+      "resource": "organization.*",
+      "effect": "allow",
+      "priority": 70
+    },
+    {
+      "id": "regime-control-head-violation-record",
+      "subject_role": "regime_control_head",
+      "command": "regime_control.violation.record",
+      "resource": "organization.*",
+      "effect": "allow",
+      "priority": 70
+    },
+    {
+      "id": "regime-control-head-violation-review",
+      "subject_role": "regime_control_head",
+      "command": "regime_control.violation.review",
+      "resource": "code.violation.*",
+      "effect": "allow",
+      "priority": 70
+    },
+    {
+      "id": "regime-control-head-sanction-issue",
+      "subject_role": "regime_control_head",
+      "command": "regime_control.sanction.issue",
+      "resource": "code.violation.*",
+      "effect": "allow",
+      "priority": 70
+    },
+    {
+      "id": "regime-control-head-sanction-modify",
+      "subject_role": "regime_control_head",
+      "command": "regime_control.sanction.modify",
+      "resource": "code.sanction.*",
+      "effect": "allow",
+      "priority": 70
+    },
+    {
+      "id": "regime-control-head-restriction-apply",
+      "subject_role": "regime_control_head",
+      "command": "regime_control.restriction.apply",
+      "resource": "participant.*",
+      "effect": "allow",
+      "priority": 70
+    },
+    {
+      "id": "regime-control-head-violation-escalate",
+      "subject_role": "regime_control_head",
+      "command": "regime_control.violation.escalate",
+      "resource": "uncodified.violation.*",
+      "effect": "allow",
+      "priority": 70
+    },
+    {
+      "id": "regime-control-head-report-submit",
+      "subject_role": "regime_control_head",
+      "command": "regime_control.report.submit",
+      "resource": "owner",
+      "effect": "allow",
+      "priority": 70
+    },
+    {
+      "id": "regime-control-head-code-propose",
+      "subject_role": "regime_control_head",
+      "command": "regime_control.code.propose",
+      "resource": "code.*",
+      "effect": "allow",
+      "priority": 70
+    },
+    {
+      "id": "owner-can-regime_control-inspection-conduct",
+      "subject_role": "owner",
+      "command": "regime_control.inspection.conduct",
+      "resource": "*",
+      "effect": "allow",
+      "priority": 100
+    },
+    {
+      "id": "owner-can-regime_control-information-request",
+      "subject_role": "owner",
+      "command": "regime_control.information.request",
+      "resource": "*",
+      "effect": "allow",
+      "priority": 100
+    },
+    {
+      "id": "owner-can-regime_control-explanation-request",
+      "subject_role": "owner",
+      "command": "regime_control.explanation.request",
+      "resource": "*",
+      "effect": "allow",
+      "priority": 100
+    },
+    {
+      "id": "owner-can-regime_control-violation-record",
+      "subject_role": "owner",
+      "command": "regime_control.violation.record",
+      "resource": "*",
+      "effect": "allow",
+      "priority": 100
+    },
+    {
+      "id": "owner-can-regime_control-violation-review",
+      "subject_role": "owner",
+      "command": "regime_control.violation.review",
+      "resource": "*",
+      "effect": "allow",
+      "priority": 100
+    },
+    {
+      "id": "owner-can-regime_control-sanction-issue",
+      "subject_role": "owner",
+      "command": "regime_control.sanction.issue",
+      "resource": "*",
+      "effect": "allow",
+      "priority": 100
+    },
+    {
+      "id": "owner-can-regime_control-sanction-modify",
+      "subject_role": "owner",
+      "command": "regime_control.sanction.modify",
+      "resource": "*",
+      "effect": "allow",
+      "priority": 100
+    },
+    {
+      "id": "owner-can-regime_control-restriction-apply",
+      "subject_role": "owner",
+      "command": "regime_control.restriction.apply",
+      "resource": "*",
+      "effect": "allow",
+      "priority": 100
+    },
+    {
+      "id": "owner-can-regime_control-violation-escalate",
+      "subject_role": "owner",
+      "command": "regime_control.violation.escalate",
+      "resource": "*",
+      "effect": "allow",
+      "priority": 100
+    },
+    {
+      "id": "owner-can-regime_control-report-submit",
+      "subject_role": "owner",
+      "command": "regime_control.report.submit",
+      "resource": "*",
+      "effect": "allow",
+      "priority": 100
+    },
+    {
+      "id": "owner-can-regime_control-code-propose",
+      "subject_role": "owner",
+      "command": "regime_control.code.propose",
+      "resource": "*",
+      "effect": "allow",
+      "priority": 100
+    },
+    {
+      "id": "owner-can-override-regime-control",
+      "subject_role": "owner",
+      "command": "regime_control.decision.override",
+      "resource": "department.regime_control",
+      "effect": "allow",
+      "priority": 200
+    },
+    {
+      "id": "owner-can-approve-code-changes",
+      "subject_role": "owner",
+      "command": "regime_control.code.approve",
+      "resource": "code.*",
+      "effect": "allow",
+      "priority": 200
+    },
+    {
+      "id": "owner-can-override-any-department-decision",
+      "subject_role": "owner",
+      "command": "department.decision.override",
+      "resource": "department.*",
+      "effect": "allow",
+      "priority": 200
+    },
+    {
+      "id": "profile-block-head-can-coordinate-own-domain",
+      "subject_role": "profile_block_head",
+      "command": "profile_block.domain.coordinate",
+      "resource": "department.profile_block",
+      "effect": "allow",
+      "priority": 70
+    },
+    {
+      "id": "administrative-head-can-administrative_apparatus-records-manage",
+      "subject_role": "administrative_apparatus_head",
+      "command": "administrative_apparatus.records.manage",
+      "resource": "department.administrative_apparatus",
+      "effect": "allow",
+      "priority": 70
+    },
+    {
+      "id": "administrative-head-can-administrative_apparatus-appointments-manage",
+      "subject_role": "administrative_apparatus_head",
+      "command": "administrative_apparatus.appointments.manage",
+      "resource": "department.administrative_apparatus",
+      "effect": "allow",
+      "priority": 70
+    },
+    {
+      "id": "administrative-head-can-administrative_apparatus-reports-prepare",
+      "subject_role": "administrative_apparatus_head",
+      "command": "administrative_apparatus.reports.prepare",
+      "resource": "department.administrative_apparatus",
+      "effect": "allow",
+      "priority": 70
+    },
+    {
+      "id": "owner-can-profile_block-domain-coordinate",
+      "subject_role": "owner",
+      "command": "profile_block.domain.coordinate",
+      "resource": "*",
+      "effect": "allow",
+      "priority": 100
+    },
+    {
+      "id": "owner-can-administrative_apparatus-records-manage",
+      "subject_role": "owner",
+      "command": "administrative_apparatus.records.manage",
+      "resource": "*",
+      "effect": "allow",
+      "priority": 100
+    },
+    {
+      "id": "owner-can-administrative_apparatus-appointments-manage",
+      "subject_role": "owner",
+      "command": "administrative_apparatus.appointments.manage",
+      "resource": "*",
+      "effect": "allow",
+      "priority": 100
+    },
+    {
+      "id": "owner-can-administrative_apparatus-reports-prepare",
+      "subject_role": "owner",
+      "command": "administrative_apparatus.reports.prepare",
+      "resource": "*",
+      "effect": "allow",
+      "priority": 100
+    },
+    {
+      "id": "methodology-head-to-regime-control-head-can-request-peer-department",
+      "subject_role": "methodology_head",
+      "command": "governance.request.send",
+      "resource": "*",
+      "effect": "allow",
+      "priority": 70,
+      "target_kind": "agent",
+      "target_role": "regime_control_head"
+    },
+    {
+      "id": "methodology-head-to-regime-control-head-can-submit-peer-response",
+      "subject_role": "methodology_head",
+      "command": "governance.report.submit",
+      "resource": "*",
+      "effect": "allow",
+      "priority": 70,
+      "target_kind": "agent",
+      "target_role": "regime_control_head"
+    },
+    {
+      "id": "methodology-head-to-profile-block-head-can-request-peer-department",
+      "subject_role": "methodology_head",
+      "command": "governance.request.send",
+      "resource": "*",
+      "effect": "allow",
+      "priority": 70,
+      "target_kind": "agent",
+      "target_role": "profile_block_head"
+    },
+    {
+      "id": "methodology-head-to-profile-block-head-can-submit-peer-response",
+      "subject_role": "methodology_head",
+      "command": "governance.report.submit",
+      "resource": "*",
+      "effect": "allow",
+      "priority": 70,
+      "target_kind": "agent",
+      "target_role": "profile_block_head"
+    },
+    {
+      "id": "methodology-head-to-administrative-apparatus-head-can-request-peer-department",
+      "subject_role": "methodology_head",
+      "command": "governance.request.send",
+      "resource": "*",
+      "effect": "allow",
+      "priority": 70,
+      "target_kind": "agent",
+      "target_role": "administrative_apparatus_head"
+    },
+    {
+      "id": "methodology-head-to-administrative-apparatus-head-can-submit-peer-response",
+      "subject_role": "methodology_head",
+      "command": "governance.report.submit",
+      "resource": "*",
+      "effect": "allow",
+      "priority": 70,
+      "target_kind": "agent",
+      "target_role": "administrative_apparatus_head"
+    },
+    {
+      "id": "regime-control-head-to-methodology-head-can-request-peer-department",
+      "subject_role": "regime_control_head",
+      "command": "governance.request.send",
+      "resource": "*",
+      "effect": "allow",
+      "priority": 70,
+      "target_kind": "agent",
+      "target_role": "methodology_head"
+    },
+    {
+      "id": "regime-control-head-to-methodology-head-can-submit-peer-response",
+      "subject_role": "regime_control_head",
+      "command": "governance.report.submit",
+      "resource": "*",
+      "effect": "allow",
+      "priority": 70,
+      "target_kind": "agent",
+      "target_role": "methodology_head"
+    },
+    {
+      "id": "regime-control-head-to-profile-block-head-can-request-peer-department",
+      "subject_role": "regime_control_head",
+      "command": "governance.request.send",
+      "resource": "*",
+      "effect": "allow",
+      "priority": 70,
+      "target_kind": "agent",
+      "target_role": "profile_block_head"
+    },
+    {
+      "id": "regime-control-head-to-profile-block-head-can-submit-peer-response",
+      "subject_role": "regime_control_head",
+      "command": "governance.report.submit",
+      "resource": "*",
+      "effect": "allow",
+      "priority": 70,
+      "target_kind": "agent",
+      "target_role": "profile_block_head"
+    },
+    {
+      "id": "regime-control-head-to-administrative-apparatus-head-can-request-peer-department",
+      "subject_role": "regime_control_head",
+      "command": "governance.request.send",
+      "resource": "*",
+      "effect": "allow",
+      "priority": 70,
+      "target_kind": "agent",
+      "target_role": "administrative_apparatus_head"
+    },
+    {
+      "id": "regime-control-head-to-administrative-apparatus-head-can-submit-peer-response",
+      "subject_role": "regime_control_head",
+      "command": "governance.report.submit",
+      "resource": "*",
+      "effect": "allow",
+      "priority": 70,
+      "target_kind": "agent",
+      "target_role": "administrative_apparatus_head"
+    },
+    {
+      "id": "profile-block-head-to-methodology-head-can-request-peer-department",
+      "subject_role": "profile_block_head",
+      "command": "governance.request.send",
+      "resource": "*",
+      "effect": "allow",
+      "priority": 70,
+      "target_kind": "agent",
+      "target_role": "methodology_head"
+    },
+    {
+      "id": "profile-block-head-to-methodology-head-can-submit-peer-response",
+      "subject_role": "profile_block_head",
+      "command": "governance.report.submit",
+      "resource": "*",
+      "effect": "allow",
+      "priority": 70,
+      "target_kind": "agent",
+      "target_role": "methodology_head"
+    },
+    {
+      "id": "profile-block-head-to-regime-control-head-can-request-peer-department",
+      "subject_role": "profile_block_head",
+      "command": "governance.request.send",
+      "resource": "*",
+      "effect": "allow",
+      "priority": 70,
+      "target_kind": "agent",
+      "target_role": "regime_control_head"
+    },
+    {
+      "id": "profile-block-head-to-regime-control-head-can-submit-peer-response",
+      "subject_role": "profile_block_head",
+      "command": "governance.report.submit",
+      "resource": "*",
+      "effect": "allow",
+      "priority": 70,
+      "target_kind": "agent",
+      "target_role": "regime_control_head"
+    },
+    {
+      "id": "profile-block-head-to-administrative-apparatus-head-can-request-peer-department",
+      "subject_role": "profile_block_head",
+      "command": "governance.request.send",
+      "resource": "*",
+      "effect": "allow",
+      "priority": 70,
+      "target_kind": "agent",
+      "target_role": "administrative_apparatus_head"
+    },
+    {
+      "id": "profile-block-head-to-administrative-apparatus-head-can-submit-peer-response",
+      "subject_role": "profile_block_head",
+      "command": "governance.report.submit",
+      "resource": "*",
+      "effect": "allow",
+      "priority": 70,
+      "target_kind": "agent",
+      "target_role": "administrative_apparatus_head"
+    },
+    {
+      "id": "administrative-apparatus-head-to-methodology-head-can-request-peer-department",
+      "subject_role": "administrative_apparatus_head",
+      "command": "governance.request.send",
+      "resource": "*",
+      "effect": "allow",
+      "priority": 70,
+      "target_kind": "agent",
+      "target_role": "methodology_head"
+    },
+    {
+      "id": "administrative-apparatus-head-to-methodology-head-can-submit-peer-response",
+      "subject_role": "administrative_apparatus_head",
+      "command": "governance.report.submit",
+      "resource": "*",
+      "effect": "allow",
+      "priority": 70,
+      "target_kind": "agent",
+      "target_role": "methodology_head"
+    },
+    {
+      "id": "administrative-apparatus-head-to-regime-control-head-can-request-peer-department",
+      "subject_role": "administrative_apparatus_head",
+      "command": "governance.request.send",
+      "resource": "*",
+      "effect": "allow",
+      "priority": 70,
+      "target_kind": "agent",
+      "target_role": "regime_control_head"
+    },
+    {
+      "id": "administrative-apparatus-head-to-regime-control-head-can-submit-peer-response",
+      "subject_role": "administrative_apparatus_head",
+      "command": "governance.report.submit",
+      "resource": "*",
+      "effect": "allow",
+      "priority": 70,
+      "target_kind": "agent",
+      "target_role": "regime_control_head"
+    },
+    {
+      "id": "administrative-apparatus-head-to-profile-block-head-can-request-peer-department",
+      "subject_role": "administrative_apparatus_head",
+      "command": "governance.request.send",
+      "resource": "*",
+      "effect": "allow",
+      "priority": 70,
+      "target_kind": "agent",
+      "target_role": "profile_block_head"
+    },
+    {
+      "id": "administrative-apparatus-head-to-profile-block-head-can-submit-peer-response",
+      "subject_role": "administrative_apparatus_head",
+      "command": "governance.report.submit",
+      "resource": "*",
+      "effect": "allow",
+      "priority": 70,
+      "target_kind": "agent",
+      "target_role": "profile_block_head"
+    },
+    {
+      "id": "methodology-head-can-submit-report-to-owner",
+      "subject_role": "methodology_head",
+      "command": "governance.report.submit",
+      "resource": "*",
+      "effect": "allow",
+      "priority": 80,
+      "target_kind": "agent",
+      "target_role": "owner"
+    },
+    {
+      "id": "regime-control-head-can-submit-report-to-owner",
+      "subject_role": "regime_control_head",
+      "command": "governance.report.submit",
+      "resource": "*",
+      "effect": "allow",
+      "priority": 80,
+      "target_kind": "agent",
+      "target_role": "owner"
+    },
+    {
+      "id": "profile-block-head-can-submit-report-to-owner",
+      "subject_role": "profile_block_head",
+      "command": "governance.report.submit",
+      "resource": "*",
+      "effect": "allow",
+      "priority": 80,
+      "target_kind": "agent",
+      "target_role": "owner"
+    },
+    {
+      "id": "administrative-apparatus-head-can-submit-report-to-owner",
+      "subject_role": "administrative_apparatus_head",
+      "command": "governance.report.submit",
+      "resource": "*",
+      "effect": "allow",
+      "priority": 80,
+      "target_kind": "agent",
+      "target_role": "owner"
+    },
+    {
+      "id": "participant-can-read-own-assignments",
+      "subject_role": "*",
+      "command": "assignment.read",
+      "resource": "assignment.*",
+      "effect": "allow",
+      "priority": 100,
+      "conditions": [
+        {
+          "path": "resource.target.is_subject",
+          "operator": "equals",
+          "value": true
+        }
+      ]
+    },
+    {
+      "id": "participant-can-create-own-assignment-schedule",
+      "subject_role": "*",
+      "command": "assignment.schedule.create",
+      "resource": "assignment.*",
+      "effect": "allow",
+      "priority": 100,
+      "conditions": [
+        {
+          "path": "resource.target.is_subject",
+          "operator": "equals",
+          "value": true
+        }
+      ]
+    },
+    {
+      "id": "participant-can-read-own-governance-interactions",
+      "subject_role": "*",
+      "command": "governance.interactions.read",
+      "resource": "*",
+      "effect": "allow",
+      "priority": 100,
+      "conditions": [
+        {
+          "path": "resource.target.is_subject",
+          "operator": "equals",
+          "value": true
+        }
+      ]
+    },
+    {
+      "id": "participant-can-close-own-completed-governance-request",
+      "subject_role": "*",
+      "command": "governance.request.close",
+      "resource": "*",
+      "effect": "allow",
+      "priority": 100,
+      "target_kind": "agent"
+    },
+    {
+      "id": "local-user-superuser-can-assignment-create",
+      "subject_role": "owner-superuser",
+      "command": "assignment.create",
+      "resource": "*",
+      "effect": "allow",
+      "priority": 1000
+    },
+    {
+      "id": "local-user-superuser-can-assignment-acknowledge",
+      "subject_role": "owner-superuser",
+      "command": "assignment.acknowledge",
+      "resource": "*",
+      "effect": "allow",
+      "priority": 1000
+    },
+    {
+      "id": "local-user-superuser-can-assignment-start",
+      "subject_role": "owner-superuser",
+      "command": "assignment.start",
+      "resource": "*",
+      "effect": "allow",
+      "priority": 1000
+    },
+    {
+      "id": "local-user-superuser-can-assignment-schedule-create",
+      "subject_role": "owner-superuser",
+      "command": "assignment.schedule.create",
+      "resource": "*",
+      "effect": "allow",
+      "priority": 1000
+    },
+    {
+      "id": "local-user-superuser-can-assignment-read",
+      "subject_role": "owner-superuser",
+      "command": "assignment.read",
+      "resource": "*",
+      "effect": "allow",
+      "priority": 1000
+    },
+    {
+      "id": "local-user-superuser-can-assignment-retry-execution",
+      "subject_role": "owner-superuser",
+      "command": "assignment.retry_execution",
+      "resource": "*",
+      "effect": "allow",
+      "priority": 1000
+    },
+    {
+      "id": "local-user-superuser-can-assignment-retry-review",
+      "subject_role": "owner-superuser",
+      "command": "assignment.retry_review",
+      "resource": "*",
+      "effect": "allow",
+      "priority": 1000
+    },
+    {
+      "id": "local-user-superuser-can-assignment-report-blocked",
+      "subject_role": "owner-superuser",
+      "command": "assignment.report_blocked",
+      "resource": "*",
+      "effect": "allow",
+      "priority": 1000
+    },
+    {
+      "id": "local-user-superuser-can-assignment-request-clarification",
+      "subject_role": "owner-superuser",
+      "command": "assignment.request_clarification",
+      "resource": "*",
+      "effect": "allow",
+      "priority": 1000
+    },
+    {
+      "id": "local-user-superuser-can-assignment-submit-result",
+      "subject_role": "owner-superuser",
+      "command": "assignment.submit_result",
+      "resource": "*",
+      "effect": "allow",
+      "priority": 1000
+    },
+    {
+      "id": "local-user-superuser-can-assignment-review-result",
+      "subject_role": "owner-superuser",
+      "command": "assignment.review_result",
+      "resource": "*",
+      "effect": "allow",
+      "priority": 1000
+    },
+    {
+      "id": "local-user-superuser-can-assignment-resolve-blocker",
+      "subject_role": "owner-superuser",
+      "command": "assignment.resolve_blocker",
+      "resource": "*",
+      "effect": "allow",
+      "priority": 1000
+    },
+    {
+      "id": "local-user-superuser-can-assignment-resolve-clarification",
+      "subject_role": "owner-superuser",
+      "command": "assignment.resolve_clarification",
+      "resource": "*",
+      "effect": "allow",
+      "priority": 1000
+    },
+    {
+      "id": "local-user-superuser-can-directive-issue",
+      "subject_role": "owner-superuser",
+      "command": "directive.issue",
+      "resource": "*",
+      "effect": "allow",
+      "priority": 1000
+    },
+    {
+      "id": "local-user-superuser-can-governance-message-send",
+      "subject_role": "owner-superuser",
+      "command": "governance.message.send",
+      "resource": "*",
+      "effect": "allow",
+      "priority": 1000
+    },
+    {
+      "id": "local-user-superuser-can-governance-report-submit",
+      "subject_role": "owner-superuser",
+      "command": "governance.report.submit",
+      "resource": "*",
+      "effect": "allow",
+      "priority": 1000
+    },
+    {
+      "id": "local-user-superuser-can-governance-request-send",
+      "subject_role": "owner-superuser",
+      "command": "governance.request.send",
+      "resource": "*",
+      "effect": "allow",
+      "priority": 1000
+    },
+    {
+      "id": "local-user-superuser-can-governance-recommendation-send",
+      "subject_role": "owner-superuser",
+      "command": "governance.recommendation.send",
+      "resource": "*",
+      "effect": "allow",
+      "priority": 1000
+    },
+    {
+      "id": "local-user-superuser-can-governance-consultation-open",
+      "subject_role": "owner-superuser",
+      "command": "governance.consultation.open",
+      "resource": "*",
+      "effect": "allow",
+      "priority": 1000
+    },
+    {
+      "id": "local-user-superuser-can-governance-interactions-read",
+      "subject_role": "owner-superuser",
+      "command": "governance.interactions.read",
+      "resource": "*",
+      "effect": "allow",
+      "priority": 1000
+    },
+    {
+      "id": "local-user-superuser-can-governance-request-close",
+      "subject_role": "owner-superuser",
+      "command": "governance.request.close",
+      "resource": "*",
+      "effect": "allow",
+      "priority": 1000
+    },
+    {
+      "id": "local-user-superuser-can-governance-role-command",
+      "subject_role": "owner-superuser",
+      "command": "governance.role.command",
+      "resource": "*",
+      "effect": "allow",
+      "priority": 1000
+    },
+    {
+      "id": "local-user-superuser-can-intervention-propose",
+      "subject_role": "owner-superuser",
+      "command": "intervention.propose",
+      "resource": "*",
+      "effect": "allow",
+      "priority": 1000
+    },
+    {
+      "id": "local-user-superuser-can-process-complete",
+      "subject_role": "owner-superuser",
+      "command": "process.complete",
+      "resource": "*",
+      "effect": "allow",
+      "priority": 1000
+    },
+    {
+      "id": "local-user-superuser-can-process-escalate",
+      "subject_role": "owner-superuser",
+      "command": "process.escalate",
+      "resource": "*",
+      "effect": "allow",
+      "priority": 1000
+    },
+    {
+      "id": "local-user-superuser-can-process-policy-reauthorize",
+      "subject_role": "owner-superuser",
+      "command": "process.policy.reauthorize",
+      "resource": "*",
+      "effect": "allow",
+      "priority": 1000
+    },
+    {
+      "id": "local-user-superuser-can-process-read",
+      "subject_role": "owner-superuser",
+      "command": "process.read",
+      "resource": "*",
+      "effect": "allow",
+      "priority": 1000
+    },
+    {
+      "id": "local-user-superuser-can-process-events-read",
+      "subject_role": "owner-superuser",
+      "command": "process.events.read",
+      "resource": "*",
+      "effect": "allow",
+      "priority": 1000
+    },
+    {
+      "id": "local-user-superuser-can-workflow-start",
+      "subject_role": "owner-superuser",
+      "command": "workflow.start",
+      "resource": "*",
+      "effect": "allow",
+      "priority": 1000
+    },
+    {
+      "id": "local-user-superuser-can-workflow-advance",
+      "subject_role": "owner-superuser",
+      "command": "workflow.advance",
+      "resource": "*",
+      "effect": "allow",
+      "priority": 1000
+    },
+    {
+      "id": "local-user-superuser-can-analysis-decide",
+      "subject_role": "owner-superuser",
+      "command": "analysis.decide",
+      "resource": "*",
+      "effect": "allow",
+      "priority": 1000
+    },
+    {
+      "id": "local-user-superuser-can-methodology-department-organize",
+      "subject_role": "owner-superuser",
+      "command": "methodology.department.organize",
+      "resource": "*",
+      "effect": "allow",
+      "priority": 1000
+    },
+    {
+      "id": "local-user-superuser-can-methodology-standard-set",
+      "subject_role": "owner-superuser",
+      "command": "methodology.standard.set",
+      "resource": "*",
+      "effect": "allow",
+      "priority": 1000
+    },
+    {
+      "id": "local-user-superuser-can-methodology-program-review",
+      "subject_role": "owner-superuser",
+      "command": "methodology.program.review",
+      "resource": "*",
+      "effect": "allow",
+      "priority": 1000
+    },
+    {
+      "id": "local-user-superuser-can-methodology-material-review",
+      "subject_role": "owner-superuser",
+      "command": "methodology.material.review",
+      "resource": "*",
+      "effect": "allow",
+      "priority": 1000
+    },
+    {
+      "id": "local-user-superuser-can-methodology-executor-assign",
+      "subject_role": "owner-superuser",
+      "command": "methodology.executor.assign",
+      "resource": "*",
+      "effect": "allow",
+      "priority": 1000
+    },
+    {
+      "id": "local-user-superuser-can-methodology-change-propose",
+      "subject_role": "owner-superuser",
+      "command": "methodology.change.propose",
+      "resource": "*",
+      "effect": "allow",
+      "priority": 1000
+    },
+    {
+      "id": "local-user-superuser-can-methodology-department-override",
+      "subject_role": "owner-superuser",
+      "command": "methodology.department.override",
+      "resource": "*",
+      "effect": "allow",
+      "priority": 1000
+    },
+    {
+      "id": "local-user-superuser-can-regime-control-inspection-conduct",
+      "subject_role": "owner-superuser",
+      "command": "regime_control.inspection.conduct",
+      "resource": "*",
+      "effect": "allow",
+      "priority": 1000
+    },
+    {
+      "id": "local-user-superuser-can-regime-control-information-request",
+      "subject_role": "owner-superuser",
+      "command": "regime_control.information.request",
+      "resource": "*",
+      "effect": "allow",
+      "priority": 1000
+    },
+    {
+      "id": "local-user-superuser-can-regime-control-explanation-request",
+      "subject_role": "owner-superuser",
+      "command": "regime_control.explanation.request",
+      "resource": "*",
+      "effect": "allow",
+      "priority": 1000
+    },
+    {
+      "id": "local-user-superuser-can-regime-control-violation-record",
+      "subject_role": "owner-superuser",
+      "command": "regime_control.violation.record",
+      "resource": "*",
+      "effect": "allow",
+      "priority": 1000
+    },
+    {
+      "id": "local-user-superuser-can-regime-control-violation-review",
+      "subject_role": "owner-superuser",
+      "command": "regime_control.violation.review",
+      "resource": "*",
+      "effect": "allow",
+      "priority": 1000
+    },
+    {
+      "id": "local-user-superuser-can-regime-control-sanction-issue",
+      "subject_role": "owner-superuser",
+      "command": "regime_control.sanction.issue",
+      "resource": "*",
+      "effect": "allow",
+      "priority": 1000
+    },
+    {
+      "id": "local-user-superuser-can-regime-control-sanction-modify",
+      "subject_role": "owner-superuser",
+      "command": "regime_control.sanction.modify",
+      "resource": "*",
+      "effect": "allow",
+      "priority": 1000
+    },
+    {
+      "id": "local-user-superuser-can-regime-control-restriction-apply",
+      "subject_role": "owner-superuser",
+      "command": "regime_control.restriction.apply",
+      "resource": "*",
+      "effect": "allow",
+      "priority": 1000
+    },
+    {
+      "id": "local-user-superuser-can-regime-control-violation-escalate",
+      "subject_role": "owner-superuser",
+      "command": "regime_control.violation.escalate",
+      "resource": "*",
+      "effect": "allow",
+      "priority": 1000
+    },
+    {
+      "id": "local-user-superuser-can-regime-control-report-submit",
+      "subject_role": "owner-superuser",
+      "command": "regime_control.report.submit",
+      "resource": "*",
+      "effect": "allow",
+      "priority": 1000
+    },
+    {
+      "id": "local-user-superuser-can-regime-control-code-propose",
+      "subject_role": "owner-superuser",
+      "command": "regime_control.code.propose",
+      "resource": "*",
+      "effect": "allow",
+      "priority": 1000
+    },
+    {
+      "id": "local-user-superuser-can-regime-control-code-approve",
+      "subject_role": "owner-superuser",
+      "command": "regime_control.code.approve",
+      "resource": "*",
+      "effect": "allow",
+      "priority": 1000
+    },
+    {
+      "id": "local-user-superuser-can-department-decision-override",
+      "subject_role": "owner-superuser",
+      "command": "department.decision.override",
+      "resource": "*",
+      "effect": "allow",
+      "priority": 1000
+    },
+    {
+      "id": "local-user-superuser-can-regime-control-decision-override",
+      "subject_role": "owner-superuser",
+      "command": "regime_control.decision.override",
+      "resource": "*",
+      "effect": "allow",
+      "priority": 1000
+    },
+    {
+      "id": "local-user-superuser-can-profile-block-domain-coordinate",
+      "subject_role": "owner-superuser",
+      "command": "profile_block.domain.coordinate",
+      "resource": "*",
+      "effect": "allow",
+      "priority": 1000
+    },
+    {
+      "id": "local-user-superuser-can-administrative-apparatus-records-manage",
+      "subject_role": "owner-superuser",
+      "command": "administrative_apparatus.records.manage",
+      "resource": "*",
+      "effect": "allow",
+      "priority": 1000
+    },
+    {
+      "id": "local-user-superuser-can-administrative-apparatus-appointments-manage",
+      "subject_role": "owner-superuser",
+      "command": "administrative_apparatus.appointments.manage",
+      "resource": "*",
+      "effect": "allow",
+      "priority": 1000
+    },
+    {
+      "id": "local-user-superuser-can-administrative-apparatus-reports-prepare",
+      "subject_role": "owner-superuser",
+      "command": "administrative_apparatus.reports.prepare",
+      "resource": "*",
+      "effect": "allow",
+      "priority": 1000
+    }
+  ]
+}

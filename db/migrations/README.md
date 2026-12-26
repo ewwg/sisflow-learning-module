@@ -69,3 +69,7 @@ The first three files restore the original KB migration SQL from the preserved `
 ## 2026-12-26 — Governance Policy Registry v4
 
 `20261226_01_governance_policy_registry_v4.sql` imports immutable Policy Graph v18 into Registry Rule Set v4, registers the server-resolved `resource.target.is_subject` fact, and adds permissions for assignment reads/scheduling, interaction reads, request closure, and the distinct trusted `local-user` superuser principal. Existing Policy Graph v17 → Rule Set v3 pins and all process pins remain unchanged.
+
+## 2026-12-26 — Governance Policy Registry v5
+
+`20261226_02_governance_policy_registry_v5.sql` imports immutable Policy Graph v19 into Registry Rule Set v5. It retains the v4 rules and adds only same-operation, conflicting-effect priority overrides. v4 and earlier rules, relations, process pins and audit records remain immutable; publication retires the v4 document status without rewriting its content. New processes must select Policy Graph v19 to receive the v5 pin.

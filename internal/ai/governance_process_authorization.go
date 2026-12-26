@@ -525,7 +525,6 @@ func (r governanceInteractionResourceResolver) ResolveAuthorizationResource(ctx 
 		"resource.matches.*":                  true,
 		"resource.matches.interaction.*":      ref.Resource == "interaction.*",
 		"resource.matches.assignment.*":       ref.Resource == "assignment.*",
-		"resource.target.is_subject":          ref.TargetID == subject.ID,
 		"resource.policy_graph.id":            ref.PolicyGraphID,
 		"resource.policy_graph.version":       ref.PolicyVersion,
 		"resource.organization_graph.id":      ref.OrganizationGraphID,
@@ -732,7 +731,6 @@ func (r governanceProcessResourceResolver) ResolveAuthorizationResource(ctx cont
 			return policy.AuthorizationResource{}, fmt.Errorf("Governance target participant %q is not active", targetID)
 		}
 		attributes["resource.target.kind"] = target.Kind
-		attributes["resource.target.is_subject"] = targetID == subject.ID
 		for _, role := range org.Roles {
 			attributes["resource.target.role."+role.ID] = false
 		}

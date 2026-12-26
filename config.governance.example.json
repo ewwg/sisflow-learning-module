@@ -1,7 +1,16 @@
 {
   "governance": {
-    "organization": { "graph_id": "sisflow-organization", "version": 3 },
-    "policy": { "graph_id": "sisflow-ai-governance-policy", "version": 3 },
-    "workflow": { "graph_id": "management-assignment-lifecycle", "version": 3 }
+    "organization": {
+      "graph_id": "sisflow-organization",
+      "version": 3
+    },
+    "policy": {
+      "graph_id": "sisflow-ai-governance-policy",
+      "version": 19
+    },
+    "workflow": {
+      "graph_id": "management-assignment-lifecycle",
+      "version": 3
+    }
   }
 }

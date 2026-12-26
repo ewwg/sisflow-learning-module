@@ -23,12 +23,9 @@ func (governanceTargetBindingFactProvider) FactKeys() []string {
 func (governanceTargetBindingFactProvider) LoadAuthorizationFacts(_ context.Context, request policy.AuthorizationFactContext) (map[string]any, string, error) {
 	switch request.Operation {
 	case "assignment.read", "assignment.schedule.create", "governance.interactions.read":
-		// Missing resolver output is explicitly false. The relevant Registry
-		// rule therefore cannot match unless a server resolver supplied true.
-		sameSubject, ok := request.Resource.Attributes["resource.target.is_subject"].(bool)
-		if !ok {
-			sameSubject = false
-		}
+		// Subject and Resource identities are resolved by trusted server
+		// resolvers. Derive the registered fact from those canonical identities.
+		sameSubject := request.Resource.ID == request.Subject.ID
 		source := fmt.Sprintf("governance-target-binding:%s:%s:%s", request.Operation, request.Subject.ID, request.Resource.ID)
 		return map[string]any{"resource.target.is_subject": sameSubject}, source, nil
 	default:
