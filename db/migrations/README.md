@@ -64,3 +64,8 @@ Apply the KB foundation in this order when the target database does not already 
 The first three files restore the original KB migration SQL from the preserved `kb-structure` bundle; they do not create a second KB. If the KB schema is already present, check the database's migration ledger and schema before applying. These source migrations use `IF NOT EXISTS`/upserts, but the new v2 migration must still be applied as a whole in a PostgreSQL transaction.
 
 `internal/knowledge` is the centralized read interface. It enforces visibility/status/archive rules for note/document search and retrieval. The AI `DataAccess` delegates `knowledge_base` reads to this package; consumers should not query `kb_notes` or `kb_documents` directly. Git synchronization/write operations are a separate stage and are not implemented by this read-only package.
+
+
+## 2026-12-26 — Governance Policy Registry v4
+
+`20261226_01_governance_policy_registry_v4.sql` imports immutable Policy Graph v18 into Registry Rule Set v4, registers the server-resolved `resource.target.is_subject` fact, and adds permissions for assignment reads/scheduling, interaction reads, request closure, and the distinct trusted `local-user` superuser principal. Existing Policy Graph v17 → Rule Set v3 pins and all process pins remain unchanged.

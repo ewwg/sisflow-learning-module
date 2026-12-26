@@ -12,8 +12,6 @@ import (
 	"github.com/DATA-DOG/go-sqlmock"
 )
 
-const roleCatalogSelect = "SELECT role_id, name, description, chat_instructions, governance_instructions, permissions\n\t\tFROM public.ai_roles\n\t\tWHERE role_id=$1 AND enabled=true"
-
 func TestPostgresRoleCatalogResolvesDynamicRole(t *testing.T) {
 	db, mock, err := sqlmock.New()
 	if err != nil {
@@ -22,8 +20,8 @@ func TestPostgresRoleCatalogResolvesDynamicRole(t *testing.T) {
 	defer db.Close()
 	mock.ExpectQuery(regexp.QuoteMeta(roleCatalogSelect)).
 		WithArgs("analyst").
-		WillReturnRows(sqlmock.NewRows([]string{"role_id", "name", "description", "chat_instructions", "governance_instructions", "permissions"}).
-			AddRow("analyst", "Аналитик", "Роль анализа данных.", "Ты анализируешь данные.", "Работай только с назначенным отчётом.", []byte(`["reports.read"]`)))
+		WillReturnRows(sqlmock.NewRows([]string{"role_id", "name", "description", "chat_instructions", "governance_instructions"}).
+			AddRow("analyst", "Аналитик", "Роль анализа данных.", "Ты анализируешь данные.", "Работай только с назначенным отчётом."))
 
 	got, err := NewPostgresRoleCatalog(db).ResolveRole(context.Background(), " ANALYST ", "curator")
 	if err != nil {
@@ -31,8 +29,7 @@ func TestPostgresRoleCatalogResolvesDynamicRole(t *testing.T) {
 	}
 	if got.ID != Role("analyst") || got.Title != "Аналитик" || got.Description != "Роль анализа данных." ||
 		got.ChatInstructions != "Ты анализируешь данные." ||
-		got.GovernanceInstructions != "Работай только с назначенным отчётом." ||
-		string(got.Permissions) != `["reports.read"]` || got.Authority != "role" {
+		got.GovernanceInstructions != "Работай только с назначенным отчётом." || got.Authority != "role" {
 		t.Fatalf("unexpected role context: %#v", got)
 	}
 	if err := mock.ExpectationsWereMet(); err != nil {
@@ -65,8 +62,8 @@ func TestPostgresRoleCatalogUsesCurrentRoleWhenRequestIsEmpty(t *testing.T) {
 	defer db.Close()
 	mock.ExpectQuery(regexp.QuoteMeta(roleCatalogSelect)).
 		WithArgs("trainer").
-		WillReturnRows(sqlmock.NewRows([]string{"role_id", "name", "description", "chat_instructions", "governance_instructions", "permissions"}).
-			AddRow("trainer", "Тренер", "Роль тренера.", "Обучай.", "", []byte(`[]`)))
+		WillReturnRows(sqlmock.NewRows([]string{"role_id", "name", "description", "chat_instructions", "governance_instructions"}).
+			AddRow("trainer", "Тренер", "Роль тренера.", "Обучай.", ""))
 	got, err := NewPostgresRoleCatalog(db).ResolveRole(context.Background(), "", "trainer")
 	if err != nil {
 		t.Fatal(err)

@@ -311,10 +311,9 @@ func (g *GovernanceRuntime) Execute(ctx context.Context, role Role, raw string) 
 		}
 		return map[string]any{"ok": true, "end_decision_recorded": true, "outcome": args.Outcome, "conversation_id": conversationID, "assignment_id": assignmentID, "governance_assignment_unchanged": true}, nil
 	}
-	// Resolve the command once so interaction creation can pass the same
-	// canonical command into createInteraction after actor resolution.
-	// Read-only interaction listing/lookup use their dedicated authorization
-	// path and do not have a role-catalog command here.
+	// Resolve the canonical Registry operation once. The Organization/Policy
+	// pins and Registry are the only Governance authorization authority; the
+	// legacy ai_roles.permissions array is retained as inert configuration data.
 	command := ""
 	if args.Operation != "list_interactions" && args.Operation != "read_interaction" {
 		resolvedCommand, err := governanceCommandForArgs(args)
@@ -322,14 +321,6 @@ func (g *GovernanceRuntime) Execute(ctx context.Context, role Role, raw string) 
 			return nil, err
 		}
 		command = resolvedCommand
-
-		// Check the role catalog before resolving an Organization participant.
-		// This makes an explicit role denial deterministic even when the active
-		// graph selection is unavailable, and avoids graph lookups for commands
-		// the role is not permitted to invoke.
-		if err := g.requireRoleGovernancePermission(ctx, role, command); err != nil {
-			return nil, err
-		}
 	}
 	actor, err := g.resolveGovernanceActor(ctx, role, args.ProcessID)
 	if err != nil {
@@ -346,7 +337,7 @@ func (g *GovernanceRuntime) Execute(ctx context.Context, role Role, raw string) 
 	}
 	switch args.Operation {
 	case "delegate_task":
-		return g.delegateTask(ctx, role, actor, args)
+		return g.delegateTask(ctx, actor, args)
 	case "start_process":
 		if err := g.Selection.Validate(); err != nil {
 			return nil, fmt.Errorf("active Governance graph selection is invalid: %w", err)
@@ -512,7 +503,7 @@ func (g *GovernanceRuntime) Execute(ctx context.Context, role Role, raw string) 
 	case "send_request":
 		return g.createInteraction(ctx, actor, args, "request", command)
 	case "decline_request":
-		return g.declineInterdepartmentalRequest(ctx, role, actor, args)
+		return g.declineInterdepartmentalRequest(ctx, actor, args)
 	case "close_request":
 		return g.closeInterdepartmentalRequest(ctx, actor, args)
 	case "send_recommendation":
@@ -559,22 +550,14 @@ type managementDelegationRequest struct {
 // idempotently resumable Governance command. Every state change still goes
 // through the existing GraphStore methods and their pinned Policy/Workflow
 // checks. Dispatch and Owner review remain owned by the existing workers.
-func (g *GovernanceRuntime) delegateTask(ctx context.Context, role Role, actor string, args governanceToolArgs) (any, error) {
-	if role != RoleOwner {
-		return nil, fmt.Errorf("delegate_task is available only to the Owner role")
-	}
+func (g *GovernanceRuntime) delegateTask(ctx context.Context, actor string, args governanceToolArgs) (any, error) {
 	if g.Store == nil || g.Store.DB == nil {
 		return nil, fmt.Errorf("Governance database is not configured")
 	}
 
-	// The composite operation is not an authority shortcut: preflight the
-	// Owner's role-catalog grants, then each GraphStore operation independently
-	// evaluates the immutable Policy Graph pinned to the process.
-	for _, command := range []string{"workflow.start", "workflow.advance", "analysis.decide", "directive.issue", "assignment.create"} {
-		if err := g.requireRoleGovernancePermission(ctx, role, command); err != nil {
-			return nil, fmt.Errorf("delegate_task requires %s: %w", command, err)
-		}
-	}
+	// Every constituent state change is independently authorized by the
+	// process-pinned Policy Registry. The role-catalog permissions array is not
+	// an independent allowlist.
 
 	var process governance.Process
 	var err error
@@ -603,7 +586,7 @@ func (g *GovernanceRuntime) delegateTask(ctx context.Context, role Role, actor s
 			return nil, err
 		}
 		if process.CreatedBy != actor {
-			return nil, fmt.Errorf("delegate_task can resume only a process created by the current Owner participant")
+			return nil, fmt.Errorf("delegate_task can resume only a process created by the current actor")
 		}
 		if process.GraphID != "management-assignment-lifecycle" || process.GraphVersion < 4 {
 			return nil, fmt.Errorf("process %s is not pinned to management-assignment-lifecycle v4 or later", process.ID)
@@ -904,8 +887,10 @@ func governanceCommandForArgs(args governanceToolArgs) (string, error) {
 		return "process.events.read", nil
 	case "send_message":
 		return "governance.message.send", nil
-	case "send_request", "close_request":
+	case "send_request":
 		return "governance.request.send", nil
+	case "close_request":
+		return "governance.request.close", nil
 	case "decline_request":
 		return "governance.report.submit", nil
 	case "send_recommendation":
@@ -917,44 +902,6 @@ func governanceCommandForArgs(args governanceToolArgs) (string, error) {
 	default:
 		return "", fmt.Errorf("unsupported Governance operation %q", args.Operation)
 	}
-}
-
-// requireRoleGovernancePermission is an additional role-catalog allowlist.
-// Passing this check never grants authority by itself: each operation is still
-// evaluated by the pinned Organization and Policy Graphs in Governance.
-func (g *GovernanceRuntime) requireRoleGovernancePermission(ctx context.Context, role Role, command string) error {
-	if g == nil || g.Store == nil || g.Store.DB == nil {
-		return fmt.Errorf("Governance role permission store is not configured")
-	}
-	var raw []byte
-	err := g.Store.DB.QueryRowContext(ctx, `
-		SELECT permissions
-		FROM public.ai_roles
-		WHERE role_id=$1 AND enabled=true`, string(role),
-	).Scan(&raw)
-	if errors.Is(err, sql.ErrNoRows) {
-		return fmt.Errorf("Governance denied: AI role %q is missing or disabled", role)
-	}
-	if err != nil {
-		return fmt.Errorf("load Governance permissions for role %q: %w", role, err)
-	}
-	var permissions []string
-	if len(raw) == 0 || !json.Valid(raw) || json.Unmarshal(raw, &permissions) != nil || permissions == nil {
-		return fmt.Errorf("Governance denied: role %q has invalid permissions", role)
-	}
-	for _, allowed := range permissions {
-		if strings.TrimSpace(allowed) == command {
-			return nil
-		}
-	}
-	// Process reads are a baseline read-only capability for enabled AI roles.
-	// The actual process-level authorization below additionally requires an
-	// active assignment to this exact participant and an explicit Policy allow.
-	// This keeps arbitrary catalog roles usable without role-name switches.
-	if command == "process.read" || command == "process.events.read" {
-		return nil
-	}
-	return fmt.Errorf("Governance denied: role %q does not allow command %q", role, command)
 }
 
 // authorizeProcessRead enforces the process-pinned Policy Registry decision.

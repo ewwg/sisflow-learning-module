@@ -263,9 +263,41 @@ func (g *GovernanceRuntime) isAIInteractionRecipient(ctx context.Context, graphI
 	return false, fmt.Errorf("interaction recipient %q is missing or inactive", recipientID)
 }
 
+func (g *GovernanceRuntime) currentGovernanceInteractionProcess(ctx context.Context, processID string) (governance.Process, error) {
+	if strings.TrimSpace(processID) != "" {
+		return g.Store.GetProcess(ctx, strings.TrimSpace(processID))
+	}
+	if err := g.Selection.Validate(); err != nil {
+		return governance.Process{}, fmt.Errorf("active Governance graph selection is invalid: %w", err)
+	}
+	return governance.Process{GraphType: governance.GraphWorkflow,
+		GraphID: g.Selection.Workflow.GraphID, GraphVersion: g.Selection.Workflow.Version,
+		OrganizationGraphID: g.Selection.Organization.GraphID, OrganizationVersion: g.Selection.Organization.Version,
+		PolicyGraphID: g.Selection.Policy.GraphID, PolicyVersion: g.Selection.Policy.Version}, nil
+}
+
+func (g *GovernanceRuntime) authorizeCurrentGovernanceInteraction(ctx context.Context, actor, recipient, processID, command string, attrs map[string]any) error {
+	if g == nil || g.Store == nil || g.Store.DB == nil {
+		return fmt.Errorf("Governance interaction store is unavailable")
+	}
+	process, err := g.currentGovernanceInteractionProcess(ctx, processID)
+	if err != nil {
+		return err
+	}
+	return g.authorizeGovernanceInteraction(ctx, actor, recipient, process, command, attrs)
+}
+
+func (g *GovernanceRuntime) authorizeInteractionRead(ctx context.Context, actor, interactionID string) error {
+	attrs := map[string]any{"interaction_type": "read", "reader_id": actor, "related_id": interactionID}
+	return g.authorizeCurrentGovernanceInteraction(ctx, actor, actor, "", "governance.interactions.read", attrs)
+}
+
 func (g *GovernanceRuntime) listInteractions(ctx context.Context, actor string, limit int) (any, error) {
 	if limit < 1 || limit > 100 {
 		limit = 30
+	}
+	if err := g.authorizeInteractionRead(ctx, actor, ""); err != nil {
+		return nil, fmt.Errorf("authorize Governance interaction list through Registry: %w", err)
 	}
 	rows, err := g.Store.DB.QueryContext(ctx, `SELECT id::text,interaction_type,status,COALESCE(process_id::text,''),COALESCE(related_id::text,''),sender_id,recipient_id,title,body,payload,organization_graph_id,organization_version,policy_graph_id,policy_version,created_at
 		FROM public.governance_interactions WHERE sender_id=$1 OR recipient_id=$1 ORDER BY created_at DESC,id DESC LIMIT $2`, actor, limit)
@@ -297,6 +329,9 @@ func (g *GovernanceRuntime) getInteraction(ctx context.Context, actor, id string
 	}
 	if err != nil {
 		return nil, err
+	}
+	if err := g.authorizeInteractionRead(ctx, actor, id); err != nil {
+		return nil, fmt.Errorf("authorize Governance interaction read through Registry: %w", err)
 	}
 	var lifecycle map[string]any
 	var dueAt time.Time

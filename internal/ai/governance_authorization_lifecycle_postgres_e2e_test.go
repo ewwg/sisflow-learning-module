@@ -3,6 +3,7 @@ package ai
 import (
 	"context"
 	"database/sql"
+	"encoding/json"
 	"fmt"
 	"os"
 	"strings"
@@ -16,7 +17,7 @@ import (
 )
 
 // TestGovernanceAuthorizationLifecyclePostgresE2E exercises every participant-
-// facing Governance operation in the Stage 6.5 parity acceptance matrix through
+// facing Governance operation in the Stage 6.7 parity acceptance matrix through
 // the real PostgreSQL-backed domain methods. It never inserts parity or Policy
 // Registry audit rows directly. The only direct state updates below simulate
 // Dispatch worker outcomes (failed / processing / review_failed), after which
@@ -86,7 +87,7 @@ func TestGovernanceAuthorizationLifecyclePostgresE2E(t *testing.T) {
 		t.Fatal("Governance runtime and Registry shadow authorizer must initialize")
 	}
 	if err := runtime.Store.VerifyAuthorizationParitySchema(ctx); err != nil {
-		t.Fatalf("verify Stage 6.5 parity schema: %v", err)
+		t.Fatalf("verify Stage 6.7 parity schema: %v", err)
 	}
 	iacAuthorizer, err := iac.NewPostgresGovernanceAuthorizer(db, organizationID, policyID)
 	if err != nil {
@@ -110,9 +111,7 @@ func TestGovernanceAuthorizationLifecyclePostgresE2E(t *testing.T) {
 		"interaction_type": "report", "recipient_id": "methodology-head",
 		"process_id": "", "related_id": replyCorrelation,
 	}
-	if err := runtime.authorizePinnedGovernanceInteraction(ctx, "owner", "methodology-head",
-		organizationID, organizationVersion, policyID, policyVersion, "",
-		"governance.report.submit", replyAttrs); err != nil {
+	if err := runtime.authorizeCurrentGovernanceInteraction(ctx, "owner", "methodology-head", "", "governance.report.submit", replyAttrs); err != nil {
 		t.Fatalf("authorize processless Governance reply through Registry: %v", err)
 	}
 	var replyAuditCount int
@@ -129,8 +128,17 @@ func TestGovernanceAuthorizationLifecyclePostgresE2E(t *testing.T) {
 	if replyAuditCount != 1 {
 		t.Fatalf("processless Governance reply Registry audit count=%d, want=1", replyAuditCount)
 	}
+	if _, err := runtime.listInteractions(ctx, "trainer", 30); err != nil {
+		t.Fatalf("list interactions through Registry: %v", err)
+	}
+	if err := runtime.authorizeInteractionRead(ctx, "trainer", "e2e-read-probe"); err != nil {
+		t.Fatalf("authorize individual interaction read through Registry: %v", err)
+	}
+	if err := runtime.authorizeCurrentGovernanceInteraction(ctx, "methodology-head", "regime-control-head", "", "governance.request.close", map[string]any{"request_id": "e2e-close-probe"}); err != nil {
+		t.Fatalf("authorize request close through Registry: %v", err)
+	}
 
-	var mainProcessID, rejectedProcessID, reauthorizedProcessID, directiveID, assignmentID string
+	var mainProcessID, rejectedProcessID, reauthorizedProcessID, localUserProcessID, directiveID, assignmentID, localUserDirectiveID, localUserAssignmentID string
 	cleanup := func() {
 		cleanCtx, cleanCancel := context.WithTimeout(context.Background(), 20*time.Second)
 		defer cleanCancel()
@@ -141,11 +149,24 @@ func TestGovernanceAuthorizationLifecyclePostgresE2E(t *testing.T) {
 			_, _ = db.ExecContext(cleanCtx, `DELETE FROM public.governance_assignment_schedule_slots WHERE assignment_id=$1::uuid`, assignmentID)
 			_, _ = db.ExecContext(cleanCtx, `DELETE FROM public.governance_assignments WHERE id=$1::uuid`, assignmentID)
 		}
-		if directiveID != "" {
-			_, _ = db.ExecContext(cleanCtx, `DELETE FROM public.governance_directive_events WHERE directive_id=$1::uuid`, directiveID)
-			_, _ = db.ExecContext(cleanCtx, `DELETE FROM public.governance_directives WHERE id=$1::uuid`, directiveID)
+		for _, aid := range []string{assignmentID, localUserAssignmentID} {
+			if aid == "" || aid == assignmentID {
+				continue
+			}
+			_, _ = db.ExecContext(cleanCtx, `DELETE FROM public.governance_assignment_dispatch_events WHERE assignment_id=$1::uuid`, aid)
+			_, _ = db.ExecContext(cleanCtx, `DELETE FROM public.governance_assignment_dispatch WHERE assignment_id=$1::uuid`, aid)
+			_, _ = db.ExecContext(cleanCtx, `DELETE FROM public.governance_assignment_events WHERE assignment_id=$1::uuid`, aid)
+			_, _ = db.ExecContext(cleanCtx, `DELETE FROM public.governance_assignment_schedule_slots WHERE assignment_id=$1::uuid`, aid)
+			_, _ = db.ExecContext(cleanCtx, `DELETE FROM public.governance_assignments WHERE id=$1::uuid`, aid)
 		}
-		for _, processID := range []string{mainProcessID, rejectedProcessID, reauthorizedProcessID} {
+		for _, did := range []string{directiveID, localUserDirectiveID} {
+			if did == "" {
+				continue
+			}
+			_, _ = db.ExecContext(cleanCtx, `DELETE FROM public.governance_directive_events WHERE directive_id=$1::uuid`, did)
+			_, _ = db.ExecContext(cleanCtx, `DELETE FROM public.governance_directives WHERE id=$1::uuid`, did)
+		}
+		for _, processID := range []string{mainProcessID, rejectedProcessID, reauthorizedProcessID, localUserProcessID} {
 			if processID == "" {
 				continue
 			}
@@ -159,7 +180,7 @@ func TestGovernanceAuthorizationLifecyclePostgresE2E(t *testing.T) {
 		t.Helper()
 		p, startErr := runtime.Store.StartProcessWithAuthority(ctx, workflowID, workflowVersion,
 			organizationID, organizationVersion, policyID, pinnedPolicyVersion, "owner",
-			map[string]any{"purpose": "Stage 6.5 authorization lifecycle E2E", "test_suffix": suffix, "scenario": label})
+			map[string]any{"purpose": "Stage 6.7 authorization lifecycle E2E", "test_suffix": suffix, "scenario": label})
 		if startErr != nil {
 			t.Fatalf("start %s process through StartProcessWithAuthority: %v", label, startErr)
 		}
@@ -168,6 +189,35 @@ func TestGovernanceAuthorizationLifecyclePostgresE2E(t *testing.T) {
 		}
 		return p
 	}
+
+	// The trusted Governance/API principal is distinct from Owner and sissy.
+	// It is server-injected as local-user and receives its own Registry subject kind.
+	localUserProcess, localErr := runtime.Store.StartProcessWithAuthority(ctx, workflowID, workflowVersion,
+		organizationID, organizationVersion, policyID, policyVersion, "local-user",
+		map[string]any{"purpose": "Stage 6.7 local-user API principal E2E", "test_suffix": suffix})
+	if localErr != nil {
+		t.Fatalf("start process as trusted local-user: %v", localErr)
+	}
+	localUserProcessID = localUserProcess.ID
+	localUserProcess, localErr = runtime.Store.AdvanceProcessWithAuthority(ctx, localUserProcess.ID, "local-user", "workflow.advance", nil)
+	if localErr != nil {
+		t.Fatalf("advance process as trusted local-user: %v", localErr)
+	}
+	localUserProcess, localErr = runtime.Store.DecideAnalysis(ctx, localUserProcess.ID, "local-user", true, "E2E trusted local-user analysis decision")
+	if localErr != nil {
+		t.Fatalf("record analysis decision as trusted local-user: %v", localErr)
+	}
+	localUserDirective, localErr := runtime.Store.CreateDirective(ctx, localUserProcess.ID, "local-user", "Local-user E2E directive "+suffix, "Verify trusted local-user Registry authorization.")
+	if localErr != nil {
+		t.Fatalf("create directive as trusted local-user: %v", localErr)
+	}
+	localUserDirectiveID = localUserDirective.ID
+	localUserAssignment, localErr := runtime.Store.CreateAssignmentWithExecution(ctx, localUserDirective.ID, "local-user", "trainer",
+		"Local-user E2E assignment "+suffix, "Verify trusted local-user assignment authorization.", nil)
+	if localErr != nil {
+		t.Fatalf("create assignment as trusted local-user: %v", localErr)
+	}
+	localUserAssignmentID = localUserAssignment.ID
 
 	// Main approved branch: workflow.start -> workflow.advance -> analysis.decide(true).
 	mainProcess := startProcess("approved", policyVersion)
@@ -207,7 +257,7 @@ func TestGovernanceAuthorizationLifecyclePostgresE2E(t *testing.T) {
 	reauthProcess := startProcess("policy-reauthorization", policyVersion)
 	reauthorizedProcessID = reauthProcess.ID
 	reauthProcess, err = runtime.Store.ReauthorizeProcessPolicy(ctx, reauthProcess.ID, "owner", policyID, previousPolicyVersion,
-		fmt.Sprintf("Stage 6.5 E2E policy pin change %d -> %d", policyVersion, previousPolicyVersion))
+		fmt.Sprintf("Stage 6.7 E2E policy pin change %d -> %d", policyVersion, previousPolicyVersion))
 	if err != nil {
 		t.Fatalf("reauthorize process policy from v%d to v%d: %v", policyVersion, previousPolicyVersion, err)
 	}
@@ -218,17 +268,53 @@ func TestGovernanceAuthorizationLifecyclePostgresE2E(t *testing.T) {
 	// Directive and assignment creation are performed through their actual
 	// transactional GraphStore methods after the approved analysis decision.
 	directive, err := runtime.Store.CreateDirective(ctx, mainProcess.ID, "owner",
-		"Stage 6.5 E2E directive "+suffix, "Exercise Governance authorization lifecycle commands.")
+		"Stage 6.7 E2E directive "+suffix, "Exercise Governance authorization lifecycle commands.")
 	if err != nil {
 		t.Fatalf("create directive through Governance service: %v", err)
 	}
 	directiveID = directive.ID
 	assignment, err := runtime.Store.CreateAssignmentWithExecution(ctx, directive.ID, "owner", "trainer",
-		"Stage 6.5 E2E assignment "+suffix, "Exercise real assignment authorization operations.", nil)
+		"Stage 6.7 E2E assignment "+suffix, "Exercise real assignment authorization operations.", nil)
 	if err != nil {
 		t.Fatalf("create Trainer assignment through Governance service: %v", err)
 	}
 	assignmentID = assignment.ID
+	listedAssignments, listErr := runtime.Store.ListAssignmentsForParticipant(ctx, "trainer", runtime.Selection)
+	if listErr != nil {
+		t.Fatalf("read participant assignments through Registry: %v", listErr)
+	}
+	foundListedAssignment := false
+	for _, listed := range listedAssignments {
+		if listed.ID == assignment.ID {
+			foundListedAssignment = true
+			break
+		}
+	}
+	if !foundListedAssignment {
+		t.Fatalf("Registry-authorized assignment list omitted assignment %s", assignment.ID)
+	}
+	if _, scheduleErr := runtime.Store.CreateAssignmentScheduleSlot(ctx, assignment.ID, "trainer", "trainer", time.Now().UTC().Add(2*time.Hour), 30, "recommended"); scheduleErr != nil {
+		t.Fatalf("create assignment schedule through Registry: %v", scheduleErr)
+	}
+	if _, deniedScheduleErr := runtime.Store.CreateAssignmentScheduleSlot(ctx, assignment.ID, "trainer", "sissy", time.Now().UTC().Add(3*time.Hour), 30, "recommended"); deniedScheduleErr == nil {
+		t.Fatal("Registry must deny scheduling another participant's assignment")
+	}
+	var scheduleAllowed, scheduleDenied, scheduleBroken int
+	if err := db.QueryRowContext(ctx, `SELECT count(*) FILTER (WHERE p.registry_outcome='allowed' AND p.actor_id='trainer'), count(*) FILTER (WHERE p.registry_outcome='not_allowed' AND p.actor_id='sissy'), count(*) FILTER (WHERE p.registry_audit_id IS NULL OR a.id IS NULL OR a.correlation_id IS DISTINCT FROM p.request_id) FROM public.governance_authorization_parity_observations p LEFT JOIN public.policy_authorization_decisions a ON a.id=p.registry_audit_id WHERE p.operation='assignment.schedule.create' AND p.process_id=$1::uuid`, assignment.ProcessID).Scan(&scheduleAllowed, &scheduleDenied, &scheduleBroken); err != nil {
+		t.Fatalf("audit Registry schedule decisions: %v", err)
+	}
+	if scheduleAllowed < 1 || scheduleDenied < 1 || scheduleBroken != 0 {
+		t.Fatalf("schedule Registry enforcement allowed=%d denied=%d broken_audit_links=%d", scheduleAllowed, scheduleDenied, scheduleBroken)
+	}
+	for operation, want := range map[string]int{"assignment.read": 1, "governance.interactions.read": 2, "governance.request.close": 1} {
+		var observed int
+		if err := db.QueryRowContext(ctx, `SELECT count(*) FROM public.governance_authorization_parity_observations p JOIN public.policy_authorization_decisions a ON a.id=p.registry_audit_id WHERE p.operation=$1 AND p.registry_outcome='allowed' AND p.registry_audit_id IS NOT NULL AND a.correlation_id=p.request_id`, operation).Scan(&observed); err != nil {
+			t.Fatalf("count processless Registry observations for %s: %v", operation, err)
+		}
+		if observed < want {
+			t.Fatalf("processless Registry observations for %s=%d, want at least %d", operation, observed, want)
+		}
+	}
 
 	// Read operations use the same public AI Governance runtime entry point as
 	// production. Trainer is the actual assignee, not a caller-supplied role.
@@ -266,7 +352,17 @@ func TestGovernanceAuthorizationLifecyclePostgresE2E(t *testing.T) {
 	// Exercise both executor-to-Owner interaction loops. Each resolution starts
 	// a fresh execution cycle, so the assigned Trainer explicitly acknowledges
 	// and starts again before the next action.
-	acknowledgeAndStart("initial")
+	orgDoc, _, orgErr := runtime.Store.Get(ctx, governance.GraphOrganization, organizationID, organizationVersion)
+	if orgErr != nil {
+		t.Fatalf("load pinned Organization Graph for Dispatch auto-start: %v", orgErr)
+	}
+	var pinnedOrg governance.OrganizationGraph
+	if err = json.Unmarshal(orgDoc.Definition, &pinnedOrg); err != nil {
+		t.Fatalf("decode pinned Organization Graph for Dispatch auto-start: %v", err)
+	}
+	if _, err = runtime.Store.AutoStartAIAssignment(ctx, assignment.ID, "trainer", pinnedOrg); err != nil {
+		t.Fatalf("auto-start AI assignment through Registry: %v", err)
+	}
 	if _, err := runtime.Store.AssignmentAction(ctx, assignment.ID, "trainer", "block", map[string]any{"comment": "E2E blocker"}); err != nil {
 		t.Fatalf("report assignment blocker: %v", err)
 	}
@@ -297,7 +393,7 @@ func TestGovernanceAuthorizationLifecyclePostgresE2E(t *testing.T) {
 	}
 	if _, err := runtime.Store.AssignmentAction(ctx, assignment.ID, "trainer", "submit", map[string]any{
 		"execution_id": activeAssignment.ExecutionID,
-		"result":       map[string]any{"summary": "Stage 6.5 authorization E2E result", "test_suffix": suffix},
+		"result":       map[string]any{"summary": "Stage 6.7 authorization E2E result", "test_suffix": suffix},
 	}); err != nil {
 		t.Fatalf("submit assignment result through assigned executor: %v", err)
 	}
@@ -373,12 +469,12 @@ func TestGovernanceAuthorizationLifecyclePostgresE2E(t *testing.T) {
 		FROM public.governance_authorization_parity_observations p
 		LEFT JOIN public.policy_authorization_decisions a ON a.id=p.registry_audit_id
 		WHERE p.operation='workflow.start'
-		  AND p.process_id IN ($1::uuid,$2::uuid,$3::uuid)`,
-		mainProcess.ID, rejectedProcess.ID, reauthProcess.ID).Scan(&startObservations, &distinctStartProcesses, &brokenStartAuditLinks); err != nil {
+		  AND p.process_id IN ($1::uuid,$2::uuid,$3::uuid,$4::uuid)`,
+		mainProcess.ID, rejectedProcess.ID, reauthProcess.ID, localUserProcessID).Scan(&startObservations, &distinctStartProcesses, &brokenStartAuditLinks); err != nil {
 		t.Fatalf("verify workflow.start process correlation and Registry audit links: %v", err)
 	}
-	if startObservations != 3 || distinctStartProcesses != 3 || brokenStartAuditLinks != 0 {
-		t.Fatalf("workflow.start observations=%d want=3 distinct_processes=%d want=3 broken_audit_links=%d want=0",
+	if startObservations != 4 || distinctStartProcesses != 4 || brokenStartAuditLinks != 0 {
+		t.Fatalf("workflow.start observations=%d want=4 distinct_processes=%d want=4 broken_audit_links=%d want=0",
 			startObservations, distinctStartProcesses, brokenStartAuditLinks)
 	}
 
@@ -386,9 +482,9 @@ func TestGovernanceAuthorizationLifecyclePostgresE2E(t *testing.T) {
 		var count int
 		if err := db.QueryRowContext(ctx, `
 			SELECT count(*) FROM public.governance_authorization_parity_observations
-			WHERE operation='analysis.decide' AND process_id IN ($1::uuid,$2::uuid)
-			  AND details->'attributes'->>'approved'=$3 AND parity_status='match'`,
-			mainProcess.ID, rejectedProcess.ID, approved).Scan(&count); err != nil {
+			WHERE operation='analysis.decide' AND process_id IN ($1::uuid,$2::uuid,$3::uuid)
+			  AND details->'attributes'->>'approved'=$4 AND parity_status='match'`,
+			mainProcess.ID, rejectedProcess.ID, localUserProcessID, approved).Scan(&count); err != nil {
 			t.Fatalf("count analysis.decide approved=%s observations: %v", approved, err)
 		}
 		if count == 0 {
@@ -400,17 +496,17 @@ func TestGovernanceAuthorizationLifecyclePostgresE2E(t *testing.T) {
 	if err := db.QueryRowContext(ctx, `
 		SELECT count(*) FROM public.governance_authorization_parity_observations p
 		LEFT JOIN public.policy_authorization_decisions a ON a.id=p.registry_audit_id
-		WHERE p.process_id IN ($1::uuid,$2::uuid,$3::uuid)
+		WHERE p.process_id IN ($1::uuid,$2::uuid,$3::uuid,$4::uuid)
 		  AND (p.registry_audit_id IS NULL OR a.id IS NULL OR a.correlation_id IS DISTINCT FROM p.request_id)`,
-		mainProcess.ID, rejectedProcess.ID, reauthProcess.ID).Scan(&brokenLinks); err != nil {
+		mainProcess.ID, rejectedProcess.ID, reauthProcess.ID, localUserProcessID).Scan(&brokenLinks); err != nil {
 		t.Fatalf("verify Registry audit links: %v", err)
 	}
 	if err := db.QueryRowContext(ctx, `
 		SELECT count(*) FROM (
 			SELECT request_id FROM public.governance_authorization_parity_observations
-			WHERE process_id IN ($1::uuid,$2::uuid,$3::uuid)
+			WHERE process_id IN ($1::uuid,$2::uuid,$3::uuid,$4::uuid)
 			GROUP BY request_id HAVING count(*)>1
-		) duplicates`, mainProcess.ID, rejectedProcess.ID, reauthProcess.ID).Scan(&duplicateIDs); err != nil {
+		) duplicates`, mainProcess.ID, rejectedProcess.ID, reauthProcess.ID, localUserProcessID).Scan(&duplicateIDs); err != nil {
 		t.Fatalf("verify parity request ID uniqueness: %v", err)
 	}
 	if brokenLinks != 0 || duplicateIDs != 0 {

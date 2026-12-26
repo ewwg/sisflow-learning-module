@@ -208,7 +208,7 @@ func (w *GovernanceInteractionWorker) process(ctx context.Context, id string) er
 	if stored, found, lookupErr := w.Conversations.GovernanceExecutionResult(ctx, conversation.ID, "interaction:"+item.ID); lookupErr != nil {
 		return lookupErr
 	} else if found {
-		return w.persistReply(ctx, role, item, stored.Content)
+		return w.persistReply(ctx, item, stored.Content)
 	}
 	history, err := w.Conversations.History(ctx, conversation.ID, 100)
 	if err != nil {
@@ -237,7 +237,7 @@ func (w *GovernanceInteractionWorker) process(ctx context.Context, id string) er
 	if _, err = w.Conversations.AppendOnce(ctx, conversation.ID, "assistant", answer, "governance-execution-result:interaction:"+item.ID, map[string]any{"kind": "governance_interaction_response", "interaction_id": item.ID, "model": result.Model, "tool_calls": result.ToolCalls}); err != nil {
 		return fmt.Errorf("persist interaction response: %w", err)
 	}
-	return w.persistReply(ctx, role, item, answer)
+	return w.persistReply(ctx, item, answer)
 }
 
 func (w *GovernanceInteractionWorker) load(ctx context.Context, id string) (governanceInteraction, error) {
@@ -250,7 +250,7 @@ func (w *GovernanceInteractionWorker) load(ctx context.Context, id string) (gove
 	return item, nil
 }
 
-func (w *GovernanceInteractionWorker) persistReply(ctx context.Context, role RoleContext, original governanceInteraction, answer string) error {
+func (w *GovernanceInteractionWorker) persistReply(ctx context.Context, original governanceInteraction, answer string) error {
 	answer = strings.TrimSpace(answer)
 	if len(answer) > 20000 {
 		return fmt.Errorf("interaction response exceeds 20000 characters")
@@ -260,16 +260,11 @@ func (w *GovernanceInteractionWorker) persistReply(ctx context.Context, role Rol
 	if original.Type == "request" || original.Type == "consultation" {
 		command, kind = "governance.report.submit", "report"
 	}
-	if err := w.Governance.requireRoleGovernancePermission(ctx, role.ID, command); err != nil {
-		return err
-	}
 	attrs := map[string]any{"interaction_type": kind, "recipient_id": original.From, "process_id": original.ProcessID, "related_id": original.ID}
 	// Replies are new Governance operations. Authorize them through the same
 	// process-pinned Registry path as user-created interactions; do not let the
 	// legacy AuthorityEngine/IAC evaluators independently grant or deny them.
-	if err := w.Governance.authorizePinnedGovernanceInteraction(ctx, actor, original.From,
-		original.OrganizationGraphID, original.OrganizationVersion,
-		original.PolicyGraphID, original.PolicyVersion, original.ProcessID, command, attrs); err != nil {
+	if err := w.Governance.authorizeCurrentGovernanceInteraction(ctx, actor, original.From, original.ProcessID, command, attrs); err != nil {
 		return fmt.Errorf("authorize Governance interaction reply through Registry: %w", err)
 	}
 	// A previous attempt may already have persisted any supported reply type.

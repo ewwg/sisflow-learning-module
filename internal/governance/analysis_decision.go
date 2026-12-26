@@ -93,26 +93,34 @@ func (s *GraphStore) DecideAnalysis(ctx context.Context, processID, participantI
 	}
 
 	resource := "workflow." + p.GraphID
-	principal, err := (AuthorityEngine{}).ResolvePrincipal(org, participantID, resource)
+	principal, err := resolveGovernancePrincipal(org, participantID, resource)
 	if err != nil {
 		return Process{}, fmt.Errorf("resolve analysis decision actor: %w", err)
 	}
 	attrs := map[string]any{"process_id": processID, "workflow_id": p.GraphID, "approved": approved}
-	decision := (PolicyEngine{}).Evaluate(policy, principal, "analysis.decide", resource, attrs)
+	var decision PolicyDecision
 	registryRequest := GovernanceRegistryAuthorizationRequest{
 		ActorID: participantID, Process: p, Operation: "analysis.decide",
 		Resource: resource, LegacyOutcome: GovernanceAuthorizationAllowed,
 		LegacyGate: "policy_engine", Attributes: attrs,
 	}
-	if !decision.Allowed {
-		registryRequest.LegacyOutcome = GovernanceAuthorizationNotAllowed
-		registryRequest.LegacyGate = "policy_engine"
-		registryRequest.LegacyReason = decision.Reason
-	}
-	iacRequest := IACAccessRequest{SubjectID: participantID, OperationID: "analysis.decide", ObjectType: "workflow", ObjectID: processID, Resource: resource, Attributes: attrs, OrganizationGraphID: p.OrganizationGraphID, OrganizationVersion: p.OrganizationVersion, PolicyGraphID: p.PolicyGraphID, PolicyVersion: p.PolicyVersion}
-	iacDecision, iacErr := s.authorizeIACWithDecision(ctx, iacRequest)
-	if registryRequest.LegacyOutcome == GovernanceAuthorizationAllowed {
-		registryRequest.LegacyOutcome, registryRequest.LegacyGate, registryRequest.LegacyReason = governanceLegacyOutcomeAfterIAC(iacDecision, iacErr)
+	var iacErr error
+	if participantID == "local-user" {
+		registryRequest.LegacyOutcome = GovernanceAuthorizationNotComparable
+		registryRequest.LegacyGate = "trusted_local_user_registry_only"
+	} else {
+		decision = (PolicyEngine{}).Evaluate(policy, principal, "analysis.decide", resource, attrs)
+		if !decision.Allowed {
+			registryRequest.LegacyOutcome = GovernanceAuthorizationNotAllowed
+			registryRequest.LegacyGate = "policy_engine"
+			registryRequest.LegacyReason = decision.Reason
+		}
+		iacRequest := IACAccessRequest{SubjectID: participantID, OperationID: "analysis.decide", ObjectType: "workflow", ObjectID: processID, Resource: resource, Attributes: attrs, OrganizationGraphID: p.OrganizationGraphID, OrganizationVersion: p.OrganizationVersion, PolicyGraphID: p.PolicyGraphID, PolicyVersion: p.PolicyVersion}
+		iacDecision, iacErrLocal := s.authorizeIACWithDecision(ctx, iacRequest)
+		iacErr = iacErrLocal
+		if registryRequest.LegacyOutcome == GovernanceAuthorizationAllowed {
+			registryRequest.LegacyOutcome, registryRequest.LegacyGate, registryRequest.LegacyReason = governanceLegacyOutcomeAfterIAC(iacDecision, iacErrLocal)
+		}
 	}
 	if enforceErr := s.enforceRegistryRequest(ctx, registryRequest); enforceErr != nil {
 		return Process{}, enforceErr

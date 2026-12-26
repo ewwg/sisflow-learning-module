@@ -242,11 +242,22 @@ func (s *GraphStore) evaluateRegistryRequest(ctx context.Context, request Govern
 // parity-observation errors. Legacy Policy Engine and IAC results are evidence
 // for parity only; they cannot grant access when the Registry denies.
 func (s *GraphStore) enforceRegistryRequest(ctx context.Context, request GovernanceRegistryAuthorizationRequest) error {
+	_, err := s.enforceRegistryRequestWithDecision(ctx, request)
+	return err
+}
+
+// enforceRegistryRequestWithDecision returns the exact decision already
+// evaluated and durably observed, allowing the process event to retain its
+// Registry request/rule correlation without evaluating authorization twice.
+func (s *GraphStore) enforceRegistryRequestWithDecision(ctx context.Context, request GovernanceRegistryAuthorizationRequest) (GovernanceRegistryAuthorizationDecision, error) {
 	request, decision, registryErr := s.evaluateRegistryRequest(ctx, request)
 	if err := s.ObserveRegistryDecision(ctx, request, decision, registryErr); err != nil {
-		return fmt.Errorf("Governance Registry decision/audit persistence failed closed: %w", err)
+		return decision, fmt.Errorf("Governance Registry decision/audit persistence failed closed: %w", err)
 	}
-	return governanceRegistryEnforcementError(decision, nil)
+	if err := governanceRegistryEnforcementError(decision, nil); err != nil {
+		return decision, err
+	}
+	return decision, nil
 }
 
 func (s *GraphStore) VerifyAuthorizationParitySchema(ctx context.Context) error {
@@ -586,19 +597,24 @@ func (s *GraphStore) advanceProcess(ctx context.Context, processID, command stri
 		}
 	}
 
-	decision := (PolicyEngine{}).Evaluate(policy, principal, command, resource, attributes)
 	legacyOutcome, legacyGate, legacyReason := GovernanceAuthorizationAllowed, "policy_engine", ""
-	if !decision.Allowed {
-		legacyOutcome, legacyReason = GovernanceAuthorizationNotAllowed, decision.Reason
-		if !enforceRegistry {
-			s.evaluateRegistryShadowForProcess(ctx, processID, principal.ID, command, resource, attributes, legacyOutcome, legacyGate, legacyReason)
-			return Process{}, fmt.Errorf("workflow transition denied: %s", decision.Reason)
+	var iacErr error
+	if principal.ID == "local-user" {
+		legacyOutcome, legacyGate = GovernanceAuthorizationNotComparable, "trusted_local_user_registry_only"
+	} else {
+		decision := (PolicyEngine{}).Evaluate(policy, principal, command, resource, attributes)
+		if !decision.Allowed {
+			legacyOutcome, legacyReason = GovernanceAuthorizationNotAllowed, decision.Reason
+			if !enforceRegistry {
+				s.evaluateRegistryShadowForProcess(ctx, processID, principal.ID, command, resource, attributes, legacyOutcome, legacyGate, legacyReason)
+				return Process{}, fmt.Errorf("workflow transition denied: %s", decision.Reason)
+			}
 		}
-	}
-	iacRequest := IACAccessRequest{SubjectID: principal.ID, OperationID: command, ObjectType: "workflow", ObjectID: processID, Resource: resource, Attributes: attributes, OrganizationGraphID: principal.OrganizationGraphID, OrganizationVersion: principal.OrganizationVersion, PolicyGraphID: policy.ID, PolicyVersion: policy.Version}
-	iacDecision, iacErr := s.authorizeIACWithDecision(ctx, iacRequest)
-	if legacyOutcome == GovernanceAuthorizationAllowed || legacyOutcome == "" {
-		legacyOutcome, legacyGate, legacyReason = governanceLegacyOutcomeAfterIAC(iacDecision, iacErr)
+		iacRequest := IACAccessRequest{SubjectID: principal.ID, OperationID: command, ObjectType: "workflow", ObjectID: processID, Resource: resource, Attributes: attributes, OrganizationGraphID: principal.OrganizationGraphID, OrganizationVersion: principal.OrganizationVersion, PolicyGraphID: policy.ID, PolicyVersion: policy.Version}
+		iacDecision, iacErr := s.authorizeIACWithDecision(ctx, iacRequest)
+		if legacyOutcome == GovernanceAuthorizationAllowed || legacyOutcome == "" {
+			legacyOutcome, legacyGate, legacyReason = governanceLegacyOutcomeAfterIAC(iacDecision, iacErr)
+		}
 	}
 	if enforceRegistry {
 		if err := s.enforceRegistryProcessOperation(ctx, registryProcess, principal.ID, command, resource, attributes, legacyOutcome, legacyGate, legacyReason); err != nil {

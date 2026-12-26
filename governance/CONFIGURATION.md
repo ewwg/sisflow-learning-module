@@ -8,7 +8,7 @@ The code defaults select Organization v7, Policy v14, and Workflow v4. A deploym
 {
   "governance": {
     "organization": { "graph_id": "sisflow-organization", "version": 7 },
-    "policy": { "graph_id": "sisflow-ai-governance-policy", "version": 14 },
+    "policy": { "graph_id": "sisflow-ai-governance-policy", "version": 18 },
     "workflow": { "graph_id": "management-assignment-lifecycle", "version": 4 }
   }
 }
@@ -60,3 +60,19 @@ The migration `20261221_02_register_department_head_ai_roles.sql` registers the 
 ## Organization Graph v7 — Governance interaction scope for department heads
 
 Organization Graph v7 preserves the complete v6 structure and adds a second active role assignment for each of the four department heads, scoped to `interaction.*`. The original department-scoped assignments remain unchanged and continue to govern department-specific authority. The additional assignments allow the heads to participate as recipients in the existing Governance interaction channel; Policy v14 still determines which sender/recipient role pairs may exchange requests and reports. This does not grant cross-department management authority or expand the department command scopes.
+
+
+## Policy Graph v18 — complete Registry operation coverage
+
+Policy v18 preserves the 179 v17 participant rules and adds Registry permissions
+for assignment-list reads, self-scheduling, interaction reads, and request closure.
+It also defines the separate trusted `local-user` / `owner-superuser` Governance API
+principal. `local-user` is server-injected by the trusted local API and is not an
+Organization participant, Owner AI role, or the human learner `sissy`.
+
+The role-catalog `ai_roles.permissions` array is now inert legacy configuration;
+Governance operations are authorized by the process-pinned Policy Registry. The
+AI role catalog still controls whether a role is enabled and supplies its prompts.
+
+New processes use Policy Graph v18 and Registry Rule Set v4. Existing process pins
+and all historical graph versions remain unchanged.

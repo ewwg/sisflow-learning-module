@@ -296,6 +296,18 @@ func (s *GraphStore) AutoStartAIAssignment(ctx context.Context, assignmentID, pa
 	if !assignmentDispatchCanStart(dispatchStatus) {
 		return Assignment{}, fmt.Errorf("AI assignment dispatch is %s; it cannot be automatically started", dispatchStatus)
 	}
+	authorizationAttributes := map[string]any{
+		"assignment_id": a.ID, "process_id": a.ProcessID, "assignee_id": participantID,
+		"assigned_to": participantID, "participant_id": participantID, "status": a.Status,
+	}
+	if !acknowledgedAt.Valid {
+		if _, _, _, _, err = s.loadAuthorizedProcessTx(ctx, tx, a.ProcessID, participantID, "assignment.acknowledge", "assignment."+a.ID, authorizationAttributes); err != nil {
+			return Assignment{}, fmt.Errorf("authorize automatic assignment acknowledgement through Registry: %w", err)
+		}
+	}
+	if _, _, _, _, err = s.loadAuthorizedProcessTx(ctx, tx, a.ProcessID, participantID, "assignment.start", "assignment."+a.ID, authorizationAttributes); err != nil {
+		return Assignment{}, fmt.Errorf("authorize automatic assignment start through Registry: %w", err)
+	}
 
 	if !acknowledgedAt.Valid {
 		if _, err = tx.ExecContext(ctx, `
@@ -912,9 +924,27 @@ func (s *GraphStore) CreateAssignmentScheduleSlot(ctx context.Context, assignmen
 }
 
 // ListAssignmentsForParticipant returns only assignments addressed to the server-resolved participant.
-func (s *GraphStore) ListAssignmentsForParticipant(ctx context.Context, participantID string) ([]Assignment, error) {
+func (s *GraphStore) ListAssignmentsForParticipant(ctx context.Context, participantID string, selection GraphSelection) ([]Assignment, error) {
+	if s == nil || s.DB == nil {
+		return nil, fmt.Errorf("governance database is not configured")
+	}
 	if strings.TrimSpace(participantID) == "" {
 		return nil, fmt.Errorf("participant id is required")
+	}
+	if err := selection.Validate(); err != nil {
+		return nil, fmt.Errorf("assignment list requires the active Governance graph selection: %w", err)
+	}
+	request := GovernanceRegistryAuthorizationRequest{
+		ActorID: participantID,
+		Process: Process{GraphType: GraphWorkflow, GraphID: selection.Workflow.GraphID, GraphVersion: selection.Workflow.Version,
+			OrganizationGraphID: selection.Organization.GraphID, OrganizationVersion: selection.Organization.Version,
+			PolicyGraphID: selection.Policy.GraphID, PolicyVersion: selection.Policy.Version},
+		Operation: "assignment.read", Resource: "assignment.*", TargetID: participantID,
+		LegacyOutcome: GovernanceAuthorizationNotComparable, LegacyGate: "legacy_assignment_list_filter_retired",
+		Attributes: map[string]any{"participant_id": participantID, "read_scope": "assigned_to"},
+	}
+	if err := s.enforceRegistryRequest(ctx, request); err != nil {
+		return nil, fmt.Errorf("authorize assignment list through Registry: %w", err)
 	}
 	rows, err := s.DB.QueryContext(ctx, `
  SELECT a.id::text,a.directive_id::text,a.process_id::text,a.title,a.instructions,a.assigned_to,a.status,
@@ -1123,7 +1153,7 @@ func (s *GraphStore) loadAuthorizedProcessTx(ctx context.Context, tx *sql.Tx, pr
 	if err = json.Unmarshal(pd.Definition, &policy); err != nil {
 		return p, org, policy, Principal{}, err
 	}
-	principal, err := (AuthorityEngine{}).ResolvePrincipal(org, actorID, resource)
+	principal, err := resolveGovernancePrincipal(org, actorID, resource)
 	if err != nil {
 		return p, org, policy, Principal{}, err
 	}
@@ -1150,12 +1180,16 @@ func (s *GraphStore) loadAuthorizedProcessTx(ctx context.Context, tx *sql.Tx, pr
 		if len(roles) == 0 {
 			return p, org, policy, principal, fmt.Errorf("recipient %q has no active role assignment", recipientID)
 		}
-		decision = (PolicyEngine{}).EvaluateForRecipient(policy, principal, command, resource, attrs, recipient.Kind, roles)
+		if actorID != "local-user" {
+			decision = (PolicyEngine{}).EvaluateForRecipient(policy, principal, command, resource, attrs, recipient.Kind, roles)
+		}
 	} else {
 		if command == "assignment.create" {
 			return p, org, policy, principal, fmt.Errorf("assignment.create requires a server-resolved recipient")
 		}
-		decision = (PolicyEngine{}).Evaluate(policy, principal, command, resource, attrs)
+		if actorID != "local-user" {
+			decision = (PolicyEngine{}).Evaluate(policy, principal, command, resource, attrs)
+		}
 	}
 	targetSubjectID := recipientID
 	if targetSubjectID == "" {
@@ -1172,21 +1206,25 @@ func (s *GraphStore) loadAuthorizedProcessTx(ctx context.Context, tx *sql.Tx, pr
 		ActorID: actorID, Process: p, Operation: command, Resource: resource,
 		TargetID: targetSubjectID,
 	}
-	if !decision.Allowed {
-		registryRequest.LegacyOutcome = GovernanceAuthorizationNotAllowed
-		registryRequest.LegacyGate = "policy_engine"
-		registryRequest.LegacyReason = decision.Reason
-	}
-	iacRequest := IACAccessRequest{SubjectID: actorID, OperationID: command, ObjectType: "workflow", ObjectID: p.ID, Resource: resource, TargetSubjectID: targetSubjectID, Attributes: attrs, OrganizationGraphID: p.OrganizationGraphID, OrganizationVersion: p.OrganizationVersion, PolicyGraphID: p.PolicyGraphID, PolicyVersion: p.PolicyVersion}
-	iacDecision, iacErr := s.authorizeIACWithDecision(ctx, iacRequest)
-	if registryRequest.LegacyOutcome == GovernanceAuthorizationAllowed || registryRequest.LegacyOutcome == "" {
-		registryRequest.LegacyOutcome, registryRequest.LegacyGate, registryRequest.LegacyReason = governanceLegacyOutcomeAfterIAC(iacDecision, iacErr)
+	if actorID == "local-user" {
+		registryRequest.LegacyOutcome = GovernanceAuthorizationNotComparable
+		registryRequest.LegacyGate = "trusted_local_user_registry_only"
+	} else {
+		if !decision.Allowed {
+			registryRequest.LegacyOutcome = GovernanceAuthorizationNotAllowed
+			registryRequest.LegacyGate = "policy_engine"
+			registryRequest.LegacyReason = decision.Reason
+		}
+		iacRequest := IACAccessRequest{SubjectID: actorID, OperationID: command, ObjectType: "workflow", ObjectID: p.ID, Resource: resource, TargetSubjectID: targetSubjectID, Attributes: attrs, OrganizationGraphID: p.OrganizationGraphID, OrganizationVersion: p.OrganizationVersion, PolicyGraphID: p.PolicyGraphID, PolicyVersion: p.PolicyVersion}
+		iacDecision, iacErr := s.authorizeIACWithDecision(ctx, iacRequest)
+		if registryRequest.LegacyOutcome == GovernanceAuthorizationAllowed || registryRequest.LegacyOutcome == "" {
+			registryRequest.LegacyOutcome, registryRequest.LegacyGate, registryRequest.LegacyReason = governanceLegacyOutcomeAfterIAC(iacDecision, iacErr)
+		}
 	}
 	if enforceErr := s.enforceRegistryRequest(ctx, registryRequest); enforceErr != nil {
 		return p, org, policy, principal, enforceErr
 	}
 	// IAC remains parity evidence. The Registry decision is authoritative.
-	_ = iacErr
 	return p, org, policy, principal, nil
 }
 

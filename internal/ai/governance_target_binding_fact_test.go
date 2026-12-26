@@ -1,0 +1,69 @@
+package ai
+
+import (
+	"context"
+	"testing"
+
+	"github.com/sisflow/learning-module/internal/policy"
+)
+
+func TestGovernanceTargetBindingFactProvider(t *testing.T) {
+	provider := governanceTargetBindingFactProvider{}
+	if provider.Name() != "governance-target-binding-resolver" {
+		t.Fatalf("provider name = %q", provider.Name())
+	}
+	if got := provider.FactKeys(); len(got) != 1 || got[0] != "resource.target.is_subject" {
+		t.Fatalf("fact keys = %#v", got)
+	}
+
+	tests := []struct {
+		name        string
+		operation   string
+		attrs       map[string]any
+		wantPresent bool
+		want        bool
+	}{
+		{name: "own interaction", operation: "governance.interactions.read", attrs: map[string]any{"resource.target.is_subject": true}, wantPresent: true, want: true},
+		{name: "not own interaction", operation: "governance.interactions.read", attrs: map[string]any{"resource.target.is_subject": false}, wantPresent: true, want: false},
+		{name: "missing binding fails closed", operation: "governance.interactions.read", attrs: map[string]any{}, wantPresent: true, want: false},
+		{name: "unrelated operation", operation: "workflow.advance", attrs: map[string]any{}, wantPresent: false},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			facts, source, err := provider.LoadAuthorizationFacts(context.Background(), policy.AuthorizationFactContext{
+				Operation: tt.operation,
+				Subject:   policy.AuthorizationSubject{ID: "trainer"},
+				Resource:  policy.AuthorizationResource{ID: "trainer", Attributes: tt.attrs},
+			})
+			if err != nil {
+				t.Fatal(err)
+			}
+			value, present := facts["resource.target.is_subject"]
+			if present != tt.wantPresent {
+				t.Fatalf("fact present = %v, want %v", present, tt.wantPresent)
+			}
+			if present && value != tt.want {
+				t.Fatalf("fact = %#v, want %v", value, tt.want)
+			}
+			if present && source == "" {
+				t.Fatal("fact source reference is empty")
+			}
+			if !present && source != "" {
+				t.Fatalf("unexpected source reference %q", source)
+			}
+		})
+	}
+}
+
+func TestRegisterGovernanceTargetBindingFactProvider(t *testing.T) {
+	service := &policy.AuthorizationService{}
+	if err := registerGovernanceTargetBindingFactProvider(service); err != nil {
+		t.Fatal(err)
+	}
+	if len(service.FactProviders) != 1 {
+		t.Fatalf("providers = %d, want 1", len(service.FactProviders))
+	}
+	if err := registerGovernanceTargetBindingFactProvider(service); err == nil {
+		t.Fatal("expected duplicate registration to fail")
+	}
+}

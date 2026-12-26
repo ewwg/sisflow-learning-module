@@ -57,7 +57,7 @@ func (s *GraphStore) StartProcessWithAuthority(ctx context.Context, workflowID s
 		return Process{}, err
 	}
 	resource := "workflow." + workflowID
-	principal, err := (AuthorityEngine{}).ResolvePrincipal(organization, participantID, resource)
+	principal, err := resolveGovernancePrincipal(organization, participantID, resource)
 	if err != nil {
 		return Process{}, fmt.Errorf("resolve process starter: %w", err)
 	}
@@ -74,26 +74,30 @@ func (s *GraphStore) StartProcessWithAuthority(ctx context.Context, workflowID s
 		}
 	}
 	attrs["workflow_id"] = workflowID
-	decision := (PolicyEngine{}).Evaluate(policy, principal, "workflow.start", resource, attrs)
 	startRequest := GovernanceRegistryAuthorizationRequest{
 		ActorID: participantID,
 		Process: Process{GraphType: GraphWorkflow, GraphID: workflowID, GraphVersion: workflowVersion,
 			OrganizationGraphID: organizationID, OrganizationVersion: organizationVersion,
 			PolicyGraphID: policyID, PolicyVersion: policyVersion},
-		Operation: "workflow.start", Resource: resource, Attributes: attrs,
-	}
-	if !decision.Allowed {
-		startRequest.LegacyOutcome = GovernanceAuthorizationNotAllowed
-		startRequest.LegacyGate = "policy_engine"
-		startRequest.LegacyReason = decision.Reason
+		Operation: "workflow.start", Resource: resource, Attributes: attrs}
+	if participantID == "local-user" {
+		startRequest.LegacyOutcome = GovernanceAuthorizationNotComparable
+		startRequest.LegacyGate = "trusted_local_user_registry_only"
 	} else {
-		iacDecision, iacErr := s.authorizeIACWithDecision(ctx, IACAccessRequest{
-			SubjectID: participantID, OperationID: "workflow.start", ObjectType: "workflow", ObjectID: workflowID,
-			Resource: resource, Attributes: attrs,
-			OrganizationGraphID: organizationID, OrganizationVersion: organizationVersion,
-			PolicyGraphID: policyID, PolicyVersion: policyVersion,
-		})
-		startRequest.LegacyOutcome, startRequest.LegacyGate, startRequest.LegacyReason = governanceLegacyOutcomeAfterIAC(iacDecision, iacErr)
+		decision := (PolicyEngine{}).Evaluate(policy, principal, "workflow.start", resource, attrs)
+		if !decision.Allowed {
+			startRequest.LegacyOutcome = GovernanceAuthorizationNotAllowed
+			startRequest.LegacyGate = "policy_engine"
+			startRequest.LegacyReason = decision.Reason
+		} else {
+			iacDecision, iacErr := s.authorizeIACWithDecision(ctx, IACAccessRequest{
+				SubjectID: participantID, OperationID: "workflow.start", ObjectType: "workflow", ObjectID: workflowID,
+				Resource: resource, Attributes: attrs,
+				OrganizationGraphID: organizationID, OrganizationVersion: organizationVersion,
+				PolicyGraphID: policyID, PolicyVersion: policyVersion,
+			})
+			startRequest.LegacyOutcome, startRequest.LegacyGate, startRequest.LegacyReason = governanceLegacyOutcomeAfterIAC(iacDecision, iacErr)
+		}
 	}
 	// Evaluate Registry once while no SQL transaction is held. The Authorization
 	// Service writes its own durable decision audit. The parity observation is
@@ -147,7 +151,7 @@ func (s *GraphStore) StartProcessWithAuthority(ctx context.Context, workflowID s
 	p.Status = "running"
 	p.Context = processContext
 	p.CreatedBy = participantID
-	metadata, _ := json.Marshal(map[string]any{"workflow_version": workflowVersion, "organization_graph_id": organizationID, "organization_version": organizationVersion, "policy_graph_id": policyID, "policy_version": policyVersion, "authorization_rule": decision.RuleID})
+	metadata, _ := json.Marshal(map[string]any{"workflow_version": workflowVersion, "organization_graph_id": organizationID, "organization_version": organizationVersion, "policy_graph_id": policyID, "policy_version": policyVersion, "authorization_request_id": registryDecision.RequestID, "authorization_rule_ids": registryDecision.MatchedRuleIDs})
 	if _, err = tx.ExecContext(ctx, `INSERT INTO public.governance_process_events(process_id,event_type,actor_id,to_node,metadata) VALUES($1::uuid,'process_started',$2,$3,$4::jsonb)`, p.ID, participantID, p.CurrentNode, string(metadata)); err != nil {
 		return Process{}, err
 	}
@@ -217,7 +221,7 @@ func (s *GraphStore) advanceProcessWithAuthority(ctx context.Context, processID,
 		return Process{}, err
 	}
 	resource := "workflow." + p.GraphID
-	principal, err := (AuthorityEngine{}).ResolvePrincipal(org, participantID, resource)
+	principal, err := resolveGovernancePrincipal(org, participantID, resource)
 	if err != nil {
 		return Process{}, fmt.Errorf("resolve process actor: %w", err)
 	}
@@ -353,20 +357,25 @@ func (s *GraphStore) ReauthorizeProcessPolicy(ctx context.Context, processID, pa
 		return Process{}, err
 	}
 	resource := "workflow." + p.GraphID
-	principal, err := (AuthorityEngine{}).ResolvePrincipal(org, participantID, resource)
+	principal, err := resolveGovernancePrincipal(org, participantID, resource)
 	if err != nil {
 		return Process{}, err
 	}
 	reauthAttrs := map[string]any{"process_id": processID, "from_policy_graph_id": p.PolicyGraphID, "from_policy_version": p.PolicyVersion, "to_policy_graph_id": policyID, "to_policy_version": policyVersion}
-	decision := (PolicyEngine{}).Evaluate(targetPolicy, principal, "process.policy.reauthorize", resource, reauthAttrs)
 	reauthRequest := GovernanceRegistryAuthorizationRequest{ActorID: participantID, Process: p, Operation: "process.policy.reauthorize", Resource: resource, Attributes: reauthAttrs}
-	if !decision.Allowed {
-		reauthRequest.LegacyOutcome = GovernanceAuthorizationNotAllowed
-		reauthRequest.LegacyGate = "policy_engine"
-		reauthRequest.LegacyReason = decision.Reason
+	if participantID == "local-user" {
+		reauthRequest.LegacyOutcome = GovernanceAuthorizationNotComparable
+		reauthRequest.LegacyGate = "trusted_local_user_registry_only"
 	} else {
-		iacDecision, iacErr := s.authorizeIACWithDecision(ctx, IACAccessRequest{SubjectID: participantID, OperationID: "process.policy.reauthorize", ObjectType: "workflow", ObjectID: processID, Resource: resource, Attributes: reauthAttrs, OrganizationGraphID: p.OrganizationGraphID, OrganizationVersion: p.OrganizationVersion, PolicyGraphID: policyID, PolicyVersion: policyVersion})
-		reauthRequest.LegacyOutcome, reauthRequest.LegacyGate, reauthRequest.LegacyReason = governanceLegacyOutcomeAfterIAC(iacDecision, iacErr)
+		decision := (PolicyEngine{}).Evaluate(targetPolicy, principal, "process.policy.reauthorize", resource, reauthAttrs)
+		if !decision.Allowed {
+			reauthRequest.LegacyOutcome = GovernanceAuthorizationNotAllowed
+			reauthRequest.LegacyGate = "policy_engine"
+			reauthRequest.LegacyReason = decision.Reason
+		} else {
+			iacDecision, iacErr := s.authorizeIACWithDecision(ctx, IACAccessRequest{SubjectID: participantID, OperationID: "process.policy.reauthorize", ObjectType: "workflow", ObjectID: processID, Resource: resource, Attributes: reauthAttrs, OrganizationGraphID: p.OrganizationGraphID, OrganizationVersion: p.OrganizationVersion, PolicyGraphID: policyID, PolicyVersion: policyVersion})
+			reauthRequest.LegacyOutcome, reauthRequest.LegacyGate, reauthRequest.LegacyReason = governanceLegacyOutcomeAfterIAC(iacDecision, iacErr)
+		}
 	}
 	// Do not hold a process row lock while AuthorizationService resolves facts
 	// and writes its independent durable audit using the shared DB pool.
@@ -374,8 +383,9 @@ func (s *GraphStore) ReauthorizeProcessPolicy(ctx context.Context, processID, pa
 		_ = tx.Rollback()
 		tx = nil
 	}
-	if err = s.enforceRegistryRequest(ctx, reauthRequest); err != nil {
-		return Process{}, err
+	registryDecision, registryErr := s.enforceRegistryRequestWithDecision(ctx, reauthRequest)
+	if registryErr != nil {
+		return Process{}, registryErr
 	}
 
 	// Reacquire and compare the source pin before changing it. A concurrent
@@ -406,7 +416,7 @@ func (s *GraphStore) ReauthorizeProcessPolicy(ctx context.Context, processID, pa
 	if _, err = tx.ExecContext(ctx, `UPDATE public.governance_process_instances SET policy_graph_id=$2,policy_version=$3,updated_at=now() WHERE id=$1::uuid`, processID, policyID, policyVersion); err != nil {
 		return Process{}, err
 	}
-	metadata, _ := json.Marshal(map[string]any{"from_policy_graph_id": p.PolicyGraphID, "from_policy_version": p.PolicyVersion, "to_policy_graph_id": policyID, "to_policy_version": policyVersion, "reason": reason, "authorization_rule": decision.RuleID})
+	metadata, _ := json.Marshal(map[string]any{"from_policy_graph_id": p.PolicyGraphID, "from_policy_version": p.PolicyVersion, "to_policy_graph_id": policyID, "to_policy_version": policyVersion, "reason": reason, "authorization_request_id": registryDecision.RequestID, "authorization_rule_ids": registryDecision.MatchedRuleIDs})
 	if _, err = tx.ExecContext(ctx, `INSERT INTO public.governance_process_events(process_id,event_type,actor_id,command,metadata) VALUES($1::uuid,'process_policy_reauthorized',$2,'process.policy.reauthorize',$3::jsonb)`, processID, participantID, string(metadata)); err != nil {
 		return Process{}, err
 	}

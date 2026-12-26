@@ -107,8 +107,6 @@ func TestOrchestratorReturnsUnresolvedGovernanceToolFailures(t *testing.T) {
 	orchestrator := NewOrchestrator(service, nil)
 	orchestrator.Governance = &GovernanceRuntime{Store: governance.NewGraphStore(db)}
 	orchestrator.GovernanceOnly = true
-	mock.ExpectQuery(`(?s)SELECT permissions\s+FROM public\.ai_roles\s+WHERE role_id=\$1 AND enabled=true`).
-		WithArgs("trainer").WillReturnRows(sqlmock.NewRows([]string{"permissions"}).AddRow([]byte(`[]`)))
 
 	result, err := orchestrator.ChatWithDecisionAndEmbeddingForRole(context.Background(), "local-user", RoleTrainer, []Message{{Role: "user", Content: "Send request"}}, Decision{}, nil, "", "", 0)
 	if err != nil {
@@ -117,7 +115,7 @@ func TestOrchestratorReturnsUnresolvedGovernanceToolFailures(t *testing.T) {
 	if result.Answer == "" || len(result.GovernanceToolErrors) != 1 {
 		t.Fatalf("expected answer plus one unresolved Governance tool failure, got %+v", result)
 	}
-	if !strings.Contains(result.GovernanceToolErrors[0], `does not allow command "governance.request.send"`) {
+	if !strings.Contains(result.GovernanceToolErrors[0], `active Governance graph selection is invalid`) {
 		t.Fatalf("unexpected captured Governance failure: %q", result.GovernanceToolErrors[0])
 	}
 	if err := mock.ExpectationsWereMet(); err != nil {

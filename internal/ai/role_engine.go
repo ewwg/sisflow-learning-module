@@ -1,7 +1,6 @@
 package ai
 
 import (
-	"encoding/json"
 	"strings"
 )
 
@@ -20,13 +19,12 @@ const (
 // human-readable identity description; execution instructions are separated
 // by context and must never be mixed.
 type RoleContext struct {
-	ID                     Role            `json:"id"`
-	Title                  string          `json:"title"`
-	Authority              string          `json:"authority"`
-	Description            string          `json:"description,omitempty"`
-	ChatInstructions       string          `json:"chat_instructions,omitempty"`
-	GovernanceInstructions string          `json:"governance_instructions,omitempty"`
-	Permissions            json.RawMessage `json:"permissions,omitempty"`
+	ID                     Role   `json:"id"`
+	Title                  string `json:"title"`
+	Authority              string `json:"authority"`
+	Description            string `json:"description,omitempty"`
+	ChatInstructions       string `json:"chat_instructions,omitempty"`
+	GovernanceInstructions string `json:"governance_instructions,omitempty"`
 }
 
 type RoleEngine struct{}

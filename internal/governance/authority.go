@@ -120,3 +120,17 @@ func activeParticipantRoles(org OrganizationGraph, participantID, resource strin
 	sort.Strings(roles)
 	return roles
 }
+
+// resolveGovernancePrincipal resolves ordinary participants from the Organization Graph.
+// The trusted local-user is a separate server-injected Governance/API principal; it is
+// deliberately not inserted into the participant roster or conflated with sissy/Owner.
+func resolveGovernancePrincipal(org OrganizationGraph, participantID, resource string) (Principal, error) {
+	if participantID == "local-user" {
+		if err := validateOrganization(org); err != nil {
+			return Principal{}, fmt.Errorf("organization graph is invalid: %w", err)
+		}
+		return Principal{ID: "local-user", Role: "owner-superuser", Roles: []string{"owner-superuser"},
+			Authority: "superuser", OrganizationGraphID: org.ID, OrganizationVersion: org.Version, trusted: true}, nil
+	}
+	return (AuthorityEngine{}).ResolvePrincipal(org, participantID, resource)
+}

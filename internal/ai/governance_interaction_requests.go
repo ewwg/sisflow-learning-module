@@ -259,7 +259,7 @@ func logGovernanceRequestDeadlineError(err error) {
 	log.Printf("[Governance][requests] deadline worker iteration failed: %v", err)
 }
 
-func (g *GovernanceRuntime) declineInterdepartmentalRequest(ctx context.Context, role Role, actor string, args governanceToolArgs) (any, error) {
+func (g *GovernanceRuntime) declineInterdepartmentalRequest(ctx context.Context, actor string, args governanceToolArgs) (any, error) {
 	requestID := strings.TrimSpace(args.InteractionID)
 	reason := strings.TrimSpace(args.Reason)
 	if requestID == "" || reason == "" {
@@ -281,11 +281,8 @@ func (g *GovernanceRuntime) declineInterdepartmentalRequest(ctx context.Context,
 	if err != nil {
 		return nil, err
 	}
-	if err := g.requireRoleGovernancePermission(ctx, role, "governance.report.submit"); err != nil {
-		return nil, err
-	}
 	attrs := map[string]any{"interaction_type": "report", "recipient_id": original.From, "process_id": original.ProcessID, "related_id": original.ID, "request_decision": "declined"}
-	if err := g.authorizePinnedGovernanceInteraction(ctx, actor, original.From, original.OrganizationGraphID, original.OrganizationVersion, original.PolicyGraphID, original.PolicyVersion, original.ProcessID, "governance.report.submit", attrs); err != nil {
+	if err := g.authorizeCurrentGovernanceInteraction(ctx, actor, original.From, original.ProcessID, "governance.report.submit", attrs); err != nil {
 		return nil, err
 	}
 	declineTitle := "Мотивированный отказ: " + original.Title
@@ -337,13 +334,11 @@ func (g *GovernanceRuntime) closeInterdepartmentalRequest(ctx context.Context, a
 	if requestID == "" {
 		return nil, fmt.Errorf("interaction_id is required")
 	}
-	var recipient, processID, title, orgID, policyID string
-	var orgVersion, policyVersion int
+	var recipient, processID, title, status string
 	var dueAt time.Time
-	var status string
-	err := g.Store.DB.QueryRowContext(ctx, `SELECT i.recipient_id,COALESCE(i.process_id::text,''),i.title,i.organization_graph_id,i.organization_version,i.policy_graph_id,i.policy_version,r.due_at,r.status
+	err := g.Store.DB.QueryRowContext(ctx, `SELECT i.recipient_id,COALESCE(i.process_id::text,''),i.title,r.due_at,r.status
 		FROM public.governance_interactions i JOIN public.governance_interaction_requests r ON r.interaction_id=i.id
-		WHERE i.id=$1::uuid AND i.sender_id=$2`, requestID, actor).Scan(&recipient, &processID, &title, &orgID, &orgVersion, &policyID, &policyVersion, &dueAt, &status)
+		WHERE i.id=$1::uuid AND i.sender_id=$2`, requestID, actor).Scan(&recipient, &processID, &title, &dueAt, &status)
 	if errors.Is(err, sql.ErrNoRows) {
 		return nil, fmt.Errorf("request not found for sender")
 	}
@@ -354,7 +349,7 @@ func (g *GovernanceRuntime) closeInterdepartmentalRequest(ctx context.Context, a
 		return nil, fmt.Errorf("only responded or declined requests can be closed; current status is %q", status)
 	}
 	attrs := map[string]any{"interaction_type": "request", "recipient_id": recipient, "process_id": processID, "related_id": requestID}
-	if err := g.authorizePinnedGovernanceInteraction(ctx, actor, recipient, orgID, orgVersion, policyID, policyVersion, processID, "governance.request.send", attrs); err != nil {
+	if err := g.authorizeCurrentGovernanceInteraction(ctx, actor, recipient, "", "governance.request.close", attrs); err != nil {
 		return nil, err
 	}
 	tx, err := g.Store.DB.BeginTx(ctx, nil)
@@ -383,28 +378,4 @@ func (g *GovernanceRuntime) closeInterdepartmentalRequest(ctx context.Context, a
 		return nil, err
 	}
 	return map[string]any{"ok": true, "request_id": requestID, "status": "closed"}, nil
-}
-
-func (g *GovernanceRuntime) authorizePinnedGovernanceInteraction(ctx context.Context, actor, recipient, orgID string, orgVersion int, policyID string, policyVersion int, processID, command string, attrs map[string]any) error {
-	if g == nil || g.Store == nil || g.ProcessReadAuthorization == nil {
-		return fmt.Errorf("Governance Registry AuthorizationService is unavailable")
-	}
-	var process governance.Process
-	if strings.TrimSpace(processID) != "" {
-		p, err := g.Store.GetProcess(ctx, processID)
-		if err != nil {
-			return err
-		}
-		if p.OrganizationGraphID != orgID || p.OrganizationVersion != orgVersion || p.PolicyGraphID != policyID || p.PolicyVersion != policyVersion {
-			return fmt.Errorf("interaction graph pins no longer match the process-pinned authority")
-		}
-		process = p
-	} else {
-		process = governance.Process{
-			GraphType:           governance.GraphWorkflow,
-			OrganizationGraphID: orgID, OrganizationVersion: orgVersion,
-			PolicyGraphID: policyID, PolicyVersion: policyVersion,
-		}
-	}
-	return g.authorizeGovernanceInteraction(ctx, actor, recipient, process, command, attrs)
 }
