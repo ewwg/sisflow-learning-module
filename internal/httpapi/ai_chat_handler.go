@@ -265,6 +265,47 @@ func (h *AIChatHandler) chat(w http.ResponseWriter, r *http.Request) {
 				return
 			}
 			if storeErr == nil {
+				dialogueBinding, storeErr = h.resolveGovernanceDialogueBinding(ctx, conversation)
+			}
+			if storeErr == nil && dialogueBinding != nil {
+				if requested := strings.TrimSpace(input.Role); requested != "" && requested != conversation.Role {
+					writeAIError(w, http.StatusConflict, "Роль этой беседы закреплена Governance-поручением и не может быть изменена.")
+					return
+				}
+			}
+			roleChangeRequested := strings.TrimSpace(input.Role) != "" && strings.TrimSpace(input.Role) != conversation.Role
+			if storeErr == nil && dialogueBinding == nil && roleChangeRequested {
+				if h.RoleResolver == nil {
+					writeAIError(w, http.StatusServiceUnavailable, "Каталог AI-ролей не подключён.")
+					return
+				}
+				roleContext, roleErr := h.RoleResolver.ResolveRole(ctx, input.Role, "curator")
+				if roleErr != nil {
+					writeAIError(w, http.StatusBadRequest, "Выбранная AI-роль недоступна.")
+					return
+				}
+				for _, operation := range []string{"conversation.access.request", operationID} {
+					allowed, authErr := h.authorizeConversationOperationForRole(ctx, operation, conversation, string(roleContext.ID))
+					if authErr != nil {
+						writeAIError(w, http.StatusServiceUnavailable, "Не удалось проверить доступ к выбранной AI-роли и беседе.")
+						return
+					}
+					if !allowed {
+						writeAIError(w, http.StatusForbidden, "Операция над выбранной AI-ролью или этой беседой запрещена действующим ограничением доступа.")
+						return
+					}
+				}
+				legacyAllowed, permissionErr := checkConversationOperationPermission(r, h.DB, operationID)
+				if permissionErr != nil {
+					writeAIError(w, http.StatusServiceUnavailable, "Не удалось проверить разрешение на операцию беседы.")
+					return
+				}
+				if !legacyAllowed {
+					writeAIError(w, http.StatusForbidden, "Эта операция в беседе запрещена администратором.")
+					return
+				}
+				conversation.Role, storeErr = h.Conversations.SetRole(ctx, userID, conversationID, string(roleContext.ID))
+			} else if storeErr == nil {
 				allowed, authErr := h.authorizeConversationOperation(ctx, operationID, conversation)
 				if authErr != nil {
 					writeAIError(w, http.StatusServiceUnavailable, "Не удалось проверить доступ к операции беседы.")
@@ -283,37 +324,6 @@ func (h *AIChatHandler) chat(w http.ResponseWriter, r *http.Request) {
 					writeAIError(w, http.StatusForbidden, "Эта операция в беседе запрещена администратором.")
 					return
 				}
-			}
-			if storeErr == nil {
-				dialogueBinding, storeErr = h.resolveGovernanceDialogueBinding(ctx, conversation)
-			}
-			if storeErr == nil && dialogueBinding != nil {
-				if requested := strings.TrimSpace(input.Role); requested != "" && requested != conversation.Role {
-					writeAIError(w, http.StatusConflict, "Роль этой беседы закреплена Governance-поручением и не может быть изменена.")
-					return
-				}
-			} else if storeErr == nil && strings.TrimSpace(input.Role) != "" && strings.TrimSpace(input.Role) != conversation.Role {
-				if h.RoleResolver == nil {
-					writeAIError(w, http.StatusServiceUnavailable, "Каталог AI-ролей не подключён.")
-					return
-				}
-				roleContext, roleErr := h.RoleResolver.ResolveRole(ctx, input.Role, "curator")
-				if roleErr != nil {
-					writeAIError(w, http.StatusBadRequest, "Выбранная AI-роль недоступна.")
-					return
-				}
-				for _, operation := range []string{"conversation.access.request", operationID} {
-					allowed, authErr := h.authorizeUserOperation(ctx, operation, "ai_role", string(roleContext.ID))
-					if authErr != nil {
-						writeAIError(w, http.StatusServiceUnavailable, "Не удалось проверить доступ к выбранной AI-роли.")
-						return
-					}
-					if !allowed {
-						writeAIError(w, http.StatusForbidden, "Операция запрещена действующим ограничением доступа.")
-						return
-					}
-				}
-				conversation.Role, storeErr = h.Conversations.SetRole(ctx, userID, conversationID, string(roleContext.ID))
 			}
 		}
 
@@ -695,6 +705,28 @@ func (h *AIChatHandler) authorizeConversationOperationDecision(ctx context.Conte
 func (h *AIChatHandler) authorizeConversationOperation(ctx context.Context, operation string, conversation ai.Conversation) (bool, error) {
 	decision, err := h.authorizeConversationOperationDecision(ctx, operation, conversation)
 	return decision.Outcome == "allowed", err
+}
+
+// authorizeConversationOperationForRole evaluates a role switch against both
+// the target AI role and the already-existing conversation. A role-level allow
+// must never bypass a conversation-specific deny or allow_only constraint.
+func (h *AIChatHandler) authorizeConversationOperationForRole(ctx context.Context, operation string, conversation ai.Conversation, targetRole string) (bool, error) {
+	if h == nil || h.UserOperationAuthorizer == nil {
+		return false, errors.New("user operation AuthorizationService is unavailable")
+	}
+	for _, target := range []struct{ resourceType, resourceID string }{
+		{"ai_role", targetRole},
+		{"conversation", conversation.ID},
+	} {
+		decision, err := h.UserOperationAuthorizer.AuthorizeUserOperation(ctx, operation, target.resourceType, target.resourceID)
+		if err != nil {
+			return false, err
+		}
+		if decision.Outcome != "allowed" {
+			return false, nil
+		}
+	}
+	return true, nil
 }
 
 func (h *AIChatHandler) accessCheck(w http.ResponseWriter, r *http.Request) {
