@@ -117,4 +117,34 @@ func TestGovernanceDeadlineWorkerRegistryAuthorizationPostgresE2E(t *testing.T) 
 			t.Fatalf("deadline worker must not inherit participant request-send authority; decision=%+v", decision)
 		}
 	})
+
+	t.Run("actual worker path authorizes against the pinned v21 Registry", func(t *testing.T) {
+		if runtime.Store.RegistryAuthorizer == nil {
+			t.Fatal("Governance deadline worker Registry authorizer is unavailable")
+		}
+		var missingInteractionID string
+		if err := db.QueryRowContext(ctx, `SELECT gen_random_uuid()::text`).Scan(&missingInteractionID); err != nil {
+			t.Fatalf("generate isolated no-op interaction ID: %v", err)
+		}
+		worker := NewGovernanceInteractionDeadlineWorker(db, runtime)
+		err := worker.escalateOne(ctx, missingInteractionID, "methodology-head", ownerID,
+			"Stage 6 deadline worker authorization probe", organizationID, organizationVersion,
+			policyID, policyVersion, time.Now().UTC().Add(-time.Hour))
+		if err != nil {
+			t.Fatalf("deadline worker must pass Registry authorization on the v21 -> v7 pin: %v", err)
+		}
+		var auditCount int
+		if err := db.QueryRowContext(ctx, `
+			SELECT count(*) FROM public.policy_authorization_decisions
+			WHERE operation='governance.request.deadline_escalate'
+			  AND actor_id=$1 AND outcome='allowed'
+			  AND correlation_id LIKE $2`,
+			governanceDeadlineWorkerPrincipal,
+			"governance-deadline-escalation:"+missingInteractionID+":%").Scan(&auditCount); err != nil {
+			t.Fatalf("verify actual deadline worker Registry audit: %v", err)
+		}
+		if auditCount != 1 {
+			t.Fatalf("actual deadline worker Registry audit rows=%d, want=1", auditCount)
+		}
+	})
 }
