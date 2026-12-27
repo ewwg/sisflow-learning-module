@@ -30,18 +30,19 @@ const (
 )
 
 type AIChatHandler struct {
-	Service           *ai.Service
-	DB                *sql.DB
-	ContextBuilder    *ai.ContextBuilder
-	Conversations     *ai.ConversationStore
-	Memories          *ai.MemoryStore
-	DataAccess        ai.DataReader
-	Interventions     *ai.InterventionManager
-	Prompts           *ai.PromptStore
-	RoleResolver      ai.RoleResolver
-	ConnectorResolver ai.ConnectorAssignmentResolver
-	ConnectorHandlers *ai.ConnectorHandlerRegistry
-	Governance        *ai.GovernanceRuntime
+	Service                 *ai.Service
+	DB                      *sql.DB
+	ContextBuilder          *ai.ContextBuilder
+	Conversations           *ai.ConversationStore
+	Memories                *ai.MemoryStore
+	DataAccess              ai.DataReader
+	Interventions           *ai.InterventionManager
+	Prompts                 *ai.PromptStore
+	RoleResolver            ai.RoleResolver
+	ConnectorResolver       ai.ConnectorAssignmentResolver
+	ConnectorHandlers       *ai.ConnectorHandlerRegistry
+	Governance              *ai.GovernanceRuntime
+	UserOperationAuthorizer ai.UserOperationAuthorizer
 }
 
 type aiChatRequest struct {
@@ -58,6 +59,10 @@ func (h *AIChatHandler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	}
 	if r.URL.Path == "/api/v1/ai/chat" {
 		h.chat(w, r)
+		return
+	}
+	if r.URL.Path == "/api/v1/ai/access-check" {
+		h.accessCheck(w, r)
 		return
 	}
 	if r.URL.Path == "/api/v1/ai/conversations" {
@@ -154,6 +159,10 @@ func (h *AIChatHandler) chat(w http.ResponseWriter, r *http.Request) {
 		writeAIError(w, http.StatusBadRequest, "conversation_id is required for an end request")
 		return
 	}
+	if input.Messages[len(input.Messages)-1].Role != "user" {
+		writeAIError(w, http.StatusBadRequest, "Последнее сообщение должно быть от пользователя.")
+		return
+	}
 
 	ctx := r.Context()
 	cancel := func() {}
@@ -176,15 +185,104 @@ func (h *AIChatHandler) chat(w http.ResponseWriter, r *http.Request) {
 	if h.Conversations != nil {
 		var conversation ai.Conversation
 		var storeErr error
+		operationID := conversationOperationForIntent(input.Intent)
+		isNewConversation := conversationID == ""
 
-		if conversationID == "" {
-			conversation, storeErr = h.Conversations.Create(ctx, userID, input.Role)
+		if isNewConversation {
+			resolvedRole := "curator"
+			if h.RoleResolver != nil {
+				roleContext, roleErr := h.RoleResolver.ResolveRole(ctx, input.Role, "curator")
+				if roleErr != nil {
+					writeAIError(w, http.StatusBadRequest, "Выбранная AI-роль недоступна.")
+					return
+				}
+				resolvedRole = string(roleContext.ID)
+			} else if strings.TrimSpace(input.Role) != "" {
+				resolvedRole = strings.ToLower(strings.TrimSpace(input.Role))
+			}
+
+			// Admission and every operation that will be performed on the new
+			// conversation are checked against the role and a synthetic wildcard
+			// conversation target before INSERT. Thus a denial creates no row.
+			for _, target := range []struct{ resourceType, resourceID string }{
+				{"ai_role", resolvedRole},
+			} {
+				allowed, authErr := h.authorizeUserOperation(ctx, "conversation.access.request", target.resourceType, target.resourceID)
+				if authErr != nil {
+					log.Printf("[Authorization][error] event=user_operation_preflight_unavailable operation=conversation.access.request error=%q", authErr)
+					writeAIError(w, http.StatusServiceUnavailable, "Не удалось проверить доступ к выбранной AI-роли.")
+					return
+				}
+				if !allowed {
+					writeAIError(w, http.StatusForbidden, "Доступ к выбранной AI-роли ограничен действующим ограничением.")
+					return
+				}
+			}
+			for _, target := range []struct{ resourceType, resourceID string }{
+				{"ai_role", resolvedRole}, {"conversation", "*"},
+			} {
+				for _, op := range []string{"conversation.create", operationID} {
+					allowed, authErr := h.authorizeUserOperation(ctx, op, target.resourceType, target.resourceID)
+					if authErr != nil {
+						log.Printf("[Authorization][error] event=user_operation_preflight_unavailable operation=%s error=%q", op, authErr)
+						writeAIError(w, http.StatusServiceUnavailable, "Не удалось проверить доступ к операции беседы.")
+						return
+					}
+					if !allowed {
+						writeAIError(w, http.StatusForbidden, "Операция запрещена действующим ограничением доступа.")
+						return
+					}
+				}
+			}
+			legacyAllowed, permissionErr := checkConversationOperationPermission(r, h.DB, operationID)
+			if permissionErr != nil {
+				log.Printf("[Policy][error] event=conversation.operation_permission_unavailable operation=%s error=%q", operationID, permissionErr)
+				writeAIError(w, http.StatusServiceUnavailable, "Не удалось проверить разрешение на операцию беседы.")
+				return
+			}
+			if !legacyAllowed {
+				writeAIError(w, http.StatusForbidden, "Эта операция в беседе запрещена администратором.")
+				return
+			}
+			conversation, storeErr = h.Conversations.Create(ctx, userID, resolvedRole)
 			conversationID = conversation.ID
 		} else {
 			conversation, storeErr = h.Conversations.Get(ctx, userID, conversationID)
+			if storeErr == nil {
+				allowed, authErr := h.authorizeConversationOperation(ctx, "conversation.read", conversation)
+				if authErr != nil {
+					log.Printf("[Authorization][error] event=conversation_read_authorization_unavailable conversation_id=%s error=%q", conversationID, authErr)
+					writeAIError(w, http.StatusServiceUnavailable, "Не удалось проверить доступ к беседе.")
+					return
+				}
+				if !allowed {
+					writeAIError(w, http.StatusForbidden, "Доступ к этой беседе ограничен действующим ограничением.")
+					return
+				}
+			}
 			if storeErr == nil && conversation.Status != "active" {
 				writeAIError(w, http.StatusConflict, "Эта беседа уже завершена. Для нового контакта откройте новую беседу.")
 				return
+			}
+			if storeErr == nil {
+				allowed, authErr := h.authorizeConversationOperation(ctx, operationID, conversation)
+				if authErr != nil {
+					writeAIError(w, http.StatusServiceUnavailable, "Не удалось проверить доступ к операции беседы.")
+					return
+				}
+				if !allowed {
+					writeAIError(w, http.StatusForbidden, "Операция запрещена действующим ограничением доступа.")
+					return
+				}
+				legacyAllowed, permissionErr := checkConversationOperationPermission(r, h.DB, operationID)
+				if permissionErr != nil {
+					writeAIError(w, http.StatusServiceUnavailable, "Не удалось проверить разрешение на операцию беседы.")
+					return
+				}
+				if !legacyAllowed {
+					writeAIError(w, http.StatusForbidden, "Эта операция в беседе запрещена администратором.")
+					return
+				}
 			}
 			if storeErr == nil {
 				dialogueBinding, storeErr = h.resolveGovernanceDialogueBinding(ctx, conversation)
@@ -194,8 +292,28 @@ func (h *AIChatHandler) chat(w http.ResponseWriter, r *http.Request) {
 					writeAIError(w, http.StatusConflict, "Роль этой беседы закреплена Governance-поручением и не может быть изменена.")
 					return
 				}
-			} else if storeErr == nil && strings.TrimSpace(input.Role) != "" {
-				conversation.Role, storeErr = h.Conversations.SetRole(ctx, userID, conversationID, input.Role)
+			} else if storeErr == nil && strings.TrimSpace(input.Role) != "" && strings.TrimSpace(input.Role) != conversation.Role {
+				if h.RoleResolver == nil {
+					writeAIError(w, http.StatusServiceUnavailable, "Каталог AI-ролей не подключён.")
+					return
+				}
+				roleContext, roleErr := h.RoleResolver.ResolveRole(ctx, input.Role, "curator")
+				if roleErr != nil {
+					writeAIError(w, http.StatusBadRequest, "Выбранная AI-роль недоступна.")
+					return
+				}
+				for _, operation := range []string{"conversation.access.request", operationID} {
+					allowed, authErr := h.authorizeUserOperation(ctx, operation, "ai_role", string(roleContext.ID))
+					if authErr != nil {
+						writeAIError(w, http.StatusServiceUnavailable, "Не удалось проверить доступ к выбранной AI-роли.")
+						return
+					}
+					if !allowed {
+						writeAIError(w, http.StatusForbidden, "Операция запрещена действующим ограничением доступа.")
+						return
+					}
+				}
+				conversation.Role, storeErr = h.Conversations.SetRole(ctx, userID, conversationID, string(roleContext.ID))
 			}
 		}
 
@@ -209,27 +327,9 @@ func (h *AIChatHandler) chat(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 
-		// Enforce the selected operation against the database before storing the message.
-		operationID := conversationOperationForIntent(input.Intent)
-		allowed, permissionErr := checkConversationOperationPermission(r, h.DB, operationID)
-		if permissionErr != nil {
-			log.Printf("[Policy][error] event=conversation.operation_permission_unavailable operation=%s error=%q", operationID, permissionErr)
-			writeAIError(w, http.StatusServiceUnavailable, "Не удалось проверить разрешение на операцию беседы.")
-			return
-		}
-		if !allowed {
-			writeAIError(w, http.StatusForbidden, "Эта операция в беседе запрещена администратором.")
-			return
-		}
-
 		activeRole = conversation.Role
 
 		latest := input.Messages[len(input.Messages)-1]
-		if latest.Role != "user" {
-			writeAIError(w, http.StatusBadRequest, "Последнее сообщение должно быть от пользователя.")
-			return
-		}
-
 		stored, appendErr := h.Conversations.Append(
 			ctx,
 			conversationID,
@@ -268,10 +368,51 @@ func (h *AIChatHandler) chat(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 	} else {
-		messages = input.Messages
-		if requestedRole := strings.TrimSpace(input.Role); requestedRole != "" {
-			activeRole = requestedRole
+		if conversationID != "" {
+			writeAIError(w, http.StatusNotFound, "Хранилище бесед недоступно.")
+			return
 		}
+		resolvedRole := "curator"
+		if h.RoleResolver != nil {
+			role, roleErr := h.RoleResolver.ResolveRole(ctx, input.Role, "curator")
+			if roleErr != nil {
+				writeAIError(w, http.StatusBadRequest, "Выбранная AI-роль недоступна.")
+				return
+			}
+			resolvedRole = string(role.ID)
+		} else if strings.TrimSpace(input.Role) != "" {
+			resolvedRole = strings.ToLower(strings.TrimSpace(input.Role))
+		}
+		for _, target := range []struct{ operation, resourceType, resourceID string }{
+			{"conversation.access.request", "ai_role", resolvedRole},
+			{"conversation.create", "ai_role", resolvedRole},
+			{"conversation.create", "conversation", "*"},
+			{conversationOperationForIntent(input.Intent), "ai_role", resolvedRole},
+			{conversationOperationForIntent(input.Intent), "conversation", "*"},
+		} {
+			allowed, authErr := h.authorizeUserOperation(ctx, target.operation, target.resourceType, target.resourceID)
+			if authErr != nil {
+				writeAIError(w, http.StatusServiceUnavailable, "Не удалось проверить доступ к операции беседы.")
+				return
+			}
+			if !allowed {
+				writeAIError(w, http.StatusForbidden, "Операция запрещена действующим ограничением доступа.")
+				return
+			}
+		}
+		if h.DB != nil {
+			legacyAllowed, permissionErr := checkConversationOperationPermission(r, h.DB, conversationOperationForIntent(input.Intent))
+			if permissionErr != nil {
+				writeAIError(w, http.StatusServiceUnavailable, "Не удалось проверить административное разрешение на операцию беседы.")
+				return
+			}
+			if !legacyAllowed {
+				writeAIError(w, http.StatusForbidden, "Эта операция в беседе запрещена администратором.")
+				return
+			}
+		}
+		activeRole = resolvedRole
+		messages = input.Messages
 	}
 
 	messages = trimAIHistory(messages, maxAIHistoryWindow, maxAIHistoryChars)
@@ -522,6 +663,102 @@ func (h *AIChatHandler) chat(w http.ResponseWriter, r *http.Request) {
 	)
 }
 
+func (h *AIChatHandler) authorizeUserOperation(ctx context.Context, operation, resourceType, resourceID string) (bool, error) {
+	if h == nil || h.UserOperationAuthorizer == nil {
+		return false, errors.New("user operation AuthorizationService is unavailable")
+	}
+	decision, err := h.UserOperationAuthorizer.AuthorizeUserOperation(ctx, operation, resourceType, resourceID)
+	if err != nil {
+		return false, err
+	}
+	return decision.Outcome == "allowed", nil
+}
+
+func (h *AIChatHandler) authorizeConversationOperationDecision(ctx context.Context, operation string, conversation ai.Conversation) (ai.UserOperationAuthorizationDecision, error) {
+	if h == nil || h.UserOperationAuthorizer == nil {
+		return ai.UserOperationAuthorizationDecision{}, errors.New("user operation AuthorizationService is unavailable")
+	}
+	// Both the conversation-specific constraint and the AI-role constraint apply.
+	// A denial or indeterminate result on either target blocks the operation.
+	for _, target := range []struct{ resourceType, resourceID string }{
+		{"ai_role", conversation.Role},
+		{"conversation", conversation.ID},
+	} {
+		decision, err := h.UserOperationAuthorizer.AuthorizeUserOperation(ctx, operation, target.resourceType, target.resourceID)
+		if err != nil || decision.Outcome != "allowed" {
+			return decision, err
+		}
+	}
+	return ai.UserOperationAuthorizationDecision{Outcome: "allowed"}, nil
+}
+
+func (h *AIChatHandler) authorizeConversationOperation(ctx context.Context, operation string, conversation ai.Conversation) (bool, error) {
+	decision, err := h.authorizeConversationOperationDecision(ctx, operation, conversation)
+	return decision.Outcome == "allowed", err
+}
+
+func (h *AIChatHandler) accessCheck(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodPost {
+		w.Header().Set("Allow", http.MethodPost)
+		writeAIError(w, http.StatusMethodNotAllowed, "method not allowed")
+		return
+	}
+	if h == nil || h.RoleResolver == nil || h.UserOperationAuthorizer == nil {
+		writeAIError(w, http.StatusServiceUnavailable, "Сервис проверки доступа не подключён.")
+		return
+	}
+	r.Body = http.MaxBytesReader(w, r.Body, 4096)
+	defer r.Body.Close()
+	var input struct {
+		Role string `json:"role"`
+	}
+	if err := json.NewDecoder(r.Body).Decode(&input); err != nil {
+		writeAIError(w, http.StatusBadRequest, "invalid JSON request")
+		return
+	}
+	role, err := h.RoleResolver.ResolveRole(r.Context(), input.Role, "curator")
+	if err != nil {
+		writeAIError(w, http.StatusBadRequest, "Выбранная AI-роль недоступна.")
+		return
+	}
+	preflightTargets := []struct{ operation, resourceType, resourceID string }{
+		{"conversation.access.request", "ai_role", string(role.ID)},
+		{"conversation.create", "ai_role", string(role.ID)},
+		{"conversation.create", "conversation", "*"},
+		{"conversation.message.send", "ai_role", string(role.ID)},
+		{"conversation.message.send", "conversation", "*"},
+	}
+	for _, target := range preflightTargets {
+		decision, authErr := h.UserOperationAuthorizer.AuthorizeUserOperation(r.Context(), target.operation, target.resourceType, target.resourceID)
+		if authErr != nil {
+			writeAIError(w, http.StatusServiceUnavailable, "Не удалось получить актуальное решение Policy Engine.")
+			return
+		}
+		if decision.Outcome != "allowed" {
+			writeAIJSON(w, http.StatusForbidden, map[string]any{
+				"outcome": decision.Outcome, "rationale": decision.Rationale,
+				"matched_rule_ids": decision.MatchedRuleIDs, "missing_context": decision.MissingContext,
+			})
+			return
+		}
+	}
+	legacyAllowed, legacyErr := checkConversationOperationPermission(r, h.DB, "conversation.message.send")
+	if legacyErr != nil {
+		writeAIError(w, http.StatusServiceUnavailable, "Не удалось проверить административное разрешение на отправку сообщения.")
+		return
+	}
+	if !legacyAllowed {
+		writeAIJSON(w, http.StatusForbidden, map[string]any{
+			"outcome": "not_allowed", "rationale": "Отправка сообщений запрещена административной настройкой.",
+		})
+		return
+	}
+	writeAIJSON(w, http.StatusOK, map[string]any{
+		"outcome": "allowed", "role": string(role.ID),
+		"rationale": "Доступ к AI-роли подтверждён; сервер повторно проверит его при создании беседы.",
+	})
+}
+
 func (h *AIChatHandler) conversations(w http.ResponseWriter, r *http.Request) {
 	if r.Method != http.MethodGet {
 		w.Header().Set("Allow", http.MethodGet)
@@ -537,7 +774,19 @@ func (h *AIChatHandler) conversations(w http.ResponseWriter, r *http.Request) {
 		writeAIError(w, http.StatusInternalServerError, "Не удалось получить список диалогов.")
 		return
 	}
-	writeAIJSON(w, http.StatusOK, map[string]any{"conversations": items})
+	visible := make([]ai.Conversation, 0, len(items))
+	for _, item := range items {
+		allowed, authErr := h.authorizeConversationOperation(r.Context(), "conversation.list", item)
+		if authErr != nil {
+			log.Printf("[Authorization][error] event=conversation_list_authorization_unavailable conversation_id=%s error=%q", item.ID, authErr)
+			writeAIError(w, http.StatusServiceUnavailable, "Не удалось проверить доступ к списку бесед.")
+			return
+		}
+		if allowed {
+			visible = append(visible, item)
+		}
+	}
+	writeAIJSON(w, http.StatusOK, map[string]any{"conversations": visible})
 }
 func (h *AIChatHandler) memories(w http.ResponseWriter, r *http.Request) {
 	if h.Memories == nil {
@@ -618,6 +867,15 @@ func (h *AIChatHandler) conversationPermissions(w http.ResponseWriter, r *http.R
 		writeAIError(w, http.StatusNotFound, "Беседа не найдена.")
 		return
 	}
+	readAllowed, authErr := h.authorizeConversationOperation(r.Context(), "conversation.read", conversation)
+	if authErr != nil {
+		writeAIError(w, http.StatusServiceUnavailable, "Не удалось проверить доступ к беседе.")
+		return
+	}
+	if !readAllowed {
+		writeAIError(w, http.StatusForbidden, "Доступ к этой беседе ограничен действующим ограничением.")
+		return
+	}
 
 	messageDecision := "allowed"
 	messageReason := "Беседа активна. Сервер принимает сообщения только для активной беседы."
@@ -657,8 +915,26 @@ func (h *AIChatHandler) conversationPermissions(w http.ResponseWriter, r *http.R
 			}
 		}
 	}
-	// Administrative allow/deny decisions are loaded independently for every row.
+	// The new individual-constraint Policy Engine decision is shown alongside
+	// the legacy administrative permission. Conversation-end completion remains
+	// governed exclusively by the resident-conversation-end policy below.
 	for i := range permissions {
+		if permissions[i].Operation != "conversation.end.complete" {
+			accessDecision, accessErr := h.authorizeConversationOperationDecision(r.Context(), permissions[i].Operation, conversation)
+			if accessErr != nil {
+				permissions[i].Decision = "indeterminate"
+				permissions[i].Rationale = "Не удалось получить актуальное решение Policy Engine по индивидуальным ограничениям доступа."
+				continue
+			}
+			if accessDecision.Outcome != "allowed" {
+				permissions[i].Decision = accessDecision.Outcome
+				if permissions[i].Decision != "not_allowed" && permissions[i].Decision != "indeterminate" {
+					permissions[i].Decision = "indeterminate"
+				}
+				permissions[i].Rationale = accessDecision.Rationale
+				continue
+			}
+		}
 		allowed, permissionErr := checkConversationOperationPermission(r, h.DB, permissions[i].Operation)
 		if permissionErr != nil {
 			permissions[i].Decision = "indeterminate"
@@ -705,6 +981,15 @@ func (h *AIChatHandler) conversation(w http.ResponseWriter, r *http.Request) {
 	c, err := h.Conversations.Get(r.Context(), "local-user", id)
 	if err != nil {
 		writeAIError(w, http.StatusNotFound, "Диалог не найден.")
+		return
+	}
+	allowed, authErr := h.authorizeConversationOperation(r.Context(), "conversation.read", c)
+	if authErr != nil {
+		writeAIError(w, http.StatusServiceUnavailable, "Не удалось проверить доступ к беседе.")
+		return
+	}
+	if !allowed {
+		writeAIError(w, http.StatusForbidden, "Доступ к этой беседе ограничен действующим ограничением.")
 		return
 	}
 	msgs, err := h.Conversations.History(r.Context(), id, 100)

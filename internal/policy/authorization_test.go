@@ -136,10 +136,12 @@ func TestAuthorizationEngineDefaultsToDeny(t *testing.T) {
 }
 
 func TestAuthorizationEngineRejectsCallerOverrideOfIdentityFacts(t *testing.T) {
-	req, rules := authorizationFixture()
-	req.Facts = map[string]any{"subject.id": "owner"}
-	if _, err := (AuthorizationEngine{}).Evaluate(req, rules); err == nil {
-		t.Fatal("caller must not override server-resolved subject identity")
+	for _, key := range []string{"subject.id", "access_control.explicit_deny"} {
+		req, rules := authorizationFixture()
+		req.Facts = map[string]any{key: true}
+		if _, err := (AuthorizationEngine{}).Evaluate(req, rules); err == nil {
+			t.Fatalf("caller must not override server-resolved fact %q", key)
+		}
 	}
 }
 
@@ -178,5 +180,17 @@ func TestAuthorizationEnginePreservesExplicitFalseFact(t *testing.T) {
 	}
 	if got.Outcome != AuthorizationNotAllowed {
 		t.Fatalf("explicit false is a present fact, not missing: %#v", got)
+	}
+}
+
+func TestAccessControlFactsAreServerResolved(t *testing.T) {
+	for _, key := range []string{
+		"access_control.explicit_deny",
+		"access_control.allowlist_applies",
+		"access_control.in_allowlist",
+	} {
+		if !isServerResolvedAuthorizationFact(key) {
+			t.Errorf("%q must be server-resolved", key)
+		}
 	}
 }

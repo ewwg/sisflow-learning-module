@@ -7,6 +7,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/DATA-DOG/go-sqlmock"
 	"github.com/sisflow/learning-module/internal/ai"
 )
 
@@ -18,7 +19,7 @@ func (fakeAIProvider) Chat(_ context.Context, _ ai.Config, messages []ai.Message
 
 func TestAIChatHandlerReturnsProviderAnswer(t *testing.T) {
 	service := ai.NewService(ai.Config{Provider: "openai-compatible", APIKey: "secret", Model: "test", Enabled: true}, fakeAIProvider{})
-	handler := &AIChatHandler{Service: service}
+	handler := &AIChatHandler{Service: service, UserOperationAuthorizer: allowedUserOperationAuthorizer{}}
 	request := httptest.NewRequest(http.MethodPost, "/api/v1/ai/chat", strings.NewReader(`{"messages":[{"role":"user","content":"Привет"}]}`))
 	response := httptest.NewRecorder()
 	handler.ServeHTTP(response, request)
@@ -148,5 +149,55 @@ func TestFormatAIMemoryContextIsBounded(t *testing.T) {
 	got := formatAIMemoryContext(memories, 200)
 	if len([]rune(got)) > 200 {
 		t.Fatalf("memory context exceeded budget: %d", len([]rune(got)))
+	}
+}
+
+type allowedUserOperationAuthorizer struct{}
+
+func (allowedUserOperationAuthorizer) AuthorizeUserOperation(_ context.Context, operation, resourceType, resourceID string) (ai.UserOperationAuthorizationDecision, error) {
+	return ai.UserOperationAuthorizationDecision{Outcome: "allowed", Rationale: "test allow"}, nil
+}
+
+type deniedUserOperationAuthorizer struct{}
+
+func (deniedUserOperationAuthorizer) AuthorizeUserOperation(_ context.Context, operation, resourceType, resourceID string) (ai.UserOperationAuthorizationDecision, error) {
+	return ai.UserOperationAuthorizationDecision{
+		Outcome: "not_allowed", Rationale: "test denial",
+	}, nil
+}
+
+type testAIRoleResolver struct{}
+
+func (testAIRoleResolver) ResolveRole(_ context.Context, requested, current string) (ai.RoleContext, error) {
+	role := strings.TrimSpace(requested)
+	if role == "" {
+		role = current
+	}
+	return ai.RoleContext{ID: ai.Role(role)}, nil
+}
+
+func TestDeniedNewConversationAdmissionDoesNotCreateConversation(t *testing.T) {
+	db, mock, err := sqlmock.New()
+	if err != nil {
+		t.Fatalf("create mock database: %v", err)
+	}
+	defer db.Close()
+
+	roles := testAIRoleResolver{}
+	handler := &AIChatHandler{
+		Service:                 ai.NewService(ai.Config{Provider: "openai-compatible", APIKey: "secret", Model: "test", Enabled: true}, fakeAIProvider{}),
+		DB:                      db,
+		Conversations:           &ai.ConversationStore{DB: db, RoleResolver: roles},
+		RoleResolver:            roles,
+		UserOperationAuthorizer: deniedUserOperationAuthorizer{},
+	}
+	request := httptest.NewRequest(http.MethodPost, "/api/v1/ai/chat", strings.NewReader(`{"role":"psychologist","messages":[{"role":"user","content":"Привет"}]}`))
+	response := httptest.NewRecorder()
+	handler.ServeHTTP(response, request)
+	if response.Code != http.StatusForbidden {
+		t.Fatalf("status=%d body=%s", response.Code, response.Body.String())
+	}
+	if err := mock.ExpectationsWereMet(); err != nil {
+		t.Fatalf("a denied admission must not issue conversation INSERT/queries: %v", err)
 	}
 }

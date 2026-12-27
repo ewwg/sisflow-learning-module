@@ -73,3 +73,13 @@ The first three files restore the original KB migration SQL from the preserved `
 ## 2026-12-26 — Governance Policy Registry v5
 
 `20261226_02_governance_policy_registry_v5.sql` imports immutable Policy Graph v19 into Registry Rule Set v5. It retains the v4 rules and adds only same-operation, conflicting-effect priority overrides. v4 and earlier rules, relations, process pins and audit records remain immutable; publication retires the v4 document status without rewriting its content. New processes must select Policy Graph v19 to receive the v5 pin.
+
+
+## 2026-12-27 — Stage 7 individual access-control constraints
+
+`20261227_03_access_control_constraints_foundation.sql` adds an additive register for individual user access constraints scoped to AI-role and conversation operations. It records draft/active/revoked/superseded lifecycle events and draft rule changes through append-only database-generated audit events. Rules become immutable at activation. Activating a replacement atomically supersedes its predecessor in the same transaction; row locking and a partial unique index prevent concurrent replacement races. Active constraints can otherwise only be explicitly revoked. The migration does not evaluate access, seed or publish Policy Registry rules, connect a Fact Provider, or replace existing chat enforcement. Those steps require the separately tested Stage 7 authorization integration. Exercise/course/module access is out of scope. Check the migration ledger and apply only to an isolated test database before any production rollout.
+
+
+## 2026-12-27 — Stage 7 user-operation authorization policy
+
+`20261227_04_user_operation_access_policy.sql` registers the dedicated `user.operation.access` decision type, the three approved server-owned `access_control.*` facts, and the published `sisflow-user-operation-access.default@v1` Rule Set. It is isolated from Governance Policy v21 and `resident-conversation-end`. Apply only after migration 03 and only to an isolated test database. Runtime integration pins Rule Set v1 explicitly; a future version requires an intentional code/configuration promotion.

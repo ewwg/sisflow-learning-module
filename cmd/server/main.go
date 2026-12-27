@@ -618,7 +618,8 @@ func main() {
 		Service: aiService, DB: db, ContextBuilder: aiContextBuilder,
 		DataAccess: &ai.DataAccess{DB: db, KnowledgeAuthorizer: ai.NewKnowledgeBaseAuthorizer(db)}, Prompts: aiPrompts, RoleResolver: aiRoleResolver,
 		ConnectorResolver: aiConnectorResolver, ConnectorHandlers: aiConnectorHandlers,
-		Governance: governanceRuntime,
+		Governance:              governanceRuntime,
+		UserOperationAuthorizer: ai.NewUserOperationAccessAuthorizer(db),
 	}
 	var aiTriggerDispatcher *ai.EventTriggerDispatcher
 	if db != nil {

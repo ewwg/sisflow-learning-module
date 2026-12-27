@@ -139,6 +139,7 @@ function ChatPanel({ role, roleName, roleCatalog, onSelectRole, forcedConversati
     const [permissionSnapshot, setPermissionSnapshot] = useState(null);
     const [permissionError, setPermissionError] = useState("");
     const [permissionRefreshKey, setPermissionRefreshKey] = useState(0);
+    const [roleAccess, setRoleAccess] = useState(null);
     const [taskPinned, setTaskPinned] = useState(false);
     const [conversations, setConversations] = useState([]);
     const [draft, setDraft] = useState("");
@@ -223,6 +224,24 @@ function ChatPanel({ role, roleName, roleCatalog, onSelectRole, forcedConversati
     }, [role, storageKey, profile.welcome, forcedConversationId]);
 
     useEffect(() => {
+        if (conversationId) {
+            setRoleAccess(null);
+            return undefined;
+        }
+        let active = true;
+        setRoleAccess(null);
+        apiFetch("/api/v1/ai/access-check", { method: "POST", json: { role } })
+            .then((result) => { if (active) setRoleAccess(result); })
+            .catch((requestError) => {
+                if (active) setRoleAccess({
+                    outcome: requestError.body?.outcome || "indeterminate",
+                    rationale: requestError.body?.rationale || requestError.message || "Не удалось подтвердить доступ к AI-роли.",
+                });
+            });
+        return () => { active = false; };
+    }, [role, conversationId]);
+
+    useEffect(() => {
         if (!conversationId) {
             setPermissionSnapshot(null);
             setPermissionError("");
@@ -303,6 +322,10 @@ function ChatPanel({ role, roleName, roleCatalog, onSelectRole, forcedConversati
         event?.preventDefault();
         const content = (explicitContent ?? draft).trim();
         if (!content || sending || !status.enabled || conversationStatus !== "active") return;
+        if (!conversationId && roleAccess?.outcome !== "allowed") {
+            setError(roleAccess?.rationale || "Доступ к выбранной AI-роли ещё не подтверждён.");
+            return;
+        }
 
         setSending(true);
         setError("");
@@ -401,8 +424,11 @@ function ChatPanel({ role, roleName, roleCatalog, onSelectRole, forcedConversati
     const connectionLabel = status.loading ? "Проверка…" : status.enabled ? "ИИ подключён" : "ИИ не настроен";
     const connectionTitle = status.enabled ? [status.provider, status.model].filter(Boolean).join(" · ") : "";
     const messagePermission = permissionSnapshot?.permissions?.find((item) => item.id === "message.send")?.decision;
-    const canSendMessage = !conversationId || messagePermission === "allowed";
+    const canSendMessage = conversationId
+        ? messagePermission === "allowed"
+        : roleAccess?.outcome === "allowed";
     const permissionCheckPending = Boolean(conversationId) && !permissionSnapshot && !permissionError;
+    const roleAccessPending = !conversationId && roleAccess === null;
 
     return (
         <section className="ai-chat" data-ai-role={role}>
@@ -556,6 +582,14 @@ function ChatPanel({ role, roleName, roleCatalog, onSelectRole, forcedConversati
                 <button type="submit" disabled={!status.enabled || sending || conversationStatus !== "active" || !draft.trim() || !canSendMessage}>
                     {sending ? "Отправка…" : "Отправить"}
                 </button>
+                {!conversationId && roleAccessPending && (
+                    <span className="ai-chat__permission-hint" role="status">Проверяем допуск к выбранной AI-роли…</span>
+                )}
+                {!conversationId && roleAccess && roleAccess.outcome !== "allowed" && (
+                    <span className="ai-chat__permission-warning" role="alert">
+                        {roleAccess.rationale || "Доступ к выбранной AI-роли не подтверждён."}
+                    </span>
+                )}
                 {conversationId && messagePermission === "not_allowed" && (
                     <span className="ai-chat__permission-warning" role="status">Вам запрещено отправлять сообщения!</span>
                 )}
