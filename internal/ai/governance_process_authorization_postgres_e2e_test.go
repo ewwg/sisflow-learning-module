@@ -331,16 +331,20 @@ func TestGovernanceProcessReadAuthorizationPostgresE2E(t *testing.T) {
 	// resource reference as AuthorizeOperation. A bare process UUID is no
 	// longer a valid ResourceRef after the resolver began validating the
 	// process/resource/target tuple.
-	resourceRefFor := func(processID string) string {
+	resourceRefForWithAttributes := func(processID string, attributes map[string]any) string {
 		t.Helper()
 		raw, marshalErr := json.Marshal(governanceProcessResourceRef{
-			ProcessID: processID,
-			Resource:  "workflow." + process.GraphID,
+			ProcessID:  processID,
+			Resource:   "workflow." + process.GraphID,
+			Attributes: attributes,
 		})
 		if marshalErr != nil {
 			t.Fatalf("encode trusted Governance resource reference: %v", marshalErr)
 		}
 		return string(raw)
+	}
+	resourceRefFor := func(processID string) string {
+		return resourceRefForWithAttributes(processID, nil)
 	}
 	mismatchRequestID := "governance-security-e2e-binding:" + suffix
 	_, mismatchErr := authorizer.service.Authorize(ctx,
@@ -370,7 +374,9 @@ func TestGovernanceProcessReadAuthorizationPostgresE2E(t *testing.T) {
 	// Positive control for the provider's source of truth: the Trainer is
 	// authenticated and has a valid role, but has no assignment, initiation,
 	// or ownership relation to the decoy process. The real provider must read
-	// PostgreSQL and return resource.process.access=false.
+	// PostgreSQL and return resource.process.access=false. The request also
+	// attempts to spoof that fact and related ownership/role attributes in its
+	// opaque resource selector; none may override server-resolved context.
 	negativeRequestID := "governance-security-e2e-unassigned:" + suffix
 	negativeResult, err := authorizer.service.Authorize(ctx,
 		policy.AuthorizationPrincipal{
@@ -379,7 +385,14 @@ func TestGovernanceProcessReadAuthorizationPostgresE2E(t *testing.T) {
 		},
 		policy.AuthorizationCommand{
 			DecisionTypeID: "governance.action", Operation: "process.read", Scope: "governance",
-			SubjectRef: "trainer|" + decoyProcessID, ResourceRef: resourceRefFor(decoyProcessID),
+			SubjectRef: "trainer|" + decoyProcessID,
+			ResourceRef: resourceRefForWithAttributes(decoyProcessID, map[string]any{
+				// These caller-supplied values must not become trusted authorization facts.
+				"resource.process.access":    true,
+				"resource.created_by":        "trainer",
+				"subject.role.owner":         true,
+				"resource.target.role.owner": true,
+			}),
 		},
 	)
 	if err != nil {

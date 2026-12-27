@@ -115,11 +115,17 @@ func (a *governanceProcessReadAuthorizer) authorizeOperationResultWithPolicyPin(
 	return result.Decision, result, nil
 }
 
+const governanceDeadlineWorkerPrincipal = "governance-deadline-worker"
+
 func governanceAuthorizationPrincipalKind(actorID string) string {
-	if strings.TrimSpace(actorID) == "local-user" {
+	switch strings.TrimSpace(actorID) {
+	case "local-user":
 		return "governance_local_user"
+	case governanceDeadlineWorkerPrincipal:
+		return "governance_system"
+	default:
+		return "governance_participant"
 	}
-	return "governance_participant"
 }
 
 func (a *governanceProcessReadAuthorizer) authorizeWorkflowStart(ctx context.Context, request governance.GovernanceRegistryAuthorizationRequest) (governance.GovernanceRegistryAuthorizationDecision, error) {
@@ -424,7 +430,7 @@ func (a *governanceProcessReadAuthorizer) authorizeProcesslessGovernanceOperatio
 type governanceInteractionSubjectResolver struct{ db *sql.DB }
 
 func (r governanceInteractionSubjectResolver) ResolveAuthorizationSubject(ctx context.Context, principal policy.AuthorizationPrincipal, raw string) (policy.AuthorizationSubject, error) {
-	if r.db == nil || (principal.Kind != "governance_participant" && principal.Kind != "governance_local_user") {
+	if r.db == nil || (principal.Kind != "governance_participant" && principal.Kind != "governance_local_user" && principal.Kind != "governance_system") {
 		return policy.AuthorizationSubject{}, errors.New("invalid Governance interaction subject resolver context")
 	}
 	var ref governanceInteractionRef
@@ -451,6 +457,20 @@ func (r governanceInteractionSubjectResolver) ResolveAuthorizationSubject(ctx co
 			return policy.AuthorizationSubject{}, errors.New("invalid trusted local Governance principal")
 		}
 		attributes := governanceLocalUserRoleAttributes(org)
+		attributes["subject.governance.organization_graph.id"] = ref.OrganizationGraphID
+		attributes["subject.governance.organization_graph.version"] = ref.OrganizationVersion
+		attributes["subject.governance.policy_graph.id"] = ref.PolicyGraphID
+		attributes["subject.governance.policy_graph.version"] = ref.PolicyVersion
+		return policy.AuthorizationSubject{Kind: "service", ID: principal.ID, Attributes: attributes}, nil
+	}
+	if principal.Kind == "governance_system" {
+		if principal.ID != governanceDeadlineWorkerPrincipal {
+			return policy.AuthorizationSubject{}, errors.New("unrecognized trusted Governance system principal")
+		}
+		attributes := map[string]any{"subject.role.any": true, "subject.role.owner-superuser": false, "subject.role.governance-deadline-worker": true}
+		for _, role := range org.Roles {
+			attributes["subject.role."+role.ID] = false
+		}
 		attributes["subject.governance.organization_graph.id"] = ref.OrganizationGraphID
 		attributes["subject.governance.organization_graph.version"] = ref.OrganizationVersion
 		attributes["subject.governance.policy_graph.id"] = ref.PolicyGraphID

@@ -27,6 +27,18 @@ func TestIsInterdepartmentalDepartmentHeadPairUsesOrganizationDepartments(t *tes
 	}
 }
 
+func TestGovernanceDeadlineWorkerUsesDedicatedSystemPrincipal(t *testing.T) {
+	if got := governanceAuthorizationPrincipalKind(governanceDeadlineWorkerPrincipal); got != "governance_system" {
+		t.Fatalf("deadline worker principal kind = %q, want governance_system", got)
+	}
+	if got := governanceAuthorizationPrincipalKind("local-user"); got != "governance_local_user" {
+		t.Fatalf("local-user principal kind changed: %q", got)
+	}
+	if got := governanceAuthorizationPrincipalKind("trainer"); got != "governance_participant" {
+		t.Fatalf("participant principal kind changed: %q", got)
+	}
+}
+
 func TestParseGovernanceRequestDueAt(t *testing.T) {
 	now := time.Date(2026, 12, 21, 12, 0, 0, 0, time.UTC)
 	if _, err := parseGovernanceRequestDueAt("", now); err == nil {

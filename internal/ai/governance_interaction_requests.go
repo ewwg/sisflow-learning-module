@@ -163,7 +163,7 @@ func (w *GovernanceInteractionDeadlineWorker) Run(ctx context.Context, interval 
 
 func (w *GovernanceInteractionDeadlineWorker) ProcessOnce(ctx context.Context) error {
 	rows, err := w.DB.QueryContext(ctx, `SELECT r.interaction_id::text, i.sender_id, i.recipient_id, i.title,
-		i.organization_graph_id, i.organization_version, r.due_at
+		i.organization_graph_id, i.organization_version, i.policy_graph_id, i.policy_version, r.due_at
 		FROM public.governance_interaction_requests r
 		JOIN public.governance_interactions i ON i.id=r.interaction_id
 		WHERE r.status IN ('open','accepted','in_progress') AND r.due_at<=now()
@@ -172,14 +172,14 @@ func (w *GovernanceInteractionDeadlineWorker) ProcessOnce(ctx context.Context) e
 		return err
 	}
 	type overdueRequest struct {
-		id, sender, recipient, title, graphID string
-		version                               int
-		dueAt                                 time.Time
+		id, sender, recipient, title, graphID, policyGraphID string
+		version, policyVersion                               int
+		dueAt                                                time.Time
 	}
 	var pending []overdueRequest
 	for rows.Next() {
 		var item overdueRequest
-		if err := rows.Scan(&item.id, &item.sender, &item.recipient, &item.title, &item.graphID, &item.version, &item.dueAt); err != nil {
+		if err := rows.Scan(&item.id, &item.sender, &item.recipient, &item.title, &item.graphID, &item.version, &item.policyGraphID, &item.policyVersion, &item.dueAt); err != nil {
 			rows.Close()
 			return err
 		}
@@ -190,15 +190,19 @@ func (w *GovernanceInteractionDeadlineWorker) ProcessOnce(ctx context.Context) e
 		return err
 	}
 	rows.Close()
+	var firstErr error
 	for _, item := range pending {
-		if err := w.escalateOne(ctx, item.id, item.sender, item.recipient, item.title, item.graphID, item.version, item.dueAt); err != nil {
-			return err
+		if err := w.escalateOne(ctx, item.id, item.sender, item.recipient, item.title, item.graphID, item.version, item.policyGraphID, item.policyVersion, item.dueAt); err != nil && firstErr == nil {
+			// Do not let one request pinned to an older Policy Graph (which may
+			// not contain this operation) starve later requests pinned to a
+			// version that explicitly authorizes deadline escalation.
+			firstErr = err
 		}
 	}
-	return nil
+	return firstErr
 }
 
-func (w *GovernanceInteractionDeadlineWorker) escalateOne(ctx context.Context, id, sender, recipient, title, graphID string, version int, dueAt time.Time) error {
+func (w *GovernanceInteractionDeadlineWorker) escalateOne(ctx context.Context, id, sender, recipient, title, graphID string, version int, policyGraphID string, policyVersion int, dueAt time.Time) error {
 	doc, status, err := w.Governance.Store.Get(ctx, governance.GraphOrganization, graphID, version)
 	if err != nil {
 		return err
@@ -220,6 +224,25 @@ func (w *GovernanceInteractionDeadlineWorker) escalateOne(ctx context.Context, i
 	if ownerID == "" {
 		return fmt.Errorf("cannot escalate request %s: Owner participant is not assigned in pinned Organization Graph", id)
 	}
+	if strings.TrimSpace(policyGraphID) == "" || policyVersion < 1 {
+		return fmt.Errorf("cannot escalate request %s: pinned Policy Graph is incomplete", id)
+	}
+	if w.Governance.Store.RegistryAuthorizer == nil {
+		return fmt.Errorf("cannot escalate request %s: Governance Registry AuthorizationService is unavailable", id)
+	}
+	requestID := fmt.Sprintf("governance-deadline-escalation:%s:%d:%d", id, time.Now().UTC().UnixNano(), governanceProcessAuthorizationSequence.Add(1))
+	decision, authErr := w.Governance.Store.RegistryAuthorizer.AuthorizeGovernanceOperation(ctx, governance.GovernanceRegistryAuthorizationRequest{
+		ActorID:    governanceDeadlineWorkerPrincipal,
+		Operation:  "governance.request.deadline_escalate",
+		Resource:   "interaction.*",
+		TargetID:   ownerID,
+		RequestID:  requestID,
+		Process:    governance.Process{OrganizationGraphID: graphID, OrganizationVersion: version, PolicyGraphID: policyGraphID, PolicyVersion: policyVersion},
+		Attributes: map[string]any{"request_id": id, "request_due_at": dueAt.Format(time.RFC3339), "escalation_target": "owner"},
+	})
+	if err := governanceRegistryEnforcementError(decision, authErr); err != nil {
+		return fmt.Errorf("cannot escalate request %s: Registry authorization failed closed: %w", id, err)
+	}
 	tx, err := w.DB.BeginTx(ctx, nil)
 	if err != nil {
 		return err
@@ -238,12 +261,12 @@ func (w *GovernanceInteractionDeadlineWorker) escalateOne(ctx context.Context, i
 	if n == 0 {
 		return tx.Commit()
 	}
-	payload := map[string]any{"due_at": dueAt.Format(time.RFC3339), "recipient_id": recipient, "owner_id": ownerID, "title": title, "resource_type": "governance_interaction_request", "resource_id": id}
+	payload := map[string]any{"due_at": dueAt.Format(time.RFC3339), "recipient_id": recipient, "owner_id": ownerID, "title": title, "resource_type": "governance_interaction_request", "resource_id": id, "authorization_request_id": requestID, "authorization_audit_id": decision.AuditID, "organization_graph_id": graphID, "organization_version": version, "policy_graph_id": policyGraphID, "policy_version": policyVersion}
 	encoded, _ := json.Marshal(payload)
-	if _, err = tx.ExecContext(ctx, `INSERT INTO public.governance_interaction_request_events(interaction_id,event_type,actor_id,payload) VALUES($1::uuid,'overdue','system',$2::jsonb) ON CONFLICT DO NOTHING`, id, string(encoded)); err != nil {
+	if _, err = tx.ExecContext(ctx, `INSERT INTO public.governance_interaction_request_events(interaction_id,event_type,actor_id,payload) VALUES($1::uuid,'overdue',$3,$2::jsonb) ON CONFLICT DO NOTHING`, id, string(encoded), governanceDeadlineWorkerPrincipal); err != nil {
 		return err
 	}
-	if _, err = tx.ExecContext(ctx, `INSERT INTO public.governance_interaction_request_events(interaction_id,event_type,actor_id,payload) VALUES($1::uuid,'escalated','system',$2::jsonb) ON CONFLICT DO NOTHING`, id, string(encoded)); err != nil {
+	if _, err = tx.ExecContext(ctx, `INSERT INTO public.governance_interaction_request_events(interaction_id,event_type,actor_id,payload) VALUES($1::uuid,'escalated',$3,$2::jsonb) ON CONFLICT DO NOTHING`, id, string(encoded), governanceDeadlineWorkerPrincipal); err != nil {
 		return err
 	}
 	if err = enqueueGovernanceRequestEventTx(ctx, w.Governance.Store, tx, "governance-request-overdue:"+id, "governance_request_overdue", sender, id, title, dueAt.Format(time.RFC3339)); err != nil {

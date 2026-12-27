@@ -276,6 +276,46 @@ func (g *GovernanceRuntime) currentGovernanceInteractionProcess(ctx context.Cont
 		PolicyGraphID: g.Selection.Policy.GraphID, PolicyVersion: g.Selection.Policy.Version}, nil
 }
 
+// authorizeGovernanceInteractionReply authorizes a worker reply against the
+// immutable graph pins stored on the original interaction. Process-bound
+// interactions are additionally checked against the process row so a stale or
+// forged interaction snapshot cannot redirect authorization to another pin.
+func (g *GovernanceRuntime) authorizeGovernanceInteractionReply(ctx context.Context, original governanceInteraction, actor, recipient, command string, attrs map[string]any) error {
+	if g == nil || g.Store == nil || g.Store.DB == nil {
+		return fmt.Errorf("Governance interaction store is unavailable")
+	}
+	process := governance.Process{
+		ID:                  strings.TrimSpace(original.ProcessID),
+		OrganizationGraphID: strings.TrimSpace(original.OrganizationGraphID),
+		OrganizationVersion: original.OrganizationVersion,
+		PolicyGraphID:       strings.TrimSpace(original.PolicyGraphID),
+		PolicyVersion:       original.PolicyVersion,
+	}
+	if process.OrganizationGraphID == "" || process.OrganizationVersion < 1 ||
+		process.PolicyGraphID == "" || process.PolicyVersion < 1 {
+		return fmt.Errorf("Governance interaction reply requires the original pinned Organization and Policy graphs")
+	}
+	if process.ID != "" {
+		persisted, err := g.Store.GetProcess(ctx, process.ID)
+		if err != nil {
+			return fmt.Errorf("resolve original interaction process: %w", err)
+		}
+		if persisted.OrganizationGraphID != process.OrganizationGraphID ||
+			persisted.OrganizationVersion != process.OrganizationVersion ||
+			persisted.PolicyGraphID != process.PolicyGraphID ||
+			persisted.PolicyVersion != process.PolicyVersion {
+			return fmt.Errorf("original interaction graph pins do not match its persisted process")
+		}
+		process = persisted
+	} else {
+		// Processless interaction authorization consumes only the immutable
+		// Organization and Policy pins above. It must not depend on, or silently
+		// substitute, the runtime's current graph selection.
+		process.GraphType = governance.GraphWorkflow
+	}
+	return g.authorizeGovernanceInteraction(ctx, actor, recipient, process, command, attrs)
+}
+
 func (g *GovernanceRuntime) authorizeCurrentGovernanceInteraction(ctx context.Context, actor, recipient, processID, command string, attrs map[string]any) error {
 	if g == nil || g.Store == nil || g.Store.DB == nil {
 		return fmt.Errorf("Governance interaction store is unavailable")

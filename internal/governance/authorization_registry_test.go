@@ -88,3 +88,9 @@ func TestGovernanceParityOperationCatalog(t *testing.T) {
 		})
 	}
 }
+
+func TestDefaultCommandsIncludesDedicatedDeadlineEscalation(t *testing.T) {
+	if _, ok := DefaultCommands().Lookup("governance.request.deadline_escalate"); !ok {
+		t.Fatal("dedicated deadline escalation operation is missing from Governance command registry")
+	}
+}

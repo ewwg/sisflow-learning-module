@@ -33,3 +33,11 @@
 ## Уведомления и просрочки
 
 События `governance_request_received`, `governance_request_reviewed`, `governance_request_answered`, `governance_request_declined`, `governance_request_overdue`, `governance_request_escalated` и `governance_request_closed` передаются через существующий Notification Policy Outbox. Дедлайн-обработчик выполняет атомарный переход в `escalated`; уникальные события и стабильные идентификаторы outbox защищают от повторных уведомлений при повторном запуске.
+
+## Авторизация дедлайн-эскалации (Policy Graph v20)
+
+Автоматическая эскалация выполняется только доверенной системной идентичностью `governance-deadline-worker` и только отдельной операцией `governance.request.deadline_escalate`. Она не является Owner, руководителем подразделения или AI-участником и не получает полномочий отправлять обычные запросы, выдавать поручения, принимать решения либо применять санкции.
+
+Перед переходом в `escalated` worker вызывает единый Governance Registry Authorization Service. Проверяются закреплённые за исходным взаимодействием Organization Graph и Policy Graph, а адресатом ресурса должен быть активный Owner из закреплённой Organization Graph. Неопределённый/отрицательный результат, отсутствие Registry authorizer или ошибка аудита блокируют изменение состояния. После успешной авторизации переход, события жизненного цикла и уведомления записываются транзакционно; повторный/конкурентный запуск не создаёт повторный переход или повторные outbox-события.
+
+Для включения нового действия требуется опубликовать Policy Graph v20 из `governance/examples/v1/policy-v20.example.json`, затем применить `db/migrations/20261227_01_governance_deadline_worker_authorization.sql`. Новые запросы должны создаваться с Policy Graph v20. Запросы, уже закреплённые за v19 или более ранними версиями, не перепривязываются: если их исторический Registry pin не содержит операцию эскалации, worker оставляет их без изменения и фиксирует fail-closed ошибку. Это сознательное сохранение исторических pins, а не повод переписывать их.

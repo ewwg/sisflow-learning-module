@@ -1,0 +1,354 @@
+{
+  "addr": ":8081",
+  "database_url": "postgres://postgres:postgres@localhost:5432/sisflow?sslmode=disable",
+  "extracted_dir": "C:/Go/sisflow-learning-module-v2/EXTRACTED",
+  "courses_dir": "./learning/courses",
+  "courses_index": "./learning/courses.index.json",
+  "registry": "./learning/registry.json",
+  "glossary": "./learning/glossary.json",
+  "concept_index": "./learning/concept-index.json",
+  "course_template": "./learning/templates/course-template.json",
+  "screens_dir": "./learning/screens",
+  "content_dir": "./learning/content",
+  "exercises_dir": "./learning/exercises",
+  "static_dir": "./learning/static",
+  "governance": {
+    "organization": {
+      "graph_id": "sisflow-organization",
+      "version": 7
+    },
+    "policy": {
+      "graph_id": "sisflow-ai-governance-policy",
+      "version": 20
+    }, 
+    "workflow": {
+      "graph_id": "management-assignment-lifecycle",
+      "version": 4
+    }
+  },
+  "ai": {
+    "enabled": true
+  },
+  "logging": {
+    "level": "debug",
+    "file": "./sisflow.log"
+  },
+  "llm": {
+    "catalog": {
+      "providers": [
+        {
+          "id": "openrouter",
+          "name": "OpenRouter",
+          "type": "openrouter",
+          "base_url": "https://openrouter.ai/api/v1",
+          "credential_ref": "OPENROUTER_API_KEY",
+          "settings": {
+            "proxy": "socks5://127.0.0.1:19999",
+            "timeout_seconds": 180
+          },
+          "enabled": true
+        },
+        {
+          "id": "openai",
+          "name": "OpenAI",
+          "type": "openai-compatible",
+          "base_url": "https://api.openai.com/v1",
+          "credential_ref": "OPENAI_API_KEY",
+          "settings": {
+            "proxy": "socks5://127.0.0.1:19999",
+            "timeout_seconds": 180
+          },
+          "enabled": false
+        },
+        {
+          "id": "gemini",
+          "name": "Google Gemini",
+          "type": "openai-compatible",
+          "base_url": "https://generativelanguage.googleapis.com/v1beta/openai",
+          "credential_ref": "GEMINI_API_KEY",
+          "settings": {
+            "proxy": "socks5://127.0.0.1:19999",
+            "timeout_seconds": 180
+          },
+          "enabled": true
+        },
+        {
+          "id": "groq",
+          "name": "groq",
+          "type": "openai-compatible",
+          "base_url": "https://api.groq.com/openai/v1",
+          "credential_ref": "GROQ_API_KEY",
+          "settings": {
+            "proxy": "socks5://127.0.0.1:19999",
+            "timeout_seconds": 180
+          },
+          "enabled": true
+        },
+        {
+          "id": "requesty",
+          "name": "requesty",
+          "type": "openai-compatible",
+          "base_url": "https://router.requesty.ai/v1/",
+          "credential_ref": "REQUESTY_API_KEY",
+          "settings": {
+            "proxy": "socks5://127.0.0.1:19999",
+            "timeout_seconds": 180
+          },
+          "enabled": true
+        }
+      ],
+      "models": [
+        {
+          "id": "nemotron-super-vl",
+          "provider_id": "openrouter",
+          "name": "Nemotron 3.5 Super VL Free",
+          "provider_model_id": "nvidia/nemotron-3.5-super-vl:free",
+          "parameters": {
+            "temperature": 0.7,
+            "max_tokens": 4096,
+            "reasoning": {
+              "enabled": false
+            }
+          },
+          "enabled": true
+        },
+        {
+          "id": "openrouter-embedding-small",
+          "provider_id": "openrouter",
+          "name": "OpenAI Text Embedding 3 Small via OpenRouter",
+          "provider_model_id": "openai/text-embedding-3-small",
+          "parameters": {},
+          "enabled": true
+        },
+        {
+          "id": "gemini-4-hydrogen",
+          "provider_id": "gemini",
+          "name": "Gemini 4 Hydrogen",
+          "provider_model_id": "gemini-3.5-flash",
+          "parameters": {
+            "max_tokens": 8192,
+            "reasoning_effort": "low"
+          },
+          "enabled": true
+        },
+        {
+          "id": "nemotron-3-nano-omni-30b-a3b",
+          "provider_id": "openrouter",
+          "name": "Nemotron 3.5 Super VL Free",
+          "provider_model_id": "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free",
+          "parameters": {
+            "temperature": 0.7,
+            "max_tokens": 4096,
+            "reasoning": {
+              "enabled": false
+            }
+          },
+          "enabled": true
+        },
+        {
+          "id": "groq",
+          "provider_id": "groq",
+          "name": "gpt-oss-120b",
+          "provider_model_id": "openai/gpt-oss-120b",
+          "parameters": {
+            "temperature": 0.7,
+            "max_tokens": 4096,
+            "reasoning": {
+              "enabled": false
+            }
+          },
+          "enabled": true
+        },
+        {
+          "id": "nemotron-requesty",
+          "provider_id": "requesty",
+          "name": "Nemotron nvidia/nemotron-3-ultra-550b-a55b",
+          "provider_model_id": "nvidia/nemotron-3-ultra-550b-a55b",
+          "parameters": {
+            "temperature": 0.7,
+            "max_tokens": 4096,
+            "reasoning": {
+              "enabled": false
+            }
+          },
+          "enabled": true
+        },
+        {
+          "id": "upstage",
+          "provider_id": "openrouter",
+          "name": "upstage/solar-mini-4-5",
+          "provider_model_id": "upstage/solar-mini-4-5",
+          "parameters": {
+            "temperature": 0.7,
+            "max_tokens": 4096,
+            "reasoning": {
+              "enabled": false
+            }
+          },
+          "enabled": true
+        }
+      ],
+      "role_assignments": {
+        "owner": "upstage",
+        "curator": "upstage",
+        "trainer": "nemotron-super-vl",
+        "psychologist": "nemotron-requesty",
+        "content_provider": "nemotron-super-vl",
+        "methodology_head": "upstage",
+        "regime_control_head": "nemotron-super-vl",
+        "profile_block_head": "upstage",
+        "administrative_apparatus_head": "upstage"
+      },
+      "embedding_model_id": "openrouter-embedding-small"
+    }
+  },
+  "notifications": {
+    "windows": {
+      "enabled": true,
+      "app_id": "SisFlow"
+    },
+    "policy": {
+      "mode": "all",
+      "channels": [
+        "windows",
+        "inapp"
+      ],
+      "rules": [
+        {
+          "id": "learning-assignment-created",
+          "enabled": true,
+          "event_types": [
+            "learning_assignment_created"
+          ],
+          "type": "info",
+          "title": "Новое назначение",
+          "body": "Вам назначено обучение: {{.title}}"
+        },
+        {
+          "id": "governance-user-assignment-created",
+          "enabled": true,
+          "event_types": [
+            "governance_user_assignment_created"
+          ],
+          "conditions": [
+            {
+              "field": "assignee_type",
+              "operator": "eq",
+              "value": "user"
+            }
+          ],
+          "type": "info",
+          "title": "Новое назначение",
+          "body": "Вам назначено новое задание: {{.title}}"
+        },
+        {
+          "id": "dialogue-requested",
+          "enabled": true,
+          "event_types": [
+            "dialogue_requested"
+          ],
+          "type": "info",
+          "title": "Запрос на диалог",
+          "body": "{{.initiator_type}} запросил диалог. {{.reason}}"
+        },
+        {
+          "id": "learning-reframe-support",
+          "enabled": true,
+          "event_types": [
+            "mentoring_generated"
+          ],
+          "type": "info",
+          "conditions": [
+            {
+              "field": "kind",
+              "operator": "eq",
+              "value": "reframe"
+            }
+          ],
+          "title": "SisFlow — сменим подход",
+          "body": "{{.message}}"
+        },
+        {
+          "id": "learning-course-completed",
+          "enabled": true,
+          "event_types": [
+            "course_completed"
+          ],
+          "type": "info",
+          "title": "SisFlow — курс завершён",
+          "body": "Поздравляю! Учебный курс {{.courseId}} завершён."
+        }
+      ]
+    }
+  },
+  "admin_docs": {
+    "groups": [
+      {
+        "id": "specs",
+        "title": "Спецификации курсов",
+        "order": 1
+      },
+      {
+        "id": "templates",
+        "title": "Шаблоны",
+        "order": 2
+      },
+      {
+        "id": "system",
+        "title": "Системные",
+        "order": 3
+      },
+      {
+        "id": "docs",
+        "title": "Документы",
+        "order": 4
+      }
+    ],
+    "folders": [
+      {
+        "path": "learning/specs",
+        "group": "specs"
+      },
+      {
+        "path": "learning/templates",
+        "group": "templates"
+      },
+      {
+        "path": "learning/docs",
+        "group": "docs"
+      }
+    ],
+    "files": [
+      {
+        "path": "learning/specs/construction.json",
+        "title": "Курс «Конструкция»",
+        "description": "Спецификация для курса про вырез, рукав, талию и подол. Собирается в womens-fashion-construction.",
+        "group": "specs"
+      },
+      {
+        "path": "learning/templates/course-template.json",
+        "title": "Шаблон экранов",
+        "description": "Общие экраны для всех курсов: welcome, topic, exercise, summary.",
+        "group": "templates"
+      },
+      {
+        "path": "learning/glossary.json",
+        "title": "Словарь терминов",
+        "description": "Термины для страницы /glossary: категории, определения, синонимы.",
+        "group": "system"
+      },
+      {
+        "path": "learning/concept-index.json",
+        "title": "Индекс фото",
+        "description": "Индекс концептов из корпуса фотографий. Генерируется tools/build-concept-index.mjs. Используется при сборке курсов.",
+        "group": "system"
+      },
+      {
+        "path": "learning/courses.index.json",
+        "title": "Список курсов",
+        "description": "Активные курсы, попадающие в каталог.",
+        "group": "system"
+      }
+    ]
+  }
+}

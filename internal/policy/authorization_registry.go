@@ -120,13 +120,18 @@ func (e *Engine) LoadAuthorizationRuleSet(ctx context.Context, ruleSetID string,
 			rows.Close()
 			return AuthorizationRuleSet{}, fmt.Errorf("normalized rule %s has incomplete fields", ruleID.String)
 		}
+		normalizedEffect, normalizeErr := normalizeLegacyRegistryEffect(rowRuleSetID, ruleSetVersion, ruleID.String, effect.String)
+		if normalizeErr != nil {
+			rows.Close()
+			return AuthorizationRuleSet{}, normalizeErr
+		}
 		var conditions []Condition
 		if err := json.Unmarshal(conditionsRaw, &conditions); err != nil {
 			rows.Close()
 			return AuthorizationRuleSet{}, fmt.Errorf("decode conditions for rule %s: %w", ruleID.String, err)
 		}
 		out.RuleSet.Rules = append(out.RuleSet.Rules, Rule{
-			ID: ruleID.String, Effect: effect.String, Priority: int(priority.Int64),
+			ID: ruleID.String, Effect: normalizedEffect, Priority: int(priority.Int64),
 			Order: int(order.Int64), When: conditions, Rationale: rationale.String,
 		})
 	}
@@ -179,6 +184,23 @@ func (e *Engine) LoadAuthorizationRuleSet(ctx context.Context, ruleSetID string,
 		return AuthorizationRuleSet{}, fmt.Errorf("invalid relations in Rule Set %s v%d: %w", ruleSetID, version, err)
 	}
 	return out, nil
+}
+
+// normalizeLegacyRegistryEffect is a narrowly-scoped read-time compatibility
+// adapter for the first deadline-worker migration. That migration published
+// exactly one source-graph "allow" effect verbatim into Registry v6. Published
+// rows and historical pins remain untouched; only this known row is projected
+// into the Authorization Engine vocabulary while loading the exact pinned v6.
+// Every other unsupported effect continues to fail closed.
+func normalizeLegacyRegistryEffect(ruleSetID string, version int, ruleID, effect string) (string, error) {
+	if ruleSetID == "sisflow-governance-access.default" && version == 6 &&
+		ruleID == "governance-deadline-worker-can-escalate-overdue-request" && effect == "allow" {
+		return AuthorizationAllowed, nil
+	}
+	if effect != AuthorizationAllowed && effect != AuthorizationNotAllowed {
+		return "", fmt.Errorf("rule %q has unsupported authorization effect %q", ruleID, effect)
+	}
+	return effect, nil
 }
 
 // Authorize loads the exact published Rule Set version and evaluates it in one

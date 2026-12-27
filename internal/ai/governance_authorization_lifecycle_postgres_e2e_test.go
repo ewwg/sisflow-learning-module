@@ -128,6 +128,191 @@ func TestGovernanceAuthorizationLifecyclePostgresE2E(t *testing.T) {
 	if replyAuditCount != 1 {
 		t.Fatalf("processless Governance reply Registry audit count=%d, want=1", replyAuditCount)
 	}
+
+	// Exercise the actual worker persistence path with an interaction pinned to
+	// the preceding published Policy Graph while the runtime selects the latest
+	// graph. The reply must retain and authorize against the original pin.
+	var pinnedReplyParentID string
+	if err := db.QueryRowContext(ctx, `SELECT gen_random_uuid()::text`).Scan(&pinnedReplyParentID); err != nil {
+		t.Fatalf("generate pinned reply parent ID: %v", err)
+	}
+	if _, err := db.ExecContext(ctx, `
+		INSERT INTO public.governance_interactions
+			(id,interaction_type,status,process_id,related_id,sender_id,recipient_id,title,body,payload,
+			 organization_graph_id,organization_version,policy_graph_id,policy_version)
+		VALUES($1::uuid,'request','open',NULL,NULL,'methodology-head','owner',$2,$3,'{}'::jsonb,$4,$5,$6,$7)`,
+		pinnedReplyParentID, "Stage 6.7 pinned reply "+suffix, "E2E pinned reply authorization",
+		organizationID, organizationVersion, policyID, previousPolicyVersion); err != nil {
+		t.Fatalf("insert isolated pinned reply parent interaction: %v", err)
+	}
+	pinnedReplyOriginal := governanceInteraction{
+		ID: pinnedReplyParentID, Type: "request", From: "methodology-head", To: "owner",
+		Title: "Stage 6.7 pinned reply " + suffix, OrganizationGraphID: organizationID,
+		OrganizationVersion: organizationVersion, PolicyGraphID: policyID, PolicyVersion: previousPolicyVersion,
+	}
+	worker := &GovernanceInteractionWorker{DB: db, Governance: runtime}
+	if err := worker.persistReply(ctx, pinnedReplyOriginal, "E2E response authorized using the original interaction pins."); err != nil {
+		t.Fatalf("persist AI Governance reply through its pinned Registry authorization: %v", err)
+	}
+	var persistedReplyPolicyVersion int
+	var persistedReplyOrganizationVersion int
+	if err := db.QueryRowContext(ctx, `
+		SELECT organization_version,policy_version
+		FROM public.governance_interactions
+		WHERE related_id=$1::uuid AND sender_id='owner' AND recipient_id='methodology-head'
+		  AND interaction_type='report'`, pinnedReplyParentID).
+		Scan(&persistedReplyOrganizationVersion, &persistedReplyPolicyVersion); err != nil {
+		t.Fatalf("load persisted pinned Governance reply: %v", err)
+	}
+	if persistedReplyOrganizationVersion != organizationVersion || persistedReplyPolicyVersion != previousPolicyVersion {
+		t.Fatalf("reply graph pins org=%d policy=%d; want org=%d policy=%d from original interaction",
+			persistedReplyOrganizationVersion, persistedReplyPolicyVersion, organizationVersion, previousPolicyVersion)
+	}
+	var pinnedReplyAuditCount int
+	if err := db.QueryRowContext(ctx, `
+		SELECT count(*)
+		FROM public.governance_authorization_parity_observations p
+		JOIN public.policy_authorization_decisions a ON a.id=p.registry_audit_id
+		WHERE p.operation='governance.report.submit' AND p.actor_id='owner'
+		  AND p.target_id='methodology-head' AND p.registry_outcome='allowed'
+		  AND p.organization_version=$2 AND p.source_policy_version=$3
+		  AND p.details->'attributes'->>'related_id'=$1
+		  AND a.correlation_id=p.request_id AND a.outcome='allowed'`,
+		pinnedReplyParentID, organizationVersion, previousPolicyVersion).Scan(&pinnedReplyAuditCount); err != nil {
+		t.Fatalf("verify Registry audit uses original interaction pins: %v", err)
+	}
+	if pinnedReplyAuditCount != 1 {
+		t.Fatalf("pinned Governance reply correlated Registry audits=%d, want=1", pinnedReplyAuditCount)
+	}
+
+	// A worker retry must reuse the durable reply. Authorization is re-evaluated,
+	// but the append-only interaction table must still contain exactly one reply.
+	if err := worker.persistReply(ctx, pinnedReplyOriginal, "E2E response authorized using the original interaction pins."); err != nil {
+		t.Fatalf("retry pinned Governance reply: %v", err)
+	}
+	var pinnedReplyCount int
+	if err := db.QueryRowContext(ctx, `
+		SELECT count(*) FROM public.governance_interactions
+		WHERE related_id=$1::uuid AND sender_id='owner' AND recipient_id='methodology-head'
+		  AND interaction_type='report'`, pinnedReplyParentID).Scan(&pinnedReplyCount); err != nil {
+		t.Fatalf("count pinned Governance replies after retry: %v", err)
+	}
+	if pinnedReplyCount != 1 {
+		t.Fatalf("pinned Governance replies after retry=%d, want=1", pinnedReplyCount)
+	}
+
+	// A participant without the report/message grant must not persist a reply.
+	var deniedReplyParentID string
+	if err := db.QueryRowContext(ctx, `SELECT gen_random_uuid()::text`).Scan(&deniedReplyParentID); err != nil {
+		t.Fatalf("generate denied reply parent ID: %v", err)
+	}
+	if _, err := db.ExecContext(ctx, `
+		INSERT INTO public.governance_interactions
+			(id,interaction_type,status,process_id,related_id,sender_id,recipient_id,title,body,payload,
+			 organization_graph_id,organization_version,policy_graph_id,policy_version)
+		VALUES($1::uuid,'message','delivered',NULL,NULL,'trainer','sissy',$2,$3,'{}'::jsonb,$4,$5,$6,$7)`,
+		deniedReplyParentID, "Stage 6.7 denied reply "+suffix, "E2E denial fixture",
+		organizationID, organizationVersion, policyID, previousPolicyVersion); err != nil {
+		t.Fatalf("insert isolated denied reply parent interaction: %v", err)
+	}
+	deniedReplyOriginal := governanceInteraction{
+		ID: deniedReplyParentID, Type: "message", From: "trainer", To: "sissy",
+		Title: "Stage 6.7 denied reply " + suffix, OrganizationGraphID: organizationID,
+		OrganizationVersion: organizationVersion, PolicyGraphID: policyID, PolicyVersion: previousPolicyVersion,
+	}
+	if err := worker.persistReply(ctx, deniedReplyOriginal, "This reply must be denied."); err == nil ||
+		!strings.Contains(err.Error(), "Governance Registry denied operation") {
+		t.Fatalf("unauthorized worker reply must be denied by Registry, got %v", err)
+	}
+	var deniedReplyCount, deniedReplyAuditCount int
+	if err := db.QueryRowContext(ctx, `
+		SELECT count(*) FROM public.governance_interactions
+		WHERE related_id=$1::uuid AND sender_id='sissy' AND recipient_id='trainer'`,
+		deniedReplyParentID).Scan(&deniedReplyCount); err != nil {
+		t.Fatalf("count denied worker replies: %v", err)
+	}
+	if err := db.QueryRowContext(ctx, `
+		SELECT count(*) FROM public.governance_authorization_parity_observations p
+		JOIN public.policy_authorization_decisions a ON a.id=p.registry_audit_id
+		WHERE p.operation='governance.message.send' AND p.actor_id='sissy'
+		  AND p.target_id='trainer' AND p.registry_outcome='not_allowed'
+		  AND p.details->'attributes'->>'related_id'=$1
+		  AND a.correlation_id=p.request_id AND a.outcome='not_allowed'`,
+		deniedReplyParentID).Scan(&deniedReplyAuditCount); err != nil {
+		t.Fatalf("verify correlated Registry denial for worker reply: %v", err)
+	}
+	if deniedReplyCount != 0 || deniedReplyAuditCount != 1 {
+		t.Fatalf("denied worker replies=%d denial audits=%d; want=0/1", deniedReplyCount, deniedReplyAuditCount)
+	}
+
+	// Simulate a Registry audit INSERT outage for the reply operation. The
+	// worker must fail closed before inserting the immutable reply row.
+	var auditFailureParentID string
+	if err := db.QueryRowContext(ctx, `SELECT gen_random_uuid()::text`).Scan(&auditFailureParentID); err != nil {
+		t.Fatalf("generate audit-failure reply parent ID: %v", err)
+	}
+	if _, err := db.ExecContext(ctx, `
+		INSERT INTO public.governance_interactions
+			(id,interaction_type,status,process_id,related_id,sender_id,recipient_id,title,body,payload,
+			 organization_graph_id,organization_version,policy_graph_id,policy_version)
+		VALUES($1::uuid,'request','open',NULL,NULL,'methodology-head','owner',$2,$3,'{}'::jsonb,$4,$5,$6,$7)`,
+		auditFailureParentID, "Stage 6.7 audit-failure reply "+suffix, "E2E audit failure fixture",
+		organizationID, organizationVersion, policyID, previousPolicyVersion); err != nil {
+		t.Fatalf("insert isolated audit-failure reply parent interaction: %v", err)
+	}
+	auditFunction := "s67raf_" + suffix
+	auditTrigger := "s67rat_" + suffix
+	auditFunctionSQL := fmt.Sprintf(`CREATE FUNCTION public.%s() RETURNS trigger LANGUAGE plpgsql AS $fn$
+BEGIN
+    IF NEW.operation='governance.report.submit' AND NEW.actor_id='owner'
+       AND NEW.resource_id='methodology-head' AND NEW.caller='governance.runtime' THEN
+        RAISE EXCEPTION 'Stage 6.7 E2E simulated reply authorization audit outage';
+    END IF;
+    RETURN NEW;
+END;
+$fn$`, auditFunction)
+	if _, err := db.ExecContext(ctx, auditFunctionSQL); err != nil {
+		t.Fatalf("create scoped worker-reply audit failure function: %v", err)
+	}
+	if _, err := db.ExecContext(ctx, fmt.Sprintf(`CREATE TRIGGER %s BEFORE INSERT ON public.policy_authorization_decisions FOR EACH ROW EXECUTE FUNCTION public.%s()`, auditTrigger, auditFunction)); err != nil {
+		_, _ = db.ExecContext(ctx, fmt.Sprintf(`DROP FUNCTION IF EXISTS public.%s()`, auditFunction))
+		t.Fatalf("create scoped worker-reply audit failure trigger: %v", err)
+	}
+	cleanupReplyAuditFailure := func() {
+		_, _ = db.ExecContext(context.Background(), fmt.Sprintf(`DROP TRIGGER IF EXISTS %s ON public.policy_authorization_decisions`, auditTrigger))
+		_, _ = db.ExecContext(context.Background(), fmt.Sprintf(`DROP FUNCTION IF EXISTS public.%s()`, auditFunction))
+	}
+	defer cleanupReplyAuditFailure()
+	auditFailureOriginal := governanceInteraction{
+		ID: auditFailureParentID, Type: "request", From: "methodology-head", To: "owner",
+		Title: "Stage 6.7 audit-failure reply " + suffix, OrganizationGraphID: organizationID,
+		OrganizationVersion: organizationVersion, PolicyGraphID: policyID, PolicyVersion: previousPolicyVersion,
+	}
+	auditFailureErr := worker.persistReply(ctx, auditFailureOriginal, "This reply must not persist without Registry audit.")
+	cleanupReplyAuditFailure()
+	if auditFailureErr == nil || !strings.Contains(auditFailureErr.Error(), "Stage 6.7 E2E simulated reply authorization audit outage") {
+		t.Fatalf("worker reply must fail closed when Registry audit persistence fails, got %v", auditFailureErr)
+	}
+	var unauditedReplyCount, failedReplyObservationCount int
+	if err := db.QueryRowContext(ctx, `
+		SELECT count(*) FROM public.governance_interactions
+		WHERE related_id=$1::uuid AND sender_id='owner' AND recipient_id='methodology-head'`,
+		auditFailureParentID).Scan(&unauditedReplyCount); err != nil {
+		t.Fatalf("verify audit-failed worker reply was not inserted: %v", err)
+	}
+	if err := db.QueryRowContext(ctx, `
+		SELECT count(*) FROM public.governance_authorization_parity_observations
+		WHERE operation='governance.report.submit' AND actor_id='owner'
+		  AND target_id='methodology-head'
+		  AND registry_error LIKE '%Stage 6.7 E2E simulated reply authorization audit outage%'
+		  AND details->'attributes'->>'related_id'=$1 AND registry_audit_id IS NULL`,
+		auditFailureParentID).Scan(&failedReplyObservationCount); err != nil {
+		t.Fatalf("verify failed worker-reply Registry audit observation: %v", err)
+	}
+	if unauditedReplyCount != 0 || failedReplyObservationCount != 1 {
+		t.Fatalf("audit-failed worker replies=%d failed Registry observations=%d; want=0/1",
+			unauditedReplyCount, failedReplyObservationCount)
+	}
 	if _, err := runtime.listInteractions(ctx, "trainer", 30); err != nil {
 		t.Fatalf("list interactions through Registry: %v", err)
 	}

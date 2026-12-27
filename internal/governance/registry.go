@@ -191,6 +191,7 @@ func DefaultCommands() *CommandRegistry {
 		{ID: "governance.consultation.open", Description: "Open a consultation with another governance participant"},
 		{ID: "governance.interactions.read", Description: "Read Governance interactions involving the authenticated participant"},
 		{ID: "governance.request.close", Description: "Close a completed Governance request created by the authenticated participant"},
+		{ID: "governance.request.deadline_escalate", Description: "Escalate an overdue interdepartmental request to the Owner"},
 		{ID: "governance.role.command", Description: "Issue an Owner command to an AI role"},
 		{ID: "intervention.propose", Description: "Propose an intervention"},
 		{ID: "process.complete", Description: "Complete a workflow process", ExecutionState: "runtime_control"},

@@ -159,3 +159,28 @@ func TestAuthorizationRelationsRejectInvalidReferencesAndTypes(t *testing.T) {
 		t.Fatal("unknown relation type must be rejected")
 	}
 }
+
+func TestNormalizeLegacyRegistryEffectIsScopedToKnownDeadlineV6Row(t *testing.T) {
+	t.Run("known v6 source effect is normalized at read time", func(t *testing.T) {
+		got, err := normalizeLegacyRegistryEffect("sisflow-governance-access.default", 6,
+			"governance-deadline-worker-can-escalate-overdue-request", "allow")
+		if err != nil {
+			t.Fatal(err)
+		}
+		if got != AuthorizationAllowed {
+			t.Fatalf("got %q, want %q", got, AuthorizationAllowed)
+		}
+	})
+	t.Run("same effect in another version remains invalid", func(t *testing.T) {
+		if _, err := normalizeLegacyRegistryEffect("sisflow-governance-access.default", 7,
+			"governance-deadline-worker-can-escalate-overdue-request", "allow"); err == nil {
+			t.Fatal("unexpected legacy normalization outside exact pinned v6 row")
+		}
+	})
+	t.Run("unrelated invalid effect remains fail closed", func(t *testing.T) {
+		if _, err := normalizeLegacyRegistryEffect("sisflow-governance-access.default", 6,
+			"unrelated-rule", "allow"); err == nil {
+			t.Fatal("unexpected normalization of unrelated rule")
+		}
+	})
+}

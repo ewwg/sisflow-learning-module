@@ -264,7 +264,7 @@ func (w *GovernanceInteractionWorker) persistReply(ctx context.Context, original
 	// Replies are new Governance operations. Authorize them through the same
 	// process-pinned Registry path as user-created interactions; do not let the
 	// legacy AuthorityEngine/IAC evaluators independently grant or deny them.
-	if err := w.Governance.authorizeCurrentGovernanceInteraction(ctx, actor, original.From, original.ProcessID, command, attrs); err != nil {
+	if err := w.Governance.authorizeGovernanceInteractionReply(ctx, original, actor, original.From, command, attrs); err != nil {
 		return fmt.Errorf("authorize Governance interaction reply through Registry: %w", err)
 	}
 	// A previous attempt may already have persisted any supported reply type.
