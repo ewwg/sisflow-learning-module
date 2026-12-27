@@ -38,19 +38,6 @@ func TestPostgresIntegrationPriorityDispatchAndOwnerReview(t *testing.T) {
 	organizationID, organizationVersion, participantID := priorityTestOrganization(t, ctx, db)
 	policyID, policyVersion := priorityTestGraph(t, ctx, db, GraphPolicy)
 
-	// This test calls the real queue consumers. Require an isolated queue so
-	// it cannot claim or review work belonging to the running application.
-	var participantQueueCount, reviewQueueCount int
-	if err := db.QueryRowContext(ctx, `SELECT COUNT(*) FROM public.governance_assignment_dispatch q JOIN public.governance_assignments a ON a.id=q.assignment_id WHERE a.assigned_to=$1 AND q.status IN ('pending','processing') AND q.available_at<=now() AND (q.locked_until IS NULL OR q.locked_until<now())`, participantID).Scan(&participantQueueCount); err != nil {
-		t.Fatalf("check participant dispatch queue is isolated: %v", err)
-	}
-	if err := db.QueryRowContext(ctx, `SELECT COUNT(*) FROM public.governance_assignment_dispatch WHERE status='awaiting_review' AND available_at<=now() AND (locked_until IS NULL OR locked_until<now())`).Scan(&reviewQueueCount); err != nil {
-		t.Fatalf("check Owner Review queue is isolated: %v", err)
-	}
-	if participantQueueCount != 0 || reviewQueueCount != 0 {
-		t.Fatalf("priority integration test requires an isolated test database/queue: participant dispatch rows=%d, awaiting-review rows=%d", participantQueueCount, reviewQueueCount)
-	}
-
 	suffix := fmt.Sprintf("%d", time.Now().UnixNano())
 	var assignmentIDs []string
 	var directiveIDs []string
@@ -93,8 +80,9 @@ func TestPostgresIntegrationPriorityDispatchAndOwnerReview(t *testing.T) {
 	}
 
 	engine := NewDispatchEngine(db, NewExecutorRegistry())
+	claimAssignmentIDs := []string{claimIDs["p1"], claimIDs["p2"], claimIDs["legacy"]}
 	for index, expected := range []string{"p1", "legacy", "p2"} {
-		claim, err := engine.claim(ctx, participantID)
+		claim, err := engine.claimForAssignments(ctx, participantID, claimAssignmentIDs)
 		if err != nil {
 			t.Fatalf("claim #%d: %v", index+1, err)
 		}
@@ -127,8 +115,9 @@ func TestPostgresIntegrationPriorityDispatchAndOwnerReview(t *testing.T) {
 		_, err := db.ExecContext(reviewCtx, `UPDATE public.governance_assignment_dispatch SET status='not_dispatchable',locked_until=NULL,updated_at=now() WHERE assignment_id=$1::uuid AND status='awaiting_review'`, assignment.ID)
 		return err
 	}
+	reviewAssignmentIDs := []string{reviewIDs["p1"], reviewIDs["p2"], reviewIDs["legacy"]}
 	for i := 0; i < 3; i++ {
-		processed, err := engine.reviewPendingOnce(ctx)
+		processed, err := engine.reviewPendingOnceForAssignments(ctx, reviewAssignmentIDs)
 		if err != nil {
 			t.Fatalf("Owner Review iteration %d: %v", i+1, err)
 		}
