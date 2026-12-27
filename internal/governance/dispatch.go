@@ -281,8 +281,10 @@ func (e *DispatchEngine) executeClaim(ctx context.Context, c dispatchClaim) erro
 	if err != nil {
 		return e.failClaim(ctx, c, err)
 	}
-	if assignment.AssignedTo != c.ParticipantID {
-		return e.failClaim(ctx, c, fmt.Errorf("dispatch assignee changed unexpectedly"))
+	if err := validateDispatchExecutionClaim(assignment, c); err != nil {
+		// A stale claim must never execute or mutate a newer assignment cycle.
+		// In particular, do not mark the current cycle failed using stale data.
+		return err
 	}
 	// The worker acts as the assignee only because the executor was registered
 	// by trusted server code under this exact Organization participant ID.
@@ -353,6 +355,26 @@ func (e *DispatchEngine) executeClaim(ctx context.Context, c dispatchClaim) erro
 		}
 		return e.finishClaim(ctx, c, "waiting_resolution", "")
 	}
+}
+
+func validateDispatchExecutionClaim(assignment Assignment, claim dispatchClaim) error {
+	if strings.TrimSpace(assignment.ID) != strings.TrimSpace(claim.AssignmentID) {
+		return fmt.Errorf("dispatch claim assignment %q does not match loaded assignment %q", claim.AssignmentID, assignment.ID)
+	}
+	if strings.TrimSpace(assignment.AssignedTo) != strings.TrimSpace(claim.ParticipantID) {
+		return fmt.Errorf("dispatch assignee changed unexpectedly")
+	}
+	if strings.TrimSpace(assignment.ExecutionID) == "" ||
+		strings.TrimSpace(assignment.ExecutionID) != strings.TrimSpace(claim.ExecutionID) {
+		return fmt.Errorf("dispatch claim execution id no longer matches the active assignment cycle")
+	}
+	if assignment.DispatchStatus != "processing" {
+		return fmt.Errorf("dispatch claim is no longer processing (status=%s)", assignment.DispatchStatus)
+	}
+	if assignment.StartedAt == nil {
+		return fmt.Errorf("assignment has not been explicitly or automatically started")
+	}
+	return nil
 }
 
 // reviewPendingOnce recovers results that were already awaiting review when the

@@ -189,6 +189,30 @@ func WithGovernanceExecutionProcess(ctx context.Context, processID string) conte
 	return context.WithValue(ctx, governanceExecutionProcessContextKey{}, strings.TrimSpace(processID))
 }
 
+// governanceAssignmentReviewContextKey scopes the automated review callback
+// to one submitted assignment. It is separate from the Dispatch execution
+// binding: reviewers may approve/return this assignment, while executors may
+// not control the assignment currently owned by Dispatch.
+type governanceAssignmentReviewContextKey struct{}
+
+func WithGovernanceAssignmentReview(ctx context.Context, assignmentID string) context.Context {
+	return context.WithValue(ctx, governanceAssignmentReviewContextKey{}, strings.TrimSpace(assignmentID))
+}
+
+func validateGovernanceAssignmentReviewScope(ctx context.Context, args governanceToolArgs) error {
+	assignmentID, _ := ctx.Value(governanceAssignmentReviewContextKey{}).(string)
+	assignmentID = strings.TrimSpace(assignmentID)
+	if assignmentID == "" {
+		return nil
+	}
+	if args.Operation != "assignment_action" ||
+		strings.TrimSpace(args.AssignmentID) != assignmentID ||
+		(args.Action != "approve" && args.Action != "return") {
+		return fmt.Errorf("automated assignment review is scoped to approve or return assignment %q only", assignmentID)
+	}
+	return nil
+}
+
 func bindGovernanceInteractionProcess(args *governanceToolArgs, processID string) error {
 	if args == nil || strings.TrimSpace(processID) == "" {
 		return nil
@@ -218,6 +242,9 @@ func (g *GovernanceRuntime) Execute(ctx context.Context, role Role, raw string) 
 	var extra any
 	if err := decoder.Decode(&extra); err != io.EOF {
 		return nil, fmt.Errorf("Governance command must contain one JSON object")
+	}
+	if err := validateGovernanceAssignmentReviewScope(ctx, args); err != nil {
+		return nil, err
 	}
 	if currentAssignmentID, _ := ctx.Value(governanceExecutionAssignmentContextKey{}).(string); currentAssignmentID != "" {
 		if result, rejected := activeAssignmentLifecycleToolResult(currentAssignmentID, args); rejected {

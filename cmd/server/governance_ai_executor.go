@@ -466,6 +466,7 @@ func runGovernanceAssignmentReview(
 	// the reviewer; Governance actions must execute as that agent.
 	reviewCtx := ai.WithGovernanceParticipant(ctx, reviewerParticipantID)
 	reviewCtx = ai.WithGovernanceExecutionProcess(reviewCtx, assignment.ProcessID)
+	reviewCtx = ai.WithGovernanceAssignmentReview(reviewCtx, assignment.ID)
 	orchestration, err := orchestrator.ChatWithDecisionAndEmbeddingForRole(reviewCtx, "local-user", role.ID, messages, ai.Decision{}, nil, "", "", 0)
 	if err != nil {
 		return fmt.Errorf("initiator AI review failed: %w", err)
