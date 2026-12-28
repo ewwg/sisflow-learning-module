@@ -85,28 +85,6 @@ func latestPublishedVersion(ctx context.Context, db *sql.DB, graphType, graphID 
 	return version, nil
 }
 
-// PostgresRolePermissionSource preserves ai_roles.permissions as the existing
-// additional AI-role allowlist. It can only further restrict Policy Graph grants.
-type PostgresRolePermissionSource struct{ DB *sql.DB }
-
-func (s PostgresRolePermissionSource) PermissionsForRole(ctx context.Context, roleID string) ([]string, error) {
-	if s.DB == nil {
-		return nil, errors.New("AI role catalog database is not configured")
-	}
-	var raw []byte
-	err := s.DB.QueryRowContext(ctx, `
-		SELECT permissions FROM public.ai_roles
-		WHERE role_id=$1 AND enabled=true`, roleID).Scan(&raw)
-	if err != nil {
-		return nil, fmt.Errorf("load AI role %q allowlist: %w", roleID, err)
-	}
-	var permissions []string
-	if err := json.Unmarshal(raw, &permissions); err != nil {
-		return nil, fmt.Errorf("decode AI role %q permissions: %w", roleID, err)
-	}
-	return permissions, nil
-}
-
 // PostgresRoleAssignmentStore changes Organization Graph only by creating and
 // publishing a new immutable graph version. Existing process-pinned versions
 // are never edited.

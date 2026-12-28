@@ -147,11 +147,6 @@ type PinnedSnapshotSource interface {
 	LoadPinnedSnapshot(context.Context, GraphVersionSelection) (Snapshot, error)
 }
 
-type RolePermissionSource interface {
-	// AI role permissions are an additional allowlist, not a grant source.
-	PermissionsForRole(context.Context, string) ([]string, error)
-}
-
 type ObjectResolver interface {
 	ResolveObject(context.Context, ObjectRef) (Object, error)
 }

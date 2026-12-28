@@ -38,14 +38,8 @@ func testService(t *testing.T) (*Service, *MemorySnapshotStore, *MemoryAudit) {
 	}
 	audit := &MemoryAudit{}
 	resolver := SnapshotObjectResolver{Snapshots: store, Domain: objects}
-	permissions := StaticRolePermissions{
-		"owner":            {"workflow.advance", "workflow.start", "process.complete", "assignment.create", "governance.message.send"},
-		"curator":          {"directive.issue"},
-		"trainer":          {"assignment.start"},
-		"psychologist":     {"governance.message.send"},
-		"content_provider": {"assignment.start"},
-	}
-	return &Service{Identity: MemoryIdentity("owner"), Snapshots: store, Objects: resolver, Audit: audit, Roles: store, RolePermissions: permissions}, store, audit
+
+	return &Service{Identity: MemoryIdentity("owner"), Snapshots: store, Objects: resolver, Audit: audit, Roles: store}, store, audit
 }
 
 func TestBuildSnapshotUsesPublishedSisFlowCatalogs(t *testing.T) {

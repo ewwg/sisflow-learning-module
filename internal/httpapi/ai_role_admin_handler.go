@@ -14,12 +14,11 @@ import (
 type AIRoleAdminHandler struct{ DB *sql.DB }
 
 type roleAdminPayload struct {
-	ID           string          `json:"id"`
-	Name         string          `json:"name"`
-	Description  string          `json:"description"`
-	Permissions  json.RawMessage `json:"permissions"`
-	Enabled      *bool           `json:"enabled,omitempty"`
-	IsUserFacing *bool           `json:"is_user_facing,omitempty"`
+	ID           string `json:"id"`
+	Name         string `json:"name"`
+	Description  string `json:"description"`
+	Enabled      *bool  `json:"enabled,omitempty"`
+	IsUserFacing *bool  `json:"is_user_facing,omitempty"`
 }
 
 var roleIDPattern = regexp.MustCompile(`^[a-z][a-z0-9_]{0,63}$`)
@@ -55,7 +54,7 @@ func (h *AIRoleAdminHandler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 func (h *AIRoleAdminHandler) roles(w http.ResponseWriter, r *http.Request) {
 	switch r.Method {
 	case http.MethodGet:
-		rows, err := h.DB.QueryContext(r.Context(), `SELECT role_id,name,description,permissions,is_system,enabled,is_user_facing,created_at,updated_at FROM public.ai_roles ORDER BY is_system DESC,lower(name)`)
+		rows, err := h.DB.QueryContext(r.Context(), `SELECT role_id,name,description,is_system,enabled,is_user_facing,created_at,updated_at FROM public.ai_roles ORDER BY is_system DESC,lower(name)`)
 		if err != nil {
 			writeAIError(w, 500, "failed to list roles")
 			return
@@ -64,14 +63,13 @@ func (h *AIRoleAdminHandler) roles(w http.ResponseWriter, r *http.Request) {
 		out := make([]map[string]any, 0)
 		for rows.Next() {
 			var id, name, desc string
-			var perms []byte
 			var system, enabled, userFacing bool
 			var created, updated any
-			if err := rows.Scan(&id, &name, &desc, &perms, &system, &enabled, &userFacing, &created, &updated); err != nil {
+			if err := rows.Scan(&id, &name, &desc, &system, &enabled, &userFacing, &created, &updated); err != nil {
 				writeAIError(w, 500, "failed to read roles")
 				return
 			}
-			out = append(out, map[string]any{"id": id, "name": name, "description": desc, "permissions": json.RawMessage(perms), "is_system": system, "enabled": enabled, "is_user_facing": userFacing, "created_at": created, "updated_at": updated})
+			out = append(out, map[string]any{"id": id, "name": name, "description": desc, "is_system": system, "enabled": enabled, "is_user_facing": userFacing, "created_at": created, "updated_at": updated})
 		}
 		if err := rows.Err(); err != nil {
 			writeAIError(w, 500, "failed to read roles")
@@ -86,11 +84,11 @@ func (h *AIRoleAdminHandler) roles(w http.ResponseWriter, r *http.Request) {
 		}
 		p.ID = strings.ToLower(strings.TrimSpace(p.ID))
 		p.Name = strings.TrimSpace(p.Name)
-		if !roleIDPattern.MatchString(p.ID) || p.Name == "" || len(p.Name) > 120 || !validPermissionArray(p.Permissions) {
-			writeAIError(w, 400, "id, name and a JSON permissions array are required")
+		if !roleIDPattern.MatchString(p.ID) || p.Name == "" || len(p.Name) > 120 {
+			writeAIError(w, 400, "id and name are required")
 			return
 		}
-		_, err := h.DB.ExecContext(r.Context(), `INSERT INTO public.ai_roles(role_id,name,description,permissions) VALUES($1,$2,$3,$4::jsonb)`, p.ID, p.Name, p.Description, string(p.Permissions))
+		_, err := h.DB.ExecContext(r.Context(), `INSERT INTO public.ai_roles(role_id,name,description) VALUES($1,$2,$3)`, p.ID, p.Name, p.Description)
 		if err != nil {
 			writeAIError(w, 409, "role could not be created: check unique id/name and catalog constraints")
 			return
@@ -116,11 +114,11 @@ func (h *AIRoleAdminHandler) role(w http.ResponseWriter, r *http.Request, id str
 			return
 		}
 		p.Name = strings.TrimSpace(p.Name)
-		if p.Name == "" || len(p.Name) > 120 || !validPermissionArray(p.Permissions) {
-			writeAIError(w, 400, "name and a JSON permissions array are required")
+		if p.Name == "" || len(p.Name) > 120 {
+			writeAIError(w, 400, "name is required")
 			return
 		}
-		res, err := h.DB.ExecContext(r.Context(), `UPDATE public.ai_roles SET name=$2,description=$3,permissions=$4::jsonb,enabled=COALESCE($5,enabled),is_user_facing=COALESCE($6,is_user_facing),updated_at=now() WHERE role_id=$1`, id, p.Name, p.Description, string(p.Permissions), p.Enabled, p.IsUserFacing)
+		res, err := h.DB.ExecContext(r.Context(), `UPDATE public.ai_roles SET name=$2,description=$3,enabled=COALESCE($4,enabled),is_user_facing=COALESCE($5,is_user_facing),updated_at=now() WHERE role_id=$1`, id, p.Name, p.Description, p.Enabled, p.IsUserFacing)
 		if err != nil {
 			writeAIError(w, 409, "role could not be updated")
 			return
@@ -396,10 +394,6 @@ ON CONFLICT(role_id,connector_id) DO UPDATE SET enabled=true,assigned_by='local-
 func (h *AIRoleAdminHandler) roleEvent(r *http.Request, roleID, event string, details any) {
 	b, _ := json.Marshal(details)
 	_, _ = h.DB.ExecContext(r.Context(), `INSERT INTO public.ai_role_events(role_id,event_type,actor_id,details) VALUES($1,$2,'local-user',$3::jsonb)`, roleID, event, string(b))
-}
-func validPermissionArray(raw json.RawMessage) bool {
-	var v []any
-	return len(raw) > 0 && json.Unmarshal(raw, &v) == nil && v != nil
 }
 func decodeSingleJSON(r *http.Request, v any) bool {
 	d := json.NewDecoder(r.Body)

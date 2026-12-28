@@ -10,13 +10,12 @@ import (
 )
 
 type Service struct {
-	Identity        IdentitySource
-	Snapshots       SnapshotSource
-	Objects         ObjectResolver
-	Audit           AuditWriter
-	Roles           RoleAssignmentStore
-	RolePermissions RolePermissionSource
-	Catalog         *CatalogRegistry
+	Identity  IdentitySource
+	Snapshots SnapshotSource
+	Objects   ObjectResolver
+	Audit     AuditWriter
+	Roles     RoleAssignmentStore
+	Catalog   *CatalogRegistry
 }
 
 func (s *Service) Authorize(ctx context.Context, req AccessRequest) (decision AccessDecision, err error) {
@@ -159,29 +158,6 @@ func (s *Service) Authorize(ctx context.Context, req AccessRequest) (decision Ac
 		targetKind = target.Kind
 		targetRoles = activeRolesForSubject(snapshot.Organization, target.ID, resource)
 		attributes["target"] = map[string]any{"id": target.ID, "kind": target.Kind, "roles": targetRoles}
-	}
-	// The AI role catalog remains an additional allowlist. It can restrict a
-	// Policy Graph grant, but it can never create one.
-	if subject.Kind == "agent" {
-		if s.RolePermissions == nil {
-			decision.Effect, decision.Reason = EffectIndeterminate, "AI role permission allowlist source is not configured"
-			return decision, nil
-		}
-		allowlisted := false
-		for _, roleID := range effectiveRoles {
-			allowed, permissionErr := s.RolePermissions.PermissionsForRole(ctx, roleID)
-			if permissionErr != nil {
-				decision.Effect, decision.Reason = EffectIndeterminate, "load AI role permission allowlist: "+permissionErr.Error()
-				return decision, nil
-			}
-			if contains(allowed, req.Operation.ID) {
-				allowlisted = true
-			}
-		}
-		if !allowlisted {
-			decision.Effect, decision.Reason = EffectDeny, "AI role permission allowlist does not include operation for any active role"
-			return decision, nil
-		}
 	}
 	bestPriority := -int(^uint(0)>>1) - 1
 	bestEffect, bestID := "", ""
@@ -336,7 +312,7 @@ func activeRolesForSubject(org governance.OrganizationGraph, subjectID, resource
 		if assignment.ParticipantID != subjectID || assignment.Status != "active" || !roleExists[assignment.RoleID] {
 			continue
 		}
-		if assignment.Scope != "" && !resourceMatches(assignment.Scope, resource) {
+		if assignment.Scope != "" && !strings.HasPrefix(assignment.Scope, "department.") && !resourceMatches(assignment.Scope, resource) {
 			continue
 		}
 		roles = append(roles, assignment.RoleID)

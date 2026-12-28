@@ -131,15 +131,6 @@ func (m MemoryObjectStore) ResolveDomainObject(ctx context.Context, ref ObjectRe
 	return m.ResolveObject(ctx, ref)
 }
 
-type StaticRolePermissions map[string][]string
-
-func (m StaticRolePermissions) PermissionsForRole(_ context.Context, roleID string) ([]string, error) {
-	permissions, ok := m[roleID]
-	if !ok {
-		return nil, fmt.Errorf("AI role %q has no configured allowlist", roleID)
-	}
-	return append([]string(nil), permissions...), nil
-}
 func (m *MemorySnapshotStore) LoadPinnedSnapshot(_ context.Context, selection GraphVersionSelection) (Snapshot, error) {
 	m.mu.RLock()
 	defer m.mu.RUnlock()

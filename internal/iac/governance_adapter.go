@@ -20,11 +20,10 @@ func NewPostgresGovernanceAuthorizer(db *sql.DB, organizationGraphID, policyGrap
 	}
 	snapshots := &PostgresSnapshotStore{DB: db, GraphStore: governance.NewGraphStore(db), Operations: GovernanceCommandRegistrySource{Registry: governance.DefaultCommands()}, OrgGraphID: organizationGraphID, PolicyGraphID: policyGraphID}
 	service := &Service{
-		Identity:        ContextIdentitySource{},
-		Snapshots:       snapshots,
-		Objects:         PostgresIACObjectResolver{Snapshots: snapshots, Domain: PostgresDomainObjectResolver{DB: db}},
-		Audit:           PostgresAuditWriter{DB: db},
-		RolePermissions: PostgresRolePermissionSource{DB: db},
+		Identity:  ContextIdentitySource{},
+		Snapshots: snapshots,
+		Objects:   PostgresIACObjectResolver{Snapshots: snapshots, Domain: PostgresDomainObjectResolver{DB: db}},
+		Audit:     PostgresAuditWriter{DB: db},
 	}
 	return &GovernanceAuthorizer{Service: service}, nil
 }
