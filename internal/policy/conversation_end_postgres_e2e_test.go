@@ -17,7 +17,7 @@ import (
 
 // TestPostgresConversationEndDeniedE2E provisions an isolated conversation,
 // its source message and policy context, runs the real PostgreSQL-backed
-// Policy Engine, verifies the decision/audit, and removes all test rows.
+// Policy Engine, verifies the decision/audit, and removes mutable fixture rows. The append-only authorization audit row is intentionally retained.
 //
 // Required environment:
 //
@@ -55,19 +55,13 @@ func TestPostgresConversationEndDeniedE2E(t *testing.T) {
 	userID := "policy-e2e-" + strings.ReplaceAll(suffix, "-", "")
 	const role = "trainer"
 
-	var messageID, auditID int64
+	var messageID int64
 	conversationCreated := false
 	contextCreated := false
 	t.Cleanup(func() {
 		cleanupCtx, cleanupCancel := context.WithTimeout(context.Background(), 15*time.Second)
 		defer cleanupCancel()
 
-		if auditID > 0 {
-			if _, err := db.ExecContext(cleanupCtx,
-				`DELETE FROM public.policy_decisions WHERE id=$1`, auditID); err != nil {
-				t.Errorf("cleanup policy decision %d: %v", auditID, err)
-			}
-		}
 		if contextCreated {
 			if _, err := db.ExecContext(cleanupCtx, `
 				DELETE FROM public.conversation_policy_context
@@ -132,11 +126,10 @@ func TestPostgresConversationEndDeniedE2E(t *testing.T) {
 	contextCreated = true
 
 	engine := &Engine{DB: db}
-	decision, err := engine.CheckConversationEnd(ctx, conversationID, messageID)
+	decision, err := engine.CheckConversationEnd(ctx, &AuthorizationService{DB: db}, "trainer", conversationID, messageID)
 	if err != nil {
 		t.Fatalf("CheckConversationEnd: %v", err)
 	}
-	auditID = decision.AuditID
 
 	if decision.Decision != "not_allowed" {
 		t.Fatalf("decision=%q, want not_allowed; rationale=%q missing=%v",
@@ -158,17 +151,17 @@ func TestPostgresConversationEndDeniedE2E(t *testing.T) {
 	var (
 		gotDecision, gotPolicyID, gotRuleSetID, gotDecisionType string
 		gotPolicyVersion, gotRuleSetVersion                     int
-		gotResourceID, gotSourceMessageID                       string
+		gotResourceID, gotCorrelationID                         string
 		matchedRaw                                              []byte
 	)
 	err = db.QueryRowContext(ctx, `
-		SELECT decision, policy_id, policy_version, rule_set_id,
+		SELECT outcome, policy_id, policy_version, rule_set_id,
 		       rule_set_version, decision_type_id, resource_id,
-		       source_message_id::text, matched_rule_ids
-		FROM public.policy_decisions WHERE id=$1`, decision.AuditID).Scan(
+		       correlation_id, matched_rule_ids
+		FROM public.policy_authorization_decisions WHERE id=$1`, decision.AuditID).Scan(
 		&gotDecision, &gotPolicyID, &gotPolicyVersion, &gotRuleSetID,
 		&gotRuleSetVersion, &gotDecisionType, &gotResourceID,
-		&gotSourceMessageID, &matchedRaw,
+		&gotCorrelationID, &matchedRaw,
 	)
 	if err != nil {
 		t.Fatalf("read persisted policy decision %d: %v", decision.AuditID, err)
@@ -184,11 +177,11 @@ func TestPostgresConversationEndDeniedE2E(t *testing.T) {
 		gotRuleSetVersion != gotPolicyVersion ||
 		gotDecisionType != "conversation.end" ||
 		gotResourceID != conversationID ||
-		gotSourceMessageID != fmt.Sprint(messageID) ||
+		!strings.Contains(gotCorrelationID, fmt.Sprintf("conversation-end:%s:%d:", conversationID, messageID)) ||
 		len(persistedRules) != 1 || persistedRules[0] != "end-denied-resident-mode" {
 		t.Fatalf("persisted audit does not match expected E2E decision: decision=%s policy=%s@%d ruleset=%s@%d type=%s resource=%s message=%s rules=%v",
 			gotDecision, gotPolicyID, gotPolicyVersion, gotRuleSetID,
-			gotRuleSetVersion, gotDecisionType, gotResourceID, gotSourceMessageID, persistedRules)
+			gotRuleSetVersion, gotDecisionType, gotResourceID, gotCorrelationID, persistedRules)
 	}
 
 	t.Logf("Policy Engine PostgreSQL E2E PASS: conversation=%s message_id=%d decision=%s matched=%v audit_id=%d",

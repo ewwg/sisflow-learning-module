@@ -183,24 +183,6 @@ func (s *AuthorizationService) Authorize(ctx context.Context, principal Authoriz
 		return AuthorizationServiceResult{}, fmt.Errorf("validate authorization facts: %w", err)
 	}
 
-	callerFacts := make(map[string]any, len(facts))
-	trustedFacts := make(map[string]any)
-	for key, value := range facts {
-		if isServerResolvedAuthorizationFact(key) {
-			trustedFacts[key] = value
-		} else {
-			callerFacts[key] = value
-		}
-	}
-	request := AuthorizationRequest{
-		DecisionTypeID: command.DecisionTypeID,
-		Operation:      command.Operation,
-		Scope:          command.Scope,
-		Subject:        subject,
-		Resource:       resource,
-		Facts:          callerFacts,
-		trustedFacts:   trustedFacts,
-	}
 	stageStarted = authorizationStageStart(db, "rule_set.resolve_pin")
 	ruleSetPin, err := s.RuleSetResolver.ResolveAuthorizationRuleSet(ctx, AuthorizationRuleSetContext{
 		Principal: principal, DecisionTypeID: command.DecisionTypeID,
@@ -212,9 +194,113 @@ func (s *AuthorizationService) Authorize(ctx context.Context, principal Authoriz
 		return AuthorizationServiceResult{}, fmt.Errorf("resolve server-pinned authorization Rule Set: %w", err)
 	}
 	if strings.TrimSpace(ruleSetPin.RuleSetID) == "" || ruleSetPin.Version < 1 {
-		return AuthorizationServiceResult{}, errors.New("Rule Set resolver returned an incomplete version pin")
+		return AuthorizationServiceResult{}, errors.New(
+			"Rule Set resolver returned an incomplete version pin",
+		)
 	}
-	stageStarted = authorizationStageStart(db, "rule_set.load_normalized")
+
+	return s.authorizeResolved(ctx, principal, command, subject, resource, ruleSetPin, facts, provenance)
+}
+
+// AuthorizeResolved sends an already server-resolved operation context through
+// the same normalized Registry loader, AuthorizationEngine and append-only
+// audit pipeline used by Authorize. It is intended for trusted domain adapters
+// whose identity and fact snapshot have already been resolved from server-side
+// records. It does not accept a client-selected policy pin.
+func (s *AuthorizationService) AuthorizeResolved(
+	ctx context.Context,
+	principal AuthorizationPrincipal,
+	command AuthorizationCommand,
+	subject AuthorizationSubject,
+	resource AuthorizationResource,
+	ruleSetPin AuthorizationRuleSetPin,
+	facts map[string]any,
+	provenance map[string]FactSource,
+) (AuthorizationServiceResult, error) {
+	db := s.database()
+	if db == nil {
+		return AuthorizationServiceResult{}, errors.New("authorization service database and Registry are required")
+	}
+	if err := validateAuthorizationPrincipal(principal); err != nil {
+		return AuthorizationServiceResult{}, err
+	}
+	if err := validateAuthorizationCommand(command); err != nil {
+		return AuthorizationServiceResult{}, err
+	}
+	if strings.TrimSpace(subject.Kind) == "" || strings.TrimSpace(subject.ID) == "" {
+		return AuthorizationServiceResult{}, errors.New("resolved authorization subject is incomplete")
+	}
+	if strings.TrimSpace(resource.Type) == "" || strings.TrimSpace(resource.ID) == "" {
+		return AuthorizationServiceResult{}, errors.New("resolved authorization resource is incomplete")
+	}
+	if command.SubjectRef != subject.ID || command.ResourceRef != resource.ID {
+		return AuthorizationServiceResult{}, errors.New("resolved authorization identities do not match the command selectors")
+	}
+	if strings.TrimSpace(ruleSetPin.RuleSetID) == "" || ruleSetPin.Version < 1 {
+		return AuthorizationServiceResult{}, errors.New("server-resolved Rule Set pin is incomplete")
+	}
+	definitions, err := loadAuthorizationFactDefinitions(ctx, db)
+	if err != nil {
+		return AuthorizationServiceResult{}, err
+	}
+	if facts == nil {
+		facts = map[string]any{}
+	}
+	if provenance == nil {
+		provenance = map[string]FactSource{}
+	}
+	if err := validateAuthorizationFacts(definitions, facts); err != nil {
+		return AuthorizationServiceResult{}, fmt.Errorf("validate resolved authorization facts: %w", err)
+	}
+	factKeys := make([]string, 0, len(facts))
+	for key := range facts {
+		factKeys = append(factKeys, key)
+	}
+	if err := validateAuthorizationFactKeys(definitions, factKeys); err != nil {
+		return AuthorizationServiceResult{}, fmt.Errorf("validate normative approval of resolved authorization facts: %w", err)
+	}
+	for key := range provenance {
+		if _, exists := facts[key]; !exists {
+			return AuthorizationServiceResult{}, fmt.Errorf("authorization fact provenance supplied for absent fact %q", key)
+		}
+	}
+	for key := range facts {
+		source, ok := provenance[key]
+		if !ok || strings.TrimSpace(source.Provider) == "" || strings.TrimSpace(source.SourceRef) == "" {
+			return AuthorizationServiceResult{}, fmt.Errorf("resolved authorization fact %q has no trusted provenance", key)
+		}
+		if !isServerResolvedAuthorizationFact(key) {
+			return AuthorizationServiceResult{}, fmt.Errorf("resolved authorization fact %q is not in a server-owned namespace", key)
+		}
+	}
+	return s.authorizeResolved(ctx, principal, command, subject, resource, ruleSetPin, facts, provenance)
+}
+
+func (s *AuthorizationService) authorizeResolved(
+	ctx context.Context,
+	principal AuthorizationPrincipal,
+	command AuthorizationCommand,
+	subject AuthorizationSubject,
+	resource AuthorizationResource,
+	ruleSetPin AuthorizationRuleSetPin,
+	facts map[string]any,
+	provenance map[string]FactSource,
+) (AuthorizationServiceResult, error) {
+	db := s.database()
+	callerFacts := make(map[string]any, len(facts))
+	trustedFacts := make(map[string]any, len(facts))
+	for key, value := range facts {
+		if isServerResolvedAuthorizationFact(key) {
+			trustedFacts[key] = value
+		} else {
+			callerFacts[key] = value
+		}
+	}
+	request := AuthorizationRequest{
+		DecisionTypeID: command.DecisionTypeID, Operation: command.Operation, Scope: command.Scope,
+		Subject: subject, Resource: resource, Facts: callerFacts, trustedFacts: trustedFacts,
+	}
+	stageStarted := authorizationStageStart(db, "rule_set.load_normalized")
 	pinned, err := (&Engine{DB: db}).LoadAuthorizationRuleSet(ctx, ruleSetPin.RuleSetID, ruleSetPin.Version)
 	authorizationStageEnd(ctx, db, "rule_set.load_normalized", stageStarted, err)
 	if err != nil {
@@ -226,21 +312,14 @@ func (s *AuthorizationService) Authorize(ctx context.Context, principal Authoriz
 	if err != nil {
 		return AuthorizationServiceResult{}, fmt.Errorf("evaluate authorization Rule Set: %w", err)
 	}
-
 	stageStarted = authorizationStageStart(db, "audit.persist")
 	auditID, err := s.audit(ctx, principal, command, request, pinned.RuleSet, decision, facts, provenance)
 	authorizationStageEnd(ctx, db, "audit.persist", stageStarted, err)
 	if err != nil {
-		// An unaudited allow is never returned as a successful authorization.
 		return AuthorizationServiceResult{}, fmt.Errorf("persist authorization decision; request fails closed: %w", err)
 	}
-	return AuthorizationServiceResult{
-		RequestID:     principal.RequestID,
-		Decision:      decision,
-		PolicyID:      pinned.RuleSet.PolicyID,
-		PolicyVersion: pinned.RuleSet.PolicyVersion,
-		AuditID:       auditID,
-	}, nil
+	return AuthorizationServiceResult{RequestID: principal.RequestID, Decision: decision,
+		PolicyID: pinned.RuleSet.PolicyID, PolicyVersion: pinned.RuleSet.PolicyVersion, AuditID: auditID}, nil
 }
 
 func validateAuthorizationPrincipal(principal AuthorizationPrincipal) error {

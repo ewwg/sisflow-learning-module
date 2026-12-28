@@ -10,12 +10,12 @@ func TestConversationEndRulesRequireExplicitServerFacts(t *testing.T) {
 		{Path: "procedures.blocking_contact", Operator: "equals", Value: false},
 	}}
 	facts := map[string]any{"resident.exit_allowed": true, "representative.can_end_contact": true, "access.exit_allowed": true, "procedures.blocking_contact": false}
-	matched, missing := matches(allow.When, facts)
+	matched, missing := matchAuthorizationConditions(allow.When, facts)
 	if !matched || len(missing) != 0 {
 		t.Fatalf("expected allow match, got matched=%v missing=%v", matched, missing)
 	}
 	delete(facts, "access.exit_allowed")
-	matched, missing = matches(allow.When, facts)
+	matched, missing = matchAuthorizationConditions(allow.When, facts)
 	if matched || len(missing) != 1 || missing[0] != "access.exit_allowed" {
 		t.Fatalf("missing authoritative fact must not allow: matched=%v missing=%v", matched, missing)
 	}
@@ -23,7 +23,7 @@ func TestConversationEndRulesRequireExplicitServerFacts(t *testing.T) {
 
 func TestConversationEndExplicitDenialRule(t *testing.T) {
 	deny := Rule{ID: "mode-deny", Effect: "not_allowed", When: []Condition{{Path: "resident.exit_allowed", Operator: "equals", Value: false}}}
-	matched, missing := matches(deny.When, map[string]any{"resident.exit_allowed": false})
+	matched, missing := matchAuthorizationConditions(deny.When, map[string]any{"resident.exit_allowed": false})
 	if !matched || len(missing) != 0 {
 		t.Fatalf("expected explicit denial, got matched=%v missing=%v", matched, missing)
 	}

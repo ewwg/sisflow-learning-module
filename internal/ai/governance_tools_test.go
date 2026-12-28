@@ -29,10 +29,13 @@ func TestGovernanceToolDoesNotAcceptClientActorIdentity(t *testing.T) {
 	for _, op := range properties["operation"].(map[string]any)["enum"].([]any) {
 		operations[op.(string)] = true
 	}
-	for _, required := range []string{"reauthorize_process_policy", "read_process", "read_process_events", "end_user_dialogue", "record_user_dialogue_end_request", "check_user_dialogue_end", "complete_user_dialogue", "send_message", "send_request", "send_recommendation", "open_consultation", "submit_report", "list_interactions", "read_interaction"} {
+	for _, required := range []string{"reauthorize_process_policy", "read_process", "read_process_events", "end_user_dialogue", "record_user_dialogue_end_request", "complete_user_dialogue", "send_message", "send_request", "send_recommendation", "open_consultation", "submit_report", "list_interactions", "read_interaction"} {
 		if !operations[required] {
 			t.Errorf("Governance tool does not expose %q", required)
 		}
+	}
+	if operations["check_user_dialogue_end"] {
+		t.Fatal("separate conversation-end preflight operation must not be exposed; end_user_dialogue performs the single final authorization")
 	}
 	for _, forbidden := range []string{"actor_id", "participant_id", "role", "user_id"} {
 		if _, exists := properties[forbidden]; exists {
@@ -42,7 +45,7 @@ func TestGovernanceToolDoesNotAcceptClientActorIdentity(t *testing.T) {
 	if !strings.Contains(tool.Function.Description, "текущей AI-роли") {
 		t.Fatalf("tool description does not bind actor to active role: %s", tool.Function.Description)
 	}
-	for _, phrase := range []string{"end_user_dialogue", "record_user_dialogue_end_request", "check_user_dialogue_end", "resident-conversation-end", "not_allowed", "не меняет состояние Governance-поручения", "complete_user_dialogue только передаёт отчёт", "Policy Engine", "Не используй эти операции для оценки поведения"} {
+	for _, phrase := range []string{"end_user_dialogue", "record_user_dialogue_end_request", "resident-conversation-end", "not_allowed", "не меняет состояние Governance-поручения", "complete_user_dialogue только передаёт отчёт", "Policy Engine", "Не используй эти операции для оценки поведения"} {
 		if !strings.Contains(tool.Function.Description, phrase) {
 			t.Errorf("tool description must contain %q", phrase)
 		}
@@ -269,19 +272,19 @@ func TestManagementRequestFromProcessOrArgsDefaultsLegacyPriorityToP2(t *testing
 	}
 }
 
-func TestCheckUserDialogueEndRequiresConfiguredPolicyEngine(t *testing.T) {
+func TestEndUserDialogueRequiresConfiguredAuthorizationService(t *testing.T) {
 	runtime := &GovernanceRuntime{Store: &governance.GraphStore{}}
 	ctx := WithGovernanceExecutionConversation(context.Background(), "conversation-1")
 	ctx = WithGovernanceExecutionMessage(ctx, 42)
-	_, err := runtime.Execute(ctx, Role("trainer"), `{"operation":"check_user_dialogue_end"}`)
-	if err == nil || !strings.Contains(err.Error(), "decision engine is not configured") {
+	_, err := runtime.Execute(ctx, Role("trainer"), `{"operation":"end_user_dialogue","reason":"test"}`)
+	if err == nil || !strings.Contains(err.Error(), "shared AuthorizationService is not configured") {
 		t.Fatalf("expected missing policy engine error, got %v", err)
 	}
 }
 
-func TestCheckUserDialogueEndRequiresServerBoundConversation(t *testing.T) {
+func TestEndUserDialogueRequiresServerBoundConversation(t *testing.T) {
 	runtime := &GovernanceRuntime{Store: &governance.GraphStore{}}
-	_, err := runtime.Execute(context.Background(), Role("trainer"), `{"operation":"check_user_dialogue_end"}`)
+	_, err := runtime.Execute(context.Background(), Role("trainer"), `{"operation":"end_user_dialogue","reason":"test"}`)
 	if err == nil || !strings.Contains(err.Error(), "server-bound user conversation") {
 		t.Fatalf("expected server-bound conversation error, got %v", err)
 	}

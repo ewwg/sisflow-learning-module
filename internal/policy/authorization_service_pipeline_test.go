@@ -192,7 +192,6 @@ func TestAuthorizationServiceAuthorizeFullPipelineOutcomes(t *testing.T) {
 	}
 }
 
-
 type pipelineServerResolvedFactProvider struct{}
 
 func (pipelineServerResolvedFactProvider) Name() string { return "pipeline-process-access" }

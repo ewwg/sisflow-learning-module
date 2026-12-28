@@ -21,7 +21,6 @@ import AIRoleAdminScreen from "./ai/AIRoleAdminScreen";
 import CourseAuthoringScreen from "./course-authoring/CourseAuthoringScreen";
 import AssignmentsScreen from "./assignments/AssignmentsScreen";
 import CalendarScreen from "./assignments/CalendarScreen";
-import ConversationPermissionsAdmin from "./admin/ConversationPermissionsAdmin";
 
 import LadyPhotoCoursePlayer from "./learning/LadyPhotoCoursePlayer";
 
@@ -72,7 +71,7 @@ function App() {
                         <Route path="/history" element={<ActivityHistoryScreen />} />
                         <Route path="/practice" element={<Practice />} />
                         <Route path="/settings" element={<SettingsScreen />} />
-                        <Route path="/settings/authorization" element={<ConversationPermissionsAdmin />} />
+                        <Route path="/settings/authorization" element={<Navigate to="/settings" replace />} />
                         <Route path="/glossary" element={<GlossaryScreen />} />
                         <Route path="/kb" element={<KbListScreen />} />
                         <Route path="/kb/new" element={<KbEditScreen />} />

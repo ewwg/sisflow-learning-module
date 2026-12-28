@@ -199,7 +199,9 @@ func validateAuthorizationRequest(req AuthorizationRequest) error {
 func isServerResolvedAuthorizationFact(key string) bool {
 	return key == "scope" || strings.HasPrefix(key, "subject.") ||
 		strings.HasPrefix(key, "operation.") || strings.HasPrefix(key, "resource.") ||
-		strings.HasPrefix(key, "access_control.")
+		strings.HasPrefix(key, "access_control.") || strings.HasPrefix(key, "resident.") ||
+		strings.HasPrefix(key, "representative.") || strings.HasPrefix(key, "access.") ||
+		strings.HasPrefix(key, "procedures.") || strings.HasPrefix(key, "conversation.")
 }
 
 func validateAuthorizationRuleSet(ruleSet RuleSet) error {

@@ -58,13 +58,6 @@ func TestPostgresUserDialogueAllowedEndToEnd(t *testing.T) {
 	t.Cleanup(func() {
 		cleanupCtx, cleanupCancel := context.WithTimeout(context.Background(), 20*time.Second)
 		defer cleanupCancel()
-		if conversationCreated {
-			if _, err := db.ExecContext(cleanupCtx,
-				`DELETE FROM public.policy_decisions WHERE resource_type='conversation' AND resource_id=$1`,
-				conversationID); err != nil {
-				t.Errorf("cleanup Policy Engine audit for %s: %v", conversationID, err)
-			}
-		}
 		if contextCreated {
 			if _, err := db.ExecContext(cleanupCtx,
 				`DELETE FROM public.conversation_policy_context WHERE conversation_id=$1::uuid`,
@@ -117,10 +110,11 @@ func TestPostgresUserDialogueAllowedEndToEnd(t *testing.T) {
 	contextCreated = true
 
 	runtime := &GovernanceRuntime{
-		DB:            db,
-		Store:         governance.NewGraphStore(db),
-		Conversations: store,
-		PolicyEngine:  &policy.Engine{DB: db},
+		DB:                   db,
+		Store:                governance.NewGraphStore(db),
+		Conversations:        store,
+		PolicyEngine:         &policy.Engine{DB: db},
+		AuthorizationService: &policy.AuthorizationService{DB: db},
 	}
 	turnCtx := WithGovernanceExecutionConversation(ctx, conversationID)
 	turnCtx = WithGovernanceExecutionMessage(turnCtx, userMessage.ID)
@@ -134,26 +128,8 @@ func TestPostgresUserDialogueAllowedEndToEnd(t *testing.T) {
 		t.Fatalf("end request was not recorded: %#v", recorded)
 	}
 
-	checked, err := runtime.Execute(turnCtx, Role("trainer"),
-		`{"operation":"check_user_dialogue_end"}`)
-	if err != nil {
-		t.Fatalf("check_user_dialogue_end: %v", err)
-	}
-	checkResult, ok := checked.(map[string]any)
-	if !ok || checkResult["decision"] != "allowed" || checkResult["allowed"] != true {
-		t.Fatalf("Policy Engine did not allow end request: %#v", checked)
-	}
-	matched, _ := checkResult["matched_rule_ids"].([]string)
-	if len(matched) != 1 || matched[0] != "end-allowed" {
-		t.Fatalf("unexpected matched allow rule: %#v", checkResult["matched_rule_ids"])
-	}
-	checkAuditID, _ := checkResult["audit_id"].(int64)
-	if checkAuditID <= 0 {
-		t.Fatalf("check did not persist an audit decision: %#v", checkResult)
-	}
-
 	ended, err := runtime.Execute(turnCtx, Role("trainer"),
-		`{"operation":"end_user_dialogue","outcome":"completed","reason":"Запрос резидента разрешён политикой; завершаю беседу."}`)
+		`{"operation":"end_user_dialogue","reason":"Резидент попросил завершить беседу."}`)
 	if err != nil {
 		t.Fatalf("end_user_dialogue completed: %v", err)
 	}
@@ -243,13 +219,13 @@ func TestPostgresUserDialogueAllowedEndToEnd(t *testing.T) {
 		t.Fatalf("verify final Trainer response: %v", err)
 	}
 	if err := db.QueryRowContext(ctx, `
-		SELECT COUNT(*) FROM public.policy_decisions
+		SELECT COUNT(*) FROM public.policy_authorization_decisions
 		WHERE resource_type='conversation' AND resource_id=$1
-		  AND source_message_id=$2 AND decision='allowed'`,
+		  AND correlation_id LIKE 'conversation-end:' || $1 || ':' || $2 || ':%' AND outcome='allowed'`,
 		conversationID, userMessage.ID).Scan(&auditRows); err != nil {
 		t.Fatalf("verify policy audit rows: %v", err)
 	}
-	if requestEvents != 1 || decisionEvents != 1 || completedEvents != 1 || assistantReplies != 1 || auditRows != 2 {
+	if requestEvents != 1 || decisionEvents != 1 || completedEvents != 1 || assistantReplies != 1 || auditRows != 1 {
 		t.Fatalf("incomplete allowed end-request chain: request_events=%d decision_events=%d completed_events=%d assistant_replies=%d policy_audits=%d",
 			requestEvents, decisionEvents, completedEvents, assistantReplies, auditRows)
 	}

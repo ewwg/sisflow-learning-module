@@ -13,8 +13,8 @@ import (
 )
 
 // TestPostgresConversationEndDecision exercises the real PostgreSQL-backed
-// Rule Set loader, authoritative context read, evaluator and decision audit.
-// It is opt-in because it writes one append-only policy_decisions audit row.
+// Rule Set loader, authoritative context read, shared AuthorizationService and append-only decision audit.
+// It is opt-in because it writes one append-only policy_authorization_decisions audit row.
 // Required environment:
 //
 //	SISFLOW_TEST_DATABASE_URL
@@ -50,7 +50,11 @@ func TestPostgresConversationEndDecision(t *testing.T) {
 	}
 
 	engine := &Engine{DB: db}
-	decision, err := engine.CheckConversationEnd(ctx, conversationID, sourceMessageID)
+	snapshot, err := engine.LoadContext(ctx, conversationID)
+	if err != nil {
+		t.Fatalf("load conversation context: %v", err)
+	}
+	decision, err := engine.CheckConversationEnd(ctx, &AuthorizationService{DB: db}, snapshot.RepresentativeRole, conversationID, sourceMessageID)
 	if err != nil {
 		t.Fatalf("CheckConversationEnd: %v", err)
 	}
@@ -63,7 +67,7 @@ func TestPostgresConversationEndDecision(t *testing.T) {
 		t.Fatalf("decision lacks exact normalized policy identity: %+v", decision)
 	}
 	if decision.AuditID <= 0 {
-		t.Fatalf("decision was not persisted to policy_decisions: %+v", decision)
+		t.Fatalf("decision was not persisted to policy_authorization_decisions: %+v", decision)
 	}
 
 	var (
@@ -71,8 +75,8 @@ func TestPostgresConversationEndDecision(t *testing.T) {
 		policyVersion, ruleSetVersion                      int
 	)
 	err = db.QueryRowContext(ctx, `
-		SELECT decision, policy_id, policy_version, rule_set_id, rule_set_version, decision_type_id
-		FROM public.policy_decisions WHERE id=$1
+		SELECT outcome, policy_id, policy_version, rule_set_id, rule_set_version, decision_type_id
+		FROM public.policy_authorization_decisions WHERE id=$1
 	`, decision.AuditID).Scan(
 		&auditDecision, &policyID, &policyVersion, &ruleSetID, &ruleSetVersion, &decisionTypeID,
 	)

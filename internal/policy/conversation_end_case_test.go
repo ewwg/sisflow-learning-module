@@ -123,7 +123,7 @@ func TestResidentConversationEndPolicyCase(t *testing.T) {
 			wantDecision:  "indeterminate",
 			wantRule:      []string{},
 			wantMissing:   []string{"resident.exit_allowed"},
-			wantRationale: "Недостаточно подтверждённых серверных данных для решения.",
+			wantRationale: "Нельзя подтвердить отсутствие запрещающего правила: отсутствуют необходимые факты.",
 		},
 		{
 			name:         "empty context is indeterminate",
@@ -136,7 +136,7 @@ func TestResidentConversationEndPolicyCase(t *testing.T) {
 				"representative.can_end_contact",
 				"resident.exit_allowed",
 			},
-			wantRationale: "Недостаточно подтверждённых серверных данных для решения.",
+			wantRationale: "Нельзя подтвердить отсутствие запрещающего правила: отсутствуют необходимые факты.",
 		},
 	}
 
@@ -190,4 +190,23 @@ func equalPolicyCaseStrings(left, right []string) bool {
 		}
 	}
 	return true
+}
+
+// evaluateRules is a test adapter only. Production conversation-end decisions
+// are evaluated by AuthorizationEngine through AuthorizationService.
+func evaluateRules(rules []Rule, facts map[string]any) (string, []string, string, []string) {
+	request := AuthorizationRequest{
+		DecisionTypeID: "conversation.end", Operation: "conversation.end", Scope: "conversation.end",
+		Subject:      AuthorizationSubject{Kind: "participant", ID: "test-participant"},
+		Resource:     AuthorizationResource{Type: "conversation", ID: "test-conversation"},
+		trustedFacts: facts,
+	}
+	ruleSet := RuleSet{RuleSetID: ConversationEndPolicyID + ".default", Version: 1,
+		PolicyID: ConversationEndPolicyID, PolicyVersion: 1, DecisionTypeID: "conversation.end",
+		Scope: "conversation.end", Outcomes: []string{AuthorizationAllowed, AuthorizationNotAllowed, AuthorizationIndeterminate}, Rules: rules}
+	decision, err := (AuthorizationEngine{}).Evaluate(request, ruleSet)
+	if err != nil {
+		panic(err)
+	}
+	return decision.Outcome, decision.MatchedRuleIDs, decision.Rationale, decision.MissingContext
 }

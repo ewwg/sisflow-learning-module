@@ -614,12 +614,16 @@ func main() {
 	}
 	mux.Handle("/api/v1/governance/", &httpapi.GovernanceHandler{ActorID: "local-user", DB: db, Dispatch: governanceDispatch, GraphSelection: cfg.Governance, PolicyOutbox: policyOutbox, IACAuthorizer: iacAuthorizer, RegistryAuthorizer: governanceRegistryAuthorizer})
 	aiContextBuilder := &ai.ContextBuilder{DB: db}
+	userOperationAuthorizer := ai.NewUserOperationAccessAuthorizer(db)
+	if governanceRuntime != nil {
+		governanceRuntime.AuthorizationService = userOperationAuthorizer.AuthorizationService()
+	}
 	aiHandler := &httpapi.AIChatHandler{
 		Service: aiService, DB: db, ContextBuilder: aiContextBuilder,
 		DataAccess: &ai.DataAccess{DB: db, KnowledgeAuthorizer: ai.NewKnowledgeBaseAuthorizer(db)}, Prompts: aiPrompts, RoleResolver: aiRoleResolver,
 		ConnectorResolver: aiConnectorResolver, ConnectorHandlers: aiConnectorHandlers,
 		Governance:              governanceRuntime,
-		UserOperationAuthorizer: ai.NewUserOperationAccessAuthorizer(db),
+		UserOperationAuthorizer: userOperationAuthorizer,
 	}
 	var aiTriggerDispatcher *ai.EventTriggerDispatcher
 	if db != nil {
@@ -640,9 +644,6 @@ func main() {
 	if db != nil {
 		mux.Handle("/api/v1/ai/roles", &httpapi.AIRoleCatalogHandler{DB: db})
 		mux.Handle("/api/v1/ai/admin/", &httpapi.AIRoleAdminHandler{DB: db})
-		permissionAdmin := &httpapi.ConversationPermissionAdminHandler{DB: db}
-		mux.Handle("/api/v1/admin/conversation-permissions", permissionAdmin)
-		mux.Handle("/api/v1/admin/conversation-permissions/", permissionAdmin)
 	}
 
 	aiStatus, aiReason := aiService.Readiness()

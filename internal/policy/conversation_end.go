@@ -6,9 +6,8 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
-	"reflect"
-	"sort"
 	"strings"
+	"time"
 )
 
 const ConversationEndPolicyID = "resident-conversation-end"
@@ -44,14 +43,15 @@ type RuleSet struct {
 	Rules          []Rule   `json:"rules"`
 }
 type ContextSnapshot struct {
-	ConversationID     string         `json:"conversation_id"`
-	ResidentID         string         `json:"resident_id"`
-	RepresentativeRole string         `json:"representative_role"`
-	ContextSource      string         `json:"context_source,omitempty"`
-	ContextSourceRef   string         `json:"context_source_ref,omitempty"`
-	ContextUpdatedAt   string         `json:"context_updated_at,omitempty"`
-	Lifecycle          string         `json:"lifecycle"`
-	Facts              map[string]any `json:"facts"`
+	ConversationID     string                `json:"conversation_id"`
+	ResidentID         string                `json:"resident_id"`
+	RepresentativeRole string                `json:"representative_role"`
+	ContextSource      string                `json:"context_source,omitempty"`
+	ContextSourceRef   string                `json:"context_source_ref,omitempty"`
+	ContextUpdatedAt   string                `json:"context_updated_at,omitempty"`
+	Lifecycle          string                `json:"lifecycle"`
+	Facts              map[string]any        `json:"facts"`
+	FactSources        map[string]FactSource `json:"fact_sources,omitempty"`
 }
 type Decision struct {
 	Decision       string          `json:"decision"`
@@ -78,15 +78,15 @@ func (e *Engine) LoadContext(ctx context.Context, conversationID string) (Contex
 		return ContextSnapshot{}, errors.New("policy context provider database unavailable")
 	}
 	var out ContextSnapshot
-	var factsRaw []byte
+	var factsRaw, factSourcesRaw []byte
 	err := e.DB.QueryRowContext(ctx, `SELECT c.id::text,c.user_id,c.active_role,COALESCE(c.lifecycle_status,'archived'),
-        COALESCE(cpc.facts,'{}'::jsonb),COALESCE(cpc.source,''),COALESCE(cpc.source_ref,''),COALESCE(cpc.updated_at::text,'')
+        COALESCE(cpc.facts,'{}'::jsonb),COALESCE(cpc.fact_sources,'{}'::jsonb),COALESCE(cpc.source,''),COALESCE(cpc.source_ref,''),COALESCE(cpc.updated_at::text,'')
         FROM public.ai_conversations c
         LEFT JOIN public.conversation_policy_context cpc
           ON cpc.conversation_id=c.id AND cpc.user_id=c.user_id
          AND cpc.representative_role=c.active_role
         WHERE c.id=$1::uuid`, conversationID).
-		Scan(&out.ConversationID, &out.ResidentID, &out.RepresentativeRole, &out.Lifecycle, &factsRaw, &out.ContextSource, &out.ContextSourceRef, &out.ContextUpdatedAt)
+		Scan(&out.ConversationID, &out.ResidentID, &out.RepresentativeRole, &out.Lifecycle, &factsRaw, &factSourcesRaw, &out.ContextSource, &out.ContextSourceRef, &out.ContextUpdatedAt)
 	if err != nil {
 		return ContextSnapshot{}, fmt.Errorf("load policy conversation context: %w", err)
 	}
@@ -97,6 +97,20 @@ func (e *Engine) LoadContext(ctx context.Context, conversationID string) (Contex
 		}
 	}
 	out.Facts = facts
+	factSources := map[string]FactSource{}
+	if len(factSourcesRaw) > 0 {
+		if err := json.Unmarshal(factSourcesRaw, &factSources); err != nil {
+			return ContextSnapshot{}, fmt.Errorf("decode conversation policy fact provenance: %w", err)
+		}
+	}
+	// Older snapshots may carry one source reference for the complete fact set.
+	// Preserve that server-recorded provenance without inventing per-fact owners.
+	for key := range facts {
+		if _, ok := factSources[key]; !ok && out.ContextSource != "" && out.ContextSourceRef != "" {
+			factSources[key] = FactSource{Provider: out.ContextSource, SourceRef: out.ContextSourceRef}
+		}
+	}
+	out.FactSources = factSources
 	return out, nil
 }
 func (e *Engine) ActiveDocument(ctx context.Context, policyID string) (Document, error) {
@@ -272,12 +286,18 @@ func (e *Engine) ActiveRuleSet(ctx context.Context, policyID string) (RuleSet, e
 	return out, nil
 }
 
-// PreviewConversationEnd evaluates the active published Rule Set without writing
-// an audit row. It is intended for read-only permission displays; the mutating
-// end operation must still call CheckConversationEnd and audit a fresh decision.
-func (e *Engine) PreviewConversationEnd(ctx context.Context, conversationID string) (Decision, error) {
+// CheckConversationEnd uses the server-composed shared AuthorizationService.
+// Domain-specific code resolves conversation facts; the shared service owns
+// normalized Rule Set evaluation and audit persistence.
+func (e *Engine) CheckConversationEnd(ctx context.Context, service *AuthorizationService, actorRole, conversationID string, sourceMessageID int64) (Decision, error) {
 	if e == nil || e.DB == nil {
 		return Decision{}, errors.New("policy context provider database unavailable")
+	}
+	if service == nil || service.database() == nil || service.database() != e.DB {
+		return Decision{}, errors.New("shared AuthorizationService is unavailable or uses a different Registry database")
+	}
+	if sourceMessageID <= 0 {
+		return Decision{}, errors.New("source message id is required")
 	}
 	if e.ContextBuilder != nil && e.ContextBuilder.HasProviders() {
 		if err := e.RefreshConversationContext(ctx, conversationID); err != nil {
@@ -288,132 +308,65 @@ func (e *Engine) PreviewConversationEnd(ctx context.Context, conversationID stri
 	if err != nil {
 		return Decision{}, err
 	}
-	result := Decision{
-		Decision: "indeterminate", MatchedRuleIDs: []string{},
-		MissingContext: []string{}, Context: snapshot,
-		Rationale: "Недостаточно подтверждённых серверных данных для решения.",
+	if strings.TrimSpace(actorRole) == "" || actorRole != snapshot.RepresentativeRole {
+		return Decision{}, errors.New("active AI role does not match the conversation representative")
 	}
-	ruleSet, err := e.ActiveRuleSet(ctx, ConversationEndPolicyID)
+	ruleSetPin, err := e.activeConversationEndRuleSetPin(ctx)
 	if err != nil {
 		return Decision{}, err
 	}
-	result.PolicyID, result.PolicyVersion = ruleSet.PolicyID, ruleSet.PolicyVersion
-	result.RuleSetID, result.RuleSetVersion, result.DecisionTypeID = ruleSet.RuleSetID, ruleSet.Version, ruleSet.DecisionTypeID
+	facts := snapshot.Facts
+	provenance := snapshot.FactSources
 	if snapshot.Lifecycle != "active" {
-		result.MissingContext = append(result.MissingContext, "conversation.lifecycle=active")
-		result.Rationale = "Контакт уже не находится в активном состоянии."
-		return result, nil
+		facts = map[string]any{}
+		provenance = map[string]FactSource{}
 	}
-	result.Decision, result.MatchedRuleIDs, result.Rationale, result.MissingContext = evaluateRules(ruleSet.Rules, snapshot.Facts)
-	return result, nil
+	requestID := fmt.Sprintf("conversation-end:%s:%d:%d", snapshot.ConversationID, sourceMessageID, time.Now().UTC().UnixNano())
+	principal := AuthorizationPrincipal{Kind: "ai_role", ID: actorRole, Caller: "governance.conversation_end", RequestID: requestID}
+	command := AuthorizationCommand{DecisionTypeID: "conversation.end", Operation: "conversation.end", Scope: "conversation.end", SubjectRef: snapshot.ResidentID, ResourceRef: snapshot.ConversationID}
+	subject := AuthorizationSubject{Kind: "participant", ID: snapshot.ResidentID}
+	resource := AuthorizationResource{Type: "conversation", ID: snapshot.ConversationID}
+	result, err := service.AuthorizeResolved(ctx, principal, command, subject, resource,
+		ruleSetPin, facts, provenance)
+	if err != nil {
+		return Decision{}, fmt.Errorf("conversation-end AuthorizationService failed closed: %w", err)
+	}
+	return conversationEndDecision(snapshot, result.Decision, result.PolicyID, result.PolicyVersion, result.AuditID), nil
 }
 
-func (e *Engine) CheckConversationEnd(ctx context.Context, conversationID string, sourceMessageID int64) (Decision, error) {
-	if sourceMessageID <= 0 {
-		return Decision{}, errors.New("source message id is required")
+func (e *Engine) activeConversationEndRuleSetPin(ctx context.Context) (AuthorizationRuleSetPin, error) {
+	if e == nil || e.DB == nil {
+		return AuthorizationRuleSetPin{}, errors.New("policy registry database unavailable")
 	}
-	// Refresh only from registered trusted domain providers. If no providers
-	// are registered, retain the explicitly maintained context row; never
-	// synthesize facts from conversation text or Governance assignment state.
-	if e != nil && e.ContextBuilder != nil && e.ContextBuilder.HasProviders() {
-		if err := e.RefreshConversationContext(ctx, conversationID); err != nil {
-			return Decision{}, fmt.Errorf("refresh authoritative conversation policy context: %w", err)
-		}
-	}
-	snapshot, err := e.LoadContext(ctx, conversationID)
+	var pin AuthorizationRuleSetPin
+	err := e.DB.QueryRowContext(ctx, `
+		SELECT rs.rule_set_id, rs.version
+		FROM public.policy_registry_documents d
+		JOIN public.policy_registry_rule_sets rs
+		  ON rs.policy_id=d.policy_id AND rs.policy_version=d.version
+		WHERE d.policy_id=$1 AND d.status='published'
+		  AND rs.rule_set_id=$2 AND rs.decision_type_id='conversation.end' AND rs.scope='conversation.end'
+		ORDER BY d.version DESC, rs.version DESC
+		LIMIT 1`, ConversationEndPolicyID, ConversationEndPolicyID+".default").Scan(&pin.RuleSetID, &pin.Version)
 	if err != nil {
-		return Decision{}, err
+		return AuthorizationRuleSetPin{}, fmt.Errorf("resolve active published conversation-end Rule Set: %w", err)
 	}
-	result := Decision{Decision: "indeterminate", MatchedRuleIDs: []string{}, MissingContext: []string{}, Context: snapshot, Rationale: "Недостаточно подтверждённых серверных данных для решения."}
-	ruleSet, err := e.ActiveRuleSet(ctx, ConversationEndPolicyID)
-	if err != nil {
-		return Decision{}, err
+	if pin.RuleSetID != ConversationEndPolicyID+".default" || pin.Version < 1 {
+		return AuthorizationRuleSetPin{}, errors.New("active conversation-end Rule Set pin is invalid")
 	}
-	if snapshot.Lifecycle != "active" {
-		result.PolicyID, result.PolicyVersion = ruleSet.PolicyID, ruleSet.PolicyVersion
-		result.RuleSetID, result.RuleSetVersion, result.DecisionTypeID = ruleSet.RuleSetID, ruleSet.Version, ruleSet.DecisionTypeID
-		result.MissingContext = append(result.MissingContext, "conversation.lifecycle=active")
-		result.Rationale = "Контакт уже не находится в активном состоянии."
-		return e.audit(ctx, result, ruleSet.PolicyID, ruleSet.PolicyVersion, sourceMessageID)
-	}
-	result.PolicyID, result.PolicyVersion = ruleSet.PolicyID, ruleSet.PolicyVersion
-	result.RuleSetID, result.RuleSetVersion, result.DecisionTypeID = ruleSet.RuleSetID, ruleSet.Version, ruleSet.DecisionTypeID
-	result.Decision, result.MatchedRuleIDs, result.Rationale, result.MissingContext = evaluateRules(ruleSet.Rules, snapshot.Facts)
-	return e.audit(ctx, result, ruleSet.PolicyID, ruleSet.PolicyVersion, sourceMessageID)
+	return pin, nil
 }
 
-func evaluateRules(rules []Rule, facts map[string]any) (string, []string, string, []string) {
-	decision := "indeterminate"
-	matchedRuleIDs := []string{}
-	rationale := "Недостаточно подтверждённых серверных данных для решения."
-	missing := map[string]bool{}
-	for _, r := range rules {
-		matched, absent := matches(r.When, facts)
-		for _, p := range absent {
-			missing[p] = true
-		}
-		if matched && (r.Effect == "allowed" || r.Effect == "not_allowed") {
-			decision = r.Effect
-			matchedRuleIDs = []string{r.ID}
-			rationale = r.Rationale
-			break
-		}
+func conversationEndDecision(snapshot ContextSnapshot, decision AuthorizationDecision, policyID string, policyVersion int, auditID int64) Decision {
+	return Decision{
+		Decision: decision.Outcome, PolicyID: policyID, PolicyVersion: policyVersion,
+		RuleSetID: decision.RuleSetID, RuleSetVersion: decision.RuleSetVersion,
+		DecisionTypeID: decision.DecisionTypeID, MatchedRuleIDs: decision.MatchedRuleIDs,
+		Rationale: decision.Rationale, MissingContext: decision.MissingContext,
+		Context: snapshot, AuditID: auditID,
 	}
-	missingContext := make([]string, 0, len(missing))
-	for path := range missing {
-		missingContext = append(missingContext, path)
-	}
-	sort.Strings(missingContext)
-	if decision == "indeterminate" && len(missingContext) == 0 {
-		rationale = "Ни одно опубликованное правило не дало однозначного решения."
-	}
-	return decision, matchedRuleIDs, rationale, missingContext
-}
-func matches(conditions []Condition, facts map[string]any) (bool, []string) {
-	if len(conditions) == 0 {
-		return false, nil
-	}
-	missing := []string{}
-	for _, c := range conditions {
-		value, ok := facts[c.Path]
-		if !ok {
-			missing = append(missing, c.Path)
-			continue
-		}
-		equal := reflect.DeepEqual(value, c.Value)
-		switch c.Operator {
-		case "equals":
-			if !equal {
-				return false, missing
-			}
-		case "not_equals":
-			if equal {
-				return false, missing
-			}
-		case "exists":
-			if !ok {
-				return false, missing
-			}
-		default:
-			return false, append(missing, "unsupported_operator:"+c.Operator)
-		}
-	}
-	return len(missing) == 0, missing
-}
-func (e *Engine) audit(ctx context.Context, d Decision, policyID string, version int, sourceMessageID int64) (Decision, error) {
-	facts, _ := json.Marshal(d.Context)
-	matched, _ := json.Marshal(d.MatchedRuleIDs)
-	missing, _ := json.Marshal(d.MissingContext)
-	err := e.DB.QueryRowContext(ctx, `INSERT INTO public.policy_decisions(policy_id,policy_version,rule_set_id,rule_set_version,decision_type_id,decision,subject_id,subject_role,resource_type,resource_id,source_message_id,context_snapshot,matched_rule_ids,rationale,missing_context) VALUES($1,$2,$3,$4,$5,$6,$7,$8,'conversation',$9,$10,$11::jsonb,$12::jsonb,$13,$14::jsonb) RETURNING id`, policyID, version, d.RuleSetID, d.RuleSetVersion, d.DecisionTypeID, d.Decision, d.Context.ResidentID, d.Context.RepresentativeRole, d.Context.ConversationID, sourceMessageID, string(facts), string(matched), d.Rationale, string(missing)).Scan(&d.AuditID)
-	if err != nil {
-		return Decision{}, fmt.Errorf("audit policy decision: %w", err)
-	}
-	return d, nil
 }
 
-// UpsertConversationContext stores an authoritative fact snapshot scoped to one
-// conversation. The INSERT..SELECT verifies that the supplied resident and role
-// still match the server-side conversation identity.
 func (e *Engine) UpsertConversationContext(ctx context.Context, conversationID, userID, representativeRole string, facts map[string]any, factSources map[string]FactSource, source, sourceRef, actor string) error {
 	if e == nil || e.DB == nil {
 		return errors.New("policy context provider database unavailable")

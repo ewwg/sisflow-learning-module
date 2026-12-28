@@ -34,7 +34,14 @@ func (p *dialogueEndScriptProvider) ChatWithTools(_ context.Context, _ Config, m
 		return ToolProviderResponse{}, fmt.Errorf("expected only governance_execute tool, got %d tools", len(tools))
 	}
 	if len(p.toolResponses) == 0 {
-		return ToolProviderResponse{}, fmt.Errorf("no scripted Governance tool response remains")
+				// All scripted Governance operations have completed. The orchestrator
+		// makes one final model turn so the Trainer can produce the user-facing
+		// response without requesting another tool.
+		p.finalMessages = append([]Message(nil), messages...)
+		return ToolProviderResponse{
+			Message:      Message{Role: "assistant", Content: p.finalAnswer},
+			FinishReason: "stop",
+		}, nil
 	}
 	response := p.toolResponses[0]
 	p.toolResponses = p.toolResponses[1:]
@@ -62,22 +69,6 @@ func TestPostgresUserDialogueEndOrchestratorEndToEnd(t *testing.T) {
 		t.Fatalf("connect PostgreSQL: %v", err)
 	}
 
-	// The E2E below verifies the resident Policy Engine decision. Keep the
-	// separate administrator permission enabled so that this test reaches
-	// the Policy Engine branch instead of failing at the administrative gate.
-	if _, err := db.ExecContext(ctx, `
-		INSERT INTO public.conversation_operation_permissions
-			(operation_id, label, decision, description, updated_by)
-		VALUES
-			('conversation.end.complete', 'Завершить контакт', 'allowed',
-			 'E2E fixture: administrator gate enabled; Policy Engine tested separately.',
-			 'e2e-test')
-		ON CONFLICT (operation_id) DO UPDATE
-		SET decision = 'allowed', updated_by = 'e2e-test', updated_at = now()
-	`); err != nil {
-		t.Fatalf("prepare conversation.end.complete permission for E2E: %v", err)
-	}
-
 	for _, tc := range []struct {
 		name              string
 		residentExit      bool
@@ -96,7 +87,6 @@ func TestPostgresUserDialogueEndOrchestratorEndToEnd(t *testing.T) {
 				t.Fatalf("create isolated conversation: %v", createErr)
 			}
 			t.Cleanup(func() {
-				_, _ = db.ExecContext(context.Background(), `DELETE FROM public.policy_decisions WHERE resource_type='conversation' AND resource_id=$1`, conversation.ID)
 				_, _ = db.ExecContext(context.Background(), `DELETE FROM public.conversation_policy_context WHERE conversation_id=$1::uuid`, conversation.ID)
 				_, _ = db.ExecContext(context.Background(), `DELETE FROM public.ai_conversations WHERE id=$1::uuid`, conversation.ID)
 			})
@@ -119,26 +109,24 @@ func TestPostgresUserDialogueEndOrchestratorEndToEnd(t *testing.T) {
 				t.Fatalf("insert isolated authoritative policy facts: %v", err)
 			}
 
-			endOutcome := "completed"
 			finalAnswer := "Беседа завершена. Спасибо за разговор."
 			if tc.wantDecision == "not_allowed" {
-				endOutcome = "not_allowed"
 				finalAnswer = "Сейчас завершить контакт нельзя. Объясню причину и дальнейший порядок."
 			}
 			provider := &dialogueEndScriptProvider{
 				finalAnswer: finalAnswer,
 				toolResponses: []Message{
 					{Role: "assistant", ToolCalls: []ToolCall{{ID: "record-end-request", Type: "function", Function: ToolCallFunction{Name: "governance_execute", Arguments: `{"operation":"record_user_dialogue_end_request","reason":"Резидент явно попросил завершить беседу."}`}}}},
-					{Role: "assistant", ToolCalls: []ToolCall{{ID: "check-end-request", Type: "function", Function: ToolCallFunction{Name: "governance_execute", Arguments: `{"operation":"check_user_dialogue_end"}`}}}},
-					{Role: "assistant", ToolCalls: []ToolCall{{ID: "commit-end-decision", Type: "function", Function: ToolCallFunction{Name: "governance_execute", Arguments: fmt.Sprintf(`{"operation":"end_user_dialogue","outcome":%q,"reason":"Решение принято по результату Policy Engine."}`, endOutcome)}}}},
+					{Role: "assistant", ToolCalls: []ToolCall{{ID: "commit-end-decision", Type: "function", Function: ToolCallFunction{Name: "governance_execute", Arguments: `{"operation":"end_user_dialogue","reason":"Решение принято по результату Policy Engine."}`}}}},
 				},
 			}
 
 			runtime := &GovernanceRuntime{
-				 DB:            db,
-				Store:         governance.NewGraphStore(db),
-				Conversations: store,
-				PolicyEngine:  &policy.Engine{DB: db, ContextBuilder: policy.NewContextBuilder()},
+				DB:                   db,
+				Store:                governance.NewGraphStore(db),
+				Conversations:        store,
+				PolicyEngine:         &policy.Engine{DB: db, ContextBuilder: policy.NewContextBuilder()},
+				AuthorizationService: &policy.AuthorizationService{DB: db},
 			}
 			orchestrator := NewOrchestrator(testService(provider), nil)
 			orchestrator.Governance = runtime
@@ -154,17 +142,14 @@ func TestPostgresUserDialogueEndOrchestratorEndToEnd(t *testing.T) {
 			if runErr != nil {
 				t.Fatalf("run model-directed Governance tool orchestration: %v", runErr)
 			}
-			if result.Answer != finalAnswer || result.ToolCalls != 3 || len(result.GovernanceToolErrors) != 0 {
+			if result.Answer != finalAnswer || result.ToolCalls != 2 || len(result.GovernanceToolErrors) != 0 {
 				t.Fatalf("unexpected orchestration result: answer=%q tool_calls=%d governance_errors=%v", result.Answer, result.ToolCalls, result.GovernanceToolErrors)
 			}
 			if len(provider.toolRequests) != 3 {
-				t.Fatalf("expected three model tool turns, got %d", len(provider.toolRequests))
+				t.Fatalf("expected two model tool turns, got %d", len(provider.toolRequests))
 			}
 			if !messagesContainToolResult(provider.toolRequests[1], "record-end-request", `"request_recorded":true`) {
-				t.Fatal("model did not receive the persisted end-request result before policy check")
-			}
-			if !messagesContainToolResult(provider.toolRequests[2], "check-end-request", `"decision":"`+tc.wantDecision+`"`) {
-				t.Fatalf("model did not receive Policy Engine decision %q before committing the end decision; third request messages: %#v", tc.wantDecision, provider.toolRequests[2])
+				t.Fatal("model did not receive the persisted end-request result before the final authorization")
 			}
 			if !messagesContainToolResult(provider.finalMessages, "commit-end-decision", `"end_decision_recorded":true`) {
 				t.Fatal("final model turn did not receive the committed end-decision result")
@@ -183,13 +168,13 @@ func TestPostgresUserDialogueEndOrchestratorEndToEnd(t *testing.T) {
 			}
 
 			var auditRows, expectedAudits, requestEvents, decisionEvents, terminalEvents, assistantRows int
-			if err := db.QueryRowContext(ctx, `SELECT count(*), count(*) FILTER (WHERE decision=$2) FROM public.policy_decisions WHERE resource_type='conversation' AND resource_id=$1`, conversation.ID, tc.wantDecision).Scan(&auditRows, &expectedAudits); err != nil {
+			if err := db.QueryRowContext(ctx, `SELECT count(*), count(*) FILTER (WHERE outcome=$2) FROM public.policy_authorization_decisions WHERE resource_type='conversation' AND resource_id=$1`, conversation.ID, tc.wantDecision).Scan(&auditRows, &expectedAudits); err != nil {
 				t.Fatal(err)
 			}
 			if err := db.QueryRowContext(ctx, `SELECT count(*) FILTER (WHERE metadata->>'event_type'='interaction_end_requested'), count(*) FILTER (WHERE metadata->>'event_type'='interaction_end_decided'), count(*) FILTER (WHERE metadata->>'event_type' IN ('interaction_completed','interaction_interrupted')), count(*) FILTER (WHERE role='assistant' AND id=$2) FROM public.ai_conversation_messages WHERE conversation_id=$1::uuid`, conversation.ID, assistantMessage.ID).Scan(&requestEvents, &decisionEvents, &terminalEvents, &assistantRows); err != nil {
 				t.Fatal(err)
 			}
-			if auditRows != 2 || expectedAudits != 2 || requestEvents != 1 || decisionEvents != 1 || terminalEvents != tc.wantTerminalEvent || assistantRows != 1 {
+			if auditRows != 1 || expectedAudits != 1 || requestEvents != 1 || decisionEvents != 1 || terminalEvents != tc.wantTerminalEvent || assistantRows != 1 {
 				t.Fatalf("persisted lifecycle evidence mismatch: audits=%d expected_decision_audits=%d request_events=%d decision_events=%d terminal_events=%d assistant_rows=%d", auditRows, expectedAudits, requestEvents, decisionEvents, terminalEvents, assistantRows)
 			}
 			t.Logf("User dialogue %s orchestrator PostgreSQL E2E PASS: conversation=%s user_message=%d decision=%s tool_calls=%d audits=%d lifecycle=%s trainer_reply=%d terminal_events=%d", tc.name, conversation.ID, userMessage.ID, tc.wantDecision, result.ToolCalls, auditRows, lifecycle, assistantMessage.ID, terminalEvents)

@@ -98,10 +98,6 @@ func (h *AIChatHandler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if strings.HasPrefix(r.URL.Path, "/api/v1/ai/conversations/") {
-		if strings.HasSuffix(strings.TrimRight(r.URL.Path, "/"), "/permissions") {
-			h.conversationPermissions(w, r)
-			return
-		}
 		h.conversation(w, r)
 		return
 	}
@@ -234,16 +230,6 @@ func (h *AIChatHandler) chat(w http.ResponseWriter, r *http.Request) {
 					}
 				}
 			}
-			legacyAllowed, permissionErr := checkConversationOperationPermission(r, h.DB, operationID)
-			if permissionErr != nil {
-				log.Printf("[Policy][error] event=conversation.operation_permission_unavailable operation=%s error=%q", operationID, permissionErr)
-				writeAIError(w, http.StatusServiceUnavailable, "Не удалось проверить разрешение на операцию беседы.")
-				return
-			}
-			if !legacyAllowed {
-				writeAIError(w, http.StatusForbidden, "Эта операция в беседе запрещена администратором.")
-				return
-			}
 			conversation, storeErr = h.Conversations.Create(ctx, userID, resolvedRole)
 			conversationID = conversation.ID
 		} else {
@@ -295,15 +281,6 @@ func (h *AIChatHandler) chat(w http.ResponseWriter, r *http.Request) {
 						return
 					}
 				}
-				legacyAllowed, permissionErr := checkConversationOperationPermission(r, h.DB, operationID)
-				if permissionErr != nil {
-					writeAIError(w, http.StatusServiceUnavailable, "Не удалось проверить разрешение на операцию беседы.")
-					return
-				}
-				if !legacyAllowed {
-					writeAIError(w, http.StatusForbidden, "Эта операция в беседе запрещена администратором.")
-					return
-				}
 				conversation.Role, storeErr = h.Conversations.SetRole(ctx, userID, conversationID, string(roleContext.ID))
 			} else if storeErr == nil {
 				allowed, authErr := h.authorizeConversationOperation(ctx, operationID, conversation)
@@ -313,15 +290,6 @@ func (h *AIChatHandler) chat(w http.ResponseWriter, r *http.Request) {
 				}
 				if !allowed {
 					writeAIError(w, http.StatusForbidden, "Операция запрещена действующим ограничением доступа.")
-					return
-				}
-				legacyAllowed, permissionErr := checkConversationOperationPermission(r, h.DB, operationID)
-				if permissionErr != nil {
-					writeAIError(w, http.StatusServiceUnavailable, "Не удалось проверить разрешение на операцию беседы.")
-					return
-				}
-				if !legacyAllowed {
-					writeAIError(w, http.StatusForbidden, "Эта операция в беседе запрещена администратором.")
 					return
 				}
 			}
@@ -407,17 +375,6 @@ func (h *AIChatHandler) chat(w http.ResponseWriter, r *http.Request) {
 			}
 			if !allowed {
 				writeAIError(w, http.StatusForbidden, "Операция запрещена действующим ограничением доступа.")
-				return
-			}
-		}
-		if h.DB != nil {
-			legacyAllowed, permissionErr := checkConversationOperationPermission(r, h.DB, conversationOperationForIntent(input.Intent))
-			if permissionErr != nil {
-				writeAIError(w, http.StatusServiceUnavailable, "Не удалось проверить административное разрешение на операцию беседы.")
-				return
-			}
-			if !legacyAllowed {
-				writeAIError(w, http.StatusForbidden, "Эта операция в беседе запрещена администратором.")
 				return
 			}
 		}
@@ -544,8 +501,8 @@ func (h *AIChatHandler) chat(w http.ResponseWriter, r *http.Request) {
 	}
 	if conversationID != "" {
 		ctx = ai.WithGovernanceExecutionConversation(ctx, conversationID)
-		messages = append([]ai.Message{{Role: "system", Content: "Правила жизненного цикла контакта: распознавай явную просьбу резидента завершить именно текущую беседу, например: «я хочу закончить», «давай закончим беседу», «я хочу прекратить разговор», «на сегодня всё, завершаем». Не считай просьбой завершить контакт фразы об усталости, раздражении, желании закончить упражнение или сменить тему, если резидент не просит закончить саму беседу. Если намерение завершить контакт выражено явно, обязательно выполни строго такую последовательность: (1) вызови governance_execute с operation=record_user_dialogue_end_request и reason — эта операция только фиксирует запрос и не закрывает беседу; (2) вызови governance_execute с operation=check_user_dialogue_end и дождись результата; (3) не определяй допустимость самостоятельно и не игнорируй результат проверки. Проверка выполняется сервером по опубликованной версии политики resident-conversation-end; решение содержит номер версии и запись аудита. Если результат indeterminate, не закрывай беседу. При вызове end_user_dialogue система повторно проверяет актуальные данные и активную версию политики. Если end_user_dialogue вернул ok=false, не утверждай, что контакт закрыт: следуй возвращённому decision и сообщи об изменившихся условиях. Если decision=allowed, сначала сообщи резиденту, что беседу можно завершить, назови следующий шаг (если он есть), затем вызови governance_execute с operation=end_user_dialogue, outcome=completed и reason. Если decision=not_allowed, вызови end_user_dialogue с outcome=not_allowed и reason, затем объясни резиденту основание и необходимые действия; беседа остаётся активной. Если decision=indeterminate или инструмент недоступен/вернул ошибку, не закрывай беседу; сообщи, что требуется дополнительное решение. outcome=interrupted используй только для фактического прерывания контакта, а не вместо обычного завершения по просьбе резидента. После принятия решения система сохранит финальное сообщение и отдельно зафиксирует завершение. Не закрывай беседу из-за молчания, тайм-аута, несогласия или неприятного тона. Не используй эти операции для оценки поведения, квалификации нарушений или назначения санкций. Завершение беседы не означает выполнения или закрытия связанного Governance-поручения."}}, messages...)
-		messages = append(messages, ai.Message{Role: "system", Content: "Отдельно учитывай право представителя завершить приём по §6.7 Chat Interaction Policy: если цель контакта достигнута, дальнейшее обсуждение не требуется или контакт нужно перенаправить, ты вправе принять самостоятельное решение о штатном завершении. Для этого вызови governance_execute operation=end_user_dialogue outcome=completed с фактическим основанием. Это отдельное решение представителя, а не следствие отправки отчёта или окончания хода разговора; сервер повторно проверит действующую политику. Если инструмент вернул ok=false, decision=not_allowed или indeterminate, не утверждай, что беседа закрыта; оставь её активной и объясни дальнейший порядок. Не завершай контакт автоматически из-за молчания, тайм-аута или эмоционального тона."})
+		messages = append([]ai.Message{{Role: "system", Content: "Правила жизненного цикла контакта: распознавай явную просьбу резидента завершить именно текущую беседу, например: «я хочу закончить», «давай закончим беседу», «я хочу прекратить разговор», «на сегодня всё, завершаем». Не считай просьбой завершить контакт фразы об усталости, раздражении, желании закончить упражнение или сменить тему, если резидент не просит закончить саму беседу. Если намерение завершить контакт выражено явно, обязательно выполни строго такую последовательность: (1) вызови governance_execute с operation=record_user_dialogue_end_request и reason — эта операция только фиксирует запрос и не закрывает беседу; (2) вызови governance_execute с operation=end_user_dialogue и reason. Сервер выполнит одну авторизационную оценку непосредственно перед фиксацией решения; не определяй допустимость самостоятельно. Проверка выполняется сервером по опубликованной версии политики resident-conversation-end; решение содержит номер версии и запись аудита. Если результат indeterminate, не закрывай беседу. end_user_dialogue проверяет актуальные данные и активную версию политики непосредственно перед фиксацией решения. Если end_user_dialogue вернул ok=false, не утверждай, что контакт закрыт; при indeterminate сообщи, что пока невозможно подтвердить допустимость завершения. Если decision=allowed и ok=true, сообщи резиденту о завершении и следующем шаге (если он есть); финальный ответ будет сохранён до закрытия беседы. Если decision=not_allowed и ok=true, объясни резиденту основание и необходимые действия; беседа остаётся активной. Если decision=indeterminate или инструмент недоступен/вернул ошибку, не закрывай беседу; сообщи, что требуется дополнительное решение. После принятия решения система сохранит финальное сообщение и отдельно зафиксирует завершение. Не закрывай беседу из-за молчания, тайм-аута, несогласия или неприятного тона. Не используй эти операции для оценки поведения, квалификации нарушений или назначения санкций. Завершение беседы не означает выполнения или закрытия связанного Governance-поручения."}}, messages...)
+		messages = append(messages, ai.Message{Role: "system", Content: "Отдельно учитывай право представителя завершить приём по §6.7 Chat Interaction Policy: если цель контакта достигнута, дальнейшее обсуждение не требуется или контакт нужно перенаправить, ты вправе принять самостоятельное решение о штатном завершении. Для этого вызови governance_execute operation=end_user_dialogue с фактическим основанием. Это отдельное решение представителя, а не следствие отправки отчёта или окончания хода разговора; сервер проверит действующую политику один раз непосредственно перед фиксацией решения. Если decision=not_allowed, объясни основание; беседа остаётся активной. Если decision=indeterminate или ok=false, не утверждай, что беседа закрыта и сообщи, что требуется дополнительное решение. Не завершай контакт автоматически из-за молчания, тайм-аута или эмоционального тона."})
 	}
 
 	if dialogueBinding != nil {
@@ -553,8 +510,8 @@ func (h *AIChatHandler) chat(w http.ResponseWriter, r *http.Request) {
 		ctx = ai.WithGovernanceExecutionAssignment(ctx, dialogueBinding.AssignmentID)
 		ctx = ai.WithGovernanceExecutionProcess(ctx, dialogueBinding.ProcessID)
 		ctx = ai.WithGovernanceExecutionID(ctx, dialogueBinding.ExecutionID)
-		messages = append([]ai.Message{{Role: "system", Content: "Ты ведёшь многотуровую беседу с резидентом по активному Governance-поручению. Продолжай диалог по существу. Не объявляй поручение завершённым по фразе или предположению. Если резидент явно просит закончить именно беседу (например, «я хочу закончить», «давай закончим разговор»), сначала вызови governance_execute с operation=record_user_dialogue_end_request и reason, затем обязательно вызови governance_execute с operation=check_user_dialogue_end. Не определяй допустимость самостоятельно: следуй результату проверки. При decision=allowed сообщи резиденту о завершении и следующем шаге, затем вызови end_user_dialogue с outcome=completed и reason. При decision=not_allowed вызови end_user_dialogue с outcome=not_allowed, затем объясни основание; беседа остаётся активной. При indeterminate или ошибке не закрывай беседу и сообщи, что требуется дополнительное решение. end_user_dialogue повторяет проверку; при ok=false не объявляй беседу закрытой и следуй новому decision. Проверка выполняется сервером по опубликованной версии политики resident-conversation-end; если результат indeterminate, не закрывай беседу. Не считай фразы об усталости или желании закончить упражнение просьбой закрыть беседу. outcome=interrupted используй только для фактического прерывания контакта. Не используй end_user_dialogue для оценки поведения или назначения санкций. Только когда все пункты Governance-поручения действительно выполнены, сформируй объективный структурированный отчёт и вызови governance_execute с operation=complete_user_dialogue и полем result. Передача отчёта Owner и закрытие беседы — разные факты; завершение беседы само по себе не закрывает поручение. Не вызывай assignment_action для этого поручения. После успешной отправки сообщи пользователю, что результат передан Owner на проверку."}}, messages...)
-		messages = append(messages, ai.Message{Role: "system", Content: "Разделяй отправку отчёта и завершение контакта. governance_execute operation=complete_user_dialogue только передаёт результат Owner и не закрывает беседу. После успешной отправки отчёта, если цель контакта действительно достигнута и ты как представитель принимаешь отдельное решение завершить приём по §6.7 Chat Interaction Policy, вызови отдельную операцию governance_execute operation=end_user_dialogue outcome=completed с основанием. Эта операция повторно проверит действующую политику. Если вернулся ok=false с decision=not_allowed или indeterminate, не утверждай, что беседа закрыта; оставь её активной и объясни основание или необходимость дополнительного решения. Если контакт должен продолжаться, не вызывай end_user_dialogue. Передача отчёта Owner сама по себе не является решением о завершении контакта."})
+		messages = append([]ai.Message{{Role: "system", Content: "Ты ведёшь многотуровую беседу с резидентом по активному Governance-поручению. Продолжай диалог по существу. Не объявляй поручение завершённым по фразе или предположению. Если резидент явно просит закончить именно беседу (например, «я хочу закончить», «давай закончим разговор»), сначала вызови governance_execute с operation=record_user_dialogue_end_request и reason, затем один раз вызови end_user_dialogue с reason. Сервер сам выполняет единственную авторизационную оценку непосредственно перед фиксацией решения. При decision=allowed и ok=true сообщи резиденту о завершении и следующем шаге; при decision=not_allowed объясни основание, беседа остаётся активной; при indeterminate или ошибке не закрывай беседу и сообщи, что требуется дополнительное решение. Не вызывай отдельную проверку и не передавай outcome completed/not_allowed как собственное решение. Проверка выполняется сервером по опубликованной версии политики resident-conversation-end; если результат indeterminate, не закрывай беседу. Не считай фразы об усталости или желании закончить упражнение просьбой закрыть беседу. Не используй end_user_dialogue для оценки поведения или назначения санкций. Только когда все пункты Governance-поручения действительно выполнены, сформируй объективный структурированный отчёт и вызови governance_execute с operation=complete_user_dialogue и полем result. Передача отчёта Owner и закрытие беседы — разные факты; завершение беседы само по себе не закрывает поручение. Не вызывай assignment_action для этого поручения. После успешной отправки сообщи пользователю, что результат передан Owner на проверку."}}, messages...)
+		messages = append(messages, ai.Message{Role: "system", Content: "Разделяй отправку отчёта и завершение контакта. governance_execute operation=complete_user_dialogue только передаёт результат Owner и не закрывает беседу. После успешной отправки отчёта, если цель контакта действительно достигнута и ты как представитель принимаешь отдельное решение завершить приём по §6.7 Chat Interaction Policy, вызови отдельную операцию governance_execute operation=end_user_dialogue с основанием. Эта операция выполнит одну авторизационную оценку непосредственно перед фиксацией решения. Если decision=not_allowed, объясни основание; беседа остаётся активной. Если decision=indeterminate или ok=false, не утверждай, что беседа закрыта и сообщи, что требуется дополнительное решение. Если контакт должен продолжаться, не вызывай end_user_dialogue. Передача отчёта Owner сама по себе не является решением о завершении контакта."})
 	}
 
 	chatResult, err := orchestration.ChatWithDecisionAndEmbeddingForRole(
@@ -729,6 +686,21 @@ func (h *AIChatHandler) authorizeConversationOperationForRole(ctx context.Contex
 	return true, nil
 }
 
+func conversationOperationForIntent(intent string) string {
+	switch intent {
+	case "conversation.question.ask":
+		return "conversation.question.ask"
+	case "conversation.disagreement.express":
+		return "conversation.disagreement.express"
+	case "conversation.difficulty.report":
+		return "conversation.difficulty.report"
+	case "conversation.end.request":
+		return "conversation.end.request"
+	default:
+		return "conversation.message.send"
+	}
+}
+
 func (h *AIChatHandler) accessCheck(w http.ResponseWriter, r *http.Request) {
 	if r.Method != http.MethodPost {
 		w.Header().Set("Allow", http.MethodPost)
@@ -773,17 +745,6 @@ func (h *AIChatHandler) accessCheck(w http.ResponseWriter, r *http.Request) {
 			})
 			return
 		}
-	}
-	legacyAllowed, legacyErr := checkConversationOperationPermission(r, h.DB, "conversation.message.send")
-	if legacyErr != nil {
-		writeAIError(w, http.StatusServiceUnavailable, "Не удалось проверить административное разрешение на отправку сообщения.")
-		return
-	}
-	if !legacyAllowed {
-		writeAIJSON(w, http.StatusForbidden, map[string]any{
-			"outcome": "not_allowed", "rationale": "Отправка сообщений запрещена административной настройкой.",
-		})
-		return
 	}
 	writeAIJSON(w, http.StatusOK, map[string]any{
 		"outcome": "allowed", "role": string(role.ID),
@@ -853,150 +814,6 @@ func (h *AIChatHandler) memories(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Allow", "GET, DELETE")
 		writeAIError(w, http.StatusMethodNotAllowed, "method not allowed")
 	}
-}
-
-type conversationPermission struct {
-	ID          string `json:"id"`
-	Label       string `json:"label"`
-	Operation   string `json:"operation"`
-	Decision    string `json:"decision"`
-	Rationale   string `json:"rationale"`
-	Enforcement string `json:"enforcement"`
-}
-
-func conversationOperationForIntent(intent string) string {
-	switch intent {
-	case "conversation.question.ask":
-		return "conversation.question.ask"
-	case "conversation.disagreement.express":
-		return "conversation.disagreement.express"
-	case "conversation.difficulty.report":
-		return "conversation.difficulty.report"
-	case "conversation.end.request":
-		return "conversation.end.request"
-	default:
-		return "conversation.message.send"
-	}
-}
-
-func (h *AIChatHandler) conversationPermissions(w http.ResponseWriter, r *http.Request) {
-	if r.Method != http.MethodGet {
-		w.Header().Set("Allow", http.MethodGet)
-		writeAIError(w, http.StatusMethodNotAllowed, "method not allowed")
-		return
-	}
-	if h == nil || h.Conversations == nil {
-		writeAIError(w, http.StatusServiceUnavailable, "Хранилище бесед недоступно.")
-		return
-	}
-	id := strings.Trim(strings.TrimSuffix(strings.TrimPrefix(r.URL.Path, "/api/v1/ai/conversations/"), "/permissions"), "/")
-	if id == "" || strings.Contains(id, "/") {
-		writeAIError(w, http.StatusBadRequest, "Некорректный идентификатор беседы.")
-		return
-	}
-	conversation, err := h.Conversations.Get(r.Context(), aiSingleUserID, id)
-	if err != nil {
-		writeAIError(w, http.StatusNotFound, "Беседа не найдена.")
-		return
-	}
-	readAllowed, authErr := h.authorizeConversationOperation(r.Context(), "conversation.read", conversation)
-	if authErr != nil {
-		writeAIError(w, http.StatusServiceUnavailable, "Не удалось проверить доступ к беседе.")
-		return
-	}
-	if !readAllowed {
-		writeAIError(w, http.StatusForbidden, "Доступ к этой беседе ограничен действующим ограничением.")
-		return
-	}
-
-	messageDecision := "allowed"
-	messageReason := "Беседа активна. Сервер принимает сообщения только для активной беседы."
-	if conversation.Status != "active" {
-		messageDecision = "not_allowed"
-		messageReason = "Беседа неактивна; отправка новых сообщений заблокирована сервером."
-	}
-	permissions := []conversationPermission{
-		{ID: "message.send", Label: "Отправить сообщение", Operation: "conversation.message.send", Decision: messageDecision, Rationale: messageReason, Enforcement: "conversation_operation_permissions + active conversation"},
-		{ID: "question.ask", Label: "Задать вопрос", Operation: "conversation.question.ask", Decision: messageDecision, Rationale: "Самостоятельное административное разрешение; сообщение передаётся через общий канал чата.", Enforcement: "conversation_operation_permissions"},
-		{ID: "disagreement.express", Label: "Выразить несогласие", Operation: "conversation.disagreement.express", Decision: messageDecision, Rationale: "Самостоятельное административное разрешение; сообщение передаётся через общий канал чата.", Enforcement: "conversation_operation_permissions"},
-		{ID: "difficulty.report", Label: "Сообщить о затруднении", Operation: "conversation.difficulty.report", Decision: messageDecision, Rationale: "Самостоятельное административное разрешение; сообщение передаётся через общий канал чата.", Enforcement: "conversation_operation_permissions"},
-		{ID: "end.request", Label: "Запросить завершение беседы", Operation: "conversation.end.request", Decision: messageDecision, Rationale: "Разрешает подать запрос; допустимость завершения отдельно решает опубликованная политика.", Enforcement: "conversation_operation_permissions"},
-		{ID: "end.complete", Label: "Завершить контакт", Operation: "conversation.end.complete", Decision: "indeterminate", Rationale: "Ожидается проверка опубликованной политики resident-conversation-end.", Enforcement: "conversation_operation_permissions + resident-conversation-end"},
-	}
-	var endPolicy any
-	endCompleteIndex := len(permissions) - 1
-	if h.Governance == nil || h.Governance.PolicyEngine == nil {
-		permissions[endCompleteIndex].Decision = "indeterminate"
-		permissions[endCompleteIndex].Rationale = "Policy Engine завершения беседы не подключён."
-	} else {
-		decision, previewErr := h.Governance.PolicyEngine.PreviewConversationEnd(r.Context(), id)
-		if previewErr != nil {
-			log.Printf("[Policy][warn] event=conversation.permissions_preview_failed conversation_id=%s error=%q", id, previewErr)
-			permissions[endCompleteIndex].Decision = "indeterminate"
-			permissions[endCompleteIndex].Rationale = "Не удалось получить актуальное решение опубликованной политики."
-		} else {
-			permissions[endCompleteIndex].Decision = decision.Decision
-			permissions[endCompleteIndex].Rationale = decision.Rationale
-			permissions[endCompleteIndex].Enforcement = decision.RuleSetID
-			endPolicy = map[string]any{
-				"policy_id": decision.PolicyID, "policy_version": decision.PolicyVersion,
-				"rule_set_id": decision.RuleSetID, "rule_set_version": decision.RuleSetVersion,
-				"matched_rule_ids": decision.MatchedRuleIDs, "missing_context": decision.MissingContext,
-				"context_source": decision.Context.ContextSource, "context_source_ref": decision.Context.ContextSourceRef,
-				"context_updated_at": decision.Context.ContextUpdatedAt,
-			}
-		}
-	}
-	// The new individual-constraint Policy Engine decision is shown alongside
-	// the legacy administrative permission. Conversation-end completion remains
-	// governed exclusively by the resident-conversation-end policy below.
-	for i := range permissions {
-		if permissions[i].Operation != "conversation.end.complete" {
-			accessDecision, accessErr := h.authorizeConversationOperationDecision(r.Context(), permissions[i].Operation, conversation)
-			if accessErr != nil {
-				permissions[i].Decision = "indeterminate"
-				permissions[i].Rationale = "Не удалось получить актуальное решение Policy Engine по индивидуальным ограничениям доступа."
-				continue
-			}
-			if accessDecision.Outcome != "allowed" {
-				permissions[i].Decision = accessDecision.Outcome
-				if permissions[i].Decision != "not_allowed" && permissions[i].Decision != "indeterminate" {
-					permissions[i].Decision = "indeterminate"
-				}
-				permissions[i].Rationale = accessDecision.Rationale
-				continue
-			}
-		}
-		allowed, permissionErr := checkConversationOperationPermission(r, h.DB, permissions[i].Operation)
-		if permissionErr != nil {
-			permissions[i].Decision = "indeterminate"
-			permissions[i].Rationale = "Не удалось прочитать административное разрешение."
-			continue
-		}
-		if !allowed {
-			permissions[i].Decision = "not_allowed"
-			permissions[i].Rationale = "Операция запрещена административной настройкой."
-			continue
-		}
-		if permissions[i].Operation == "conversation.end.complete" {
-			// An administrative allow never bypasses the separately published policy.
-			if endPolicy == nil {
-				permissions[i].Decision = "indeterminate"
-			} else if permissions[i].Decision == "indeterminate" {
-				// Keep the policy engine's technical uncertainty visible.
-			}
-		} else if messageDecision != "allowed" {
-			permissions[i].Decision = "not_allowed"
-			permissions[i].Rationale = messageReason
-		} else {
-			permissions[i].Decision = "allowed"
-		}
-	}
-	writeAIJSON(w, http.StatusOK, map[string]any{
-		"conversation_id": id, "conversation_status": conversation.Status,
-		"permissions": permissions, "end_policy": endPolicy,
-		"refreshed_at": time.Now().UTC().Format(time.RFC3339),
-	})
 }
 
 func (h *AIChatHandler) conversation(w http.ResponseWriter, r *http.Request) {

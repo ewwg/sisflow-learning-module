@@ -78,7 +78,7 @@ func TestActiveRuleSetRejectsUnimplementedRelations(t *testing.T) {
 	}
 }
 
-func TestEvaluateRulesUsesPriorityThenSourceOrder(t *testing.T) {
+func TestConversationEndUsesSharedAuthorizationEngineDenyOverrides(t *testing.T) {
 	rules := []Rule{
 		{
 			ID: "first-denial", Effect: "not_allowed", Priority: 100, Order: 0,
@@ -95,9 +95,9 @@ func TestEvaluateRulesUsesPriorityThenSourceOrder(t *testing.T) {
 		"resident.exit_allowed":          false,
 		"representative.can_end_contact": false,
 	})
-	if decision != "not_allowed" || len(matched) != 1 || matched[0] != "first-denial" ||
+	if decision != "not_allowed" || len(matched) != 2 || matched[0] != "first-denial" || matched[1] != "second-denial" ||
 		rationale != "Первое правило." || len(missing) != 0 {
-		t.Fatalf("priority/source order evaluation changed: decision=%s matched=%v rationale=%q missing=%v",
+		t.Fatalf("shared AuthorizationEngine deny-overrides evaluation changed: decision=%s matched=%v rationale=%q missing=%v",
 			decision, matched, rationale, missing)
 	}
 }

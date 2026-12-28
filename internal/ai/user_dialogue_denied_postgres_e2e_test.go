@@ -58,13 +58,6 @@ func TestPostgresUserDialogueDeniedEndToEnd(t *testing.T) {
 	t.Cleanup(func() {
 		cleanupCtx, cleanupCancel := context.WithTimeout(context.Background(), 20*time.Second)
 		defer cleanupCancel()
-		if conversationCreated {
-			if _, err := db.ExecContext(cleanupCtx,
-				`DELETE FROM public.policy_decisions WHERE resource_type='conversation' AND resource_id=$1`,
-				conversationID); err != nil {
-				t.Errorf("cleanup Policy Engine audit for %s: %v", conversationID, err)
-			}
-		}
 		if contextCreated {
 			if _, err := db.ExecContext(cleanupCtx,
 				`DELETE FROM public.conversation_policy_context WHERE conversation_id=$1::uuid`,
@@ -117,10 +110,11 @@ func TestPostgresUserDialogueDeniedEndToEnd(t *testing.T) {
 	contextCreated = true
 
 	runtime := &GovernanceRuntime{
-		DB:            db,
-		Store:         governance.NewGraphStore(db),
-		Conversations: store,
-		PolicyEngine:  &policy.Engine{DB: db},
+		DB:                   db,
+		Store:                governance.NewGraphStore(db),
+		Conversations:        store,
+		PolicyEngine:         &policy.Engine{DB: db},
+		AuthorizationService: &policy.AuthorizationService{DB: db},
 	}
 	turnCtx := WithGovernanceExecutionConversation(ctx, conversationID)
 	turnCtx = WithGovernanceExecutionMessage(turnCtx, userMessage.ID)
@@ -134,28 +128,8 @@ func TestPostgresUserDialogueDeniedEndToEnd(t *testing.T) {
 		t.Fatalf("end request was not recorded: %#v", recorded)
 	}
 
-	checked, err := runtime.Execute(turnCtx, Role("trainer"),
-		`{"operation":"check_user_dialogue_end"}`)
-	if err != nil {
-		t.Fatalf("check_user_dialogue_end: %v", err)
-	}
-	checkResult, ok := checked.(map[string]any)
-	if !ok || checkResult["decision"] != "not_allowed" {
-		t.Fatalf("Policy Engine did not deny end request: %#v", checked)
-	}
-	if checkResult["allowed"] != false {
-		t.Fatalf("check result allowed flag is not false: %#v", checkResult)
-	}
-	if checkResult["reason"] != "Текущий режим резидента не допускает выход из контакта." {
-		t.Fatalf("unexpected Policy Engine refusal rationale: %#v", checkResult["reason"])
-	}
-	checkAuditID, _ := checkResult["audit_id"].(int64)
-	if checkAuditID <= 0 {
-		t.Fatalf("check did not persist an audit decision: %#v", checkResult)
-	}
-
 	ended, err := runtime.Execute(turnCtx, Role("trainer"),
-		`{"operation":"end_user_dialogue","outcome":"not_allowed","reason":"Текущий режим резидента не допускает завершение контакта."}`)
+		`{"operation":"end_user_dialogue","reason":"Резидент попросил завершить беседу."}`)
 	if err != nil {
 		t.Fatalf("end_user_dialogue not_allowed: %v", err)
 	}
@@ -164,6 +138,7 @@ func TestPostgresUserDialogueDeniedEndToEnd(t *testing.T) {
 		endResult["outcome"] != "not_allowed" {
 		t.Fatalf("denied end decision was not persisted: %#v", ended)
 	}
+	endAuditID, _ := endResult["audit_id"].(int64)
 
 	// This is the user-facing Trainer response expected after the denial.
 	// Persisting it through the real ConversationStore verifies that the
@@ -217,17 +192,17 @@ func TestPostgresUserDialogueDeniedEndToEnd(t *testing.T) {
 		t.Fatalf("verify Trainer explanation: %v", err)
 	}
 	if err := db.QueryRowContext(ctx, `
-		SELECT COUNT(*) FROM public.policy_decisions
+		SELECT COUNT(*) FROM public.policy_authorization_decisions
 		WHERE resource_type='conversation' AND resource_id=$1
-		  AND source_message_id=$2 AND decision='not_allowed'`,
+		  AND correlation_id LIKE 'conversation-end:' || $1 || ':' || $2 || ':%' AND outcome='not_allowed'`,
 		conversationID, userMessage.ID).Scan(&auditRows); err != nil {
 		t.Fatalf("verify policy audit rows: %v", err)
 	}
-	if requestEvents != 1 || denialEvents != 1 || assistantReplies != 1 || auditRows != 2 {
+	if requestEvents != 1 || denialEvents != 1 || assistantReplies != 1 || auditRows != 1 {
 		t.Fatalf("incomplete end-request chain: request_events=%d denial_events=%d assistant_replies=%d policy_audits=%d",
 			requestEvents, denialEvents, assistantReplies, auditRows)
 	}
 
-	t.Logf("User dialogue denied-end PostgreSQL E2E PASS: conversation=%s user_message=%d decision=not_allowed check_audit=%d lifecycle=%s trainer_reply=%d",
-		conversationID, userMessage.ID, checkAuditID, lifecycle, reply.ID)
+	t.Logf("User dialogue denied-end PostgreSQL E2E PASS: conversation=%s user_message=%d decision=not_allowed authorization_audit=%d lifecycle=%s trainer_reply=%d",
+		conversationID, userMessage.ID, endAuditID, lifecycle, reply.ID)
 }

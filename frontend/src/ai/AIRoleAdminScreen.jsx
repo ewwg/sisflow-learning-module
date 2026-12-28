@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useState } from "react";
 import { apiFetch } from "../lib/api";
 import "./ai-role-admin.css";
 
-const emptyRole = { name: "", description: "", permissions: "[]" };
+const emptyRole = { name: "", description: "" };
 const emptyProvider = { id: "", name: "", type: "openrouter", base_url: "https://openrouter.ai/api/v1", credential_ref: "OPENROUTER_API_KEY", settings: "{}" };
 const emptyModel = { id: "", provider_id: "", name: "", provider_model_id: "", parameters: "{}" };
 const slug = (s) => s.toLowerCase().trim().replace(/[^a-z0-9]+/g, "_").replace(/^_+|_+$/g, "").slice(0, 64);
@@ -47,21 +47,19 @@ export default function AIRoleAdminScreen() {
     function beginCreate() { setEditing(false); setRoleForm(emptyRole); setSelected(""); }
     function beginEdit() {
         if (!selectedRole) return;
-        setEditing(true); setRoleForm({ name: selectedRole.name, description: selectedRole.description || "", permissions: JSON.stringify(selectedRole.permissions || [], null, 2) });
+        setEditing(true); setRoleForm({ name: selectedRole.name, description: selectedRole.description || "" });
     }
     async function saveRole(e) {
         e.preventDefault(); setBusy(true); setError(""); setNotice("");
         try {
             let savedRoleId = selected;
-            const permissions = JSON.parse(roleForm.permissions);
-            if (!Array.isArray(permissions)) throw new Error("Поле «Роль (Полномочия)» должно быть JSON-массивом.");
             if (editing) {
-                await apiFetch(`/api/v1/ai/admin/roles/${encodeURIComponent(selected)}`, { method: "PUT", json: { ...roleForm, permissions } });
+                await apiFetch(`/api/v1/ai/admin/roles/${encodeURIComponent(selected)}`, { method: "PUT", json: roleForm });
                 setNotice("Роль обновлена.");
             } else {
                 const id = slug(roleForm.name) || `role_${Date.now()}`;
                 savedRoleId = id;
-                await apiFetch("/api/v1/ai/admin/roles", { method: "POST", json: { id, ...roleForm, permissions } });
+                await apiFetch("/api/v1/ai/admin/roles", { method: "POST", json: { id, ...roleForm } });
                 setSelected(id); setNotice("Роль создана.");
             }
             await load(savedRoleId); setEditing(false);
@@ -73,7 +71,7 @@ export default function AIRoleAdminScreen() {
         try {
             await apiFetch(`/api/v1/ai/admin/roles/${encodeURIComponent(selected)}`, {
                 method: "PUT",
-                json: { name: selectedRole.name, description: selectedRole.description || "", permissions: selectedRole.permissions || [], is_user_facing: isUserFacing },
+                json: { name: selectedRole.name, description: selectedRole.description || "", is_user_facing: isUserFacing },
             });
             await load(); setNotice(isUserFacing ? "Роль доступна в AI-чате." : "Роль скрыта из AI-чата.");
         } catch (e) { setError(e.message); } finally { setBusy(false); }
@@ -105,7 +103,7 @@ export default function AIRoleAdminScreen() {
     }
 
     return <main className="ai-role-admin">
-        <header><h1>AI — управление ролями</h1><p>Роль определяется тремя полями. Модель, провайдер и коннекторы настраиваются отдельно.</p></header>
+        <header><h1>AI — управление ролями</h1><p>Каталог описывает AI-роли. Полномочия определяются исключительно Policy Registry и Policy Engine. Модель, провайдер и коннекторы настраиваются отдельно.</p></header>
         <nav className="ai-role-admin__tabs">
             {[ ["roles","Роли"],["providers","Провайдеры"],["models","Модели"],["connectors","Коннекторы"] ].map(([id,label]) => <button key={id} className={tab===id?"active":""} onClick={()=>setTab(id)}>{label}</button>)}
         </nav>
@@ -119,10 +117,9 @@ export default function AIRoleAdminScreen() {
                 {(editing || !selectedRole) ? <form onSubmit={saveRole} className="ai-role-admin__form">
                     <label>Название<input required maxLength={120} value={roleForm.name} onChange={e=>setRoleForm({...roleForm,name:e.target.value})}/></label>
                     <label>Описание<textarea rows={7} value={roleForm.description} onChange={e=>setRoleForm({...roleForm,description:e.target.value})}/></label>
-                    <label>Роль (Полномочия)<textarea rows={5} value={roleForm.permissions} onChange={e=>setRoleForm({...roleForm,permissions:e.target.value})}/><small>JSON-массив идентификаторов или описаний полномочий.</small></label>
                     <div className="ai-role-admin__actions"><button disabled={busy} type="submit">Сохранить</button><button type="button" className="secondary" onClick={()=>setEditing(false)}>Отмена</button></div>
                 </form> : selectedRole && <>
-                    <div className="ai-role-admin__role-summary"><p><b>Название</b><br/>{selectedRole.name}</p><p><b>Описание</b><br/>{selectedRole.description}</p><p><b>Роль (Полномочия)</b><br/><code>{JSON.stringify(selectedRole.permissions)}</code></p></div>
+                    <div className="ai-role-admin__role-summary"><p><b>Название</b><br/>{selectedRole.name}</p><p><b>Описание</b><br/>{selectedRole.description}</p></div>
                     <button onClick={beginEdit}>Изменить три поля роли</button>
                     <div className="ai-role-admin__separate"><h3>Доступность роли</h3><label className="connector-row"><input type="checkbox" checked={selectedRole.is_user_facing !== false} disabled={busy} onChange={e=>setRoleVisibility(e.target.checked)}/><span><b>Показывать роль в AI-чате</b><small>Отдельная системная настройка, не поле карточки роли. Content Provider по умолчанию скрыт.</small></span></label></div>
                     <div className="ai-role-admin__separate"><h3>Назначение модели</h3><p>Единая цепочка: роль → модель → провайдер модели.</p><select value={assignedModel} onChange={e=>setAssignedModel(e.target.value)}><option value="">— модель не назначена —</option>{models.map(m=><option key={m.id} value={m.id}>{m.name} ({m.provider_id})</option>)}</select><button disabled={busy||!assignedModel} onClick={saveModelAssignment}>Сохранить назначение</button></div>

@@ -30,9 +30,9 @@ func TestAuthorizationServiceMissingRequiredFactIsIndeterminate(t *testing.T) {
 				"authorization.operation", "kb.document", []byte(`["allowed","not_allowed","indeterminate"]`),
 				"allow-on-approved-clearance", AuthorizationAllowed, 20, 0, allowConditions,
 				"Clearance approved.").AddRow("authorization.pipeline-negative", 1, "sisflow-authorization", 1,
-				"authorization.operation", "kb.document", []byte(`["allowed","not_allowed","indeterminate"]`),
-				"deny-on-blocked-clearance", AuthorizationNotAllowed, 10, 1, denyConditions,
-				"Clearance blocked."))
+			"authorization.operation", "kb.document", []byte(`["allowed","not_allowed","indeterminate"]`),
+			"deny-on-blocked-clearance", AuthorizationNotAllowed, 10, 1, denyConditions,
+			"Clearance blocked."))
 
 	mock.ExpectQuery("SELECT source_rule_id, target_rule_id, relation_type, metadata").
 		WithArgs("authorization.pipeline-negative", 1).

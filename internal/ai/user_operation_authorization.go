@@ -57,6 +57,16 @@ func NewUserOperationAccessAuthorizer(db *sql.DB) *UserOperationAccessAuthorizer
 	}}
 }
 
+// AuthorizationService exposes the configured shared service for server
+// composition. Domain adapters may use its resolved-context entry point; they
+// must not construct an independent evaluator or audit pipeline.
+func (a *UserOperationAccessAuthorizer) AuthorizationService() *policy.AuthorizationService {
+	if a == nil {
+		return nil
+	}
+	return a.service
+}
+
 func (a *UserOperationAccessAuthorizer) AuthorizeUserOperation(ctx context.Context, operation, resourceType, resourceID string) (UserOperationAuthorizationDecision, error) {
 	if a == nil || a.service == nil {
 		return UserOperationAuthorizationDecision{}, errors.New("user operation AuthorizationService is unavailable")
