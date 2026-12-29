@@ -323,7 +323,7 @@ $fn$`, auditFunction)
 		t.Fatalf("authorize request close through Registry: %v", err)
 	}
 
-	var mainProcessID, rejectedProcessID, reauthorizedProcessID, localUserProcessID, directiveID, assignmentID, localUserDirectiveID, localUserAssignmentID string
+	var mainProcessID, rejectedProcessID, reauthorizedProcessID, directiveID, assignmentID string
 	cleanup := func() {
 		cleanCtx, cleanCancel := context.WithTimeout(context.Background(), 20*time.Second)
 		defer cleanCancel()
@@ -334,24 +334,15 @@ $fn$`, auditFunction)
 			_, _ = db.ExecContext(cleanCtx, `DELETE FROM public.governance_assignment_schedule_slots WHERE assignment_id=$1::uuid`, assignmentID)
 			_, _ = db.ExecContext(cleanCtx, `DELETE FROM public.governance_assignments WHERE id=$1::uuid`, assignmentID)
 		}
-		for _, aid := range []string{assignmentID, localUserAssignmentID} {
-			if aid == "" || aid == assignmentID {
-				continue
-			}
-			_, _ = db.ExecContext(cleanCtx, `DELETE FROM public.governance_assignment_dispatch_events WHERE assignment_id=$1::uuid`, aid)
-			_, _ = db.ExecContext(cleanCtx, `DELETE FROM public.governance_assignment_dispatch WHERE assignment_id=$1::uuid`, aid)
-			_, _ = db.ExecContext(cleanCtx, `DELETE FROM public.governance_assignment_events WHERE assignment_id=$1::uuid`, aid)
-			_, _ = db.ExecContext(cleanCtx, `DELETE FROM public.governance_assignment_schedule_slots WHERE assignment_id=$1::uuid`, aid)
-			_, _ = db.ExecContext(cleanCtx, `DELETE FROM public.governance_assignments WHERE id=$1::uuid`, aid)
-		}
-		for _, did := range []string{directiveID, localUserDirectiveID} {
+
+		for _, did := range []string{directiveID} {
 			if did == "" {
 				continue
 			}
 			_, _ = db.ExecContext(cleanCtx, `DELETE FROM public.governance_directive_events WHERE directive_id=$1::uuid`, did)
 			_, _ = db.ExecContext(cleanCtx, `DELETE FROM public.governance_directives WHERE id=$1::uuid`, did)
 		}
-		for _, processID := range []string{mainProcessID, rejectedProcessID, reauthorizedProcessID, localUserProcessID} {
+		for _, processID := range []string{mainProcessID, rejectedProcessID, reauthorizedProcessID} {
 			if processID == "" {
 				continue
 			}
@@ -375,34 +366,13 @@ $fn$`, auditFunction)
 		return p
 	}
 
-	// The trusted Governance/API principal is distinct from Owner and sissy.
-	// It is server-injected as local-user and receives its own Registry subject kind.
-	localUserProcess, localErr := runtime.Store.StartProcessWithAuthority(ctx, workflowID, workflowVersion,
+	// local-user is a storage key in legacy rows, not a Governance participant
+	// or a trusted API principal. It must not be able to start a new process.
+	if _, localErr := runtime.Store.StartProcessWithAuthority(ctx, workflowID, workflowVersion,
 		organizationID, organizationVersion, policyID, policyVersion, "local-user",
-		map[string]any{"purpose": "Stage 6.7 local-user API principal E2E", "test_suffix": suffix})
-	if localErr != nil {
-		t.Fatalf("start process as trusted local-user: %v", localErr)
+		map[string]any{"purpose": "Stage 6.7 retired local-user principal denial E2E", "test_suffix": suffix}); localErr == nil {
+		t.Fatal("retired local-user identifier unexpectedly started a Governance process")
 	}
-	localUserProcessID = localUserProcess.ID
-	localUserProcess, localErr = runtime.Store.AdvanceProcessWithAuthority(ctx, localUserProcess.ID, "local-user", "workflow.advance", nil)
-	if localErr != nil {
-		t.Fatalf("advance process as trusted local-user: %v", localErr)
-	}
-	localUserProcess, localErr = runtime.Store.DecideAnalysis(ctx, localUserProcess.ID, "local-user", true, "E2E trusted local-user analysis decision")
-	if localErr != nil {
-		t.Fatalf("record analysis decision as trusted local-user: %v", localErr)
-	}
-	localUserDirective, localErr := runtime.Store.CreateDirective(ctx, localUserProcess.ID, "local-user", "Local-user E2E directive "+suffix, "Verify trusted local-user Registry authorization.")
-	if localErr != nil {
-		t.Fatalf("create directive as trusted local-user: %v", localErr)
-	}
-	localUserDirectiveID = localUserDirective.ID
-	localUserAssignment, localErr := runtime.Store.CreateAssignmentWithExecution(ctx, localUserDirective.ID, "local-user", "trainer",
-		"Local-user E2E assignment "+suffix, "Verify trusted local-user assignment authorization.", nil)
-	if localErr != nil {
-		t.Fatalf("create assignment as trusted local-user: %v", localErr)
-	}
-	localUserAssignmentID = localUserAssignment.ID
 
 	// Main approved branch: workflow.start -> workflow.advance -> analysis.decide(true).
 	mainProcess := startProcess("approved", policyVersion)
@@ -654,12 +624,12 @@ $fn$`, auditFunction)
 		FROM public.governance_authorization_parity_observations p
 		LEFT JOIN public.policy_authorization_decisions a ON a.id=p.registry_audit_id
 		WHERE p.operation='workflow.start'
-		  AND p.process_id IN ($1::uuid,$2::uuid,$3::uuid,$4::uuid)`,
-		mainProcess.ID, rejectedProcess.ID, reauthProcess.ID, localUserProcessID).Scan(&startObservations, &distinctStartProcesses, &brokenStartAuditLinks); err != nil {
+		  AND p.process_id IN ($1::uuid,$2::uuid,$3::uuid)`,
+		mainProcess.ID, rejectedProcess.ID, reauthProcess.ID).Scan(&startObservations, &distinctStartProcesses, &brokenStartAuditLinks); err != nil {
 		t.Fatalf("verify workflow.start process correlation and Registry audit links: %v", err)
 	}
-	if startObservations != 4 || distinctStartProcesses != 4 || brokenStartAuditLinks != 0 {
-		t.Fatalf("workflow.start observations=%d want=4 distinct_processes=%d want=4 broken_audit_links=%d want=0",
+	if startObservations != 3 || distinctStartProcesses != 3 || brokenStartAuditLinks != 0 {
+		t.Fatalf("workflow.start observations=%d want=3 distinct_processes=%d want=3 broken_audit_links=%d want=0",
 			startObservations, distinctStartProcesses, brokenStartAuditLinks)
 	}
 
@@ -667,9 +637,9 @@ $fn$`, auditFunction)
 		var count int
 		if err := db.QueryRowContext(ctx, `
 			SELECT count(*) FROM public.governance_authorization_parity_observations
-			WHERE operation='analysis.decide' AND process_id IN ($1::uuid,$2::uuid,$3::uuid)
-			  AND details->'attributes'->>'approved'=$4 AND parity_status='match'`,
-			mainProcess.ID, rejectedProcess.ID, localUserProcessID, approved).Scan(&count); err != nil {
+			WHERE operation='analysis.decide' AND process_id IN ($1::uuid,$2::uuid)
+			  AND details->'attributes'->>'approved'=$3 AND parity_status='match'`,
+			mainProcess.ID, rejectedProcess.ID, approved).Scan(&count); err != nil {
 			t.Fatalf("count analysis.decide approved=%s observations: %v", approved, err)
 		}
 		if count == 0 {
@@ -681,17 +651,17 @@ $fn$`, auditFunction)
 	if err := db.QueryRowContext(ctx, `
 		SELECT count(*) FROM public.governance_authorization_parity_observations p
 		LEFT JOIN public.policy_authorization_decisions a ON a.id=p.registry_audit_id
-		WHERE p.process_id IN ($1::uuid,$2::uuid,$3::uuid,$4::uuid)
+		WHERE p.process_id IN ($1::uuid,$2::uuid,$3::uuid)
 		  AND (p.registry_audit_id IS NULL OR a.id IS NULL OR a.correlation_id IS DISTINCT FROM p.request_id)`,
-		mainProcess.ID, rejectedProcess.ID, reauthProcess.ID, localUserProcessID).Scan(&brokenLinks); err != nil {
+		mainProcess.ID, rejectedProcess.ID, reauthProcess.ID).Scan(&brokenLinks); err != nil {
 		t.Fatalf("verify Registry audit links: %v", err)
 	}
 	if err := db.QueryRowContext(ctx, `
 		SELECT count(*) FROM (
 			SELECT request_id FROM public.governance_authorization_parity_observations
-			WHERE process_id IN ($1::uuid,$2::uuid,$3::uuid,$4::uuid)
+			WHERE process_id IN ($1::uuid,$2::uuid,$3::uuid)
 			GROUP BY request_id HAVING count(*)>1
-		) duplicates`, mainProcess.ID, rejectedProcess.ID, reauthProcess.ID, localUserProcessID).Scan(&duplicateIDs); err != nil {
+		) duplicates`, mainProcess.ID, rejectedProcess.ID, reauthProcess.ID).Scan(&duplicateIDs); err != nil {
 		t.Fatalf("verify parity request ID uniqueness: %v", err)
 	}
 	if brokenLinks != 0 || duplicateIDs != 0 {

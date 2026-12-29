@@ -20,19 +20,6 @@ const (
 	governanceAccessRuleSetID = "sisflow-governance-access.default"
 )
 
-// governanceLocalUserRoleAttributes returns a complete role-fact snapshot for
-// the trusted local principal. local-user is not an Organization participant:
-// all Organization roles are therefore explicitly false, while its separate
-// owner-superuser authority is explicitly true.
-func governanceLocalUserRoleAttributes(org governance.OrganizationGraph) map[string]any {
-	attributes := map[string]any{"subject.role.any": true}
-	for _, role := range org.Roles {
-		attributes["subject.role."+role.ID] = false
-	}
-	attributes["subject.role.owner-superuser"] = true
-	return attributes
-}
-
 type governanceProcessReadAuthorizer struct {
 	service *policy.AuthorizationService
 }
@@ -119,8 +106,6 @@ const governanceDeadlineWorkerPrincipal = "governance-deadline-worker"
 
 func governanceAuthorizationPrincipalKind(actorID string) string {
 	switch strings.TrimSpace(actorID) {
-	case "local-user":
-		return "governance_local_user"
 	case governanceDeadlineWorkerPrincipal:
 		return "governance_system"
 	default:
@@ -254,7 +239,7 @@ type governancePreStartRef struct {
 type governancePreStartSubjectResolver struct{ db *sql.DB }
 
 func (r governancePreStartSubjectResolver) ResolveAuthorizationSubject(ctx context.Context, principal policy.AuthorizationPrincipal, ref string) (policy.AuthorizationSubject, error) {
-	if r.db == nil || (principal.Kind != "governance_participant" && principal.Kind != "governance_local_user") {
+	if r.db == nil || (principal.Kind != "governance_participant") {
 		return policy.AuthorizationSubject{}, errors.New("invalid Governance workflow starter resolver context")
 	}
 	var pin governancePreStartRef
@@ -275,17 +260,6 @@ func (r governancePreStartSubjectResolver) ResolveAuthorizationSubject(ctx conte
 	var org governance.OrganizationGraph
 	if err := json.Unmarshal(orgDoc.Definition, &org); err != nil {
 		return policy.AuthorizationSubject{}, err
-	}
-	if principal.Kind == "governance_local_user" {
-		if principal.ID != "local-user" {
-			return policy.AuthorizationSubject{}, errors.New("invalid trusted local Governance principal")
-		}
-		attributes := governanceLocalUserRoleAttributes(org)
-		attributes["subject.governance.organization_graph.id"] = pin.OrganizationGraphID
-		attributes["subject.governance.organization_graph.version"] = pin.OrganizationVersion
-		attributes["subject.governance.policy_graph.id"] = pin.PolicyGraphID
-		attributes["subject.governance.policy_graph.version"] = pin.PolicyVersion
-		return policy.AuthorizationSubject{Kind: "service", ID: principal.ID, Attributes: attributes}, nil
 	}
 	resolved, err := (governance.AuthorityEngine{}).ResolvePrincipal(org, principal.ID, "workflow."+pin.WorkflowID)
 	if err != nil {
@@ -314,10 +288,7 @@ func (r governancePreStartSubjectResolver) ResolveAuthorizationSubject(ctx conte
 	for _, roleID := range resolved.Roles {
 		attributes["subject.role."+roleID] = true
 	}
-	// owner-superuser is a trusted local-user privilege, not a participant role.
-	// Publish an explicit false fact so Registry rules can distinguish a normal
-	// participant from an unknown subject.
-	attributes["subject.role.owner-superuser"] = false
+
 	return policy.AuthorizationSubject{Kind: participantKind, ID: principal.ID, Attributes: attributes}, nil
 }
 
@@ -430,7 +401,7 @@ func (a *governanceProcessReadAuthorizer) authorizeProcesslessGovernanceOperatio
 type governanceInteractionSubjectResolver struct{ db *sql.DB }
 
 func (r governanceInteractionSubjectResolver) ResolveAuthorizationSubject(ctx context.Context, principal policy.AuthorizationPrincipal, raw string) (policy.AuthorizationSubject, error) {
-	if r.db == nil || (principal.Kind != "governance_participant" && principal.Kind != "governance_local_user" && principal.Kind != "governance_system") {
+	if r.db == nil || (principal.Kind != "governance_participant" && principal.Kind != "governance_system") {
 		return policy.AuthorizationSubject{}, errors.New("invalid Governance interaction subject resolver context")
 	}
 	var ref governanceInteractionRef
@@ -452,22 +423,11 @@ func (r governanceInteractionSubjectResolver) ResolveAuthorizationSubject(ctx co
 	if err := json.Unmarshal(doc.Definition, &org); err != nil {
 		return policy.AuthorizationSubject{}, err
 	}
-	if principal.Kind == "governance_local_user" {
-		if principal.ID != "local-user" {
-			return policy.AuthorizationSubject{}, errors.New("invalid trusted local Governance principal")
-		}
-		attributes := governanceLocalUserRoleAttributes(org)
-		attributes["subject.governance.organization_graph.id"] = ref.OrganizationGraphID
-		attributes["subject.governance.organization_graph.version"] = ref.OrganizationVersion
-		attributes["subject.governance.policy_graph.id"] = ref.PolicyGraphID
-		attributes["subject.governance.policy_graph.version"] = ref.PolicyVersion
-		return policy.AuthorizationSubject{Kind: "service", ID: principal.ID, Attributes: attributes}, nil
-	}
 	if principal.Kind == "governance_system" {
 		if principal.ID != governanceDeadlineWorkerPrincipal {
 			return policy.AuthorizationSubject{}, errors.New("unrecognized trusted Governance system principal")
 		}
-		attributes := map[string]any{"subject.role.any": true, "subject.role.owner-superuser": false, "subject.role.governance-deadline-worker": true}
+		attributes := map[string]any{"subject.role.any": true, "subject.role.governance-deadline-worker": true}
 		for _, role := range org.Roles {
 			attributes["subject.role."+role.ID] = false
 		}
@@ -504,9 +464,7 @@ func (r governanceInteractionSubjectResolver) ResolveAuthorizationSubject(ctx co
 	for _, roleID := range resolved.Roles {
 		attrs["subject.role."+roleID] = true
 	}
-	// owner-superuser is reserved for the trusted local-user principal.
-	// An explicit false prevents an unresolved allow rule for ordinary actors.
-	attrs["subject.role.owner-superuser"] = false
+
 	return policy.AuthorizationSubject{Kind: kind, ID: principal.ID, Attributes: attrs}, nil
 }
 
@@ -589,7 +547,7 @@ func (r governanceInteractionResourceResolver) ResolveAuthorizationResource(ctx 
 type governanceProcessSubjectResolver struct{ db *sql.DB }
 
 func (r governanceProcessSubjectResolver) ResolveAuthorizationSubject(ctx context.Context, principal policy.AuthorizationPrincipal, ref string) (policy.AuthorizationSubject, error) {
-	if r.db == nil || (principal.Kind != "governance_participant" && principal.Kind != "governance_local_user") {
+	if r.db == nil || (principal.Kind != "governance_participant") {
 		return policy.AuthorizationSubject{}, errors.New("invalid Governance participant resolver context")
 	}
 	parts := strings.SplitN(ref, "|", 2)
@@ -614,18 +572,6 @@ func (r governanceProcessSubjectResolver) ResolveAuthorizationSubject(ctx contex
 	var org governance.OrganizationGraph
 	if err := json.Unmarshal(orgDoc.Definition, &org); err != nil {
 		return policy.AuthorizationSubject{}, fmt.Errorf("decode process-pinned Organization Graph: %w", err)
-	}
-	if principal.Kind == "governance_local_user" {
-		if principal.ID != "local-user" {
-			return policy.AuthorizationSubject{}, errors.New("invalid trusted local Governance principal")
-		}
-		attributes := governanceLocalUserRoleAttributes(org)
-		attributes["subject.governance.process_id"] = process.ID
-		attributes["subject.governance.organization_graph.id"] = process.OrganizationGraphID
-		attributes["subject.governance.organization_graph.version"] = process.OrganizationVersion
-		attributes["subject.governance.policy_graph.id"] = process.PolicyGraphID
-		attributes["subject.governance.policy_graph.version"] = process.PolicyVersion
-		return policy.AuthorizationSubject{Kind: "service", ID: principal.ID, Attributes: attributes}, nil
 	}
 	resource := "workflow." + process.GraphID
 	resolved, err := (governance.AuthorityEngine{}).ResolvePrincipal(org, principal.ID, resource)
@@ -654,9 +600,7 @@ func (r governanceProcessSubjectResolver) ResolveAuthorizationSubject(ctx contex
 	for _, roleID := range resolved.Roles {
 		attributes["subject.role."+roleID] = true
 	}
-	// owner-superuser is reserved for the trusted local-user principal.
-	// Keep it explicitly false for every ordinary Governance participant.
-	attributes["subject.role.owner-superuser"] = false
+
 	return policy.AuthorizationSubject{Kind: participantKind, ID: principal.ID, Attributes: attributes}, nil
 }
 

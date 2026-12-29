@@ -66,9 +66,11 @@ Organization Graph v7 preserves the complete v6 structure and adds a second acti
 
 Policy v18 preserves the 179 v17 participant rules and adds Registry permissions
 for assignment-list reads, self-scheduling, interaction reads, and request closure.
-It also defines the separate trusted `local-user` / `owner-superuser` Governance API
-principal. `local-user` is server-injected by the trusted local API and is not an
-Organization participant, Owner AI role, or the human learner `sissy`.
+The Governance API does not introduce a synthetic participant or service identity
+for human operators. Mutating API requests require an explicitly configured
+server-trusted Governance participant; absent that identity, the API fails closed.
+The `local-user` value may remain in legacy storage and audit rows, but it is not
+a valid participant or authorization principal for new Governance operations.
 
 The role-catalog `ai_roles.permissions` array is inert legacy configuration;
 Governance operations are authorized by the process-pinned Policy Registry. The
@@ -83,3 +85,18 @@ published Policy Graph contains the corresponding grants. No Go role list or
 
 New processes use Policy Graph v18 and Registry Rule Set v4. Existing process pins
 and all historical graph versions remain unchanged.
+
+## Policy Graph v22 and Registry Rule Set v8 — removal of synthetic superuser
+
+Policy Graph v22 removes the 56 global `owner-superuser` grants. It retains the
+184 participant/system rules from Policy Graph v21, including the narrow
+`governance-deadline-worker` escalation permission. Registry Rule Set v8 is
+derived from the published v22 graph and removes the corresponding normalized
+rules while retaining all other rule definitions and their relative order.
+The v21 → Rule Set v7 pin and all earlier process pins remain immutable. No
+historical process, decision, event, or audit row is rewritten.
+
+`local-user` is not an Organization participant and is no longer accepted as a
+Governance authorization principal. The value may still appear in legacy
+`created_by`, `user_id`, conversation, or notification storage fields; those
+separate storage semantics are not changed by this authorization release.

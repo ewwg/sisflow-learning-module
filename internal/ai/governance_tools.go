@@ -956,10 +956,10 @@ func (g *GovernanceRuntime) authorizeProcessReadLegacy(ctx context.Context, p go
 		return governance.GovernanceAuthorizationIndeterminate, fmt.Errorf("process has no pinned authority graphs")
 	}
 
-	// Process reads are limited to the active assignee, the assignment
-	// initiator, or the Owner reviewer when local-user initiated the assignment.
+	// Process reads are limited to the active assignee, the assignment initiator,
+	// or the process initiator when resolved by the pinned Organization Graph.
 	// The pinned Policy Graph is evaluated for every authorized path.
-	var assigned, initiated, localInitiated, processInitiator bool
+	var assigned, initiated, processInitiator bool
 	err := g.Store.DB.QueryRowContext(ctx, `
 		SELECT
 		  EXISTS (
@@ -971,14 +971,11 @@ func (g *GovernanceRuntime) authorizeProcessReadLegacy(ctx context.Context, p go
 		    SELECT 1 FROM public.governance_assignments
 		    WHERE process_id=$1::uuid AND created_by=$2
 		  ),
-		  EXISTS (
-		    SELECT 1 FROM public.governance_assignments
-		    WHERE process_id=$1::uuid AND created_by='local-user'
-		  ),
+
 		  EXISTS (
 		    SELECT 1 FROM public.governance_process_instances
 		    WHERE id=$1::uuid AND created_by=$2
-		  )`, p.ID, actor).Scan(&assigned, &initiated, &localInitiated, &processInitiator)
+		  )`, p.ID, actor).Scan(&assigned, &initiated, &processInitiator)
 	if err != nil {
 		return governance.GovernanceAuthorizationIndeterminate, fmt.Errorf("verify process assignment access: %w", err)
 	}
@@ -1009,14 +1006,6 @@ func (g *GovernanceRuntime) authorizeProcessReadLegacy(ctx context.Context, p go
 		return governance.GovernanceAuthorizationIndeterminate, err
 	}
 
-	if !assigned && !initiated && localInitiated {
-		for _, roleID := range principal.Roles {
-			if roleID == "owner" {
-				initiated = true
-				break
-			}
-		}
-	}
 	// The process creator is authorized before the first Assignment exists,
 	// but only when the pinned Organization Graph resolves this actor as Owner.
 	if !assigned && !initiated && processInitiator {
