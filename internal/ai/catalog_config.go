@@ -46,6 +46,30 @@ func validCatalogID(value string, max int) bool {
 	return len(value) <= max && catalogIDPattern.MatchString(value)
 }
 
+// ai_roles.role_id has a stricter PostgreSQL contract than provider/model IDs.
+func validAIRoleCatalogID(value string) bool {
+	if len(value) == 0 || len(value) > 64 || value[0] < 'a' || value[0] > 'z' {
+		return false
+	}
+	for _, r := range value {
+		if !(r >= 'a' && r <= 'z' || r >= '0' && r <= '9' || r == '_') {
+			return false
+		}
+	}
+	return true
+}
+
+func aiRoleDisplayName(roleID string) string {
+	parts := strings.Split(roleID, "_")
+	for i, part := range parts {
+		if part == "" {
+			continue
+		}
+		parts[i] = strings.ToUpper(part[:1]) + part[1:]
+	}
+	return strings.Join(parts, " ")
+}
+
 func catalogEnabled(v *bool) bool { return v == nil || *v }
 
 // Validate checks the entire declarative catalog before any database changes.
@@ -125,8 +149,8 @@ func (c CatalogConfig) Validate(lookupEnv func(string) (string, bool)) error {
 	}
 	for roleID, modelID := range c.RoleAssignments {
 		roleID, modelID = strings.TrimSpace(roleID), strings.TrimSpace(modelID)
-		if !validCatalogID(roleID, 64) {
-			return fmt.Errorf("invalid role id %q in llm.catalog.role_assignments", roleID)
+		if !validAIRoleCatalogID(roleID) {
+			return fmt.Errorf("invalid AI role id %q in llm.catalog.role_assignments; expected lowercase letters, digits and underscores", roleID)
 		}
 		model, ok := models[modelID]
 		if !ok {
@@ -205,6 +229,17 @@ WHERE public.ai_embedding_model_assignment.model_id IS DISTINCT FROM EXCLUDED.mo
 		}
 	}
 	for roleID, modelID := range cfg.RoleAssignments {
+		roleID = strings.TrimSpace(roleID)
+		// The config declares the runtime role/model mapping. Ensure the AI
+		// runtime catalog has a row for every configured role, but never
+		// overwrite an existing role prompt, description or lifecycle state.
+		_, err = tx.ExecContext(ctx, `
+INSERT INTO public.ai_roles(role_id,name,description,permissions,is_system,enabled)
+VALUES($1,$2,'','[]'::jsonb,FALSE,TRUE)
+ON CONFLICT(role_id) DO NOTHING`, roleID, aiRoleDisplayName(roleID))
+		if err != nil {
+			return fmt.Errorf("ensure configured AI role %q exists in runtime catalog: %w", roleID, err)
+		}
 		_, err = tx.ExecContext(ctx, `
 WITH changed AS (
  INSERT INTO public.ai_role_model_assignments AS current(role_id,model_id,assigned_by,managed_by_config)

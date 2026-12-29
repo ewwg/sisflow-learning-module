@@ -52,7 +52,7 @@ Policy v13 adds department-scoped policy permissions for these functions. Those 
 
 ## Policy Graph v14 — department-head communication
 
-Policy v14 preserves all v13 permissions and adds narrowly scoped `governance.request.send` and `governance.report.submit` permissions between the four department-head roles. Each head may send a request only to another department head; the same target-role restriction applies to the response. This uses the existing append-only Governance interaction stream and does not grant authority to issue assignments, directives, sanctions, or commands over another department. The role-catalog permissions array is an additional allowlist; the published Policy Graph remains authoritative.
+Policy v14 preserves all v13 permissions and adds narrowly scoped `governance.request.send` and `governance.report.submit` permissions between the four department-head roles. Each head may send a request only to another department head; the same target-role restriction applies to the response. This uses the existing append-only Governance interaction stream and does not grant authority to issue assignments, directives, sanctions, or commands over another department. The legacy `ai_roles.permissions` array is retained as inert historical metadata; it is not an authorization gate. The published Policy Graph is the sole source of operation/resource grants.
 
 The migration `20261221_02_register_department_head_ai_roles.sql` registers the four head roles in `public.ai_roles`, keeps them non-user-facing, and supplies their Governance operating instructions from the approved department regulations. Model routing continues to use the existing dynamic role-to-model resolver and bootstrap; no role-specific runtime branches are introduced.
 
@@ -70,9 +70,16 @@ It also defines the separate trusted `local-user` / `owner-superuser` Governance
 principal. `local-user` is server-injected by the trusted local API and is not an
 Organization participant, Owner AI role, or the human learner `sissy`.
 
-The role-catalog `ai_roles.permissions` array is now inert legacy configuration;
+The role-catalog `ai_roles.permissions` array is inert legacy configuration;
 Governance operations are authorized by the process-pinned Policy Registry. The
 AI role catalog still controls whether a role is enabled and supplies its prompts.
+IAC follows the same rule: active role assignments in the selected Organization
+Graph and grants/denials in the selected Policy Graph are authoritative. A new
+role ID in `llm.catalog.role_assignments` is registered in the AI runtime catalog
+and receives its model mapping, but it gains no Governance authority unless the
+published Organization Graph defines its role/participant assignment and the
+published Policy Graph contains the corresponding grants. No Go role list or
+`ai_roles.permissions` allowlist is required.
 
 New processes use Policy Graph v18 and Registry Rule Set v4. Existing process pins
 and all historical graph versions remain unchanged.
