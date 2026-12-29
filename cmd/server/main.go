@@ -612,7 +612,7 @@ func main() {
 	if governanceRuntime != nil && governanceRuntime.Store != nil {
 		governanceRegistryAuthorizer = governanceRuntime.Store.RegistryAuthorizer
 	}
-	mux.Handle("/api/v1/governance/", &httpapi.GovernanceHandler{ActorID: "local-user", DB: db, Dispatch: governanceDispatch, GraphSelection: cfg.Governance, PolicyOutbox: policyOutbox, IACAuthorizer: iacAuthorizer, RegistryAuthorizer: governanceRegistryAuthorizer})
+	mux.Handle("/api/v1/governance/", &httpapi.GovernanceHandler{DB: db, Dispatch: governanceDispatch, GraphSelection: cfg.Governance, PolicyOutbox: policyOutbox, IACAuthorizer: iacAuthorizer, RegistryAuthorizer: governanceRegistryAuthorizer})
 	aiContextBuilder := &ai.ContextBuilder{DB: db}
 	userOperationAuthorizer := ai.NewUserOperationAccessAuthorizer(db)
 	if governanceRuntime != nil {

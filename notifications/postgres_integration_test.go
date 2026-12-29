@@ -283,7 +283,6 @@ func TestPostgresIntegrationRetryWorkerResumesFailedDelivery(t *testing.T) {
 	if _, err := db.Exec(`UPDATE public.notification_deliveries SET next_attempt_at=now()-interval '1 second' WHERE id=$1`, delivery.ID); err != nil {
 		t.Fatal(err)
 	}
-
 	sender := &retryCaptureSender{channel: ChannelEmail}
 	worker := NewRetryWorker(store, map[Channel]Sender{ChannelEmail: sender}, "integration-retry-worker")
 	worker.BaseBackoff = time.Millisecond

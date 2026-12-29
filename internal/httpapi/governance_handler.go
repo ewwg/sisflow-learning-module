@@ -15,7 +15,7 @@ import (
 const maxGovernanceRequestBytes = 256 << 10
 
 type GovernanceHandler struct {
-	ActorID            string // server-injected trusted Governance/API principal; defaults to local-user
+	ActorID            string // server-injected trusted Governance/API principal; empty means no trusted actor
 	Registry           *governance.Registry
 	Commands           *governance.CommandRegistry
 	DB                 *sql.DB
@@ -30,7 +30,16 @@ func (h *GovernanceHandler) trustedActorID() string {
 	if h != nil && strings.TrimSpace(h.ActorID) != "" {
 		return strings.TrimSpace(h.ActorID)
 	}
-	return "local-user"
+	return ""
+}
+
+func (h *GovernanceHandler) requireTrustedActorID(w http.ResponseWriter) (string, bool) {
+	actorID := h.trustedActorID()
+	if actorID == "" {
+		writeGovernanceError(w, http.StatusForbidden, "a trusted Governance actor is required")
+		return "", false
+	}
+	return actorID, true
 }
 
 func (h *GovernanceHandler) graphStore() *governance.GraphStore {
@@ -119,6 +128,10 @@ func (h *GovernanceHandler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 			http.Error(w, "method not allowed", http.StatusMethodNotAllowed)
 			return
 		}
+		participant, ok := h.requireTrustedActorID(w)
+		if !ok {
+			return
+		}
 		var input struct {
 			// Legacy selector fields are accepted only when they repeat the
 			// server-configured values. Clients cannot choose active graph versions.
@@ -152,7 +165,6 @@ func (h *GovernanceHandler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 			writeGovernanceError(w, http.StatusServiceUnavailable, "governance database is not configured")
 			return
 		}
-		participant := h.trustedActorID()
 		process, err := h.graphStore().StartProcessWithAuthority(
 			r.Context(), selection.Workflow.GraphID, selection.Workflow.Version,
 			selection.Organization.GraphID, selection.Organization.Version,
@@ -169,6 +181,10 @@ func (h *GovernanceHandler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 			http.Error(w, "method not allowed", http.StatusMethodNotAllowed)
 			return
 		}
+		participant, ok := h.requireTrustedActorID(w)
+		if !ok {
+			return
+		}
 		var input struct {
 			ProcessID string `json:"process_id"`
 			Title     string `json:"title"`
@@ -182,7 +198,6 @@ func (h *GovernanceHandler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 			writeGovernanceError(w, http.StatusServiceUnavailable, "governance database is not configured")
 			return
 		}
-		participant := h.trustedActorID()
 		d, err := h.graphStore().CreateDirective(r.Context(), input.ProcessID, participant, input.Title, input.Body)
 		if err != nil {
 			writeGovernanceError(w, http.StatusForbidden, err.Error())
@@ -209,6 +224,10 @@ func (h *GovernanceHandler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 			http.Error(w, "method not allowed", http.StatusMethodNotAllowed)
 			return
 		}
+		participant, ok := h.requireTrustedActorID(w)
+		if !ok {
+			return
+		}
 		var input struct {
 			DirectiveID              string                    `json:"directive_id"`
 			AssignedTo               string                    `json:"assigned_to"`
@@ -226,7 +245,6 @@ func (h *GovernanceHandler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 			writeGovernanceError(w, http.StatusServiceUnavailable, "governance database is not configured")
 			return
 		}
-		participant := h.trustedActorID()
 		a, err := h.graphStore().CreateAssignmentWithExecution(r.Context(), input.DirectiveID, participant, input.AssignedTo, input.Title, input.Instructions, input.Execution, governance.AssignmentPlan{DeadlineAt: input.DeadlineAt, EstimatedDurationMinutes: input.EstimatedDurationMinutes})
 		if err != nil {
 			writeGovernanceError(w, http.StatusForbidden, err.Error())
@@ -402,6 +420,10 @@ func (h *GovernanceHandler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 			http.Error(w, "method not allowed", http.StatusMethodNotAllowed)
 			return
 		}
+		participant, ok := h.requireTrustedActorID(w)
+		if !ok {
+			return
+		}
 		path := strings.TrimPrefix(r.URL.Path, "/api/v1/governance/processes/")
 		processID := strings.TrimSuffix(path, "/advance")
 		processID = strings.Trim(processID, "/")
@@ -421,7 +443,6 @@ func (h *GovernanceHandler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 			writeGovernanceError(w, http.StatusServiceUnavailable, "governance database is not configured")
 			return
 		}
-		participant := h.trustedActorID()
 		process, err := h.graphStore().AdvanceProcessWithAuthority(r.Context(), processID, participant, input.Command, input.ContextPatch)
 		if err != nil {
 			writeGovernanceError(w, http.StatusConflict, err.Error())

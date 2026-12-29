@@ -72,7 +72,7 @@ func TestGovernanceProcessStartRejectsClientSuppliedIdentity(t *testing.T) {
 	body := []byte(`{"workflow_id":"wf","workflow_version":1,"organization_graph_id":"org","organization_version":1,"policy_graph_id":"policy","policy_version":1,"participant_id":"attacker"}`)
 	r := httptest.NewRequest(http.MethodPost, "/api/v1/governance/processes", bytes.NewReader(body))
 	w := httptest.NewRecorder()
-	(&GovernanceHandler{}).ServeHTTP(w, r)
+	(&GovernanceHandler{ActorID: "test-trusted-actor"}).ServeHTTP(w, r)
 	if w.Code != http.StatusBadRequest {
 		t.Fatalf("client-supplied participant identity must be rejected, got %d: %s", w.Code, w.Body.String())
 	}
@@ -82,7 +82,7 @@ func TestGovernanceProcessAdvanceRejectsClientSuppliedActor(t *testing.T) {
 	body := []byte(`{"command":"workflow.advance","actor_id":"attacker"}`)
 	r := httptest.NewRequest(http.MethodPost, "/api/v1/governance/processes/00000000-0000-0000-0000-000000000001/advance", bytes.NewReader(body))
 	w := httptest.NewRecorder()
-	(&GovernanceHandler{}).ServeHTTP(w, r)
+	(&GovernanceHandler{ActorID: "test-trusted-actor"}).ServeHTTP(w, r)
 	if w.Code != http.StatusBadRequest {
 		t.Fatalf("client-supplied actor identity must be rejected, got %d: %s", w.Code, w.Body.String())
 	}
@@ -98,7 +98,7 @@ func TestGovernanceAssignmentEndpointsRejectClientActor(t *testing.T) {
 		t.Run(tc.path, func(t *testing.T) {
 			r := httptest.NewRequest(http.MethodPost, tc.path, bytes.NewBufferString(tc.body))
 			w := httptest.NewRecorder()
-			(&GovernanceHandler{}).ServeHTTP(w, r)
+			(&GovernanceHandler{ActorID: "test-trusted-actor"}).ServeHTTP(w, r)
 			if w.Code != http.StatusBadRequest {
 				t.Fatalf("client-supplied actor identity must be rejected, got %d: %s", w.Code, w.Body.String())
 			}
@@ -133,7 +133,7 @@ func TestGovernanceProcessStartCannotOverrideConfiguredGraphSelection(t *testing
 	body := []byte(`{"policy_graph_id":"management-policy-example","policy_version":2}`)
 	r := httptest.NewRequest(http.MethodPost, "/api/v1/governance/processes", bytes.NewReader(body))
 	w := httptest.NewRecorder()
-	(&GovernanceHandler{GraphSelection: selection}).ServeHTTP(w, r)
+	(&GovernanceHandler{ActorID: "test-trusted-actor", GraphSelection: selection}).ServeHTTP(w, r)
 	if w.Code != http.StatusConflict {
 		t.Fatalf("expected configured graph selection to reject client override, got %d: %s", w.Code, w.Body.String())
 	}
@@ -147,7 +147,7 @@ func TestGovernanceProcessStartUsesConfiguredGraphSelection(t *testing.T) {
 	}
 	r := httptest.NewRequest(http.MethodPost, "/api/v1/governance/processes", bytes.NewBufferString(`{"context":{"source":"test"}}`))
 	w := httptest.NewRecorder()
-	(&GovernanceHandler{GraphSelection: selection}).ServeHTTP(w, r)
+	(&GovernanceHandler{ActorID: "test-trusted-actor", GraphSelection: selection}).ServeHTTP(w, r)
 	if w.Code != http.StatusServiceUnavailable {
 		t.Fatalf("expected request to proceed to database check using config selection, got %d: %s", w.Code, w.Body.String())
 	}
