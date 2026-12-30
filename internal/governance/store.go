@@ -343,8 +343,8 @@ func (s *GraphStore) SaveDraft(ctx context.Context, doc Document, actor string) 
 	if err := ValidateDocument(doc, s.Registry, s.Commands); err != nil {
 		return err
 	}
-	if actor == "" {
-		actor = "local-user"
+	if strings.TrimSpace(actor) == "" {
+		return fmt.Errorf("server-resolved Governance actor is required")
 	}
 	definition, err := json.Marshal(doc)
 	if err != nil {
@@ -370,8 +370,8 @@ func (s *GraphStore) Publish(ctx context.Context, kind GraphType, id string, ver
 	if s == nil || s.DB == nil {
 		return fmt.Errorf("governance database is not configured")
 	}
-	if actor == "" {
-		actor = "local-user"
+	if strings.TrimSpace(actor) == "" {
+		return fmt.Errorf("server-resolved Governance actor is required")
 	}
 	tx, err := s.DB.BeginTx(ctx, nil)
 	if err != nil {
@@ -599,22 +599,18 @@ func (s *GraphStore) advanceProcess(ctx context.Context, processID, command stri
 
 	legacyOutcome, legacyGate, legacyReason := GovernanceAuthorizationAllowed, "policy_engine", ""
 	var iacErr error
-	if principal.ID == "local-user" {
-		legacyOutcome, legacyGate = GovernanceAuthorizationNotComparable, "trusted_local_user_registry_only"
-	} else {
-		decision := (PolicyEngine{}).Evaluate(policy, principal, command, resource, attributes)
-		if !decision.Allowed {
-			legacyOutcome, legacyReason = GovernanceAuthorizationNotAllowed, decision.Reason
-			if !enforceRegistry {
-				s.evaluateRegistryShadowForProcess(ctx, processID, principal.ID, command, resource, attributes, legacyOutcome, legacyGate, legacyReason)
-				return Process{}, fmt.Errorf("workflow transition denied: %s", decision.Reason)
-			}
+	decision := (PolicyEngine{}).Evaluate(policy, principal, command, resource, attributes)
+	if !decision.Allowed {
+		legacyOutcome, legacyReason = GovernanceAuthorizationNotAllowed, decision.Reason
+		if !enforceRegistry {
+			s.evaluateRegistryShadowForProcess(ctx, processID, principal.ID, command, resource, attributes, legacyOutcome, legacyGate, legacyReason)
+			return Process{}, fmt.Errorf("workflow transition denied: %s", decision.Reason)
 		}
-		iacRequest := IACAccessRequest{SubjectID: principal.ID, OperationID: command, ObjectType: "workflow", ObjectID: processID, Resource: resource, Attributes: attributes, OrganizationGraphID: principal.OrganizationGraphID, OrganizationVersion: principal.OrganizationVersion, PolicyGraphID: policy.ID, PolicyVersion: policy.Version}
-		iacDecision, iacErr := s.authorizeIACWithDecision(ctx, iacRequest)
-		if legacyOutcome == GovernanceAuthorizationAllowed || legacyOutcome == "" {
-			legacyOutcome, legacyGate, legacyReason = governanceLegacyOutcomeAfterIAC(iacDecision, iacErr)
-		}
+	}
+	iacRequest := IACAccessRequest{SubjectID: principal.ID, OperationID: command, ObjectType: "workflow", ObjectID: processID, Resource: resource, Attributes: attributes, OrganizationGraphID: principal.OrganizationGraphID, OrganizationVersion: principal.OrganizationVersion, PolicyGraphID: policy.ID, PolicyVersion: policy.Version}
+	iacDecision, iacErr := s.authorizeIACWithDecision(ctx, iacRequest)
+	if legacyOutcome == GovernanceAuthorizationAllowed || legacyOutcome == "" {
+		legacyOutcome, legacyGate, legacyReason = governanceLegacyOutcomeAfterIAC(iacDecision, iacErr)
 	}
 	if enforceRegistry {
 		if err := s.enforceRegistryProcessOperation(ctx, registryProcess, principal.ID, command, resource, attributes, legacyOutcome, legacyGate, legacyReason); err != nil {

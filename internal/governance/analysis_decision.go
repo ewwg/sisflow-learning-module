@@ -105,22 +105,17 @@ func (s *GraphStore) DecideAnalysis(ctx context.Context, processID, participantI
 		LegacyGate: "policy_engine", Attributes: attrs,
 	}
 	var iacErr error
-	if participantID == "local-user" {
-		registryRequest.LegacyOutcome = GovernanceAuthorizationNotComparable
-		registryRequest.LegacyGate = "trusted_local_user_registry_only"
-	} else {
-		decision = (PolicyEngine{}).Evaluate(policy, principal, "analysis.decide", resource, attrs)
-		if !decision.Allowed {
-			registryRequest.LegacyOutcome = GovernanceAuthorizationNotAllowed
-			registryRequest.LegacyGate = "policy_engine"
-			registryRequest.LegacyReason = decision.Reason
-		}
-		iacRequest := IACAccessRequest{SubjectID: participantID, OperationID: "analysis.decide", ObjectType: "workflow", ObjectID: processID, Resource: resource, Attributes: attrs, OrganizationGraphID: p.OrganizationGraphID, OrganizationVersion: p.OrganizationVersion, PolicyGraphID: p.PolicyGraphID, PolicyVersion: p.PolicyVersion}
-		iacDecision, iacErrLocal := s.authorizeIACWithDecision(ctx, iacRequest)
-		iacErr = iacErrLocal
-		if registryRequest.LegacyOutcome == GovernanceAuthorizationAllowed {
-			registryRequest.LegacyOutcome, registryRequest.LegacyGate, registryRequest.LegacyReason = governanceLegacyOutcomeAfterIAC(iacDecision, iacErrLocal)
-		}
+	decision = (PolicyEngine{}).Evaluate(policy, principal, "analysis.decide", resource, attrs)
+	if !decision.Allowed {
+		registryRequest.LegacyOutcome = GovernanceAuthorizationNotAllowed
+		registryRequest.LegacyGate = "policy_engine"
+		registryRequest.LegacyReason = decision.Reason
+	}
+	iacRequest := IACAccessRequest{SubjectID: participantID, OperationID: "analysis.decide", ObjectType: "workflow", ObjectID: processID, Resource: resource, Attributes: attrs, OrganizationGraphID: p.OrganizationGraphID, OrganizationVersion: p.OrganizationVersion, PolicyGraphID: p.PolicyGraphID, PolicyVersion: p.PolicyVersion}
+	iacDecision, iacErrLocal := s.authorizeIACWithDecision(ctx, iacRequest)
+	iacErr = iacErrLocal
+	if registryRequest.LegacyOutcome == GovernanceAuthorizationAllowed {
+		registryRequest.LegacyOutcome, registryRequest.LegacyGate, registryRequest.LegacyReason = governanceLegacyOutcomeAfterIAC(iacDecision, iacErrLocal)
 	}
 	if enforceErr := s.enforceRegistryRequest(ctx, registryRequest); enforceErr != nil {
 		return Process{}, enforceErr

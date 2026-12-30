@@ -22,10 +22,10 @@ func TestGraphStoreSaveDraftIsTransactionalAndAudited(t *testing.T) {
 	}
 	doc := Document{ContractVersion: ContractVersion, GraphType: GraphWorkflow, ID: graph.ID, Version: graph.Version, Definition: raw}
 	mock.ExpectBegin()
-	mock.ExpectExec(regexp.QuoteMeta("INSERT INTO public.governance_graph_definitions")+".*").WithArgs(GraphWorkflow, graph.ID, graph.Version, ContractVersion, sqlmock.AnyArg(), sqlmock.AnyArg(), "local-user").WillReturnResult(sqlmock.NewResult(1, 1))
-	mock.ExpectExec(regexp.QuoteMeta("INSERT INTO public.governance_graph_events")+".*").WithArgs(GraphWorkflow, graph.ID, graph.Version, "local-user", sqlmock.AnyArg()).WillReturnResult(sqlmock.NewResult(1, 1))
+	mock.ExpectExec(regexp.QuoteMeta("INSERT INTO public.governance_graph_definitions")+".*").WithArgs(GraphWorkflow, graph.ID, graph.Version, ContractVersion, sqlmock.AnyArg(), sqlmock.AnyArg(), "owner").WillReturnResult(sqlmock.NewResult(1, 1))
+	mock.ExpectExec(regexp.QuoteMeta("INSERT INTO public.governance_graph_events")+".*").WithArgs(GraphWorkflow, graph.ID, graph.Version, "owner", sqlmock.AnyArg()).WillReturnResult(sqlmock.NewResult(1, 1))
 	mock.ExpectCommit()
-	if err := NewGraphStore(db).SaveDraft(context.Background(), doc, ""); err != nil {
+	if err := NewGraphStore(db).SaveDraft(context.Background(), doc, "owner"); err != nil {
 		t.Fatal(err)
 	}
 	if err := mock.ExpectationsWereMet(); err != nil {

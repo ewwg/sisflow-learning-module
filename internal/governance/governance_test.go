@@ -19,6 +19,24 @@ func sampleDoc(t *testing.T, kind GraphType, id string, version int, definition 
 	return Document{ContractVersion: 1, GraphType: kind, ID: id, Version: version, Definition: raw}
 }
 
+func TestResolveGovernancePrincipalRejectsLegacyLocalUser(t *testing.T) {
+	org := OrganizationGraph{ContractVersion: 1, ID: "org", Version: 7,
+		Participants:    []Participant{{ID: "owner", Kind: "agent", DisplayName: "Owner", Status: "active"}},
+		Roles:           []Role{{ID: "owner", Name: "Owner", AuthorityLevel: 100}},
+		RoleAssignments: []RoleAssignment{{ID: "owner-assignment", ParticipantID: "owner", RoleID: "owner", Status: "active"}},
+	}
+	if _, err := resolveGovernancePrincipal(org, "local-user", "workflow.test"); err == nil {
+		t.Fatal("legacy local-user must not resolve as a Governance principal")
+	}
+	principal, err := resolveGovernancePrincipal(org, "owner", "workflow.test")
+	if err != nil {
+		t.Fatalf("active Organization Graph participant should resolve: %v", err)
+	}
+	if principal.ID != "owner" || principal.Role != "owner" {
+		t.Fatalf("unexpected resolved principal: %+v", principal)
+	}
+}
+
 func TestWorkflowValidationAndResolve(t *testing.T) {
 	g := sampleWorkflow()
 	raw, _ := json.Marshal(g)
@@ -551,7 +569,6 @@ func TestDepartmentHeadsCanExchangeGovernanceRequestsWithoutDepartmentAuthority(
 	}
 }
 
-
 func TestOrganizationV7DepartmentHeadsResolveForGovernanceInteractions(t *testing.T) {
 	raw, err := os.ReadFile("../../governance/examples/v1/organization-v7.example.json")
 	if err != nil {
@@ -568,9 +585,9 @@ func TestOrganizationV7DepartmentHeadsResolveForGovernanceInteractions(t *testin
 		t.Fatalf("expected organization v7, got %d", org.Version)
 	}
 	want := map[string]string{
-		"methodology-head": "methodology_head",
-		"regime-control-head": "regime_control_head",
-		"profile-block-head": "profile_block_head",
+		"methodology-head":              "methodology_head",
+		"regime-control-head":           "regime_control_head",
+		"profile-block-head":            "profile_block_head",
 		"administrative-apparatus-head": "administrative_apparatus_head",
 	}
 	policyRaw, err := os.ReadFile("../../governance/examples/v1/policy-v14.example.json")

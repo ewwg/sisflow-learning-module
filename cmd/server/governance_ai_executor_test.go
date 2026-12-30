@@ -83,7 +83,7 @@ func TestNormalizeGovernanceAIResult(t *testing.T) {
 	}
 }
 
-func TestResolveGovernanceAssignmentReviewerMapsLocalUserToOwnerAgent(t *testing.T) {
+func TestResolveGovernanceAssignmentReviewerRejectsLegacyLocalUser(t *testing.T) {
 	org := governance.OrganizationGraph{
 		ContractVersion: governance.ContractVersion,
 		ID:              "sisflow-organization",
@@ -98,12 +98,8 @@ func TestResolveGovernanceAssignmentReviewerMapsLocalUserToOwnerAgent(t *testing
 			{ID: "trainer-ra", ParticipantID: "trainer-agent", RoleID: "trainer", Status: "active"},
 		},
 	}
-	participantID, roleID, err := resolveGovernanceAssignmentReviewer(org, "local-user", "trainer-agent", "assignment.test")
-	if err != nil {
-		t.Fatal(err)
-	}
-	if participantID != "owner-agent" || roleID != "owner" {
-		t.Fatalf("expected owner-agent/owner, got %q/%q", participantID, roleID)
+	if _, _, err := resolveGovernanceAssignmentReviewer(org, "local-user", "trainer-agent", "assignment.test"); err == nil {
+		t.Fatal("legacy local-user must not initiate or receive a Governance assignment review")
 	}
 }
 func TestResolveGovernanceAssignmentReviewerKeepsAIAssignmentInitiator(t *testing.T) {

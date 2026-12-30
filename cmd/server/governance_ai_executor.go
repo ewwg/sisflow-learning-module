@@ -320,11 +320,14 @@ func governanceParticipantDirectory(org governance.OrganizationGraph, resource s
 }
 
 // resolveGovernanceAssignmentReviewer resolves an independent reviewer for a
-// submitted assignment. The initiator reviews it unless that would make the
-// executor review its own result. The local API principal is not an AI agent,
-// so its assignments are reviewed by an active Owner AI participant.
+// submitted assignment. The initiator must be an active AI participant in the
+// pinned Organization Graph; no external or synthetic API principal is accepted.
+// If the initiator is also the executor, an independent Owner reviews the result.
 func resolveGovernanceAssignmentReviewer(org governance.OrganizationGraph, initiatorID, assigneeID, resource string) (string, string, error) {
-	if initiatorID != "local-user" && initiatorID != assigneeID {
+	if initiatorID == "" {
+		return "", "", fmt.Errorf("assignment initiator must be a server-resolved Organization Graph participant")
+	}
+	if initiatorID != assigneeID {
 		roleID, err := resolveGovernanceAIAssigneeRole(org, initiatorID, resource)
 		if err != nil {
 			return "", "", err

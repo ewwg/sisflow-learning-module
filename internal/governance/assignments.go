@@ -1243,16 +1243,12 @@ func (s *GraphStore) loadAuthorizedProcessTx(ctx context.Context, tx *sql.Tx, pr
 		if len(roles) == 0 {
 			return p, org, policy, principal, fmt.Errorf("recipient %q has no active role assignment", recipientID)
 		}
-		if actorID != "local-user" {
-			decision = (PolicyEngine{}).EvaluateForRecipient(policy, principal, command, resource, attrs, recipient.Kind, roles)
-		}
+		decision = (PolicyEngine{}).EvaluateForRecipient(policy, principal, command, resource, attrs, recipient.Kind, roles)
 	} else {
 		if command == "assignment.create" {
 			return p, org, policy, principal, fmt.Errorf("assignment.create requires a server-resolved recipient")
 		}
-		if actorID != "local-user" {
-			decision = (PolicyEngine{}).Evaluate(policy, principal, command, resource, attrs)
-		}
+		decision = (PolicyEngine{}).Evaluate(policy, principal, command, resource, attrs)
 	}
 	targetSubjectID := recipientID
 	if targetSubjectID == "" {
@@ -1269,20 +1265,15 @@ func (s *GraphStore) loadAuthorizedProcessTx(ctx context.Context, tx *sql.Tx, pr
 		ActorID: actorID, Process: p, Operation: command, Resource: resource,
 		TargetID: targetSubjectID,
 	}
-	if actorID == "local-user" {
-		registryRequest.LegacyOutcome = GovernanceAuthorizationNotComparable
-		registryRequest.LegacyGate = "trusted_local_user_registry_only"
-	} else {
-		if !decision.Allowed {
-			registryRequest.LegacyOutcome = GovernanceAuthorizationNotAllowed
-			registryRequest.LegacyGate = "policy_engine"
-			registryRequest.LegacyReason = decision.Reason
-		}
-		iacRequest := IACAccessRequest{SubjectID: actorID, OperationID: command, ObjectType: "workflow", ObjectID: p.ID, Resource: resource, TargetSubjectID: targetSubjectID, Attributes: attrs, OrganizationGraphID: p.OrganizationGraphID, OrganizationVersion: p.OrganizationVersion, PolicyGraphID: p.PolicyGraphID, PolicyVersion: p.PolicyVersion}
-		iacDecision, iacErr := s.authorizeIACWithDecision(ctx, iacRequest)
-		if registryRequest.LegacyOutcome == GovernanceAuthorizationAllowed || registryRequest.LegacyOutcome == "" {
-			registryRequest.LegacyOutcome, registryRequest.LegacyGate, registryRequest.LegacyReason = governanceLegacyOutcomeAfterIAC(iacDecision, iacErr)
-		}
+	if !decision.Allowed {
+		registryRequest.LegacyOutcome = GovernanceAuthorizationNotAllowed
+		registryRequest.LegacyGate = "policy_engine"
+		registryRequest.LegacyReason = decision.Reason
+	}
+	iacRequest := IACAccessRequest{SubjectID: actorID, OperationID: command, ObjectType: "workflow", ObjectID: p.ID, Resource: resource, TargetSubjectID: targetSubjectID, Attributes: attrs, OrganizationGraphID: p.OrganizationGraphID, OrganizationVersion: p.OrganizationVersion, PolicyGraphID: p.PolicyGraphID, PolicyVersion: p.PolicyVersion}
+	iacDecision, iacErr := s.authorizeIACWithDecision(ctx, iacRequest)
+	if registryRequest.LegacyOutcome == GovernanceAuthorizationAllowed || registryRequest.LegacyOutcome == "" {
+		registryRequest.LegacyOutcome, registryRequest.LegacyGate, registryRequest.LegacyReason = governanceLegacyOutcomeAfterIAC(iacDecision, iacErr)
 	}
 	if enforceErr := s.enforceRegistryRequest(ctx, registryRequest); enforceErr != nil {
 		return p, org, policy, principal, enforceErr

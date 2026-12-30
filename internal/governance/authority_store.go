@@ -80,24 +80,19 @@ func (s *GraphStore) StartProcessWithAuthority(ctx context.Context, workflowID s
 			OrganizationGraphID: organizationID, OrganizationVersion: organizationVersion,
 			PolicyGraphID: policyID, PolicyVersion: policyVersion},
 		Operation: "workflow.start", Resource: resource, Attributes: attrs}
-	if participantID == "local-user" {
-		startRequest.LegacyOutcome = GovernanceAuthorizationNotComparable
-		startRequest.LegacyGate = "trusted_local_user_registry_only"
+	decision := (PolicyEngine{}).Evaluate(policy, principal, "workflow.start", resource, attrs)
+	if !decision.Allowed {
+		startRequest.LegacyOutcome = GovernanceAuthorizationNotAllowed
+		startRequest.LegacyGate = "policy_engine"
+		startRequest.LegacyReason = decision.Reason
 	} else {
-		decision := (PolicyEngine{}).Evaluate(policy, principal, "workflow.start", resource, attrs)
-		if !decision.Allowed {
-			startRequest.LegacyOutcome = GovernanceAuthorizationNotAllowed
-			startRequest.LegacyGate = "policy_engine"
-			startRequest.LegacyReason = decision.Reason
-		} else {
-			iacDecision, iacErr := s.authorizeIACWithDecision(ctx, IACAccessRequest{
-				SubjectID: participantID, OperationID: "workflow.start", ObjectType: "workflow", ObjectID: workflowID,
-				Resource: resource, Attributes: attrs,
-				OrganizationGraphID: organizationID, OrganizationVersion: organizationVersion,
-				PolicyGraphID: policyID, PolicyVersion: policyVersion,
-			})
-			startRequest.LegacyOutcome, startRequest.LegacyGate, startRequest.LegacyReason = governanceLegacyOutcomeAfterIAC(iacDecision, iacErr)
-		}
+		iacDecision, iacErr := s.authorizeIACWithDecision(ctx, IACAccessRequest{
+			SubjectID: participantID, OperationID: "workflow.start", ObjectType: "workflow", ObjectID: workflowID,
+			Resource: resource, Attributes: attrs,
+			OrganizationGraphID: organizationID, OrganizationVersion: organizationVersion,
+			PolicyGraphID: policyID, PolicyVersion: policyVersion,
+		})
+		startRequest.LegacyOutcome, startRequest.LegacyGate, startRequest.LegacyReason = governanceLegacyOutcomeAfterIAC(iacDecision, iacErr)
 	}
 	// Evaluate Registry once while no SQL transaction is held. The Authorization
 	// Service writes its own durable decision audit. The parity observation is
@@ -363,19 +358,14 @@ func (s *GraphStore) ReauthorizeProcessPolicy(ctx context.Context, processID, pa
 	}
 	reauthAttrs := map[string]any{"process_id": processID, "from_policy_graph_id": p.PolicyGraphID, "from_policy_version": p.PolicyVersion, "to_policy_graph_id": policyID, "to_policy_version": policyVersion}
 	reauthRequest := GovernanceRegistryAuthorizationRequest{ActorID: participantID, Process: p, Operation: "process.policy.reauthorize", Resource: resource, Attributes: reauthAttrs}
-	if participantID == "local-user" {
-		reauthRequest.LegacyOutcome = GovernanceAuthorizationNotComparable
-		reauthRequest.LegacyGate = "trusted_local_user_registry_only"
+	decision := (PolicyEngine{}).Evaluate(targetPolicy, principal, "process.policy.reauthorize", resource, reauthAttrs)
+	if !decision.Allowed {
+		reauthRequest.LegacyOutcome = GovernanceAuthorizationNotAllowed
+		reauthRequest.LegacyGate = "policy_engine"
+		reauthRequest.LegacyReason = decision.Reason
 	} else {
-		decision := (PolicyEngine{}).Evaluate(targetPolicy, principal, "process.policy.reauthorize", resource, reauthAttrs)
-		if !decision.Allowed {
-			reauthRequest.LegacyOutcome = GovernanceAuthorizationNotAllowed
-			reauthRequest.LegacyGate = "policy_engine"
-			reauthRequest.LegacyReason = decision.Reason
-		} else {
-			iacDecision, iacErr := s.authorizeIACWithDecision(ctx, IACAccessRequest{SubjectID: participantID, OperationID: "process.policy.reauthorize", ObjectType: "workflow", ObjectID: processID, Resource: resource, Attributes: reauthAttrs, OrganizationGraphID: p.OrganizationGraphID, OrganizationVersion: p.OrganizationVersion, PolicyGraphID: policyID, PolicyVersion: policyVersion})
-			reauthRequest.LegacyOutcome, reauthRequest.LegacyGate, reauthRequest.LegacyReason = governanceLegacyOutcomeAfterIAC(iacDecision, iacErr)
-		}
+		iacDecision, iacErr := s.authorizeIACWithDecision(ctx, IACAccessRequest{SubjectID: participantID, OperationID: "process.policy.reauthorize", ObjectType: "workflow", ObjectID: processID, Resource: resource, Attributes: reauthAttrs, OrganizationGraphID: p.OrganizationGraphID, OrganizationVersion: p.OrganizationVersion, PolicyGraphID: policyID, PolicyVersion: policyVersion})
+		reauthRequest.LegacyOutcome, reauthRequest.LegacyGate, reauthRequest.LegacyReason = governanceLegacyOutcomeAfterIAC(iacDecision, iacErr)
 	}
 	// Do not hold a process row lock while AuthorizationService resolves facts
 	// and writes its independent durable audit using the shared DB pool.
