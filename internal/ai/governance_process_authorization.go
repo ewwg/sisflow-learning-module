@@ -141,15 +141,12 @@ func (a *governanceProcessReadAuthorizer) authorizeWorkflowStart(ctx context.Con
 	if err != nil {
 		return governance.GovernanceRegistryAuthorizationDecision{}, fmt.Errorf("encode trusted workflow.start references: %w", err)
 	}
-	service := *a.service
-	service.SubjectResolver = governancePreStartSubjectResolver{db: a.service.DB}
-	service.ResourceResolver = governancePreStartResourceResolver{db: a.service.DB}
-	result, err := service.Authorize(ctx, policy.AuthorizationPrincipal{
+	result, err := a.service.AuthorizeWithResolvers(ctx, policy.AuthorizationPrincipal{
 		Kind: governanceAuthorizationPrincipalKind(actor), ID: actor, Caller: "governance.runtime", RequestID: requestID,
 	}, policy.AuthorizationCommand{
 		DecisionTypeID: "governance.action", Operation: "workflow.start", Scope: "governance",
 		SubjectRef: string(refRaw), ResourceRef: string(refRaw),
-	})
+	}, governancePreStartSubjectResolver{db: a.service.DB}, governancePreStartResourceResolver{db: a.service.DB})
 	if err != nil {
 		return governance.GovernanceRegistryAuthorizationDecision{}, fmt.Errorf("Governance workflow.start AuthorizationService failed closed: %w", err)
 	}
@@ -378,15 +375,12 @@ func (a *governanceProcessReadAuthorizer) authorizeProcesslessGovernanceOperatio
 	if err != nil {
 		return governance.GovernanceRegistryAuthorizationDecision{}, fmt.Errorf("encode trusted Governance interaction references: %w", err)
 	}
-	service := *a.service
-	service.SubjectResolver = governanceInteractionSubjectResolver{db: a.service.DB}
-	service.ResourceResolver = governanceInteractionResourceResolver{db: a.service.DB}
-	result, err := service.Authorize(ctx, policy.AuthorizationPrincipal{
+	result, err := a.service.AuthorizeWithResolvers(ctx, policy.AuthorizationPrincipal{
 		Kind: governanceAuthorizationPrincipalKind(request.ActorID), ID: request.ActorID, Caller: "governance.runtime", RequestID: requestID,
 	}, policy.AuthorizationCommand{
 		DecisionTypeID: "governance.action", Operation: request.Operation, Scope: "governance",
 		SubjectRef: string(refRaw), ResourceRef: string(refRaw),
-	})
+	}, governanceInteractionSubjectResolver{db: a.service.DB}, governanceInteractionResourceResolver{db: a.service.DB})
 	if err != nil {
 		return governance.GovernanceRegistryAuthorizationDecision{}, fmt.Errorf("Governance interaction AuthorizationService failed closed: %w", err)
 	}

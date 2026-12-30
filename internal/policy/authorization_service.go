@@ -124,11 +124,21 @@ func authorizationStageEnd(ctx context.Context, db *sql.DB, stage string, starte
 }
 
 func (s *AuthorizationService) Authorize(ctx context.Context, principal AuthorizationPrincipal, command AuthorizationCommand) (AuthorizationServiceResult, error) {
+	if s == nil {
+		return AuthorizationServiceResult{}, errors.New("authorization service database and Registry are required")
+	}
+	return s.AuthorizeWithResolvers(ctx, principal, command, s.SubjectResolver, s.ResourceResolver)
+}
+
+// AuthorizeWithResolvers runs the common authorization pipeline with trusted
+// operation-specific identity resolvers. Rule-set resolution, fact providers,
+// policy evaluation and audit remain on the shared AuthorizationService.
+func (s *AuthorizationService) AuthorizeWithResolvers(ctx context.Context, principal AuthorizationPrincipal, command AuthorizationCommand, subjectResolver AuthorizationSubjectResolver, resourceResolver AuthorizationResourceResolver) (AuthorizationServiceResult, error) {
 	db := s.database()
 	if s == nil || db == nil {
 		return AuthorizationServiceResult{}, errors.New("authorization service database and Registry are required")
 	}
-	if s.SubjectResolver == nil || s.ResourceResolver == nil || s.RuleSetResolver == nil {
+	if subjectResolver == nil || resourceResolver == nil || s.RuleSetResolver == nil {
 		return AuthorizationServiceResult{}, errors.New("server-side subject, resource and Rule Set resolvers are required")
 	}
 	if err := validateAuthorizationPrincipal(principal); err != nil {
@@ -148,7 +158,7 @@ func (s *AuthorizationService) Authorize(ctx context.Context, principal Authoriz
 	}
 
 	stageStarted = authorizationStageStart(db, "subject.resolve")
-	subject, err := s.SubjectResolver.ResolveAuthorizationSubject(ctx, principal, command.SubjectRef)
+	subject, err := subjectResolver.ResolveAuthorizationSubject(ctx, principal, command.SubjectRef)
 	authorizationStageEnd(ctx, db, "subject.resolve", stageStarted, err)
 	if err != nil {
 		return AuthorizationServiceResult{}, fmt.Errorf("resolve authorization subject: %w", err)
@@ -157,7 +167,7 @@ func (s *AuthorizationService) Authorize(ctx context.Context, principal Authoriz
 		return AuthorizationServiceResult{}, errors.New("subject resolver returned an incomplete server identity")
 	}
 	stageStarted = authorizationStageStart(db, "resource.resolve")
-	resource, err := s.ResourceResolver.ResolveAuthorizationResource(ctx, principal, subject, command.ResourceRef)
+	resource, err := resourceResolver.ResolveAuthorizationResource(ctx, principal, subject, command.ResourceRef)
 	authorizationStageEnd(ctx, db, "resource.resolve", stageStarted, err)
 	if err != nil {
 		return AuthorizationServiceResult{}, fmt.Errorf("resolve authorization resource: %w", err)

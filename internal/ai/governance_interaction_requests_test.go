@@ -31,8 +31,8 @@ func TestGovernanceDeadlineWorkerUsesDedicatedSystemPrincipal(t *testing.T) {
 	if got := governanceAuthorizationPrincipalKind(governanceDeadlineWorkerPrincipal); got != "governance_system" {
 		t.Fatalf("deadline worker principal kind = %q, want governance_system", got)
 	}
-	if got := governanceAuthorizationPrincipalKind("local-user"); got != "governance_local_user" {
-		t.Fatalf("local-user principal kind changed: %q", got)
+	if got := governanceAuthorizationPrincipalKind("local-user"); got != "governance_participant" {
+		t.Fatalf("local-user must not have a dedicated principal kind: %q", got)
 	}
 	if got := governanceAuthorizationPrincipalKind("trainer"); got != "governance_participant" {
 		t.Fatalf("participant principal kind changed: %q", got)

@@ -247,7 +247,7 @@ WHERE NOT EXISTS (
 WITH retired AS (
   UPDATE public.policy_registry_documents
   SET status='retired'
-  WHERE policy_id='sisflow-governance-access' AND status='published' AND version<>8
+  WHERE policy_id='sisflow-governance-access' AND version=7 AND status='published'
   RETURNING version
 )
 INSERT INTO public.policy_registry_publication_history(policy_id,policy_version,event_type,actor,details)

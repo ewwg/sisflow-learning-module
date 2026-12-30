@@ -68,8 +68,8 @@ func TestGovernanceAuthorizationLifecyclePostgresE2E(t *testing.T) {
 	}
 
 	// The reauthorization scenario deliberately changes the policy pin. Use the
-	// immediately preceding published version; v16 contains the explicit Owner
-	// reauthorization grant and is expected alongside the current v17 baseline.
+	// immediately preceding published Policy Graph version so the test remains
+	// valid as new immutable policy versions are published.
 	var previousPolicyVersion int
 	if err := db.QueryRowContext(ctx, `
 		SELECT version FROM public.governance_graph_definitions
@@ -212,13 +212,13 @@ func TestGovernanceAuthorizationLifecyclePostgresE2E(t *testing.T) {
 			 organization_graph_id,organization_version,policy_graph_id,policy_version)
 		VALUES($1::uuid,'message','delivered',NULL,NULL,'trainer','sissy',$2,$3,'{}'::jsonb,$4,$5,$6,$7)`,
 		deniedReplyParentID, "Stage 6.7 denied reply "+suffix, "E2E denial fixture",
-		organizationID, organizationVersion, policyID, previousPolicyVersion); err != nil {
+		organizationID, organizationVersion, policyID, policyVersion); err != nil {
 		t.Fatalf("insert isolated denied reply parent interaction: %v", err)
 	}
 	deniedReplyOriginal := governanceInteraction{
 		ID: deniedReplyParentID, Type: "message", From: "trainer", To: "sissy",
 		Title: "Stage 6.7 denied reply " + suffix, OrganizationGraphID: organizationID,
-		OrganizationVersion: organizationVersion, PolicyGraphID: policyID, PolicyVersion: previousPolicyVersion,
+		OrganizationVersion: organizationVersion, PolicyGraphID: policyID, PolicyVersion: policyVersion,
 	}
 	if err := worker.persistReply(ctx, deniedReplyOriginal, "This reply must be denied."); err == nil ||
 		!strings.Contains(err.Error(), "Governance Registry denied operation") {

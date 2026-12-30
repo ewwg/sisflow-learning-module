@@ -26,7 +26,7 @@ import (
 func TestOrganizationV7PolicyV21RestrictionAuthorizationPostgresE2E(t *testing.T) {
 	dsn := strings.TrimSpace(os.Getenv("SISFLOW_TEST_DATABASE_URL"))
 	if dsn == "" {
-		t.Skip("set SISFLOW_TEST_DATABASE_URL to run Organization v7 / Policy v21 PostgreSQL IAC E2E")
+		t.Skip("set SISFLOW_TEST_DATABASE_URL to run Organization v7 / latest published Policy PostgreSQL IAC E2E")
 	}
 
 	ctx, cancel := context.WithTimeout(context.Background(), 45*time.Second)
@@ -57,8 +57,8 @@ func TestOrganizationV7PolicyV21RestrictionAuthorizationPostgresE2E(t *testing.T
 	`).Scan(&policyVersion); err != nil {
 		t.Fatalf("load latest published Policy Graph version: %v", err)
 	}
-	if orgVersion != 7 || policyVersion != 21 {
-		t.Fatalf("published graph versions are Organization=%d Policy=%d; this E2E requires Organization v7 / Policy v21", orgVersion, policyVersion)
+	if orgVersion != 7 {
+		t.Fatalf("published graph versions are Organization=%d Policy=%d; this E2E requires Organization v7", orgVersion, policyVersion)
 	}
 
 	var auditReady bool
@@ -126,7 +126,7 @@ func TestOrganizationV7PolicyV21RestrictionAuthorizationPostgresE2E(t *testing.T
 				t.Fatalf("decision=%+v, want effect %q", decision, tc.wantEffect)
 			}
 			if decision.OrganizationGraph != "sisflow-organization" || decision.OrganizationVersion != 7 ||
-				decision.PolicyGraph != "sisflow-ai-governance-policy" || decision.PolicyVersion != 21 {
+				decision.PolicyGraph != "sisflow-ai-governance-policy" || decision.PolicyVersion != policyVersion {
 				t.Fatalf("decision used unexpected graph pins: %+v", decision)
 			}
 			if tc.wantRule != "" && decision.PolicyRuleID != tc.wantRule {
@@ -204,7 +204,7 @@ func TestOrganizationV7PolicyV21RestrictionAuthorizationPostgresE2E(t *testing.T
 			!record.orgID.Valid || record.orgID.String != "sisflow-organization" ||
 			!record.orgVer.Valid || record.orgVer.Int64 != 7 ||
 			!record.policyID.Valid || record.policyID.String != "sisflow-ai-governance-policy" ||
-			!record.policyVer.Valid || record.policyVer.Int64 != 21 {
+			!record.policyVer.Valid || record.policyVer.Int64 != int64(policyVersion) {
 			t.Errorf("audit row %d does not match expected decision/pins: subject=%s effect=%s rule=%q org=%s@%d policy=%s@%d",
 				record.id, record.subject, record.effect, record.rule.String,
 				record.orgID.String, record.orgVer.Int64, record.policyID.String, record.policyVer.Int64)
@@ -244,5 +244,5 @@ func TestOrganizationV7PolicyV21RestrictionAuthorizationPostgresE2E(t *testing.T
 		}
 	}
 
-	t.Logf("PostgreSQL IAC E2E PASS: Organization v7 / Policy v21; three decisions persisted; audit rows are append-only (first id=%d)", firstAuditID)
+	t.Logf("PostgreSQL IAC E2E PASS: Organization v7 / Policy %d; three decisions persisted; audit rows are append-only (first id=%d)", policyVersion, firstAuditID)
 }
