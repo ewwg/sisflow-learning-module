@@ -2,6 +2,8 @@ package httpapi
 
 import (
 	"bytes"
+	"context"
+	"database/sql"
 	"encoding/json"
 	"net/http"
 	"net/http/httptest"
@@ -113,6 +115,13 @@ func TestGovernanceDispatchStatusRequiresConfiguredDatabase(t *testing.T) {
 	if w.Code != http.StatusServiceUnavailable {
 		t.Fatalf("expected 503 without database, got %d: %s", w.Code, w.Body.String())
 	}
+
+	r = httptest.NewRequest(http.MethodGet, "/api/v1/governance/assignments/00000000-0000-0000-0000-000000000001/dispatch", nil)
+	w = httptest.NewRecorder()
+	(&GovernanceHandler{ActorID: "test-trusted-actor", Dispatch: governance.NewDispatchEngine(nil, governance.NewExecutorRegistry())}).ServeHTTP(w, r)
+	if w.Code != http.StatusServiceUnavailable {
+		t.Fatalf("expected 503 without database after trusted actor resolution, got %d: %s", w.Code, w.Body.String())
+	}
 }
 
 func TestGovernanceAssignmentAcknowledgeRequiresDatabase(t *testing.T) {
@@ -153,5 +162,117 @@ func TestGovernanceProcessStartUsesConfiguredGraphSelection(t *testing.T) {
 	}
 	if !strings.Contains(w.Body.String(), "database is not configured") {
 		t.Fatalf("unexpected response: %s", w.Body.String())
+	}
+}
+
+type testGovernanceAssignmentReader struct {
+	items         []governance.Assignment
+	err           error
+	participantID string
+	selection     governance.GraphSelection
+}
+
+func (r *testGovernanceAssignmentReader) ListAssignmentsForParticipant(_ context.Context, participantID string, selection governance.GraphSelection) ([]governance.Assignment, error) {
+	r.participantID = participantID
+	r.selection = selection
+	return r.items, r.err
+}
+
+type testGovernanceDispatchStatusReader struct {
+	status       map[string]any
+	err          error
+	called       bool
+	assignmentID string
+}
+
+func (r *testGovernanceDispatchStatusReader) GetStatus(_ context.Context, assignmentID string) (map[string]any, error) {
+	r.called = true
+	r.assignmentID = assignmentID
+	return r.status, r.err
+}
+
+func TestGovernanceDispatchStatusUsesRegistryBackedAssignmentRead(t *testing.T) {
+	selection := governance.GraphSelection{
+		Organization: governance.GraphReference{GraphID: "sisflow-organization", Version: 7},
+		Policy:       governance.GraphReference{GraphID: "sisflow-ai-governance-policy", Version: 22},
+		Workflow:     governance.GraphReference{GraphID: "management-assignment-lifecycle", Version: 4},
+	}
+	reader := &testGovernanceAssignmentReader{
+		items: []governance.Assignment{{ID: "assignment-1", AssignedTo: "sissy"}},
+	}
+	dispatch := &testGovernanceDispatchStatusReader{status: map[string]any{"status": "processing"}}
+	handler := &GovernanceHandler{
+		DB: &sql.DB{}, GraphSelection: selection,
+		assignmentReader: reader, dispatchStatusReader: dispatch,
+	}
+	request := httptest.NewRequest(http.MethodGet, "/api/v1/governance/assignments/assignment-1/dispatch", nil)
+	response := httptest.NewRecorder()
+	handler.ServeHTTP(response, request)
+
+	if response.Code != http.StatusOK {
+		t.Fatalf("status=%d body=%s", response.Code, response.Body.String())
+	}
+	if reader.participantID != "sissy" || reader.selection != selection {
+		t.Fatalf("assignment read used participant=%q selection=%+v", reader.participantID, reader.selection)
+	}
+	if !dispatch.called || dispatch.assignmentID != "assignment-1" {
+		t.Fatalf("dispatch status reader called=%t assignment=%q", dispatch.called, dispatch.assignmentID)
+	}
+}
+
+func TestGovernanceDispatchStatusDoesNotExposeUnassignedOrUnknownAssignment(t *testing.T) {
+	selection := governance.GraphSelection{
+		Organization: governance.GraphReference{GraphID: "sisflow-organization", Version: 7},
+		Policy:       governance.GraphReference{GraphID: "sisflow-ai-governance-policy", Version: 22},
+		Workflow:     governance.GraphReference{GraphID: "management-assignment-lifecycle", Version: 4},
+	}
+	cases := []struct {
+		name  string
+		items []governance.Assignment
+	}{
+		{name: "unknown assignment"},
+		{name: "assignment belongs to another participant", items: []governance.Assignment{{ID: "assignment-1", AssignedTo: "other-agent"}}},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			reader := &testGovernanceAssignmentReader{items: tc.items}
+			dispatch := &testGovernanceDispatchStatusReader{status: map[string]any{"status": "processing"}}
+			handler := &GovernanceHandler{
+				DB: &sql.DB{}, GraphSelection: selection,
+				assignmentReader: reader, dispatchStatusReader: dispatch,
+			}
+			request := httptest.NewRequest(http.MethodGet, "/api/v1/governance/assignments/assignment-1/dispatch", nil)
+			response := httptest.NewRecorder()
+			handler.ServeHTTP(response, request)
+			if response.Code != http.StatusNotFound {
+				t.Fatalf("status=%d body=%s; want 404", response.Code, response.Body.String())
+			}
+			if dispatch.called {
+				t.Fatal("Dispatch.GetStatus was called before assignment visibility was established")
+			}
+		})
+	}
+}
+
+func TestGovernanceDispatchStatusFailsClosedWhenAssignmentReadIsDenied(t *testing.T) {
+	selection := governance.GraphSelection{
+		Organization: governance.GraphReference{GraphID: "sisflow-organization", Version: 7},
+		Policy:       governance.GraphReference{GraphID: "sisflow-ai-governance-policy", Version: 22},
+		Workflow:     governance.GraphReference{GraphID: "management-assignment-lifecycle", Version: 4},
+	}
+	reader := &testGovernanceAssignmentReader{err: context.DeadlineExceeded}
+	dispatch := &testGovernanceDispatchStatusReader{status: map[string]any{"status": "processing"}}
+	handler := &GovernanceHandler{
+		DB: &sql.DB{}, GraphSelection: selection,
+		assignmentReader: reader, dispatchStatusReader: dispatch,
+	}
+	request := httptest.NewRequest(http.MethodGet, "/api/v1/governance/assignments/assignment-1/dispatch", nil)
+	response := httptest.NewRecorder()
+	handler.ServeHTTP(response, request)
+	if response.Code != http.StatusForbidden {
+		t.Fatalf("status=%d body=%s; want 403", response.Code, response.Body.String())
+	}
+	if dispatch.called {
+		t.Fatal("Dispatch.GetStatus was called after assignment-read authorization failed")
 	}
 }

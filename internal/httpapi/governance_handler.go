@@ -1,6 +1,7 @@
 package httpapi
 
 import (
+	"context"
 	"database/sql"
 	"encoding/json"
 	"io"
@@ -14,6 +15,14 @@ import (
 
 const maxGovernanceRequestBytes = 256 << 10
 
+type governanceAssignmentReader interface {
+	ListAssignmentsForParticipant(context.Context, string, governance.GraphSelection) ([]governance.Assignment, error)
+}
+
+type governanceDispatchStatusReader interface {
+	GetStatus(context.Context, string) (map[string]any, error)
+}
+
 type GovernanceHandler struct {
 	ActorID            string // server-injected trusted Governance/API principal; empty means no trusted actor
 	Registry           *governance.Registry
@@ -24,6 +33,19 @@ type GovernanceHandler struct {
 	PolicyOutbox       *notifications.PolicyOutbox
 	IACAuthorizer      governance.IACAccessAuthorizer
 	RegistryAuthorizer governance.GovernanceRegistryAuthorizer
+	// Narrow seams for route-level tests. Production falls back to graphStore
+	// and the configured DispatchEngine.
+	assignmentReader     governanceAssignmentReader
+	dispatchStatusReader governanceDispatchStatusReader
+}
+
+func governanceAssignmentVisibleToParticipant(assignments []governance.Assignment, assignmentID, participantID string) bool {
+	for _, assignment := range assignments {
+		if assignment.ID == assignmentID && assignment.AssignedTo == participantID {
+			return true
+		}
+	}
+	return false
 }
 
 func (h *GovernanceHandler) trustedActorID() string {
@@ -355,7 +377,11 @@ func (h *GovernanceHandler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 			writeGovernanceError(w, http.StatusServiceUnavailable, "governance database is not configured")
 			return
 		}
-		if h.Dispatch == nil {
+		statusReader := h.dispatchStatusReader
+		if statusReader == nil {
+			statusReader = h.Dispatch
+		}
+		if statusReader == nil {
 			writeGovernanceError(w, http.StatusServiceUnavailable, "dispatch engine is not configured")
 			return
 		}
@@ -370,7 +396,25 @@ func (h *GovernanceHandler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 			http.NotFound(w, r)
 			return
 		}
-		status, err := h.Dispatch.GetStatus(r.Context(), id)
+		// Dispatch status is part of the assignment resource. Reuse the
+		// existing Registry-backed assignment.read boundary and the same
+		// server-resolved participant as GET /assignments. Never accept an
+		// actor or participant ID from the request.
+		const participantID = "sissy"
+		assignmentReader := h.assignmentReader
+		if assignmentReader == nil {
+			assignmentReader = h.graphStore()
+		}
+		assignments, err := assignmentReader.ListAssignmentsForParticipant(r.Context(), participantID, h.GraphSelection)
+		if err != nil {
+			writeGovernanceError(w, http.StatusForbidden, "assignment read authorization failed")
+			return
+		}
+		if !governanceAssignmentVisibleToParticipant(assignments, id, participantID) {
+			http.NotFound(w, r)
+			return
+		}
+		status, err := statusReader.GetStatus(r.Context(), id)
 		if err != nil {
 			writeGovernanceError(w, http.StatusNotFound, err.Error())
 			return

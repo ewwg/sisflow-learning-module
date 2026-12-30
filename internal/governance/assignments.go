@@ -923,6 +923,69 @@ func (s *GraphStore) CreateAssignmentScheduleSlot(ctx context.Context, assignmen
 	return slot, nil
 }
 
+// AuthorizeAssignmentDispatchRead authorizes access to one assignment's
+// Dispatch status using the immutable Governance graph versions pinned to the
+// assignment's parent process. It deliberately does not require the process to
+// remain running: the status of a completed or otherwise terminal assignment
+// remains readable under the same pinned authority.
+func (s *GraphStore) AuthorizeAssignmentDispatchRead(ctx context.Context, assignmentID, actorID string) error {
+	if s == nil || s.DB == nil {
+		return fmt.Errorf("governance database is not configured")
+	}
+	if strings.TrimSpace(actorID) == "" {
+		return fmt.Errorf("server-resolved Governance actor is required")
+	}
+
+	var processID, assignedTo string
+	var process Process
+	err := s.DB.QueryRowContext(ctx, `
+		SELECT a.process_id::text,a.assigned_to,
+		       p.graph_type,p.graph_id,p.graph_version,
+		       COALESCE(p.organization_graph_id,''),COALESCE(p.organization_version,0),
+		       COALESCE(p.policy_graph_id,''),COALESCE(p.policy_version,0)
+		FROM public.governance_assignments a
+		JOIN public.governance_process_instances p ON p.id=a.process_id
+		WHERE a.id=$1::uuid`, assignmentID).Scan(
+		&processID, &assignedTo, &process.GraphType, &process.GraphID, &process.GraphVersion,
+		&process.OrganizationGraphID, &process.OrganizationVersion,
+		&process.PolicyGraphID, &process.PolicyVersion,
+	)
+	if errors.Is(err, sql.ErrNoRows) {
+		return ErrAssignmentNotFound
+	}
+	if err != nil {
+		return fmt.Errorf("load assignment and pinned Governance authority for Dispatch read: %w", err)
+	}
+	if process.GraphType != GraphWorkflow ||
+		strings.TrimSpace(process.GraphID) == "" || process.GraphVersion < 1 ||
+		strings.TrimSpace(process.OrganizationGraphID) == "" || process.OrganizationVersion < 1 ||
+		strings.TrimSpace(process.PolicyGraphID) == "" || process.PolicyVersion < 1 {
+		return fmt.Errorf("assignment parent process has incomplete pinned Governance authority")
+	}
+	process.ID = processID
+
+	request := GovernanceRegistryAuthorizationRequest{
+		ActorID:       actorID,
+		Process:       process,
+		Operation:     "assignment.read",
+		Resource:      "assignment." + assignmentID,
+		TargetID:      assignedTo,
+		LegacyOutcome: GovernanceAuthorizationNotComparable,
+		LegacyGate:    "dispatch_status_read_has_no_legacy_registry_equivalent",
+		Attributes: map[string]any{
+			"assignment_id":  assignmentID,
+			"process_id":     processID,
+			"assigned_to":    assignedTo,
+			"participant_id": assignedTo,
+			"read_scope":     "dispatch_status",
+		},
+	}
+	if err := s.enforceRegistryRequest(ctx, request); err != nil {
+		return fmt.Errorf("authorize Dispatch status read through Registry: %w", err)
+	}
+	return nil
+}
+
 // ListAssignmentsForParticipant returns only assignments addressed to the server-resolved participant.
 func (s *GraphStore) ListAssignmentsForParticipant(ctx context.Context, participantID string, selection GraphSelection) ([]Assignment, error) {
 	if s == nil || s.DB == nil {
