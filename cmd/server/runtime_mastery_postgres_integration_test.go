@@ -16,6 +16,7 @@ import (
 
 	_ "github.com/lib/pq"
 
+	"github.com/sisflow/learning-module/internal/ai"
 	learningcontent "github.com/sisflow/learning-module/internal/content"
 	"github.com/sisflow/learning-module/internal/learningstore"
 	"github.com/sisflow/learning-module/learning/mastery"
@@ -81,6 +82,7 @@ func newRuntimeMasteryIntegrationApp(t *testing.T, db *sql.DB, sessionDir string
 		materials: learningruntime.NewMemoryMaterialRepository(nil),
 		policy:    learningruntime.DefaultPhotoPolicy(), concepts: concepts,
 		stabilityWindowSize: 3, sessions: make(map[string]*learningruntime.Session),
+		userOperationAuthorizer: allowRuntimeUserOperationAuthorizer{},
 		sessionDir: sessionDir, journals: make(map[string][]json.RawMessage),
 	}
 }
@@ -373,5 +375,27 @@ func TestPostgresIntegrationHTTPRuntimeToMasterySurvivesRestart(t *testing.T) {
 	}
 	if string(stateAfterRestart) != string(stateBeforeRestart) {
 		t.Fatalf("ConceptState snapshot changed after restart replay: before=%s after=%s", stateBeforeRestart, stateAfterRestart)
+	}
+}
+
+type allowRuntimeUserOperationAuthorizer struct{}
+
+func (allowRuntimeUserOperationAuthorizer) AuthorizeUserOperation(context.Context, string, string, string) (ai.UserOperationAuthorizationDecision, error) {
+	return ai.UserOperationAuthorizationDecision{Outcome: "allowed"}, nil
+}
+
+type denyRuntimeUserOperationAuthorizer struct{}
+
+func (denyRuntimeUserOperationAuthorizer) AuthorizeUserOperation(context.Context, string, string, string) (ai.UserOperationAuthorizationDecision, error) {
+	return ai.UserOperationAuthorizationDecision{Outcome: "not_allowed"}, nil
+}
+
+func TestLearningRuntimeHandlerFailsClosedWhenCourseAccessIsDenied(t *testing.T) {
+	app := &learningApp{userOperationAuthorizer: denyRuntimeUserOperationAuthorizer{}}
+	response := httptest.NewRecorder()
+	request := httptest.NewRequest(http.MethodGet, "/api/v1/learning/course-a", nil)
+	app.handleLearning(response, request)
+	if response.Code != http.StatusForbidden {
+		t.Fatalf("expected fail-closed 403, got %d: %s", response.Code, response.Body.String())
 	}
 }

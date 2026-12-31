@@ -1,6 +1,7 @@
 package httpapi
 
 import (
+	"context"
 	"encoding/json"
 	"net/http"
 	"net/http/httptest"
@@ -9,6 +10,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/sisflow/learning-module/internal/ai"
 	learningruntime "github.com/sisflow/learning-module/learning/runtime"
 )
 
@@ -37,6 +39,7 @@ func TestCourseTreeReturnsOnlyExplicitLearningBindings(t *testing.T) {
 		"course-a": {Path: filepath.Join(root, "courses", "course-a", "config"), Active: true},
 	}}
 	handler := NewCourseTreeHandler(learningruntime.NewFileCourseStore(index))
+	handler.UserOperationAuthorizer = allowLearningResourceAuthorizer{}
 	response := httptest.NewRecorder()
 	request := httptest.NewRequest(http.MethodGet, "/api/v1/course-tree/course-a", nil)
 	handler.Handle(response, request, "course-a")
@@ -82,5 +85,40 @@ func TestCourseTreeRejectsNonGet(t *testing.T) {
 	handler.Handle(response, request, "course-a")
 	if response.Code != http.StatusMethodNotAllowed {
 		t.Fatalf("expected 405, got %d", response.Code)
+	}
+}
+
+type allowLearningResourceAuthorizer struct{}
+
+func (allowLearningResourceAuthorizer) AuthorizeUserOperation(context.Context, string, string, string) (ai.UserOperationAuthorizationDecision, error) {
+	return ai.UserOperationAuthorizationDecision{Outcome: "allowed"}, nil
+}
+
+type denyLearningResourceAuthorizer struct{}
+
+func (denyLearningResourceAuthorizer) AuthorizeUserOperation(context.Context, string, string, string) (ai.UserOperationAuthorizationDecision, error) {
+	return ai.UserOperationAuthorizationDecision{Outcome: "not_allowed"}, nil
+}
+
+func TestCourseTreeFailsClosedWhenCourseAccessIsDenied(t *testing.T) {
+	root := t.TempDir()
+	courseDir := filepath.Join(root, "courses", "course-a", "config")
+	if err := os.MkdirAll(courseDir, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	bundle := `{"course":{"id":"course-a","title":"Course","entry":"u1","units":[]}}`
+	if err := os.WriteFile(filepath.Join(courseDir, "default.json"), []byte(bundle), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	index := &learningruntime.CourseIndex{Courses: map[string]learningruntime.CourseIndexEntry{
+		"course-a": {Path: courseDir, Active: true},
+	}}
+	handler := NewCourseTreeHandler(learningruntime.NewFileCourseStore(index))
+	handler.UserOperationAuthorizer = denyLearningResourceAuthorizer{}
+	response := httptest.NewRecorder()
+	request := httptest.NewRequest(http.MethodGet, "/api/v1/course-tree/course-a", nil)
+	handler.Handle(response, request, "course-a")
+	if response.Code != http.StatusForbidden {
+		t.Fatalf("expected fail-closed 403, got %d: %s", response.Code, response.Body.String())
 	}
 }

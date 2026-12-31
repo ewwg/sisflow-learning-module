@@ -11,6 +11,7 @@ import (
 
 type PracticeHandler struct {
 	Repo *photorepo.Repo
+	UserOperationAuthorizer LearningResourceAuthorizer
 }
 
 func NewPracticeHandler(repo *photorepo.Repo) *PracticeHandler {
@@ -36,8 +37,31 @@ func (h *PracticeHandler) list(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, err.Error(), http.StatusInternalServerError)
 		return
 	}
+	if h.UserOperationAuthorizer == nil {
+		http.Error(w, "learning resource AuthorizationService is unavailable", http.StatusServiceUnavailable)
+		return
+	}
+	filtered := make([]photorepo.PracticeTopic, 0, len(topics))
+	for _, topic := range topics {
+		allowedExercises := make([]photorepo.PracticeExercise, 0, len(topic.Exercises))
+		for _, exercise := range topic.Exercises {
+			decision, authErr := h.UserOperationAuthorizer.AuthorizeUserOperation(r.Context(), "exercise.read", "exercise", exercise.ID)
+			if authErr != nil {
+				http.Error(w, "learning resource authorization could not be evaluated", http.StatusServiceUnavailable)
+				return
+			}
+			if decision.Outcome == "allowed" {
+				allowedExercises = append(allowedExercises, exercise)
+			}
+		}
+		if len(allowedExercises) == 0 {
+			continue
+		}
+		topic.Exercises = allowedExercises
+		filtered = append(filtered, topic)
+	}
 	w.Header().Set("Content-Type", "application/json")
-	json.NewEncoder(w).Encode(map[string]any{"topics": topics})
+	json.NewEncoder(w).Encode(map[string]any{"topics": filtered})
 }
 
 func (h *PracticeHandler) save(w http.ResponseWriter, r *http.Request) {

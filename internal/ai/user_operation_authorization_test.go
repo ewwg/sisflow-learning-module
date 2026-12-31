@@ -273,3 +273,27 @@ func TestUserOperationSubjectResolverFailsClosedWhenOrganizationGraphMissing(t *
 		t.Fatalf("SQL expectations: %v", err)
 	}
 }
+
+func TestUserOperationResourceResolverAcceptsLearningResourceTypes(t *testing.T) {
+	db, mock, err := sqlmock.New()
+	if err != nil {
+		t.Fatalf("create mock database: %v", err)
+	}
+	defer db.Close()
+	resolver := userOperationResourceResolver{db: db}
+	principal := policy.AuthorizationPrincipal{Kind: "participant", ID: "sissy"}
+	subject := policy.AuthorizationSubject{Kind: "participant", ID: "sissy"}
+	for _, ref := range []string{"course:skirt-silhouette-mvp", "module:clothing-types", "exercise:exercise-1", "material:images/skirt/front.jpg"} {
+		resource, resolveErr := resolver.ResolveAuthorizationResource(context.Background(), principal, subject, ref)
+		if resolveErr != nil {
+			t.Errorf("resolve %s: %v", ref, resolveErr)
+			continue
+		}
+		if resource.ID == "" || resource.TargetID == "" {
+			t.Errorf("resource %s has incomplete identity: %+v", ref, resource)
+		}
+	}
+	if err := mock.ExpectationsWereMet(); err != nil {
+		t.Fatalf("SQL expectations: %v", err)
+	}
+}

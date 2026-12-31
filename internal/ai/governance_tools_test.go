@@ -289,3 +289,26 @@ func TestEndUserDialogueRequiresServerBoundConversation(t *testing.T) {
 		t.Fatalf("expected server-bound conversation error, got %v", err)
 	}
 }
+
+func TestGovernanceToolExposesRestrictionLifecycleOperations(t *testing.T) {
+	tool := (&GovernanceRuntime{}).Tool()
+	var schema map[string]any
+	if err := json.Unmarshal(tool.Function.Parameters, &schema); err != nil {
+		t.Fatal(err)
+	}
+	properties := schema["properties"].(map[string]any)
+	operations := map[string]bool{}
+	for _, value := range properties["operation"].(map[string]any)["enum"].([]any) {
+		operations[value.(string)] = true
+	}
+	for _, operation := range []string{"apply_restriction", "revoke_restriction"} {
+		if !operations[operation] {
+			t.Errorf("Governance tool does not expose %q", operation)
+		}
+	}
+	if !strings.Contains(tool.Function.Description, `target_subject_id="sissy"`) ||
+		!strings.Contains(tool.Function.Description, "valid_until") ||
+		!strings.Contains(tool.Function.Description, "selector_type") {
+		t.Fatalf("restriction payload contract is not documented: %s", tool.Function.Description)
+	}
+}

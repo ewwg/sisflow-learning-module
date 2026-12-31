@@ -434,6 +434,47 @@ $fn$`, auditFunction)
 		t.Fatalf("create Trainer assignment through Governance service: %v", err)
 	}
 	assignmentID = assignment.ID
+	// Stage 7.5: the current Owner assignment.create decision must carry an
+	// explicit true/false fact for every current Organization role. The old
+	// local-user/owner-superuser path is not a subject or an alias.
+	var assignmentCreateSnapshot []byte
+	if err := db.QueryRowContext(ctx, `
+		SELECT request_snapshot
+		FROM public.policy_authorization_decisions
+		WHERE caller='governance.runtime' AND operation='assignment.create'
+		  AND subject_id='owner' AND resource_type='workflow' AND resource_id=$1
+		ORDER BY id DESC LIMIT 1`, mainProcess.ID).Scan(&assignmentCreateSnapshot); err != nil {
+		t.Fatalf("read assignment.create AuthorizationService snapshot: %v", err)
+	}
+	var assignmentCreateAudit map[string]any
+	if err := json.Unmarshal(assignmentCreateSnapshot, &assignmentCreateAudit); err != nil {
+		t.Fatalf("decode assignment.create AuthorizationService snapshot: %v", err)
+	}
+	resolvedOwner, ok := assignmentCreateAudit["resolved_subject"].(map[string]any)
+	if !ok {
+		t.Fatalf("assignment.create snapshot has no server-resolved subject: %s", assignmentCreateSnapshot)
+	}
+	ownerAttributes, ok := resolvedOwner["Attributes"].(map[string]any)
+	if !ok {
+		t.Fatalf("assignment.create snapshot has no resolved role attributes: %s", assignmentCreateSnapshot)
+	}
+	wantRoleFacts := map[string]bool{
+		"subject.role.content_provider": false,
+		"subject.role.curator":          false,
+		"subject.role.learner":          false,
+		"subject.role.owner":            true,
+		"subject.role.psychologist":     false,
+		"subject.role.trainer":          false,
+	}
+	for fact, want := range wantRoleFacts {
+		got, exists := ownerAttributes[fact].(bool)
+		if !exists || got != want {
+			t.Errorf("assignment.create resolved fact %s=%v (present=%v), want explicit %v; snapshot=%s", fact, got, exists, want, assignmentCreateSnapshot)
+		}
+	}
+	if _, exists := ownerAttributes["subject.role.owner-superuser"]; exists {
+		t.Errorf("assignment.create must not restore the retired owner-superuser fact: %s", assignmentCreateSnapshot)
+	}
 	listedAssignments, listErr := runtime.Store.ListAssignmentsForParticipant(ctx, "trainer", runtime.Selection)
 	if listErr != nil {
 		t.Fatalf("read participant assignments through Registry: %v", listErr)

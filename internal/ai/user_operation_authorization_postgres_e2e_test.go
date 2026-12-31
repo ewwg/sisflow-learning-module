@@ -338,8 +338,46 @@ func TestPostgresUserOperationAuthorizationE2E(t *testing.T) {
 		t.Fatalf("find an existing active sissy/legacy-scope conversation for resource E2E: %v", err)
 	}
 
-	if len(constraintIDs) != 8 && len(constraintIDs) != 9 {
+	// Stage 7.3: course and material resource types use the same v3 Rule Set,
+	// fact provider and durable audit path as AI-role/conversation resources.
+	courseID := "stage7-course-" + nonce
+	courseOp := "stage7.e2e." + nonce + ".course-deny"
+	addConstraint(courseOp, ruleFixture{
+		resourceType: "course", selectorType: "exact",
+		selectorValue: courseID, effect: "deny",
+	})
+	assertResourceDecision(courseOp, "course", courseID, "not_allowed")
+	assertResourceDecision(courseOp, "course", "another-course-"+nonce, "allowed")
+
+	moduleID := "stage7-module-" + nonce
+	moduleOp := "stage7.e2e." + nonce + ".module-deny"
+	addConstraint(moduleOp, ruleFixture{
+		resourceType: "module", selectorType: "exact",
+		selectorValue: moduleID, effect: "deny",
+	})
+	assertResourceDecision(moduleOp, "module", moduleID, "not_allowed")
+	assertResourceDecision(moduleOp, "module", "another-module-"+nonce, "allowed")
+
+	exerciseID := "stage7-exercise-" + nonce
+	exerciseOp := "stage7.e2e." + nonce + ".exercise-deny"
+	addConstraint(exerciseOp, ruleFixture{
+		resourceType: "exercise", selectorType: "exact",
+		selectorValue: exerciseID, effect: "deny",
+	})
+	assertResourceDecision(exerciseOp, "exercise", exerciseID, "not_allowed")
+	assertResourceDecision(exerciseOp, "exercise", "another-exercise-"+nonce, "allowed")
+
+	materialID := "stage7-material-" + nonce
+	materialOp := "stage7.e2e." + nonce + ".material-deny"
+	addConstraint(materialOp, ruleFixture{
+		resourceType: "material", selectorType: "exact",
+		selectorValue: materialID, effect: "deny",
+	})
+	assertResourceDecision(materialOp, "material", materialID, "not_allowed")
+	assertResourceDecision(materialOp, "material", "another-material-"+nonce, "allowed")
+
+	if len(constraintIDs) != 12 && len(constraintIDs) != 13 {
 		t.Fatalf("unexpected number of isolated Stage 7 constraints created: %d", len(constraintIDs))
 	}
-	t.Logf("Stage 7 PostgreSQL E2E passed; nonce=%s constraints=%d audited decisions include baseline, deny, allow_only union/intersection, deny precedence, expiry and conversation scope when a local active conversation exists; roles=%s,%s", nonce, len(constraintIDs), roles[0], roles[1])
+	t.Logf("Stage 7 PostgreSQL E2E passed; nonce=%s constraints=%d audited decisions include baseline, deny, allow_only union/intersection, deny precedence, expiry, conversation, course, module, exercise and material scope; roles=%s,%s", nonce, len(constraintIDs), roles[0], roles[1])
 }

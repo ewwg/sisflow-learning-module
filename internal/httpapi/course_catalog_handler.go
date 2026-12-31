@@ -11,6 +11,7 @@ import (
 type CourseCatalogHandler struct {
 	index *learningruntime.CourseIndex
 	store *learningruntime.FileCourseStore
+	UserOperationAuthorizer LearningResourceAuthorizer
 }
 
 func NewCourseCatalogHandler(
@@ -53,6 +54,18 @@ func (h *CourseCatalogHandler) ServeHTTP(
 			continue
 		}
 
+		if h.UserOperationAuthorizer == nil {
+			http.Error(w, "learning resource AuthorizationService is unavailable", http.StatusServiceUnavailable)
+			return
+		}
+		decision, authErr := h.UserOperationAuthorizer.AuthorizeUserOperation(r.Context(), "course.read", "course", cb.Course.ID)
+		if authErr != nil {
+			http.Error(w, "learning resource authorization could not be evaluated", http.StatusServiceUnavailable)
+			return
+		}
+		if decision.Outcome != "allowed" {
+			continue
+		}
 		courses = append(courses, courseSummary{
 			ID:          cb.Course.ID,
 			Title:       cb.Course.Title,

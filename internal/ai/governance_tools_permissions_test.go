@@ -98,3 +98,15 @@ func TestActiveAssignmentLifecycleToolResult(t *testing.T) {
 		})
 	}
 }
+
+func TestRestrictionLifecycleOperationsUsePublishedIACAuthority(t *testing.T) {
+	for _, operation := range []string{"apply_restriction", "revoke_restriction"} {
+		got, err := governanceCommandForArgs(governanceToolArgs{Operation: operation})
+		if err != nil {
+			t.Fatalf("%s command mapping: %v", operation, err)
+		}
+		if got != restrictionApplyOperation {
+			t.Errorf("%s maps to %q, want %q", operation, got, restrictionApplyOperation)
+		}
+	}
+}

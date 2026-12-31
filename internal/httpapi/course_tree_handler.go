@@ -8,7 +8,8 @@ import (
 )
 
 type CourseTreeHandler struct {
-	store *learningruntime.FileCourseStore
+	store                   *learningruntime.FileCourseStore
+	UserOperationAuthorizer LearningResourceAuthorizer
 }
 
 func NewCourseTreeHandler(store *learningruntime.FileCourseStore) *CourseTreeHandler {
@@ -44,10 +45,57 @@ func (h *CourseTreeHandler) Handle(
 		http.Error(w, err.Error(), http.StatusNotFound)
 		return
 	}
+	if !requireLearningResourceAccess(w, r, h.UserOperationAuthorizer, "course.read", "course", cb.Course.ID) {
+		return
+	}
 
 	units := make([]courseTreeUnit, 0, len(cb.Course.Units))
 
 	for _, u := range cb.Course.Units {
+		if u.Content != "" {
+			if _, exists := cb.Contents[u.Content]; exists {
+				if h.UserOperationAuthorizer == nil {
+					http.Error(w, "learning resource AuthorizationService is unavailable", http.StatusServiceUnavailable)
+					return
+				}
+				materialDecision, materialErr := h.UserOperationAuthorizer.AuthorizeUserOperation(r.Context(), "material.read", "material", u.Content)
+				if materialErr != nil {
+					http.Error(w, "learning resource authorization could not be evaluated", http.StatusServiceUnavailable)
+					return
+				}
+				if materialDecision.Outcome != "allowed" {
+					continue
+				}
+			}
+		}
+		if u.Exercise != nil {
+			exercise, exerciseErr := h.store.LoadExercise(courseID, *u.Exercise)
+			if exerciseErr != nil {
+				continue
+			}
+			if h.UserOperationAuthorizer == nil {
+				http.Error(w, "learning resource AuthorizationService is unavailable", http.StatusServiceUnavailable)
+				return
+			}
+			exerciseDecision, authErr := h.UserOperationAuthorizer.AuthorizeUserOperation(r.Context(), "exercise.read", "exercise", exercise.ID)
+			if authErr != nil {
+				http.Error(w, "learning resource authorization could not be evaluated", http.StatusServiceUnavailable)
+				return
+			}
+			if exerciseDecision.Outcome != "allowed" {
+				continue
+			}
+			if exercise.ModuleCode != "" {
+				moduleDecision, moduleErr := h.UserOperationAuthorizer.AuthorizeUserOperation(r.Context(), "module.read", "module", exercise.ModuleCode)
+				if moduleErr != nil {
+					http.Error(w, "learning resource authorization could not be evaluated", http.StatusServiceUnavailable)
+					return
+				}
+				if moduleDecision.Outcome != "allowed" {
+					continue
+				}
+			}
+		}
 		title := u.ID
 
 		// 1. Сначала пробуем поле title самого юнита (новое)

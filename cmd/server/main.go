@@ -41,16 +41,17 @@ import (
 )
 
 type learningApp struct {
-	db                  *sql.DB
-	resources           learningruntime.ResourceStore
-	registry            learningruntime.Registry
-	materials           learningruntime.MaterialRepository
-	policy              learningruntime.PhotoPolicy
-	behaviorPolicy      learningruntime.BehaviorPolicy
-	concepts            map[string]mastery.Concept
-	stabilityWindowSize int
-	policyOutbox        *notifications.PolicyOutbox
-	aiTriggerDispatcher *ai.EventTriggerDispatcher
+	db                      *sql.DB
+	resources               learningruntime.ResourceStore
+	registry                learningruntime.Registry
+	materials               learningruntime.MaterialRepository
+	policy                  learningruntime.PhotoPolicy
+	behaviorPolicy          learningruntime.BehaviorPolicy
+	concepts                map[string]mastery.Concept
+	stabilityWindowSize     int
+	policyOutbox            *notifications.PolicyOutbox
+	aiTriggerDispatcher     *ai.EventTriggerDispatcher
+	userOperationAuthorizer ai.UserOperationAuthorizer
 
 	mu         sync.Mutex
 	sessions   map[string]*learningruntime.Session
@@ -69,6 +70,102 @@ type coreAssignmentExecuteRequest struct {
 
 // handleAssignmentExecute is the explicit Core -> SisFlow assignment hand-off.
 // Execution itself remains owned by the existing LearningRuntime.
+
+func requireLearningResourceAccess(w http.ResponseWriter, r *http.Request, authorizer ai.UserOperationAuthorizer, operation, resourceType, resourceID string) bool {
+	if authorizer == nil {
+		http.Error(w, "learning resource AuthorizationService is unavailable", http.StatusServiceUnavailable)
+		return false
+	}
+	decision, err := authorizer.AuthorizeUserOperation(r.Context(), operation, resourceType, resourceID)
+	if err != nil {
+		http.Error(w, "learning resource authorization could not be evaluated", http.StatusServiceUnavailable)
+		return false
+	}
+	if decision.Outcome != "allowed" {
+		http.Error(w, "learning resource access is not allowed", http.StatusForbidden)
+		return false
+	}
+	return true
+}
+
+func requireMediaLearningAccess(w http.ResponseWriter, r *http.Request, authorizer ai.UserOperationAuthorizer, assetID string) bool {
+	return requireLearningResourceAccess(w, r, authorizer, "material.read", "material", assetID)
+}
+
+func (a *learningApp) authorizeCurrentLearningUnit(w http.ResponseWriter, r *http.Request, courseID string, rt *learningruntime.LearningRuntime) bool {
+	if rt == nil || a.resources == nil {
+		http.Error(w, "learning resource resolver is unavailable", http.StatusServiceUnavailable)
+		return false
+	}
+	unit, err := rt.CurrentUnit()
+	if err != nil {
+		http.Error(w, "current learning unit is unavailable", http.StatusConflict)
+		return false
+	}
+	if unit.Content != "" {
+		if _, err := a.resources.LoadContent(courseID, unit.Content); err != nil {
+			http.Error(w, "current learning material is unavailable", http.StatusConflict)
+			return false
+		}
+		if !requireLearningResourceAccess(w, r, a.userOperationAuthorizer, "material.read", "material", unit.Content) {
+			return false
+		}
+	}
+	if unit.Exercise == nil {
+		return true
+	}
+	exercise, err := a.resources.LoadExercise(courseID, *unit.Exercise)
+	if err != nil {
+		http.Error(w, "current learning exercise is unavailable", http.StatusConflict)
+		return false
+	}
+	if !requireLearningResourceAccess(w, r, a.userOperationAuthorizer, "exercise.read", "exercise", exercise.ID) {
+		return false
+	}
+	if exercise.ModuleCode != "" && !requireLearningResourceAccess(w, r, a.userOperationAuthorizer, "module.read", "module", exercise.ModuleCode) {
+		return false
+	}
+	return true
+}
+
+func (a *learningApp) authorizeAllCourseLearningResources(w http.ResponseWriter, r *http.Request, courseID string) bool {
+	if a.resources == nil {
+		http.Error(w, "learning resource resolver is unavailable", http.StatusServiceUnavailable)
+		return false
+	}
+	course, err := a.resources.LoadCourse(courseID)
+	if err != nil {
+		http.Error(w, "learning course is unavailable", http.StatusNotFound)
+		return false
+	}
+	for _, unit := range course.Units {
+		if unit.Content != "" {
+			if _, loadErr := a.resources.LoadContent(courseID, unit.Content); loadErr != nil {
+				http.Error(w, "learning material is unavailable", http.StatusConflict)
+				return false
+			}
+			if !requireLearningResourceAccess(w, r, a.userOperationAuthorizer, "material.read", "material", unit.Content) {
+				return false
+			}
+		}
+		if unit.Exercise == nil {
+			continue
+		}
+		exercise, loadErr := a.resources.LoadExercise(courseID, *unit.Exercise)
+		if loadErr != nil {
+			http.Error(w, "learning exercise is unavailable", http.StatusConflict)
+			return false
+		}
+		if !requireLearningResourceAccess(w, r, a.userOperationAuthorizer, "exercise.read", "exercise", exercise.ID) {
+			return false
+		}
+		if exercise.ModuleCode != "" && !requireLearningResourceAccess(w, r, a.userOperationAuthorizer, "module.read", "module", exercise.ModuleCode) {
+			return false
+		}
+	}
+	return true
+}
+
 func (a *learningApp) handleAssignmentExecute(w http.ResponseWriter, r *http.Request) {
 	if r.Method != http.MethodPost {
 		w.Header().Set("Allow", http.MethodPost)
@@ -475,18 +572,20 @@ func main() {
 
 	// ─── App ──────────────────────────────────────────
 
+	userOperationAuthorizer := ai.NewUserOperationAccessAuthorizer(db)
 	app := &learningApp{
-		db:                  db,
-		policyOutbox:        policyOutbox,
-		resources:           cfg.Store,
-		registry:            cfg.Registry,
-		materials:           materials,
-		policy:              learningruntime.DefaultPhotoPolicy(),
-		concepts:            concepts,
-		stabilityWindowSize: learningprojection.DefaultStabilityWindowSize,
-		sessions:            make(map[string]*learningruntime.Session),
-		sessionDir:          filepath.Join("data", "sessions"),
-		journals:            make(map[string][]json.RawMessage),
+		db:                      db,
+		policyOutbox:            policyOutbox,
+		resources:               cfg.Store,
+		registry:                cfg.Registry,
+		materials:               materials,
+		policy:                  learningruntime.DefaultPhotoPolicy(),
+		concepts:                concepts,
+		stabilityWindowSize:     learningprojection.DefaultStabilityWindowSize,
+		userOperationAuthorizer: userOperationAuthorizer,
+		sessions:                make(map[string]*learningruntime.Session),
+		sessionDir:              filepath.Join("data", "sessions"),
+		journals:                make(map[string][]json.RawMessage),
 	}
 
 	mux := http.NewServeMux()
@@ -614,7 +713,6 @@ func main() {
 	}
 	mux.Handle("/api/v1/governance/", &httpapi.GovernanceHandler{DB: db, Dispatch: governanceDispatch, GraphSelection: cfg.Governance, PolicyOutbox: policyOutbox, IACAuthorizer: iacAuthorizer, RegistryAuthorizer: governanceRegistryAuthorizer})
 	aiContextBuilder := &ai.ContextBuilder{DB: db}
-	userOperationAuthorizer := ai.NewUserOperationAccessAuthorizer(db)
 	if governanceRuntime != nil {
 		governanceRuntime.AuthorizationService = userOperationAuthorizer.AuthorizationService()
 	}
@@ -655,12 +753,12 @@ func main() {
 	mux.HandleFunc("/api/v1/learning/", app.handleLearning)
 	mux.HandleFunc("/api/v1/assignments/execute", app.handleAssignmentExecute)
 
-	mux.Handle(
-		"/api/v1/courses",
-		httpapi.NewCourseCatalogHandler(cfg.Index, cfg.Store),
-	)
+	courseCatalogHandler := httpapi.NewCourseCatalogHandler(cfg.Index, cfg.Store)
+	courseCatalogHandler.UserOperationAuthorizer = userOperationAuthorizer
+	mux.Handle("/api/v1/courses", courseCatalogHandler)
 
 	treeHandler := httpapi.NewCourseTreeHandler(cfg.Store)
+	treeHandler.UserOperationAuthorizer = userOperationAuthorizer
 
 	mux.HandleFunc("/api/v1/course-tree/", func(
 		w http.ResponseWriter,
@@ -679,10 +777,11 @@ func main() {
 
 	// 2. Подключаем практику
 	practiceHandler := httpapi.NewPracticeHandler(mediaRepo)
+	practiceHandler.UserOperationAuthorizer = userOperationAuthorizer
 	mux.HandleFunc("/api/v1/practice", practiceHandler.Handle) // <--- HandleFunc, а не Handle!
 
 	// 3. Дамп фото для фронтенда (если ты его подключал)
-	photosDumpHandler := &httpapi.PhotosDumpHandler{Repo: mediaRepo}
+	photosDumpHandler := &httpapi.PhotosDumpHandler{Repo: mediaRepo, UserOperationAuthorizer: userOperationAuthorizer}
 	mux.HandleFunc("/api/v1/photos/dump", photosDumpHandler.Handle)
 
 	mux.HandleFunc("/api/v1/practice/batch", practiceHandler.HandleBatch)
@@ -781,7 +880,12 @@ func main() {
 		"/media/",
 	)
 
-	mux.HandleFunc("/api/v1/glossary", glossaryHandler.Handle)
+	mux.HandleFunc("/api/v1/glossary", func(w http.ResponseWriter, r *http.Request) {
+		if !requireLearningResourceAccess(w, r, userOperationAuthorizer, "material.read", "material", "glossary") {
+			return
+		}
+		glossaryHandler.Handle(w, r)
+	})
 
 	// База знаний: тонкий CRUD (просмотр, поиск, создание, правка, архив).
 	kbHandler := &httpapi.KBHandler{DB: db}
@@ -798,7 +902,18 @@ func main() {
 	mux.HandleFunc("/api/v1/admin/docs/", docsHandler.Handle)
 	if cfg.ExtractedDir != "" {
 		fs := http.FileServer(http.Dir(cfg.ExtractedDir))
-		mux.Handle("/media/", http.StripPrefix("/media/", fs))
+		mediaFiles := http.StripPrefix("/media/", fs)
+		mux.Handle("/media/", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			assetID := strings.Trim(strings.TrimPrefix(r.URL.Path, "/media/"), "/")
+			if assetID == "" {
+				http.NotFound(w, r)
+				return
+			}
+			if !requireMediaLearningAccess(w, r, userOperationAuthorizer, assetID) {
+				return
+			}
+			mediaFiles.ServeHTTP(w, r)
+		}))
 		log.Printf("static: /media → %s", cfg.ExtractedDir)
 	}
 
@@ -1188,6 +1303,15 @@ func (a *learningApp) handleLearning(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "course id is required", http.StatusBadRequest)
 		return
 	}
+	operation := "course.read"
+	if reportRequest {
+		operation = "course.report.read"
+	} else if r.Method == http.MethodPost {
+		operation = "course.progress.write"
+	}
+	if !requireLearningResourceAccess(w, r, a.userOperationAuthorizer, operation, "course", courseID) {
+		return
+	}
 	sessionID := strings.TrimSpace(r.Header.Get("X-Session-Id"))
 	if sessionID == "" || sessionID == "anonymous" {
 		http.Error(w, "valid X-Session-Id header is required", http.StatusBadRequest)
@@ -1218,10 +1342,16 @@ func (a *learningApp) handleLearning(w http.ResponseWriter, r *http.Request) {
 		a.sessions[key] = session
 	}
 	session.LastSeen = time.Now()
+	if !reportRequest && !a.authorizeCurrentLearningUnit(w, r, courseID, session.Runtime) {
+		return
+	}
 	// Reconciliation is performed after a durable action, not before it.
 	// This keeps historical telemetry/projection work off the learner response path.
 
 	if reportRequest {
+		if !a.authorizeAllCourseLearningResources(w, r, courseID) {
+			return
+		}
 		w.Header().Set("X-PhotoChoice-Analyzer-Version", "psc-telemetry-v5")
 		w.Header().Set("X-Exercise-Telemetry-Version", "exercise-telemetry-v1")
 		w.Header().Set("X-Exercise-Attempt-Join-Version", "exercise-attempt-join-v1")
@@ -1435,6 +1565,13 @@ func (a *learningApp) handleLearning(w http.ResponseWriter, r *http.Request) {
 	httpapi.NewLearningHandler(session.Runtime).Handle(recorder, r)
 
 	if r.Method == http.MethodPost && recorder.Code >= 200 && recorder.Code < 300 {
+		if !a.authorizeCurrentLearningUnit(w, r, courseID, session.Runtime) {
+			restored, _, restoreErr := a.restoreFromJournal(sessionID, courseID, a.journals[key])
+			if restoreErr == nil {
+				a.sessions[key] = restored
+			}
+			return
+		}
 		journalAction, err := addActionTimestamp(actionBytes, actionRecordedAt)
 		if err != nil {
 			http.Error(w, "could not prepare learning journal: "+err.Error(), http.StatusInternalServerError)

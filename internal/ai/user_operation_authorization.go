@@ -76,7 +76,7 @@ func (a *UserOperationAccessAuthorizer) AuthorizeUserOperation(ctx context.Conte
 	operation = strings.TrimSpace(operation)
 	resourceType = strings.TrimSpace(resourceType)
 	resourceID = strings.TrimSpace(resourceID)
-	if operation == "" || (resourceType != "ai_role" && resourceType != "conversation") || resourceID == "" {
+	if operation == "" || (resourceType != "ai_role" && resourceType != "conversation" && resourceType != "course" && resourceType != "module" && resourceType != "exercise" && resourceType != "material") || resourceID == "" {
 		return UserOperationAuthorizationDecision{}, errors.New("invalid user operation authorization target")
 	}
 	requestID := fmt.Sprintf("user-operation:%d:%d", time.Now().UTC().UnixNano(), userOperationAuthorizationSequence.Add(1))
@@ -205,6 +205,11 @@ func (r userOperationResourceResolver) ResolveAuthorizationResource(ctx context.
 			return policy.AuthorizationResource{}, fmt.Errorf("resolve AI role authorization resource: %w", err)
 		}
 		return policy.AuthorizationResource{Type: "ai_role", ID: roleID, TargetID: roleID}, nil
+	case "course", "module", "exercise", "material":
+		// Course bundles, modules, exercises and materials are resolved by the
+		// owning HTTP handler before authorization. The Policy Engine receives only the
+		// server-derived stable resource identifier here.
+		return policy.AuthorizationResource{Type: parts[0], ID: parts[1], TargetID: parts[1]}, nil
 	case "conversation":
 		// The synthetic '*' target is used only before a new conversation row
 		// exists. It can match all-selectors but never an exact conversation ID.
@@ -276,7 +281,9 @@ func (p accessControlConstraintFactProvider) LoadAuthorizationFacts(ctx context.
 	if p.db == nil || request.Subject.Kind != "participant" || request.Subject.ID != "sissy" {
 		return nil, "", errors.New("access constraint facts require the trusted participant/sissy subject")
 	}
-	if request.Resource.Type != "ai_role" && request.Resource.Type != "conversation" {
+	if request.Resource.Type != "ai_role" && request.Resource.Type != "conversation" &&
+		request.Resource.Type != "course" && request.Resource.Type != "module" &&
+		request.Resource.Type != "exercise" && request.Resource.Type != "material" {
 		return nil, "", fmt.Errorf("unsupported access-control resource type %q", request.Resource.Type)
 	}
 	rows, err := p.db.QueryContext(ctx, `
