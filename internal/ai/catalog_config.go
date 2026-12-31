@@ -19,6 +19,7 @@ type CatalogConfig struct {
 	Models           []CatalogModel    `json:"models"`
 	RoleAssignments  map[string]string `json:"role_assignments"`
 	EmbeddingModelID string            `json:"embedding_model_id,omitempty"`
+	Staffing         CatalogStaffing   `json:"staffing,omitempty"`
 }
 
 type CatalogProvider struct {
@@ -38,6 +39,28 @@ type CatalogModel struct {
 	ProviderModelID string         `json:"provider_model_id"`
 	Parameters      map[string]any `json:"parameters,omitempty"`
 	Enabled         *bool          `json:"enabled,omitempty"`
+}
+
+// CatalogStaffing is the declarative department roster. It describes the
+// department hierarchy and AI role runtime configuration; it does not grant
+// Governance permissions. Those remain exclusively in Policy Registry.
+type CatalogStaffing struct {
+	Departments []CatalogDepartment `json:"departments"`
+}
+
+type CatalogDepartment struct {
+	ID         string             `json:"id"`
+	Name       string             `json:"name"`
+	HeadRoleID string             `json:"head_role_id"`
+	Roles      []CatalogStaffRole `json:"roles"`
+}
+
+type CatalogStaffRole struct {
+	ID      string `json:"id"`
+	Name    string `json:"name"`
+	Enabled bool   `json:"enabled"`
+	ModelID string `json:"model_id,omitempty"`
+	Prompt  string `json:"prompt,omitempty"`
 }
 
 var catalogIDPattern = regexp.MustCompile(`^[a-z][a-z0-9_-]*$`)
@@ -160,6 +183,146 @@ func (c CatalogConfig) Validate(lookupEnv func(string) (string, bool)) error {
 			return fmt.Errorf("role %q is assigned to disabled model %q", roleID, modelID)
 		}
 	}
+	if err := c.Staffing.Validate(models, c.RoleAssignments); err != nil {
+		return fmt.Errorf("validate LLM staffing config: %w", err)
+	}
+	return nil
+}
+
+// Validate enforces a unique, internally consistent department roster. An
+// empty roster is accepted for backward compatibility with existing configs.
+func (s CatalogStaffing) Validate(models map[string]CatalogModel, roleAssignments map[string]string) error {
+	if len(s.Departments) == 0 {
+		return nil
+	}
+	departments := make(map[string]struct{}, len(s.Departments))
+	roleDepartments := make(map[string]string)
+	roleNames := make(map[string]string)
+	for _, department := range s.Departments {
+		departmentID := strings.TrimSpace(department.ID)
+		if !validCatalogID(departmentID, 64) {
+			return fmt.Errorf("invalid department id %q", department.ID)
+		}
+		if _, exists := departments[departmentID]; exists {
+			return fmt.Errorf("duplicate department id %q", departmentID)
+		}
+		departments[departmentID] = struct{}{}
+		if strings.TrimSpace(department.Name) == "" {
+			return fmt.Errorf("department %q has an empty name", departmentID)
+		}
+		headRoleID := strings.TrimSpace(department.HeadRoleID)
+		if !validAIRoleCatalogID(headRoleID) {
+			return fmt.Errorf("department %q has invalid head role id %q", departmentID, department.HeadRoleID)
+		}
+		if len(department.Roles) == 0 {
+			return fmt.Errorf("department %q must declare its head role in roles", departmentID)
+		}
+		foundHead := false
+		for _, role := range department.Roles {
+			roleID := strings.TrimSpace(role.ID)
+			if !validAIRoleCatalogID(roleID) {
+				return fmt.Errorf("department %q has invalid AI role id %q", departmentID, role.ID)
+			}
+			if previousDepartment, exists := roleDepartments[roleID]; exists {
+				return fmt.Errorf("AI role %q is declared in multiple departments %q and %q", roleID, previousDepartment, departmentID)
+			}
+			name := strings.TrimSpace(role.Name)
+			if name == "" {
+				return fmt.Errorf("AI role %q in department %q has an empty name", roleID, departmentID)
+			}
+			if previousRole, exists := roleNames[strings.ToLower(name)]; exists && previousRole != roleID {
+				return fmt.Errorf("AI roles %q and %q have duplicate display name %q", previousRole, roleID, name)
+			}
+			roleDepartments[roleID] = departmentID
+			roleNames[strings.ToLower(name)] = roleID
+			foundHead = foundHead || roleID == headRoleID
+
+			modelID := strings.TrimSpace(role.ModelID)
+			assignedModelID := strings.TrimSpace(roleAssignments[roleID])
+			if modelID != "" && assignedModelID != "" && modelID != assignedModelID {
+				return fmt.Errorf("staff role %q model_id %q conflicts with role_assignments model %q", roleID, modelID, assignedModelID)
+			}
+			if modelID == "" {
+				modelID = assignedModelID
+			}
+			if role.Enabled {
+				if modelID == "" {
+					return fmt.Errorf("enabled staff role %q in department %q has no model_id or role_assignments mapping", roleID, departmentID)
+				}
+				model, exists := models[modelID]
+				if !exists {
+					return fmt.Errorf("staff role %q references unknown model %q", roleID, modelID)
+				}
+				if !catalogEnabled(model.Enabled) {
+					return fmt.Errorf("staff role %q references disabled model %q", roleID, modelID)
+				}
+			}
+			if len(role.Prompt) > 65536 {
+				return fmt.Errorf("staff role %q prompt exceeds 65536 bytes", roleID)
+			}
+		}
+		if !foundHead {
+			return fmt.Errorf("department %q head role %q is not included in its roles", departmentID, headRoleID)
+		}
+	}
+	return nil
+}
+
+// syncStaffingRole synchronizes one role declared by the staffing roster.
+// Existing Governance instructions and permissions are deliberately untouched.
+func syncStaffingRole(ctx context.Context, tx *sql.Tx, roleID, name string, enabled bool, prompt string) error {
+	var currentName, currentPrompt string
+	var currentEnabled bool
+	err := tx.QueryRowContext(ctx, `
+SELECT name, enabled, chat_instructions
+FROM public.ai_roles WHERE role_id=$1 FOR UPDATE`, roleID).Scan(&currentName, &currentEnabled, &currentPrompt)
+	if errors.Is(err, sql.ErrNoRows) {
+		_, err = tx.ExecContext(ctx, `
+INSERT INTO public.ai_roles(role_id,name,description,permissions,is_system,enabled,chat_instructions)
+VALUES($1,$2,$3,'[]'::jsonb,FALSE,$4,$5)`, roleID, name, "Роль «"+name+"» в SisFlow.", enabled, prompt)
+		if err != nil {
+			return fmt.Errorf("create role: %w", err)
+		}
+		_, err = tx.ExecContext(ctx, `
+INSERT INTO public.ai_role_events(role_id,event_type,actor_id,details)
+VALUES($1,'created','config',jsonb_build_object('source','llm.catalog.staffing','enabled',$2))`, roleID, enabled)
+		if err != nil {
+			return fmt.Errorf("record role creation: %w", err)
+		}
+		return nil
+	}
+	if err != nil {
+		return fmt.Errorf("read role: %w", err)
+	}
+	newPrompt := currentPrompt
+	if prompt != "" {
+		newPrompt = prompt
+	}
+	if currentName == name && currentEnabled == enabled && currentPrompt == newPrompt {
+		return nil
+	}
+	_, err = tx.ExecContext(ctx, `
+UPDATE public.ai_roles
+SET name=$2, enabled=$3, chat_instructions=$4,
+    description=CASE WHEN btrim(description)='' THEN $5 ELSE description END, updated_at=now()
+WHERE role_id=$1`, roleID, name, enabled, newPrompt, "Роль «"+name+"» в SisFlow.")
+	if err != nil {
+		return fmt.Errorf("update role: %w", err)
+	}
+	eventType := "updated"
+	if currentEnabled != enabled {
+		if enabled {
+			eventType = "enabled"
+		} else {
+			eventType = "disabled"
+		}
+	}
+	_, err = tx.ExecContext(ctx, `
+INSERT INTO public.ai_role_events(role_id,event_type,actor_id,details)
+VALUES($1,$2,'config',jsonb_build_object('source','llm.catalog.staffing','name',$3,'enabled',$4,'prompt_changed',$5))`, roleID, eventType, name, enabled, currentPrompt != newPrompt)
+	if err != nil {
+		return fmt.Errorf("record role update: %w", err)
+	}
 	return nil
 }
 
@@ -255,6 +418,38 @@ SELECT role_id,'model_assigned','config',jsonb_build_object('model_id',model_id,
 FROM changed`, strings.TrimSpace(roleID), strings.TrimSpace(modelID))
 		if err != nil {
 			return fmt.Errorf("sync model assignment for role %q: %w", roleID, err)
+		}
+	}
+	// Staffing is the declarative source for department role identities.
+	// Register roles in the existing runtime catalog; this does not create
+	// Governance permissions or connector assignments.
+	for _, department := range cfg.Staffing.Departments {
+		for _, staffRole := range department.Roles {
+			roleID := strings.TrimSpace(staffRole.ID)
+			modelID := strings.TrimSpace(staffRole.ModelID)
+			if modelID == "" {
+				modelID = strings.TrimSpace(cfg.RoleAssignments[roleID])
+			}
+			if err := syncStaffingRole(ctx, tx, roleID, strings.TrimSpace(staffRole.Name), staffRole.Enabled, strings.TrimSpace(staffRole.Prompt)); err != nil {
+				return fmt.Errorf("sync staffing role %q in department %q: %w", roleID, department.ID, err)
+			}
+			if modelID != "" {
+				if _, err := tx.ExecContext(ctx, `
+WITH changed AS (
+ INSERT INTO public.ai_role_model_assignments AS current(role_id,model_id,assigned_by,managed_by_config)
+ VALUES($1,$2,'config',TRUE)
+ ON CONFLICT(role_id) DO UPDATE SET model_id=EXCLUDED.model_id, assigned_by='config',
+  managed_by_config=TRUE, updated_at=now()
+ WHERE current.model_id IS DISTINCT FROM EXCLUDED.model_id
+    OR current.managed_by_config IS DISTINCT FROM TRUE
+ RETURNING role_id, model_id
+)
+INSERT INTO public.ai_role_events(role_id,event_type,actor_id,details)
+SELECT role_id,'model_assigned','config',jsonb_build_object('model_id',model_id,'source','llm.catalog.staffing')
+FROM changed`, roleID, modelID); err != nil {
+					return fmt.Errorf("sync staffing model assignment for role %q: %w", roleID, err)
+				}
+			}
 		}
 	}
 	if err := tx.Commit(); err != nil {
