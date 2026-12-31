@@ -83,7 +83,7 @@ func newRuntimeMasteryIntegrationApp(t *testing.T, db *sql.DB, sessionDir string
 		policy:    learningruntime.DefaultPhotoPolicy(), concepts: concepts,
 		stabilityWindowSize: 3, sessions: make(map[string]*learningruntime.Session),
 		userOperationAuthorizer: allowRuntimeUserOperationAuthorizer{},
-		sessionDir: sessionDir, journals: make(map[string][]json.RawMessage),
+		sessionDir:              sessionDir, journals: make(map[string][]json.RawMessage),
 	}
 }
 

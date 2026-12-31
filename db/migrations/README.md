@@ -104,3 +104,8 @@ The Stage 7.4 implementation adds no schema migration. Governance `apply_restric
 ### Stage 7.5 — assignment.create role-fact regression
 
 No schema migration is required. The process-pinned Governance subject resolver already emits explicit false/true facts for every role in the selected Organization Graph. The Stage 7.5 PostgreSQL E2E assertion verifies the actual `assignment.create` AuthorizationService request snapshot and ensures the retired `owner-superuser` fact is not reintroduced.
+
+## 2026-12-31 — Governance department-head authority
+
+`20261231_06_governance_department_head_authority_v23.sql` publishes Registry Rule Set v9 from Governance Policy Graph v23 and Organization Graph v8. Run `governance-bootstrap` with config selecting organization v8 and policy v23 before applying this migration. Historical pins and records remain immutable.
+

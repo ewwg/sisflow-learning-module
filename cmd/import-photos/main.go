@@ -78,13 +78,27 @@ type Analysis struct {
 			} `json:"surface_analysis"`
 			Fit          string `json:"fit"`
 			Construction struct {
-				Silhouette struct{ Value string `json:"value"` } `json:"silhouette"`
-				Length     struct{ Value string `json:"value"` } `json:"length"`
-				Waist      struct{ Value string `json:"value"` } `json:"waist_design"`
-				Neckline   struct{ Value string `json:"value"` } `json:"neckline"`
-				Sleeves    struct{ Value string `json:"value"` } `json:"sleeves"`
-				Hem        struct{ Value string `json:"value"` } `json:"hem"`
-				Collar     struct{ Value string `json:"value"` } `json:"collar"`
+				Silhouette struct {
+					Value string `json:"value"`
+				} `json:"silhouette"`
+				Length struct {
+					Value string `json:"value"`
+				} `json:"length"`
+				Waist struct {
+					Value string `json:"value"`
+				} `json:"waist_design"`
+				Neckline struct {
+					Value string `json:"value"`
+				} `json:"neckline"`
+				Sleeves struct {
+					Value string `json:"value"`
+				} `json:"sleeves"`
+				Hem struct {
+					Value string `json:"value"`
+				} `json:"hem"`
+				Collar struct {
+					Value string `json:"value"`
+				} `json:"collar"`
 			} `json:"construction"`
 		} `json:"garment,omitempty"`
 
@@ -342,7 +356,7 @@ func buildTags(a *Analysis) []string {
 
 	addRaw("scene", a.PhotoAspects.Scene.LocationType)
 	addRaw("style", a.StyleClassification.PrimaryCategory)
-	addRaw("form",  a.FormalityLevel)
+	addRaw("form", a.FormalityLevel)
 	add(normalize.FieldOutfitShape, a.OutfitFormula.SilhouetteShape)
 
 	// main_cat — первая вещь или аксессуар.
@@ -370,27 +384,27 @@ func buildTags(a *Analysis) []string {
 			continue
 		}
 		g := s.Garment
-		addRaw("cat",   g.Identification.Category)
+		addRaw("cat", g.Identification.Category)
 		addRaw("color", g.Appearance.Colors.Primary)
-		addRaw("subtype", g.Identification.Type)   // ← сырой подтип
+		addRaw("subtype", g.Identification.Type) // ← сырой подтип
 
-		add(normalize.FieldType,       g.Identification.Type)
-		add(normalize.FieldMaterial,   g.Appearance.Material.Value)
-		add(normalize.FieldFinish,     g.Appearance.Finish)
+		add(normalize.FieldType, g.Identification.Type)
+		add(normalize.FieldMaterial, g.Appearance.Material.Value)
+		add(normalize.FieldFinish, g.Appearance.Finish)
 		add(normalize.FieldSilhouette, g.Construction.Silhouette.Value)
-		add(normalize.FieldLength,     g.Construction.Length.Value)
-		add(normalize.FieldWaist,      g.Construction.Waist.Value)
-		add(normalize.FieldNeckline,   g.Construction.Neckline.Value)
-		add(normalize.FieldSleeves,    g.Construction.Sleeves.Value)
-		add(normalize.FieldHem,        g.Construction.Hem.Value)
-		add(normalize.FieldCollar,     g.Construction.Collar.Value)
+		add(normalize.FieldLength, g.Construction.Length.Value)
+		add(normalize.FieldWaist, g.Construction.Waist.Value)
+		add(normalize.FieldNeckline, g.Construction.Neckline.Value)
+		add(normalize.FieldSleeves, g.Construction.Sleeves.Value)
+		add(normalize.FieldHem, g.Construction.Hem.Value)
+		add(normalize.FieldCollar, g.Construction.Collar.Value)
 
-		add(normalize.FieldColorTemp,    g.ColorAnalysis.Temperature)
-		add(normalize.FieldColorDepth,   g.ColorAnalysis.Depth)
-		add(normalize.FieldColorSat,     g.ColorAnalysis.Saturation)
-		add(normalize.FieldSmoothness,   g.SurfaceAnalysis.Smoothness)
+		add(normalize.FieldColorTemp, g.ColorAnalysis.Temperature)
+		add(normalize.FieldColorDepth, g.ColorAnalysis.Depth)
+		add(normalize.FieldColorSat, g.ColorAnalysis.Saturation)
+		add(normalize.FieldSmoothness, g.SurfaceAnalysis.Smoothness)
 		add(normalize.FieldTransparency, g.SurfaceAnalysis.Transparency)
-		add(normalize.FieldFit,          g.Fit)
+		add(normalize.FieldFit, g.Fit)
 	}
 
 	// Обработка аксессуаров.
@@ -399,12 +413,12 @@ func buildTags(a *Analysis) []string {
 			continue
 		}
 		acc := s.Accessory
-		addRaw("cat",   "accessory")
+		addRaw("cat", "accessory")
 		addRaw("color", acc.Appearance.Colors.Primary)
-		addRaw("subtype", acc.Identification.Type)   // ← сырой подтип
+		addRaw("subtype", acc.Identification.Type) // ← сырой подтип
 
 		add(normalize.FieldMaterial, acc.Appearance.Material.Value)
-		add(normalize.FieldFinish,   acc.Appearance.Finish)
+		add(normalize.FieldFinish, acc.Appearance.Finish)
 	}
 
 	out := make([]string, 0, len(set))

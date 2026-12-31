@@ -7,7 +7,7 @@ import (
 	"testing"
 )
 
-func TestRoleEngineResolvesAllRolesAndOwnerSuperuser(t *testing.T) {
+func TestRoleEngineResolvesAllRolesAndOwnerIdentity(t *testing.T) {
 	engine := NewRoleEngine()
 	cases := []struct {
 		input string
@@ -22,8 +22,13 @@ func TestRoleEngineResolvesAllRolesAndOwnerSuperuser(t *testing.T) {
 		}
 	}
 	owner := engine.Resolve("owner", "")
-	if owner.Authority != "superuser" {
+	if owner.Authority != "role" {
 		t.Fatalf("owner authority=%q", owner.Authority)
+	}
+	for _, id := range []string{"owner", "curator", "trainer", "psychologist", "content_provider", "custom_role"} {
+		if got := engine.Resolve(id, "").Authority; got != "role" {
+			t.Errorf("role %q was granted implicit authority %q", id, got)
+		}
 	}
 	ownerPrompt, err := NewPromptStore("").Role(RoleOwner)
 	if err != nil {

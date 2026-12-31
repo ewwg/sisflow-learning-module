@@ -176,9 +176,9 @@ func TestLoadAdaptiveBundlesLoadsFirstPublishedConcept(t *testing.T) {
 		variantLevels[variant.ID] = variant.TargetLevel
 	}
 	for id, level := range map[string]int{
-		"ex-a-line": 1,
-		"ex-straight": 1,
-		"ex-a-line-level2": 2,
+		"ex-a-line":          1,
+		"ex-straight":        1,
+		"ex-a-line-level2":   2,
 		"ex-straight-level2": 2,
 	} {
 		if got := variantLevels[id]; got != level {

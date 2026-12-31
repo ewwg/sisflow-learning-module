@@ -34,14 +34,12 @@ type PhotoQuery struct {
 	Code        string   `json:"code,omitempty"`
 	TTL         string   `json:"ttl,omitempty"`
 	ScoreBy     string   `json:"score_by,omitempty"`
-		Strict      bool     `json:"strict,omitempty"`
+	Strict      bool     `json:"strict,omitempty"`
 }
-
 
 // SQLWhereClean — фильтр "чистых" фото: только 1-2 субъекта в разметке.
 // Применяется во всех запросах к photos, кроме fallback.
 const SQLWhereClean = `jsonb_array_length(analysis->'subjects') <= 2`
-
 
 func (q PhotoQuery) EffectiveTTL(defaultTTL time.Duration) time.Duration {
 	if q.TTL == "" {
@@ -677,9 +675,6 @@ func (r *Repo) existsForQuery(q PhotoQuery, skipFilter bool) (bool, error) {
 	return true, nil
 }
 
-
-
-
 // ClientPhoto — облегченная структура для клиентского резолвера (без analysis).
 type ClientPhoto struct {
 	Code string   `json:"code"`
@@ -731,6 +726,7 @@ type PracticeExercise struct {
 	Level   int             `json:"level"`
 	Content json.RawMessage `json:"content"`
 }
+
 // GetPracticeTopics возвращает все темы практики вместе с упражнениями.
 func (r *Repo) GetPracticeTopics() ([]PracticeTopic, error) {
 	rows, err := r.DB.Query(`
@@ -756,7 +752,7 @@ func (r *Repo) GetPracticeTopics() ([]PracticeTopic, error) {
 			eLevel             sql.NullInt64
 			eContent           []byte
 		)
-		
+
 		if err := rows.Scan(&tID, &tTitle, &tDesc, &tSlots, &eID, &eFormat, &eLevel, &eContent); err != nil {
 			return nil, err
 		}
@@ -774,11 +770,11 @@ func (r *Repo) GetPracticeTopics() ([]PracticeTopic, error) {
 			if eLevel.Valid {
 				level = int(eLevel.Int64)
 			}
-			
+
 			topicsMap[tID].Exercises = append(topicsMap[tID].Exercises, PracticeExercise{
-				ID:      eID.String, 
-				Format:  eFormat.String, 
-				Level:   level, 
+				ID:      eID.String,
+				Format:  eFormat.String,
+				Level:   level,
 				Content: eContent,
 			})
 		}
@@ -790,6 +786,7 @@ func (r *Repo) GetPracticeTopics() ([]PracticeTopic, error) {
 	}
 	return result, rows.Err()
 }
+
 // ─── Practice Admin ──────────────────────────────────────
 
 func (r *Repo) SaveTopic(t PracticeTopic) error {

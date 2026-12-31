@@ -63,6 +63,12 @@ func conditionMatches(c TransitionCondition, context map[string]any) (bool, erro
 	}
 }
 func lookupPath(root map[string]any, path string) (any, bool) {
+	// Fact providers may expose canonical dotted fact paths as flat keys,
+	// while callers may also supply nested objects. Prefer an exact canonical
+	// fact key before traversing a nested representation.
+	if value, ok := root[path]; ok {
+		return value, true
+	}
 	var cur any = root
 	for _, part := range strings.Split(path, ".") {
 		m, ok := cur.(map[string]any)

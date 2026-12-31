@@ -184,3 +184,25 @@ func TestChatRoleRuntimeOverrideDoesNotReceiveOwnerGovernanceContract(t *testing
 		t.Fatalf("Governance-only instructions leaked into Owner chat: %q", prompt)
 	}
 }
+
+func TestPostgresRoleCatalogResolvesOwnerIdentityWithoutAuthority(t *testing.T) {
+	db, mock, err := sqlmock.New()
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer db.Close()
+	mock.ExpectQuery(regexp.QuoteMeta(roleCatalogSelect)).
+		WithArgs("owner").
+		WillReturnRows(sqlmock.NewRows([]string{"role_id", "name", "description", "chat_instructions", "governance_instructions"}).
+			AddRow("owner", "Owner", "Autonomous AI Owner", "Chat instructions", "Governance instructions"))
+	got, err := NewPostgresRoleCatalog(db).ResolveRole(context.Background(), "owner", "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got.ID != RoleOwner || got.Authority != "role" {
+		t.Fatalf("role catalog granted Governance authority from identity: %#v", got)
+	}
+	if err := mock.ExpectationsWereMet(); err != nil {
+		t.Fatal(err)
+	}
+}

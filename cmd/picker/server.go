@@ -53,9 +53,9 @@ func (s *PickerServer) handleIndex(w http.ResponseWriter, r *http.Request) {
 }
 
 type slotInfo struct {
-	Name    string                      `json:"name"`
-	Query   learningruntime.PhotoQuery  `json:"query"`
-	Current string                      `json:"current"`
+	Name    string                     `json:"name"`
+	Query   learningruntime.PhotoQuery `json:"query"`
+	Current string                     `json:"current"`
 }
 
 func (s *PickerServer) handleSlots(w http.ResponseWriter, r *http.Request) {

@@ -121,7 +121,6 @@ type CourseDef struct {
 	Units       []map[string]any `json:"units"`
 }
 
-
 type Bundle struct {
 	Course     CourseDef                 `json:"course"`
 	Screens    map[string]any            `json:"screens"`
@@ -181,7 +180,6 @@ func main() {
 		fatal(err)
 	}
 
-
 	if err := writeBundleDir(outFile, bundle); err != nil {
 		fatal(err)
 	}
@@ -191,7 +189,6 @@ func main() {
 	fmt.Printf("  contents:  %d\n", len(bundle.Contents))
 	fmt.Printf("  exercises: %d\n", len(bundle.Exercises))
 	fmt.Printf("  slots:     %d\n", len(bundle.PhotoSlots))
-
 
 }
 
@@ -497,6 +494,7 @@ func writeJSON(path string, value any) error {
 	}
 	return nil
 }
+
 // ─── helpers ─────────────────────────────────────────────
 
 func extractAnswerRefs(answer any) []HotspotRef {
@@ -629,4 +627,3 @@ func locateMultiScreen() map[string]any {
 	s["id"] = "scr-locate-multi"
 	return s
 }
-

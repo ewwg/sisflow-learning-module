@@ -46,13 +46,13 @@ type ValueSpec struct {
 
 func main() {
 	var (
-		id         = flag.String("id", "", "course id (обязательно)")
-		title      = flag.String("title", "", "course title (обязательно)")
+		id          = flag.String("id", "", "course id (обязательно)")
+		title       = flag.String("title", "", "course title (обязательно)")
 		conceptsCSV = flag.String("concepts", "", "концепты через запятую (по умолчанию все)")
-		indexPath  = flag.String("index", "./learning/concept-index.json", "concept-index.json")
-		outDir     = flag.String("out-dir", "./learning/specs", "куда писать")
-		minPhotos  = flag.Int("min-photos", 5, "минимум фото для значения")
-		force      = flag.Bool("force", false, "перезаписать, если файл существует")
+		indexPath   = flag.String("index", "./learning/concept-index.json", "concept-index.json")
+		outDir      = flag.String("out-dir", "./learning/specs", "куда писать")
+		minPhotos   = flag.Int("min-photos", 5, "минимум фото для значения")
+		force       = flag.Bool("force", false, "перезаписать, если файл существует")
 	)
 	flag.Parse()
 
@@ -107,7 +107,7 @@ func main() {
 		lesson := LessonSpec{
 			ID:         concept,
 			Prefix:     shortPrefix(concept),
-			Title:      concept,        // заглушка — потом поправишь
+			Title:      concept, // заглушка — потом поправишь
 			Concept:    concept,
 			IntroTitle: concept,
 			IntroText:  "TODO: короткое описание урока.",
@@ -117,7 +117,7 @@ func main() {
 		for _, v := range filtered {
 			lesson.Values = append(lesson.Values, ValueSpec{
 				Key:      v.key,
-				Label:    v.key,          // заглушка
+				Label:    v.key, // заглушка
 				Markdown: "TODO: описание значения.",
 			})
 		}

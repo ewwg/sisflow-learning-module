@@ -42,6 +42,9 @@ func newGovernanceProcessReadAuthorizer(db *sql.DB) (*governanceProcessReadAutho
 	if err := registerGovernanceTargetBindingFactProvider(service); err != nil {
 		return nil, fmt.Errorf("register Governance target-binding fact provider: %w", err)
 	}
+	if err := registerGovernanceDepartmentMembershipFactProvider(service); err != nil {
+		return nil, fmt.Errorf("register Governance department-membership fact provider: %w", err)
+	}
 	return &governanceProcessReadAuthorizer{service: service}, nil
 }
 
@@ -284,6 +287,9 @@ func (r governancePreStartSubjectResolver) ResolveAuthorizationSubject(ctx conte
 	}
 	for _, roleID := range resolved.Roles {
 		attributes["subject.role."+roleID] = true
+	}
+	for key, value := range governance.DepartmentMembershipAttributes(org, principal.ID, "subject.department.") {
+		attributes[key] = value
 	}
 
 	return policy.AuthorizationSubject{Kind: participantKind, ID: principal.ID, Attributes: attributes}, nil
@@ -594,6 +600,9 @@ func (r governanceProcessSubjectResolver) ResolveAuthorizationSubject(ctx contex
 	for _, roleID := range resolved.Roles {
 		attributes["subject.role."+roleID] = true
 	}
+	for key, value := range governance.DepartmentMembershipAttributes(org, principal.ID, "subject.department.") {
+		attributes[key] = value
+	}
 
 	return policy.AuthorizationSubject{Kind: participantKind, ID: principal.ID, Attributes: attributes}, nil
 }
@@ -680,6 +689,9 @@ func (r governanceProcessResourceResolver) ResolveAuthorizationResource(ctx cont
 		"resource.organization_graph.id":      process.OrganizationGraphID,
 		"resource.organization_graph.version": process.OrganizationVersion,
 	}
+	for key, value := range governance.DepartmentMembershipAttributes(org, "", "resource.target.department.") {
+		attributes[key] = value
+	}
 	addGovernanceActionAttributes(attributes, resolvedRef.Attributes)
 	if strings.HasPrefix(resourceName, "assignment.") {
 		assignmentID := strings.TrimPrefix(resourceName, "assignment.")
@@ -709,6 +721,10 @@ func (r governanceProcessResourceResolver) ResolveAuthorizationResource(ctx cont
 			return policy.AuthorizationResource{}, fmt.Errorf("Governance target participant %q is not active", targetID)
 		}
 		attributes["resource.target.kind"] = target.Kind
+		attributes["resource.target.is_subject"] = targetID == subject.ID
+		for key, value := range governance.DepartmentMembershipAttributes(org, targetID, "resource.target.department.") {
+			attributes[key] = value
+		}
 		for _, role := range org.Roles {
 			attributes["resource.target.role."+role.ID] = false
 		}

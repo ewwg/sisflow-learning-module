@@ -81,6 +81,7 @@ func (e AuthorityEngine) Authorize(org OrganizationGraph, policy PolicyGraph, pa
 	if err != nil {
 		return AuthorityResult{Decision: PolicyDecision{Reason: "default deny: " + err.Error()}}
 	}
+	attributes = withDepartmentAuthorizationAttributes(org, participantID, "", attributes)
 	decision := e.Policy.Evaluate(policy, principal, command, resource, attributes)
 	return AuthorityResult{Principal: principal, Decision: decision}
 }
@@ -106,6 +107,7 @@ func (e AuthorityEngine) AuthorizeForRecipient(org OrganizationGraph, policy Pol
 	if len(roles) == 0 {
 		return AuthorityResult{Principal: principal, Decision: PolicyDecision{Reason: "default deny: recipient has no active role"}}
 	}
+	attributes = withDepartmentAuthorizationAttributes(org, participantID, recipientID, attributes)
 	decision := e.Policy.EvaluateForRecipient(policy, principal, command, resource, attributes, recipient.Kind, roles)
 	return AuthorityResult{Principal: principal, Decision: decision}
 }
@@ -126,4 +128,49 @@ func activeParticipantRoles(org OrganizationGraph, participantID, resource strin
 // aliases: a caller must identify an active participant with an active role.
 func resolveGovernancePrincipal(org OrganizationGraph, participantID, resource string) (Principal, error) {
 	return (AuthorityEngine{}).ResolvePrincipal(org, participantID, resource)
+}
+
+// DepartmentMembershipAttributes returns trusted membership facts for one
+// participant from the supplied, already version-pinned Organization Graph.
+// Every active department is represented explicitly as true or false so a
+// missing membership cannot accidentally become an allow.
+func DepartmentMembershipAttributes(org OrganizationGraph, participantID, prefix string) map[string]any {
+	facts := make(map[string]any, len(org.Departments))
+	activeParticipant := false
+	for _, participant := range org.Participants {
+		if participant.ID == participantID && participant.Status == "active" {
+			activeParticipant = true
+			break
+		}
+	}
+	for _, department := range org.Departments {
+		member := false
+		if activeParticipant && department.Status == "active" {
+			for _, memberID := range department.MemberParticipantIDs {
+				if memberID == participantID {
+					member = true
+					break
+				}
+			}
+		}
+		facts[prefix+department.ID] = member
+	}
+	return facts
+}
+
+func withDepartmentAuthorizationAttributes(org OrganizationGraph, actorID, recipientID string, attributes map[string]any) map[string]any {
+	result := make(map[string]any, len(attributes)+len(org.Departments)*2+1)
+	for key, value := range attributes {
+		result[key] = value
+	}
+	for key, value := range DepartmentMembershipAttributes(org, actorID, "subject.department.") {
+		result[key] = value
+	}
+	for key, value := range DepartmentMembershipAttributes(org, recipientID, "resource.target.department.") {
+		result[key] = value
+	}
+	if recipientID != "" {
+		result["resource.target.is_subject"] = actorID == recipientID
+	}
+	return result
 }

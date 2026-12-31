@@ -159,8 +159,7 @@ func (h *AdminHandler) buildCommand(req adminAction) ([]string, error) {
 		}
 		return args, nil
 
-
-			case "normalize-check":
+	case "normalize-check":
 		jsons := req.Extra["jsons"]
 		if jsons == "" {
 			return nil, fmt.Errorf("jsons обязателен (путь к папке с JSON)")

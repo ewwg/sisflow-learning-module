@@ -13,6 +13,7 @@ import (
 
 	"github.com/sisflow/learning-module/internal/normalize"
 )
+
 type Analysis struct {
 	PhotoAspects struct {
 		Scene struct {
@@ -43,13 +44,27 @@ type Analysis struct {
 				Finish string `json:"finish"`
 			} `json:"appearance"`
 			Construction struct {
-				Silhouette struct{ Value string `json:"value"` } `json:"silhouette"`
-				Length     struct{ Value string `json:"value"` } `json:"length"`
-				Waist      struct{ Value string `json:"value"` } `json:"waist_design"`
-				Neckline   struct{ Value string `json:"value"` } `json:"neckline"`
-				Sleeves    struct{ Value string `json:"value"` } `json:"sleeves"`
-				Hem        struct{ Value string `json:"value"` } `json:"hem"`
-				Collar     struct{ Value string `json:"value"` } `json:"collar"`
+				Silhouette struct {
+					Value string `json:"value"`
+				} `json:"silhouette"`
+				Length struct {
+					Value string `json:"value"`
+				} `json:"length"`
+				Waist struct {
+					Value string `json:"value"`
+				} `json:"waist_design"`
+				Neckline struct {
+					Value string `json:"value"`
+				} `json:"neckline"`
+				Sleeves struct {
+					Value string `json:"value"`
+				} `json:"sleeves"`
+				Hem struct {
+					Value string `json:"value"`
+				} `json:"hem"`
+				Collar struct {
+					Value string `json:"value"`
+				} `json:"collar"`
 			} `json:"construction"`
 		} `json:"garment,omitempty"`
 	} `json:"subjects"`
@@ -98,16 +113,16 @@ func main() {
 				continue
 			}
 			g := s.Garment
-			add(normalize.FieldType,       g.Identification.Type)
-			add(normalize.FieldMaterial,   g.Appearance.Material.Value)
-			add(normalize.FieldFinish,     g.Appearance.Finish)
+			add(normalize.FieldType, g.Identification.Type)
+			add(normalize.FieldMaterial, g.Appearance.Material.Value)
+			add(normalize.FieldFinish, g.Appearance.Finish)
 			add(normalize.FieldSilhouette, g.Construction.Silhouette.Value)
-			add(normalize.FieldLength,     g.Construction.Length.Value)
-			add(normalize.FieldWaist,      g.Construction.Waist.Value)
-			add(normalize.FieldNeckline,   g.Construction.Neckline.Value)
-			add(normalize.FieldSleeves,    g.Construction.Sleeves.Value)
-			add(normalize.FieldHem,        g.Construction.Hem.Value)
-			add(normalize.FieldCollar,     g.Construction.Collar.Value)
+			add(normalize.FieldLength, g.Construction.Length.Value)
+			add(normalize.FieldWaist, g.Construction.Waist.Value)
+			add(normalize.FieldNeckline, g.Construction.Neckline.Value)
+			add(normalize.FieldSleeves, g.Construction.Sleeves.Value)
+			add(normalize.FieldHem, g.Construction.Hem.Value)
+			add(normalize.FieldCollar, g.Construction.Collar.Value)
 		}
 		return nil
 	})
@@ -119,7 +134,7 @@ func main() {
 		normalize.FieldType,
 		normalize.FieldMaterial,
 		normalize.FieldFinish,
-		normalize.FieldOutfitShape, 
+		normalize.FieldOutfitShape,
 		normalize.FieldSilhouette,
 		normalize.FieldLength,
 		normalize.FieldWaist,
@@ -159,9 +174,9 @@ func main() {
 		fmt.Printf("\n=== %s ===\n", f)
 
 		type kv struct {
-			canon   string
-			items   []pair
-			total   int
+			canon string
+			items []pair
+			total int
 		}
 		var sorted []kv
 		for c, items := range byCanon {

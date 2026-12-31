@@ -10,7 +10,7 @@ import (
 )
 
 type PracticeHandler struct {
-	Repo *photorepo.Repo
+	Repo                    *photorepo.Repo
 	UserOperationAuthorizer LearningResourceAuthorizer
 }
 
@@ -66,15 +66,15 @@ func (h *PracticeHandler) list(w http.ResponseWriter, r *http.Request) {
 
 func (h *PracticeHandler) save(w http.ResponseWriter, r *http.Request) {
 	var req struct {
-		Type     string          `json:"type"` // "topic" or "exercise"
-		ID       string          `json:"id"`
-		TopicID  string          `json:"topic_id,omitempty"`
-		Title    string          `json:"title,omitempty"`
-		Desc     string          `json:"description,omitempty"`
-		Format   string          `json:"format,omitempty"`
-		Level    int             `json:"level,omitempty"` // <--- ДОБАВИТЬ
-		Slots    json.RawMessage `json:"slots,omitempty"`
-		Content  json.RawMessage `json:"content,omitempty"`
+		Type    string          `json:"type"` // "topic" or "exercise"
+		ID      string          `json:"id"`
+		TopicID string          `json:"topic_id,omitempty"`
+		Title   string          `json:"title,omitempty"`
+		Desc    string          `json:"description,omitempty"`
+		Format  string          `json:"format,omitempty"`
+		Level   int             `json:"level,omitempty"` // <--- ДОБАВИТЬ
+		Slots   json.RawMessage `json:"slots,omitempty"`
+		Content json.RawMessage `json:"content,omitempty"`
 	}
 	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
 		http.Error(w, "Invalid JSON", http.StatusBadRequest)
@@ -91,8 +91,8 @@ func (h *PracticeHandler) save(w http.ResponseWriter, r *http.Request) {
 		}
 	} else if req.Type == "exercise" {
 		err := h.Repo.SaveExercise(photorepo.PracticeExercise{
-			ID: req.ID, Format: req.Format,	Level:   req.Level,   // <--- ДОБАВИТЬ
-			 Content: req.Content,
+			ID: req.ID, Format: req.Format, Level: req.Level, // <--- ДОБАВИТЬ
+			Content: req.Content,
 		}, req.TopicID)
 		if err != nil {
 			http.Error(w, err.Error(), http.StatusInternalServerError)
@@ -113,17 +113,18 @@ func (h *PracticeHandler) delete(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "ID required", http.StatusBadRequest)
 		return
 	}
-	
+
 	// Если передан ?type=topic, удаляем тему, иначе упражнение
 	if r.URL.Query().Get("type") == "topic" {
 		h.Repo.DeleteTopic(id)
 	} else {
 		h.Repo.DeleteExercise(id)
 	}
-	
+
 	w.WriteHeader(http.StatusOK)
 	w.Write([]byte(`{"ok": true}`))
 }
+
 // Добавь этот метод в PracticeHandler
 func (h *PracticeHandler) HandleBatch(w http.ResponseWriter, r *http.Request) {
 	if r.Method != http.MethodPost {
@@ -167,12 +168,11 @@ func (h *PracticeHandler) HandleBatch(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 
-
-					// Сохраняем упражнения для этой темы
-			for _, ex := range t.Exercises {
-				err := h.Repo.SaveExercise(photorepo.PracticeExercise{
-					ID: ex.ID, Format: ex.Format, Level: ex.Level, Content: ex.Content, // <--- И СЮДА
-				}, t.ID)
+		// Сохраняем упражнения для этой темы
+		for _, ex := range t.Exercises {
+			err := h.Repo.SaveExercise(photorepo.PracticeExercise{
+				ID: ex.ID, Format: ex.Format, Level: ex.Level, Content: ex.Content, // <--- И СЮДА
+			}, t.ID)
 
 			if err != nil {
 				http.Error(w, "DB error exercise: "+err.Error(), http.StatusInternalServerError)

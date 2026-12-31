@@ -29,6 +29,8 @@ func TestGovernanceTargetBindingFactProvider(t *testing.T) {
 		{name: "own interaction", operation: "governance.interactions.read", subjectID: "trainer", resourceID: "interaction-id", targetID: "trainer", wantPresent: true, want: true},
 		{name: "not own interaction", operation: "governance.interactions.read", subjectID: "trainer", resourceID: "interaction-id", targetID: "owner", wantPresent: true, want: false},
 		{name: "process resource uses resolved target", operation: "assignment.read", subjectID: "trainer", resourceID: "process-id", targetID: "trainer", wantPresent: true, want: true},
+		{name: "assignment creation uses resolved target", operation: "assignment.create", subjectID: "methodology-head", resourceID: "process-id", targetID: "methodology-specialist", wantPresent: true, want: false},
+		{name: "assignment creation requires resolved target", operation: "assignment.create", subjectID: "methodology-head", resourceID: "process-id", wantErr: true},
 		{name: "missing target fails closed", operation: "governance.interactions.read", subjectID: "trainer", resourceID: "interaction-id", wantErr: true},
 		{name: "unrelated operation", operation: "workflow.advance", subjectID: "trainer", resourceID: "process-id", targetID: "trainer", wantPresent: false},
 	}

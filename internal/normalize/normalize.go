@@ -135,8 +135,7 @@ var rules = map[Field][]rule{
 		{regexp.MustCompile(`(?i)mid-?high|mid-?rise|mid-?waist`), "mid"},
 		{regexp.MustCompile(`(?i)high-?rise|high-?waist|very high|high ruched|high wide`), "high"},
 		{regexp.MustCompile(`(?i)belt|self-?tie|tie.?belt|tie at waist|sash|tie.?(bow|detail|knot)`), "belted"},
-		
-		
+
 		{regexp.MustCompile(`(?i)drawstring|string tie`), "drawstring"},
 		{regexp.MustCompile(`(?i)elastic`), "elastic"},
 		{regexp.MustCompile(`(?i)empire`), "empire"},

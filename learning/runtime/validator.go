@@ -19,8 +19,6 @@ type Element struct {
 	Props       map[string]Property `json:"props"`
 }
 
-
-
 type ScreenDocument struct {
 	Screen Screen `json:"screen"`
 }
@@ -70,6 +68,7 @@ type Property struct {
 	// Тип материала должен совпадать ("image", "video", "audio").
 	Material string `json:"material,omitempty"`
 }
+
 func LoadRegistry(data []byte) (Registry, error) {
 	var registry Registry
 

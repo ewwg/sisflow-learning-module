@@ -9,8 +9,8 @@ import (
 )
 
 type CourseCatalogHandler struct {
-	index *learningruntime.CourseIndex
-	store *learningruntime.FileCourseStore
+	index                   *learningruntime.CourseIndex
+	store                   *learningruntime.FileCourseStore
 	UserOperationAuthorizer LearningResourceAuthorizer
 }
 

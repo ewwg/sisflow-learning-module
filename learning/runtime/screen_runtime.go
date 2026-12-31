@@ -102,4 +102,3 @@ func (r *ScreenRuntime) IsActive() bool {
 func (r *ScreenRuntime) IsFinished() bool {
 	return r != nil && r.State == ScreenStateFinished
 }
-

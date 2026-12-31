@@ -108,8 +108,6 @@ func (h *DocsHandler) Handle(w http.ResponseWriter, r *http.Request) {
 	}
 }
 
-
-
 func (h *DocsHandler) get(w http.ResponseWriter, id string) {
 	relPath, ok := h.resolvePath(id)
 	if !ok {
@@ -288,9 +286,6 @@ func (h *DocsHandler) delete(w http.ResponseWriter, r *http.Request, id string) 
 	w.Header().Set("Content-Type", "application/json")
 	json.NewEncoder(w).Encode(map[string]any{"ok": true})
 }
-
-
-
 
 func (h *DocsHandler) listDocs() []docMeta {
 	var out []docMeta

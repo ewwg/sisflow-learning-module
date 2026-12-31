@@ -234,8 +234,8 @@ func persistEvidenceObservationCandidates(
 				persistedPerformance.Performance.AttemptsOnScreen == performance.AttemptsOnScreen &&
 				persistedPerformance.Performance.ConsecutiveWrong == performance.ConsecutiveWrong &&
 				persistedPerformance.Performance.HintsUsed == performance.HintsUsed &&
-			persistedPerformance.Performance.SkipsUsed == performance.SkipsUsed
-			
+				persistedPerformance.Performance.SkipsUsed == performance.SkipsUsed
+
 			if performanceRecord.EventID != performanceEventID || performanceRecord.EventType != "evidence_performance_recorded" ||
 				performanceRecord.ConceptID != observation.ConceptID || performanceRecord.EvidenceID != observation.EvidenceID ||
 				!performanceRecord.OccurredAt.Equal(observation.CreatedAt) || !performanceMatches {

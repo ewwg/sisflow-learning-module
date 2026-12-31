@@ -51,6 +51,7 @@ func (s *FileCourseStore) LoadExercise(courseID, id string) (Exercise, error) {
 	}
 	return Exercise{}, fmt.Errorf("exercise %q not found in course %q", id, courseID)
 }
+
 ///////////////////////////
 func NewFileCourseStore(index *CourseIndex) *FileCourseStore {
 	return &FileCourseStore{
@@ -234,8 +235,6 @@ func (s *FileCourseStore) LoadCourse(id string) (CourseDefinition, error) {
 	}
 	return cb.Course, nil
 }
-
-
 
 func (s *FileCourseStore) LoadPhotoSlots(courseID string) (map[string]PhotoQuery, error) {
 	cb, err := s.get(courseID)

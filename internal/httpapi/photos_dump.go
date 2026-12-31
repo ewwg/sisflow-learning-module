@@ -9,7 +9,7 @@ import (
 )
 
 type PhotosDumpHandler struct {
-	Repo *photorepo.Repo
+	Repo                    *photorepo.Repo
 	UserOperationAuthorizer LearningResourceAuthorizer
 }
 

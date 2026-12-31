@@ -2,15 +2,11 @@ package main
 
 import (
 	"flag"
+	"github.com/sisflow/learning-module/database"
 	"log"
-"github.com/sisflow/learning-module/database"
-
-
 
 	"github.com/sisflow/learning-module/importdescriptions"
 )
-
-
 
 func main() {
 	jsonDir := flag.String(

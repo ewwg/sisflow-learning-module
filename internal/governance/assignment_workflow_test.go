@@ -96,7 +96,6 @@ func TestPublishedExampleOrganizationAssignsSissyAsExecutor(t *testing.T) {
 	}
 }
 
-
 func TestWorkflowV3ReturnsParentProcessToExecution(t *testing.T) {
 	raw, err := os.ReadFile("../../governance/examples/v1/workflow-v3.example.json")
 	if err != nil {
@@ -112,8 +111,8 @@ func TestWorkflowV3ReturnsParentProcessToExecution(t *testing.T) {
 	runtime := NewWorkflowRuntime(DefaultCommands())
 	cases := []struct {
 		from, command string
-		context map[string]any
-		want string
+		context       map[string]any
+		want          string
 	}{
 		{"execution", "assignment.submit_result", nil, "report"},
 		{"report", "assignment.review_result", map[string]any{"review_action": "return"}, "execution"},

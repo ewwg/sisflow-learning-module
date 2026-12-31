@@ -40,10 +40,9 @@ func (e *RoleEngine) Resolve(requested, current string) RoleContext {
 		candidate = string(RoleCurator)
 	}
 	role := Role(candidate)
+	// RoleEngine is a role-identity fallback. It must not infer Governance
+	// authority from a role name; only Organization Graph + Policy/IAC decide.
 	authority := "role"
-	if role == RoleOwner {
-		authority = "superuser"
-	}
 	// RoleEngine is a compatibility fallback only. The canonical production
 	// resolver loads title, identity and instructions from public.ai_roles.
 	// Never collapse an otherwise valid catalog role to Curator here.

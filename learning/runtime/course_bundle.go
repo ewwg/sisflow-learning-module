@@ -9,10 +9,10 @@ import (
 // CourseBundle — один курс со всеми его ресурсами.
 // Registry живёт отдельно, он общий для всех курсов.
 type CourseBundle struct {
-	Course     CourseDefinition     `json:"course"`
-	Screens    map[string]Screen    `json:"screens"`
-	Contents   map[string]Content   `json:"contents"`
-	Exercises  map[string]Exercise  `json:"exercises"`
+	Course     CourseDefinition      `json:"course"`
+	Screens    map[string]Screen     `json:"screens"`
+	Contents   map[string]Content    `json:"contents"`
+	Exercises  map[string]Exercise   `json:"exercises"`
 	PhotoSlots map[string]PhotoQuery `json:"photo_slots"`
 }
 
@@ -44,8 +44,6 @@ func LoadCourseBundle(path string) (*CourseBundle, error) {
 }
 
 // ─── ResourceStore ───────────────────────────────────────
-
-
 
 type ResourceStore interface {
 	LoadCourse(id string) (CourseDefinition, error)

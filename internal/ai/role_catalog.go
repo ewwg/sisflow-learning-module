@@ -45,9 +45,9 @@ func (c *PostgresRoleCatalog) ResolveRole(ctx context.Context, requested, curren
 		return RoleContext{}, fmt.Errorf("resolve AI role %q: %w", roleID, err)
 	}
 	role.ID = Role(resolvedID)
+	// Role catalog rows identify the AI operating role; they do not grant
+	// Governance authority. Trusted actor and command permissions are resolved
+	// independently from the pinned Organization and Policy Graphs by IAC.
 	role.Authority = "role"
-	if role.ID == RoleOwner {
-		role.Authority = "superuser"
-	}
 	return role, nil
 }

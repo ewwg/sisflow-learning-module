@@ -34,7 +34,7 @@ func (p *dialogueEndScriptProvider) ChatWithTools(_ context.Context, _ Config, m
 		return ToolProviderResponse{}, fmt.Errorf("expected only governance_execute tool, got %d tools", len(tools))
 	}
 	if len(p.toolResponses) == 0 {
-				// All scripted Governance operations have completed. The orchestrator
+		// All scripted Governance operations have completed. The orchestrator
 		// makes one final model turn so the Trainer can produce the user-facing
 		// response without requesting another tool.
 		p.finalMessages = append([]Message(nil), messages...)

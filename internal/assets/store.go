@@ -1,6 +1,5 @@
 package assets
 
-
 import (
 	"errors"
 	"sync"
