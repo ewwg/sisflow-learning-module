@@ -25,7 +25,7 @@ func (s *MemoryStore) Save(ctx context.Context, userID, kind, content, conversat
 	}
 	userID = strings.TrimSpace(userID)
 	if userID == "" {
-		userID = defaultContextUserID
+		userID = legacySingleUserStorageKey
 	}
 	content = strings.TrimSpace(content)
 	if len([]rune(content)) < 8 || len([]rune(content)) > 4000 {

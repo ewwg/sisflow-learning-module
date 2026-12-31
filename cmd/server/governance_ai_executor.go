@@ -91,7 +91,12 @@ func (e governanceAIExecutor) Execute(ctx context.Context, request governance.Ex
 
 	// One persistent ordinary SisFlow conversation belongs to this dispatch
 	// execution. CreateGovernanceExecution is already idempotent by execution ID.
-	conversation, err := e.conversations.CreateGovernanceExecution(ctx, "local-user", roleID, request.ExecutionID)
+	dataScope := ai.LegacySingleUserDataScope()
+	dataScopeKey, scopeErr := dataScope.StorageKey()
+	if scopeErr != nil {
+		return governance.ExecutionOutcome{}, scopeErr
+	}
+	conversation, err := e.conversations.CreateGovernanceExecution(ctx, dataScopeKey, roleID, request.ExecutionID)
 	if err != nil {
 		return governance.ExecutionOutcome{}, fmt.Errorf("open Governance execution conversation: %w", err)
 	}
@@ -136,7 +141,7 @@ func (e governanceAIExecutor) Execute(ctx context.Context, request governance.Ex
 	executionCtx := ai.WithGovernanceParticipant(ctx, assignment.AssignedTo)
 	executionCtx = ai.WithGovernanceExecutionAssignment(executionCtx, assignment.ID)
 	executionCtx = ai.WithGovernanceExecutionProcess(executionCtx, assignment.ProcessID)
-	orchestration, err := e.orchestrator.ChatWithDecisionAndEmbeddingForRole(executionCtx, "local-user", role.ID, messages, ai.Decision{}, nil, "", conversation.ID, 0)
+	orchestration, err := e.orchestrator.ChatWithDecisionAndEmbeddingForRoleWithScope(executionCtx, ai.LegacySingleUserDataScope(), role.ID, messages, ai.Decision{}, nil, "", conversation.ID, 0)
 	if err != nil {
 		return governance.ExecutionOutcome{}, fmt.Errorf("execute Governance assignment as role %q: %w", roleID, err)
 	}
@@ -167,8 +172,13 @@ func (e governanceAIExecutor) executeUserDialogue(
 	if strings.EqualFold(string(role.ID), "content_provider") || strings.EqualFold(string(role.ID), "content-provider") {
 		return governance.ExecutionOutcome{}, fmt.Errorf("technical AI role %q cannot be assigned a user-facing dialogue", role.ID)
 	}
+	dataScope := ai.LegacySingleUserDataScope()
+	dataScopeKey, scopeErr := dataScope.StorageKey()
+	if scopeErr != nil {
+		return governance.ExecutionOutcome{}, scopeErr
+	}
 	conversation, err := e.conversations.CreateGovernanceAssignmentConversation(
-		ctx, "local-user", string(role.ID), assignment.ID, request.ExecutionID,
+		ctx, dataScopeKey, string(role.ID), assignment.ID, request.ExecutionID,
 	)
 	if err != nil {
 		return governance.ExecutionOutcome{}, fmt.Errorf("create Governance user dialogue: %w", err)
@@ -180,8 +190,12 @@ func (e governanceAIExecutor) executeUserDialogue(
 	// successfully starting to speak. SourceEventID makes dispatch retries
 	// idempotent in the notification store.
 	if e.notifications != nil {
+		recipientKey, recipientErr := ai.LegacySingleUserNotificationRecipient().Key()
+		if recipientErr != nil {
+			return governance.ExecutionOutcome{}, recipientErr
+		}
 		if err := e.notifications.Send(ctx, notifications.Message{
-			UserKey:       "local-user",
+			UserKey:       recipientKey,
 			Type:          "info",
 			SourceEventID: "governance-user-dialogue-invited:" + request.ExecutionID,
 			Title:         role.Title + " приглашает вас на беседу",
@@ -231,8 +245,8 @@ func (e governanceAIExecutor) executeUserDialogue(
 		executionCtx := ai.WithGovernanceParticipant(ctx, assignment.AssignedTo)
 		executionCtx = ai.WithGovernanceExecutionAssignment(executionCtx, assignment.ID)
 		executionCtx = ai.WithGovernanceExecutionProcess(executionCtx, assignment.ProcessID)
-		openingResult, chatErr := e.orchestrator.ChatWithDecisionAndEmbeddingForRole(
-			executionCtx, "local-user", role.ID, messages, ai.Decision{}, nil, "", conversation.ID, 0,
+		openingResult, chatErr := e.orchestrator.ChatWithDecisionAndEmbeddingForRoleWithScope(
+			executionCtx, ai.LegacySingleUserDataScope(), role.ID, messages, ai.Decision{}, nil, "", conversation.ID, 0,
 		)
 		if chatErr != nil {
 			return governance.ExecutionOutcome{}, fmt.Errorf("generate user-dialogue opening as role %q: %w", role.ID, chatErr)
@@ -470,7 +484,7 @@ func runGovernanceAssignmentReview(
 	reviewCtx := ai.WithGovernanceParticipant(ctx, reviewerParticipantID)
 	reviewCtx = ai.WithGovernanceExecutionProcess(reviewCtx, assignment.ProcessID)
 	reviewCtx = ai.WithGovernanceAssignmentReview(reviewCtx, assignment.ID)
-	orchestration, err := orchestrator.ChatWithDecisionAndEmbeddingForRole(reviewCtx, "local-user", role.ID, messages, ai.Decision{}, nil, "", "", 0)
+	orchestration, err := orchestrator.ChatWithDecisionAndEmbeddingForRoleWithScope(reviewCtx, ai.LegacySingleUserDataScope(), role.ID, messages, ai.Decision{}, nil, "", "", 0)
 	if err != nil {
 		return fmt.Errorf("initiator AI review failed: %w", err)
 	}

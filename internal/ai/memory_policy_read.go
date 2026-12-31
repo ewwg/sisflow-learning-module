@@ -149,7 +149,7 @@ func (s *MemoryStore) SearchCandidates(ctx context.Context, userID, query string
 	}
 	userID = strings.TrimSpace(userID)
 	if userID == "" {
-		userID = defaultContextUserID
+		userID = legacySingleUserStorageKey
 	}
 	query = strings.TrimSpace(query)
 	if query == "" {

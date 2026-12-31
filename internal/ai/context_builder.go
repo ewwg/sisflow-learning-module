@@ -11,7 +11,6 @@ import (
 )
 
 const (
-	defaultContextUserID = "local-user"
 	maxContextSkills     = 80
 	maxContextSessions   = 8
 	maxContextEvents     = 30
@@ -167,15 +166,26 @@ type contextEvent struct {
 	Payload   json.RawMessage `json:"payload,omitempty"`
 }
 
+// BuildWithScope returns context for an explicit storage partition. The scope
+// does not identify the acting AI role or a human user principal.
+func (b *ContextBuilder) BuildWithScope(ctx context.Context, scope RuntimeDataScope) (string, error) {
+	userID, err := scope.StorageKey()
+	if err != nil {
+		return "", err
+	}
+	return b.Build(ctx, userID)
+}
+
 // Build returns a compact system-context block and source diagnostics. Missing
 // optional sources are reported but do not prevent the conversation from working.
+// The caller must provide an explicit data-scope key; there is no implicit default.
 func (b *ContextBuilder) Build(ctx context.Context, userID string) (string, error) {
-	if b == nil || b.DB == nil {
-		return "", nil
-	}
 	userID = strings.TrimSpace(userID)
 	if userID == "" {
-		userID = defaultContextUserID
+		return "", fmt.Errorf("context data scope is required")
+	}
+	if b == nil || b.DB == nil {
+		return "", nil
 	}
 	snapshot := contextSnapshot{
 		GeneratedAt:      time.Now().UTC(),

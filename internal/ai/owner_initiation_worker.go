@@ -16,7 +16,6 @@ import (
 const (
 	defaultOwnerInitiationInterval = 6 * time.Hour
 	defaultOwnerInitiationCooldown = 24 * time.Hour
-	ownerInitiationUserID          = "local-user"
 )
 
 type OwnerInitiationDecision struct {
@@ -118,8 +117,9 @@ func (w *OwnerInitiationWorker) RunRoleOnceWithContext(ctx context.Context, role
 		{Role: "system", Content: decisionPrompt},
 		{Role: "user", Content: "Событие/основание для проверки инициативы:\n" + trigger},
 	}
-	decisionResult, err := orchestrator.ChatWithDecisionAndEmbeddingForRole(
-		ctx, ownerInitiationUserID, role, decisionMessages, Decision{}, nil, w.Service.EmbeddingModel(), "", 0,
+	dataScope := LegacySingleUserDataScope()
+	decisionResult, err := orchestrator.ChatWithDecisionAndEmbeddingForRoleWithScope(
+		ctx, dataScope, role, decisionMessages, Decision{}, nil, w.Service.EmbeddingModel(), "", 0,
 	)
 	if err != nil {
 		return false, fmt.Errorf("ask AI role for initiation decision: %w", err)
@@ -137,8 +137,8 @@ func (w *OwnerInitiationWorker) RunRoleOnceWithContext(ctx context.Context, role
 		{Role: "system", Content: openingPrompt},
 		{Role: "user", Content: "Причина инициативы: " + decision.Reason + "\nТема: " + decision.Topic + "\nСобытие/основание: " + trigger},
 	}
-	openingResult, err := orchestrator.ChatWithDecisionAndEmbeddingForRole(
-		ctx, ownerInitiationUserID, role, openingMessages, Decision{}, nil, w.Service.EmbeddingModel(), "", 0,
+	openingResult, err := orchestrator.ChatWithDecisionAndEmbeddingForRoleWithScope(
+		ctx, dataScope, role, openingMessages, Decision{}, nil, w.Service.EmbeddingModel(), "", 0,
 	)
 	if err != nil {
 		return false, fmt.Errorf("generate AI role opening message: %w", err)
@@ -161,7 +161,7 @@ func (w *OwnerInitiationWorker) RunRoleOnceWithContext(ctx context.Context, role
 		ON CONFLICT(user_id,role) DO UPDATE
 		SET last_initiated_at=now(),last_reason=EXCLUDED.last_reason,updated_at=now()
 		WHERE public.ai_role_initiation_state.last_initiated_at IS NULL OR public.ai_role_initiation_state.last_initiated_at <= now()-($4 * interval '1 second')`,
-		ownerInitiationUserID, string(role), decision.Reason, cooldown.Seconds())
+		dataScope.storageKey, string(role), decision.Reason, cooldown.Seconds())
 	if err != nil {
 		return false, fmt.Errorf("claim AI role initiation cooldown: %w", err)
 	}
@@ -174,7 +174,7 @@ func (w *OwnerInitiationWorker) RunRoleOnceWithContext(ctx context.Context, role
 		return false, nil
 	}
 
-	conversation, err := w.Conversations.Create(ctx, ownerInitiationUserID, string(role))
+	conversation, err := w.Conversations.Create(ctx, dataScope.storageKey, string(role))
 	if err != nil {
 		w.releaseCooldown(ctx, role)
 		return false, fmt.Errorf("create AI role conversation: %w", err)
@@ -193,8 +193,12 @@ func (w *OwnerInitiationWorker) RunRoleOnceWithContext(ctx context.Context, role
 		}
 	}
 	if w.Notifications != nil {
+		recipientKey, recipientErr := LegacySingleUserNotificationRecipient().Key()
+		if recipientErr != nil {
+			return false, recipientErr
+		}
 		if err := w.Notifications.Send(ctx, notifications.Message{
-			UserKey: ownerInitiationUserID, Type: "info",
+			UserKey: recipientKey, Type: "info",
 			SourceEventID: "ai-role-initiation:" + conversation.ID,
 			Title:         roleContext.Title + " начал диалог", Body: opening,
 			Channels: []notifications.Channel{notifications.ChannelInApp},
@@ -211,7 +215,7 @@ func (w *OwnerInitiationWorker) RunRoleOnceWithContext(ctx context.Context, role
 }
 
 func (w *OwnerInitiationWorker) releaseCooldown(ctx context.Context, role Role) {
-	_, err := w.DB.ExecContext(ctx, `UPDATE public.ai_role_initiation_state SET last_initiated_at=NULL WHERE user_id=$1 AND role=$2`, ownerInitiationUserID, string(role))
+	_, err := w.DB.ExecContext(ctx, `UPDATE public.ai_role_initiation_state SET last_initiated_at=NULL WHERE user_id=$1 AND role=$2`, LegacySingleUserDataScope().storageKey, string(role))
 	if err != nil {
 		log.Printf("[AI][warn] event=ai.role_initiation.cooldown_release_failed error=%q", err)
 	}

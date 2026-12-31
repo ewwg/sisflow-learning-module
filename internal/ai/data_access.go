@@ -124,9 +124,9 @@ func (d *DataAccess) Read(ctx context.Context, userID string, req DataReadReques
 	}
 	userID = strings.TrimSpace(userID)
 	if userID == "" {
-		userID = defaultContextUserID
+		userID = legacySingleUserStorageKey
 	}
-	if userID != defaultContextUserID {
+	if userID != legacySingleUserStorageKey {
 		return DataReadResult{}, errors.New("unsupported user scope")
 	}
 	limit := req.Limit

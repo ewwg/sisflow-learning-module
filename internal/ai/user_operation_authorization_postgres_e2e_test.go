@@ -3,6 +3,7 @@ package ai
 import (
 	"context"
 	"database/sql"
+	"encoding/json"
 	"net"
 	"os"
 	"strings"
@@ -68,15 +69,15 @@ func TestPostgresUserOperationAuthorizationE2E(t *testing.T) {
 			JOIN public.policy_registry_rule_sets rs
 			  ON rs.policy_id=d.policy_id AND rs.policy_version=d.version
 			WHERE d.policy_id='sisflow-user-operation-access'
-			  AND d.version=1 AND d.status='published'
+			  AND d.version=3 AND d.status='published'
 			  AND rs.rule_set_id='sisflow-user-operation-access.default'
-			  AND rs.version=1 AND rs.decision_type_id='user.operation.access'
+			  AND rs.version=3 AND rs.decision_type_id='user.operation.access'
 			  AND rs.scope='user.operation.access'
 		)`).Scan(&policyReady); err != nil {
-		t.Fatalf("check published Stage 7 Rule Set v1: %v", err)
+		t.Fatalf("check published Stage 7 Rule Set v3: %v", err)
 	}
 	if !policyReady {
-		t.Fatal("published sisflow-user-operation-access.default@1 is unavailable")
+		t.Fatal("published sisflow-user-operation-access.default@3 is unavailable")
 	}
 
 	rows, err := db.QueryContext(ctx, `SELECT role_id FROM public.ai_roles WHERE enabled=true ORDER BY role_id LIMIT 2`)
@@ -138,7 +139,7 @@ func TestPostgresUserOperationAuthorizationE2E(t *testing.T) {
 		err = tx.QueryRowContext(ctx, `
 			INSERT INTO public.access_control_constraints
 				(subject_kind,subject_id,issued_by,reason,valid_from,valid_until)
-			VALUES ('user','local-user','stage7-postgres-e2e',$1,now()-interval '1 minute',now()+interval '15 minutes')
+			VALUES ('participant','sissy','stage7-postgres-e2e',$1,now()-interval '1 minute',now()+interval '15 minutes')
 			RETURNING id::text`, "Stage 7 E2E "+nonce).Scan(&id)
 		if err != nil {
 			t.Fatalf("insert draft Stage 7 constraint: %v", err)
@@ -186,30 +187,56 @@ func TestPostgresUserOperationAuthorizationE2E(t *testing.T) {
 		var correlationID, actorKind, actorID, caller, decisionType, gotOperation, scope string
 		var subjectKind, subjectID, gotResourceType, gotResourceID, policyID, ruleSetID, outcome string
 		var policyVersion, ruleSetVersion int
-		var factsSnapshot, provenance []byte
+		var requestSnapshot, factsSnapshot, provenance []byte
 		err = db.QueryRowContext(ctx, `
 			SELECT correlation_id,actor_kind,actor_id,caller,decision_type_id,operation,scope,
 			       subject_kind,subject_id,resource_type,resource_id,
 			       policy_id,policy_version,rule_set_id,rule_set_version,outcome,
-			       facts_snapshot,fact_provenance
+			       request_snapshot,facts_snapshot,fact_provenance
 			FROM public.policy_authorization_decisions WHERE id=$1`, decision.AuditID).Scan(
 			&correlationID, &actorKind, &actorID, &caller, &decisionType, &gotOperation, &scope,
 			&subjectKind, &subjectID, &gotResourceType, &gotResourceID,
 			&policyID, &policyVersion, &ruleSetID, &ruleSetVersion, &outcome,
-			&factsSnapshot, &provenance)
+			&requestSnapshot, &factsSnapshot, &provenance)
 		if err != nil {
 			t.Fatalf("read Stage 7 authorization audit row %d: %v", decision.AuditID, err)
 		}
-		if correlationID == "" || actorKind != "user" || actorID != "local-user" ||
+		if correlationID == "" || actorKind != "participant" || actorID != "sissy" ||
 			caller != "http.ai.user_operation" || decisionType != userOperationAccessDecision ||
 			gotOperation != operation || scope != userOperationAccessScope ||
-			subjectKind != "user" || subjectID != "local-user" ||
+			subjectKind != "participant" || subjectID != "sissy" ||
 			resourceType != gotResourceType || resourceID != gotResourceID ||
-			policyID != userOperationAccessPolicyID || policyVersion != 1 ||
-			ruleSetID != userOperationAccessRuleSetID || ruleSetVersion != 1 || outcome != want {
+			policyID != userOperationAccessPolicyID || policyVersion != 3 ||
+			ruleSetID != userOperationAccessRuleSetID || ruleSetVersion != 3 || outcome != want {
 			t.Fatalf("authorization audit row %d has unexpected identity/pin/outcome: actor=%s:%s caller=%s operation=%s subject=%s:%s resource=%s:%s policy=%s@%d ruleset=%s@%d outcome=%s",
 				decision.AuditID, actorKind, actorID, caller, gotOperation, subjectKind, subjectID,
 				gotResourceType, gotResourceID, policyID, policyVersion, ruleSetID, ruleSetVersion, outcome)
+		}
+		// The audit request snapshot must preserve the server-resolved
+		// Organization Graph evidence. Checking only subject_kind/subject_id
+		// would not prove that the resolver actually bound sissy to the
+		// published active human learner participant.
+		var requestAudit map[string]any
+		if err := json.Unmarshal(requestSnapshot, &requestAudit); err != nil {
+			t.Fatalf("decode authorization request snapshot %d: %v", decision.AuditID, err)
+		}
+		resolvedSubject, ok := requestAudit["resolved_subject"].(map[string]any)
+		if !ok {
+			t.Fatalf("authorization audit row %d has no resolved_subject object: %s", decision.AuditID, requestSnapshot)
+		}
+		subjectAttributes, ok := resolvedSubject["Attributes"].(map[string]any)
+		if !ok {
+			t.Fatalf("authorization audit row %d has no resolved subject attributes: %s", decision.AuditID, requestSnapshot)
+		}
+		graphID, _ := subjectAttributes["subject.governance.organization_graph.id"].(string)
+		graphVersion, graphVersionOK := subjectAttributes["subject.governance.organization_graph.version"].(float64)
+		participantKind, _ := subjectAttributes["subject.participant.kind"].(string)
+		participantStatus, _ := subjectAttributes["subject.participant.status"].(string)
+		learnerRole, learnerRoleOK := subjectAttributes["subject.role.learner"].(bool)
+		if graphID != "sisflow-organization" || !graphVersionOK || graphVersion < 1 ||
+			participantKind != "human" || participantStatus != "active" || !learnerRoleOK || !learnerRole {
+			t.Fatalf("authorization audit row %d does not preserve active sissy learner Organization Graph binding: %s",
+				decision.AuditID, requestSnapshot)
 		}
 		for _, key := range []string{"access_control.explicit_deny", "access_control.allowlist_applies", "access_control.in_allowlist"} {
 			if !strings.Contains(string(factsSnapshot), `"`+key+`"`) {
@@ -269,7 +296,7 @@ func TestPostgresUserOperationAuthorizationE2E(t *testing.T) {
 	err = tx.QueryRowContext(ctx, `
 		INSERT INTO public.access_control_constraints
 			(subject_kind,subject_id,issued_by,reason,valid_from,valid_until)
-		VALUES ('user','local-user','stage7-postgres-e2e',$1,now()-interval '2 hours',now()-interval '1 hour')
+		VALUES ('participant','sissy','stage7-postgres-e2e',$1,now()-interval '2 hours',now()-interval '1 hour')
 		RETURNING id::text`, "Expired Stage 7 E2E "+nonce).Scan(&expiredID)
 	if err != nil {
 		_ = tx.Rollback()
@@ -297,7 +324,7 @@ func TestPostgresUserOperationAuthorizationE2E(t *testing.T) {
 	var conversationID string
 	err = db.QueryRowContext(ctx, `
 		SELECT id::text FROM public.ai_conversations
-		WHERE user_id='local-user' AND status<>'archived'
+		WHERE user_id IN ('sissy','local-user') AND status<>'archived'
 		  AND COALESCE(lifecycle_status,'archived')='active'
 		ORDER BY updated_at DESC LIMIT 1`).Scan(&conversationID)
 	if err == nil {
@@ -308,7 +335,7 @@ func TestPostgresUserOperationAuthorizationE2E(t *testing.T) {
 		})
 		assertResourceDecision(conversationOp, "conversation", conversationID, "not_allowed")
 	} else if err != sql.ErrNoRows {
-		t.Fatalf("find an existing active local-user conversation for resource E2E: %v", err)
+		t.Fatalf("find an existing active sissy/legacy-scope conversation for resource E2E: %v", err)
 	}
 
 	if len(constraintIDs) != 8 && len(constraintIDs) != 9 {

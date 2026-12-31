@@ -3,19 +3,21 @@ package ai
 import (
 	"context"
 	"database/sql"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"strings"
 	"sync/atomic"
 	"time"
 
+	"github.com/sisflow/learning-module/internal/governance"
 	"github.com/sisflow/learning-module/internal/policy"
 )
 
 const (
 	userOperationAccessPolicyID       = "sisflow-user-operation-access"
 	userOperationAccessRuleSetID      = "sisflow-user-operation-access.default"
-	userOperationAccessRuleSetVersion = 1
+	userOperationAccessRuleSetVersion = 3
 	userOperationAccessDecision       = "user.operation.access"
 	userOperationAccessScope          = "user.operation.access"
 	userOperationAccessFactOwner      = "access-control-constraint-provider"
@@ -32,7 +34,7 @@ type UserOperationAuthorizationDecision struct {
 }
 
 // UserOperationAuthorizer is the HTTP-facing contract. Implementations must
-// resolve the trusted local principal and all facts on the server.
+// resolve the active Organization Graph participant sissy and all facts on the server.
 type UserOperationAuthorizer interface {
 	AuthorizeUserOperation(context.Context, string, string, string) (UserOperationAuthorizationDecision, error)
 }
@@ -50,7 +52,7 @@ func NewUserOperationAccessAuthorizer(db *sql.DB) *UserOperationAccessAuthorizer
 	provider := accessControlConstraintFactProvider{db: db}
 	return &UserOperationAccessAuthorizer{service: &policy.AuthorizationService{
 		DB:               db,
-		SubjectResolver:  userOperationSubjectResolver{},
+		SubjectResolver:  userOperationSubjectResolver{db: db},
 		ResourceResolver: userOperationResourceResolver{db: db},
 		RuleSetResolver:  userOperationRuleSetResolver{db: db},
 		FactProviders:    []policy.AuthorizationFactProvider{&provider},
@@ -79,12 +81,12 @@ func (a *UserOperationAccessAuthorizer) AuthorizeUserOperation(ctx context.Conte
 	}
 	requestID := fmt.Sprintf("user-operation:%d:%d", time.Now().UTC().UnixNano(), userOperationAuthorizationSequence.Add(1))
 	result, err := a.service.Authorize(ctx, policy.AuthorizationPrincipal{
-		Kind: "user", ID: "local-user", Caller: "http.ai.user_operation", RequestID: requestID,
+		Kind: "participant", ID: "sissy", Caller: "http.ai.user_operation", RequestID: requestID,
 	}, policy.AuthorizationCommand{
 		DecisionTypeID: userOperationAccessDecision,
 		Operation:      operation,
 		Scope:          userOperationAccessScope,
-		SubjectRef:     "local-user",
+		SubjectRef:     "sissy",
 		ResourceRef:    resourceType + ":" + resourceID,
 	})
 	if err != nil {
@@ -98,20 +100,95 @@ func (a *UserOperationAccessAuthorizer) AuthorizeUserOperation(ctx context.Conte
 	}, nil
 }
 
-type userOperationSubjectResolver struct{}
+type userOperationSubjectResolver struct{ db *sql.DB }
 
-func (userOperationSubjectResolver) ResolveAuthorizationSubject(_ context.Context, principal policy.AuthorizationPrincipal, ref string) (policy.AuthorizationSubject, error) {
-	if principal.Kind != "user" || principal.ID != "local-user" || ref != "local-user" {
-		return policy.AuthorizationSubject{}, errors.New("user operation subject must be the trusted local-user principal")
+func (r userOperationSubjectResolver) ResolveAuthorizationSubject(ctx context.Context, principal policy.AuthorizationPrincipal, ref string) (policy.AuthorizationSubject, error) {
+	if r.db == nil {
+		return policy.AuthorizationSubject{}, errors.New("Organization Graph database is unavailable")
 	}
-	return policy.AuthorizationSubject{Kind: "user", ID: "local-user"}, nil
+	if principal.Kind != "participant" || principal.ID != "sissy" || ref != "sissy" {
+		return policy.AuthorizationSubject{}, errors.New("user operation subject must be the server-bound SisFlow participant sissy")
+	}
+
+	// Resolve against the latest published Organization Graph on the server.
+	// Neither graph ID/version nor participant role/status is accepted from a
+	// request or model output.
+	var raw []byte
+	err := r.db.QueryRowContext(ctx, `
+		SELECT definition
+		FROM public.governance_graph_definitions
+		WHERE graph_type='organization'
+		  AND graph_id='sisflow-organization'
+		  AND status='published'
+		ORDER BY version DESC
+		LIMIT 1`).Scan(&raw)
+	if errors.Is(err, sql.ErrNoRows) {
+		return policy.AuthorizationSubject{}, errors.New("published SisFlow Organization Graph is unavailable")
+	}
+	if err != nil {
+		return policy.AuthorizationSubject{}, fmt.Errorf("load published SisFlow Organization Graph: %w", err)
+	}
+
+	var doc governance.Document
+	if err := json.Unmarshal(raw, &doc); err != nil {
+		return policy.AuthorizationSubject{}, fmt.Errorf("decode published Organization Graph envelope: %w", err)
+	}
+	if doc.GraphType != governance.GraphOrganization || doc.ID != "sisflow-organization" || doc.Version < 1 {
+		return policy.AuthorizationSubject{}, errors.New("published Organization Graph identity is invalid")
+	}
+	if err := governance.ValidateDocument(doc, governance.DefaultRegistry(), governance.DefaultCommands()); err != nil {
+		return policy.AuthorizationSubject{}, fmt.Errorf("validate published Organization Graph: %w", err)
+	}
+
+	var org governance.OrganizationGraph
+	if err := json.Unmarshal(doc.Definition, &org); err != nil {
+		return policy.AuthorizationSubject{}, fmt.Errorf("decode published Organization Graph definition: %w", err)
+	}
+	var participant *governance.Participant
+	for i := range org.Participants {
+		if org.Participants[i].ID == "sissy" {
+			participant = &org.Participants[i]
+			break
+		}
+	}
+	if participant == nil || participant.Kind != "human" || participant.Status != "active" {
+		return policy.AuthorizationSubject{}, errors.New("SisFlow learner sissy is missing, not human, or inactive in the published Organization Graph")
+	}
+
+	learnerRoleExists := false
+	for _, role := range org.Roles {
+		if role.ID == "learner" {
+			learnerRoleExists = true
+			break
+		}
+	}
+	if !learnerRoleExists {
+		return policy.AuthorizationSubject{}, errors.New("published Organization Graph does not define the learner role")
+	}
+	learnerAssignmentActive := false
+	for _, assignment := range org.RoleAssignments {
+		if assignment.ParticipantID == "sissy" && assignment.RoleID == "learner" && assignment.Status == "active" {
+			learnerAssignmentActive = true
+			break
+		}
+	}
+	if !learnerAssignmentActive {
+		return policy.AuthorizationSubject{}, errors.New("SisFlow learner sissy has no active learner role assignment")
+	}
+	return policy.AuthorizationSubject{Kind: "participant", ID: "sissy", Attributes: map[string]any{
+		"subject.governance.organization_graph.id":      org.ID,
+		"subject.governance.organization_graph.version": org.Version,
+		"subject.participant.kind":                      participant.Kind,
+		"subject.participant.status":                    participant.Status,
+		"subject.role.learner":                          true,
+	}}, nil
 }
 
 type userOperationResourceResolver struct{ db *sql.DB }
 
 func (r userOperationResourceResolver) ResolveAuthorizationResource(ctx context.Context, principal policy.AuthorizationPrincipal, subject policy.AuthorizationSubject, ref string) (policy.AuthorizationResource, error) {
-	if r.db == nil || principal.Kind != "user" || principal.ID != "local-user" || subject.ID != "local-user" {
-		return policy.AuthorizationResource{}, errors.New("user operation resource resolver requires trusted local-user context")
+	if r.db == nil || principal.Kind != "participant" || principal.ID != "sissy" || subject.Kind != "participant" || subject.ID != "sissy" {
+		return policy.AuthorizationResource{}, errors.New("user operation resource resolver requires trusted participant/sissy context")
 	}
 	parts := strings.SplitN(strings.TrimSpace(ref), ":", 2)
 	if len(parts) != 2 || parts[1] == "" {
@@ -136,13 +213,15 @@ func (r userOperationResourceResolver) ResolveAuthorizationResource(ctx context.
 				"resource.is_new": true,
 			}}, nil
 		}
+		// sissy is the authorization subject. local-user is accepted here only as
+		// the legacy single-user storage partition for pre-existing conversations.
 		var id, roleID, status string
 		err := r.db.QueryRowContext(ctx, `
 			SELECT id::text, active_role, COALESCE(lifecycle_status, 'archived')
 			FROM public.ai_conversations
-			WHERE id=$1::uuid AND user_id=$2 AND status<>'archived'`, parts[1], "local-user").Scan(&id, &roleID, &status)
+			WHERE id=$1::uuid AND user_id IN ('sissy','local-user') AND status<>'archived'`, parts[1]).Scan(&id, &roleID, &status)
 		if errors.Is(err, sql.ErrNoRows) {
-			return policy.AuthorizationResource{}, errors.New("conversation is unavailable to local-user")
+			return policy.AuthorizationResource{}, errors.New("conversation is unavailable to sissy")
 		}
 		if err != nil {
 			return policy.AuthorizationResource{}, fmt.Errorf("resolve conversation authorization resource: %w", err)
@@ -171,7 +250,7 @@ func (r userOperationRuleSetResolver) ResolveAuthorizationRuleSet(ctx context.Co
 		JOIN public.policy_registry_documents d
 		  ON d.policy_id=rs.policy_id AND d.version=rs.policy_version
 		WHERE rs.policy_id=$1 AND rs.rule_set_id=$2
-		  AND rs.version=$3 AND rs.policy_version=1
+		  AND rs.version=$3 AND rs.policy_version=$3
 		  AND rs.decision_type_id=$4 AND rs.scope=$5
 		  AND d.status='published'`,
 		userOperationAccessPolicyID, userOperationAccessRuleSetID,
@@ -194,8 +273,8 @@ func (accessControlConstraintFactProvider) FactKeys() []string {
 }
 
 func (p accessControlConstraintFactProvider) LoadAuthorizationFacts(ctx context.Context, request policy.AuthorizationFactContext) (map[string]any, string, error) {
-	if p.db == nil || request.Subject.Kind != "user" || request.Subject.ID != "local-user" {
-		return nil, "", errors.New("access constraint facts require the trusted local-user subject")
+	if p.db == nil || request.Subject.Kind != "participant" || request.Subject.ID != "sissy" {
+		return nil, "", errors.New("access constraint facts require the trusted participant/sissy subject")
 	}
 	if request.Resource.Type != "ai_role" && request.Resource.Type != "conversation" {
 		return nil, "", fmt.Errorf("unsupported access-control resource type %q", request.Resource.Type)

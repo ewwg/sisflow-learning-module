@@ -194,7 +194,8 @@ func (w *GovernanceInteractionWorker) process(ctx context.Context, id string) er
 	if err != nil {
 		return fmt.Errorf("load shared Governance interaction contract: %w", err)
 	}
-	conversation, err := w.Conversations.CreateGovernanceExecution(ctx, "local-user", roleID, "governance-interaction:"+item.ID)
+	dataScope := LegacySingleUserDataScope()
+	conversation, err := w.Conversations.CreateGovernanceExecution(ctx, dataScope.storageKey, roleID, "governance-interaction:"+item.ID)
 	if err != nil {
 		return fmt.Errorf("open persistent interaction conversation: %w", err)
 	}
@@ -226,7 +227,7 @@ func (w *GovernanceInteractionWorker) process(ctx context.Context, id string) er
 		}
 	}
 	executionCtx = WithGovernanceInteractionDepth(executionCtx, depth+1)
-	result, err := w.Orchestrator.ChatWithDecisionAndEmbeddingForRole(executionCtx, "local-user", role.ID, messages, Decision{}, nil, "", conversation.ID, 0)
+	result, err := w.Orchestrator.ChatWithDecisionAndEmbeddingForRoleWithScope(executionCtx, LegacySingleUserDataScope(), role.ID, messages, Decision{}, nil, "", conversation.ID, 0)
 	if err != nil {
 		return fmt.Errorf("execute incoming interaction as role %q: %w", roleID, err)
 	}

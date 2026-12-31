@@ -17,7 +17,9 @@ import (
 )
 
 const (
-	aiSingleUserID          = "local-user"
+	// aiLegacyDataScopeKey is a storage-compatibility key for existing single-user rows.
+	// It is not an authorization principal; User Operation Authorization resolves user/sissy.
+	aiLegacyDataScopeKey    = "local-user"
 	maxAIRequestBytes       = 64 << 10
 	maxAIRequestMessages    = 24
 	maxAIHistoryWindow      = 12
@@ -167,7 +169,7 @@ func (h *AIChatHandler) chat(w http.ResponseWriter, r *http.Request) {
 	}
 	defer cancel()
 
-	const userID = aiSingleUserID
+	const userID = aiLegacyDataScopeKey
 
 	conversationID := strings.TrimSpace(input.ConversationID)
 	activeRole := "curator"
@@ -762,7 +764,7 @@ func (h *AIChatHandler) conversations(w http.ResponseWriter, r *http.Request) {
 		writeAIJSON(w, http.StatusOK, map[string]any{"conversations": []any{}})
 		return
 	}
-	items, err := h.Conversations.List(r.Context(), "local-user", 50)
+	items, err := h.Conversations.List(r.Context(), aiLegacyDataScopeKey, 50)
 	if err != nil {
 		writeAIError(w, http.StatusInternalServerError, "Не удалось получить список диалогов.")
 		return
@@ -788,7 +790,7 @@ func (h *AIChatHandler) memories(w http.ResponseWriter, r *http.Request) {
 	}
 	switch r.Method {
 	case http.MethodGet:
-		items, err := h.Memories.List(r.Context(), "local-user", 200)
+		items, err := h.Memories.List(r.Context(), aiLegacyDataScopeKey, 200)
 		if err != nil {
 			writeAIError(w, http.StatusInternalServerError, "Не удалось получить память.")
 			return
@@ -800,7 +802,7 @@ func (h *AIChatHandler) memories(w http.ResponseWriter, r *http.Request) {
 			writeAIError(w, http.StatusBadRequest, "memory id is required")
 			return
 		}
-		err := h.Memories.Delete(r.Context(), "local-user", id)
+		err := h.Memories.Delete(r.Context(), aiLegacyDataScopeKey, id)
 		if errors.Is(err, sql.ErrNoRows) {
 			writeAIError(w, http.StatusNotFound, "Запись памяти не найдена.")
 			return
@@ -827,7 +829,7 @@ func (h *AIChatHandler) conversation(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	id := strings.Trim(strings.TrimPrefix(r.URL.Path, "/api/v1/ai/conversations/"), "/")
-	c, err := h.Conversations.Get(r.Context(), "local-user", id)
+	c, err := h.Conversations.Get(r.Context(), aiLegacyDataScopeKey, id)
 	if err != nil {
 		writeAIError(w, http.StatusNotFound, "Диалог не найден.")
 		return
@@ -949,7 +951,7 @@ func (h *AIChatHandler) reindexConversationEmbeddings(w http.ResponseWriter, r *
 		return
 	}
 
-	const userID = aiSingleUserID
+	const userID = aiLegacyDataScopeKey
 	items, err := h.Conversations.MessagesNeedingEmbedding(r.Context(), userID, model, request.AfterID, request.Limit)
 	if err != nil {
 		log.Printf("[AI][warn] event=ai.conversation.embedding_backfill_list_failed error=%q", err)
@@ -1108,7 +1110,7 @@ func writeAIError(w http.ResponseWriter, status int, message string) {
 }
 
 // exerciseEvidence exposes bounded, read-only detailed exercise telemetry for
-// the single local-user deployment. It never accepts a user_id from the client.
+// the single-user deployment using its legacy storage partition. It never accepts a user_id from the client.
 func (h *AIChatHandler) exerciseEvidence(w http.ResponseWriter, r *http.Request) {
 	if r.Method != http.MethodGet {
 		w.Header().Set("Allow", http.MethodGet)
@@ -1128,7 +1130,7 @@ func (h *AIChatHandler) exerciseEvidence(w http.ResponseWriter, r *http.Request)
 		}
 		limit = parsed
 	}
-	const userID = aiSingleUserID
+	const userID = aiLegacyDataScopeKey
 	sessionID := strings.TrimSpace(r.URL.Query().Get("session_id"))
 	courseID := strings.TrimSpace(r.URL.Query().Get("course_id"))
 	exerciseID := strings.TrimSpace(r.URL.Query().Get("exercise_id"))
@@ -1162,8 +1164,9 @@ func (h *AIChatHandler) dataSources(w http.ResponseWriter, r *http.Request) {
 	writeAIJSON(w, http.StatusOK, map[string]any{"sources": ai.DataSources()})
 }
 
-// readData is a bounded, read-only on-demand retrieval endpoint. Identity is
-// deliberately fixed to local-user and cannot be overridden by request input.
+// readData is a bounded, read-only on-demand retrieval endpoint. Its legacy data
+// scope is server-fixed and cannot be overridden by request input; authorization
+// identity is resolved separately as user/sissy by User Operation Authorization.
 func (h *AIChatHandler) readData(w http.ResponseWriter, r *http.Request) {
 	if r.Method != http.MethodGet {
 		w.Header().Set("Allow", http.MethodGet)
@@ -1221,7 +1224,7 @@ func (h *AIChatHandler) readData(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 	sourceID := strings.TrimSpace(q.Get("source"))
-	result, err := h.DataAccess.Read(r.Context(), aiSingleUserID, ai.DataReadRequest{
+	result, err := h.DataAccess.Read(r.Context(), aiLegacyDataScopeKey, ai.DataReadRequest{
 		SourceID: sourceID, SessionID: strings.TrimSpace(q.Get("session_id")),
 		CourseID: strings.TrimSpace(q.Get("course_id")), ExerciseID: strings.TrimSpace(q.Get("exercise_id")),
 		ConceptID: strings.TrimSpace(q.Get("concept_id")), Query: strings.TrimSpace(q.Get("q")),
@@ -1263,7 +1266,7 @@ func (h *AIChatHandler) interventions(w http.ResponseWriter, r *http.Request) {
 		writeAIJSON(w, http.StatusOK, map[string]any{"interventions": []ai.Intervention{}, "available": false})
 		return
 	}
-	items, err := manager.List(r.Context(), aiSingleUserID, 50)
+	items, err := manager.List(r.Context(), aiLegacyDataScopeKey, 50)
 	if err != nil {
 		writeAIError(w, http.StatusInternalServerError, "Не удалось получить предложения ИИ.")
 		return
@@ -1316,7 +1319,7 @@ func (h *AIChatHandler) intervention(w http.ResponseWriter, r *http.Request, id 
 		writeAIError(w, http.StatusBadRequest, "invalid JSON request")
 		return
 	}
-	item, err := manager.SetStatus(r.Context(), aiSingleUserID, id, input.Status)
+	item, err := manager.SetStatus(r.Context(), aiLegacyDataScopeKey, id, input.Status)
 	if err != nil {
 		if errors.Is(err, ai.ErrInterventionNotFound) {
 			writeAIError(w, http.StatusNotFound, "Предложение не найдено или уже закрыто.")
@@ -1352,7 +1355,7 @@ func (h *AIChatHandler) interventionFeedback(w http.ResponseWriter, r *http.Requ
 		writeAIError(w, http.StatusBadRequest, "invalid JSON request")
 		return
 	}
-	event, err := manager.RecordFeedback(r.Context(), aiSingleUserID, id, input.Usefulness, input.Comment)
+	event, err := manager.RecordFeedback(r.Context(), aiLegacyDataScopeKey, id, input.Usefulness, input.Comment)
 	if err != nil {
 		if errors.Is(err, ai.ErrInterventionNotFound) {
 			writeAIError(w, http.StatusNotFound, "Предложение не найдено.")
@@ -1379,7 +1382,7 @@ func (h *AIChatHandler) interventionEvents(w http.ResponseWriter, r *http.Reques
 		writeAIError(w, http.StatusServiceUnavailable, "Хранилище предложений ИИ не настроено.")
 		return
 	}
-	events, err := manager.ListEvents(r.Context(), aiSingleUserID, id, 50)
+	events, err := manager.ListEvents(r.Context(), aiLegacyDataScopeKey, id, 50)
 	if err != nil {
 		writeAIError(w, http.StatusInternalServerError, "Не удалось получить историю предложения.")
 		return

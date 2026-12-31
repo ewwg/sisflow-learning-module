@@ -67,7 +67,7 @@ func (s *ConversationStore) Create(ctx context.Context, userID, role string) (Co
 	}
 	userID = strings.TrimSpace(userID)
 	if userID == "" {
-		userID = defaultContextUserID
+		userID = legacySingleUserStorageKey
 	}
 	role, err := s.resolveRole(ctx, role)
 	if err != nil {

@@ -77,7 +77,22 @@ func (o *Orchestrator) ChatWithDecisionAndEmbedding(ctx context.Context, userID 
 	return o.ChatWithDecisionAndEmbeddingForRole(ctx, userID, RoleCurator, messages, decision, currentQueryEmbedding, embeddingModel, currentConversationID, currentHistoryFloorID)
 }
 
-func (o *Orchestrator) ChatWithDecisionAndEmbeddingForRole(ctx context.Context, userID string, role Role, messages []Message, _ Decision, currentQueryEmbedding []float64, embeddingModel, currentConversationID string, currentHistoryFloorID int64) (OrchestrationResult, error) {
+func (o *Orchestrator) ChatWithDecisionAndEmbeddingForRole(ctx context.Context, userID string, role Role, messages []Message, decision Decision, currentQueryEmbedding []float64, embeddingModel, currentConversationID string, currentHistoryFloorID int64) (OrchestrationResult, error) {
+	scope, err := NewRuntimeDataScope(userID)
+	if err != nil {
+		return OrchestrationResult{}, err
+	}
+	return o.ChatWithDecisionAndEmbeddingForRoleWithScope(ctx, scope, role, messages, decision, currentQueryEmbedding, embeddingModel, currentConversationID, currentHistoryFloorID)
+}
+
+// ChatWithDecisionAndEmbeddingForRoleWithScope runs a role using an explicit
+// data partition. Governance identity is supplied independently through the
+// request context by the Governance runtime context helpers.
+func (o *Orchestrator) ChatWithDecisionAndEmbeddingForRoleWithScope(ctx context.Context, scope RuntimeDataScope, role Role, messages []Message, _ Decision, currentQueryEmbedding []float64, embeddingModel, currentConversationID string, currentHistoryFloorID int64) (OrchestrationResult, error) {
+	userID, scopeErr := scope.StorageKey()
+	if scopeErr != nil {
+		return OrchestrationResult{}, scopeErr
+	}
 	if o == nil || o.LLM == nil {
 		return OrchestrationResult{}, errors.New("AI orchestrator is not configured")
 	}

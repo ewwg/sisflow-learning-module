@@ -192,7 +192,7 @@ SELECT topic_id,topic_code,topic_title,skill_id,skill_code,skill_name,
        after_last_recurrence_exercise_count,after_last_recurrence_active_days,
        first_seen,last_seen,first_success_at,last_success_at,
        first_post_success_error_at,last_post_success_error_at,evidence
-FROM rollup`, defaultContextUserID, sessionID, exerciseID)
+FROM rollup`, legacySingleUserStorageKey, sessionID, exerciseID)
 	if err != nil {
 		return 0, fmt.Errorf("query canonical learning evidence: %w", err)
 	}
@@ -276,7 +276,7 @@ DO UPDATE SET content=EXCLUDED.content,
               confidence=EXCLUDED.confidence,
               metadata=EXCLUDED.metadata,
               updated_at=now()
-RETURNING id::text`, defaultContextUserID, content, key, confidence, string(metadata)).Scan(&memoryID)
+RETURNING id::text`, legacySingleUserStorageKey, content, key, confidence, string(metadata)).Scan(&memoryID)
 		if err != nil {
 			_ = tx.Rollback()
 			return updated, fmt.Errorf("upsert learning experience memory %s: %w", key, err)
