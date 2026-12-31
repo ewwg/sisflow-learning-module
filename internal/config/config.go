@@ -1,6 +1,7 @@
 package config
 
 import (
+	"bytes"
 	"encoding/json"
 	"fmt"
 	"os"
@@ -139,6 +140,9 @@ func Load() (Config, error) {
 		if err != nil {
 			return Config{}, fmt.Errorf("read config %q: %w", path, err)
 		}
+		// PowerShell 5 writes UTF-8 with a BOM for Set-Content -Encoding UTF8.
+		// Accept that common config-file encoding without changing the file contents.
+		data = bytes.TrimPrefix(data, []byte{0xEF, 0xBB, 0xBF})
 		if err := json.Unmarshal(data, &cfg); err != nil {
 			return Config{}, fmt.Errorf("decode config %q: %w", path, err)
 		}

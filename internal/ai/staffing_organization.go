@@ -19,8 +19,18 @@ func BuildStaffingOrganizationGraph(base governance.OrganizationGraph, staffing 
 	}
 	out := base
 	out.Version = targetVersion
+	out.Participants = append([]governance.Participant(nil), base.Participants...)
+	out.Roles = append([]governance.Role(nil), base.Roles...)
+	out.RoleAssignments = append([]governance.RoleAssignment(nil), base.RoleAssignments...)
+	out.Relationships = append([]governance.Relationship(nil), base.Relationships...)
+	out.Departments = make([]governance.Department, len(base.Departments))
+	for i, department := range base.Departments {
+		out.Departments[i] = department
+		out.Departments[i].MemberParticipantIDs = append([]string(nil), department.MemberParticipantIDs...)
+	}
 	participantByID := make(map[string]bool, len(out.Participants))
 	roleByID := make(map[string]bool, len(out.Roles))
+	ownerParticipantID := ""
 	assignmentByID := make(map[string]bool, len(out.RoleAssignments))
 	assignedRoleParticipant := make(map[string]bool, len(out.RoleAssignments))
 	relationshipByID := make(map[string]bool, len(out.Relationships))
@@ -33,6 +43,9 @@ func BuildStaffingOrganizationGraph(base governance.OrganizationGraph, staffing 
 	for _, a := range out.RoleAssignments {
 		assignmentByID[a.ID] = true
 		assignedRoleParticipant[a.ParticipantID+"\x00"+a.RoleID] = true
+		if a.RoleID == "owner" && a.Status == "active" {
+			ownerParticipantID = a.ParticipantID
+		}
 	}
 	for _, r := range out.Relationships {
 		relationshipByID[r.ID] = true
@@ -61,6 +74,44 @@ func BuildStaffingOrganizationGraph(base governance.OrganizationGraph, staffing 
 		}
 		index[id] = true
 		return nil
+	}
+
+	// Build the set of configured non-head staff participants. Legacy graphs may
+	// still contain direct Owner delegation/reporting edges for these agents;
+	// the staffing roster now defines their department head as the manager.
+	departmentStaff := make(map[string]bool)
+	for _, configured := range staffing.Departments {
+		headRoleID := strings.TrimSpace(configured.HeadRoleID)
+		for _, staffRole := range configured.Roles {
+			roleID := strings.TrimSpace(staffRole.ID)
+			if roleID == "" || roleID == headRoleID {
+				continue
+			}
+			participantID := participantIDForRole(roleID)
+			for _, assignment := range out.RoleAssignments {
+				if assignment.RoleID == roleID && assignment.Status == "active" {
+					participantID = assignment.ParticipantID
+					break
+				}
+			}
+			departmentStaff[participantID] = true
+		}
+	}
+	if ownerParticipantID != "" && len(departmentStaff) > 0 {
+		filtered := out.Relationships[:0]
+		for _, relationship := range out.Relationships {
+			directOwnerDelegation := relationship.Kind == "delegates_to" && relationship.From == ownerParticipantID && departmentStaff[relationship.To]
+			directOwnerReporting := relationship.Kind == "reports_to" && relationship.To == ownerParticipantID && departmentStaff[relationship.From]
+			if directOwnerDelegation || directOwnerReporting {
+				continue
+			}
+			filtered = append(filtered, relationship)
+		}
+		out.Relationships = filtered
+		relationshipByID = make(map[string]bool, len(out.Relationships))
+		for _, relationship := range out.Relationships {
+			relationshipByID[relationship.ID] = true
+		}
 	}
 
 	for _, configured := range staffing.Departments {

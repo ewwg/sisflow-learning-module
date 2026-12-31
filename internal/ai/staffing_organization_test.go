@@ -57,3 +57,80 @@ func TestBuildStaffingOrganizationGraphRejectsDisabledHead(t *testing.T) {
 		t.Fatal("expected disabled department head to be rejected")
 	}
 }
+
+func TestBuildStaffingOrganizationGraphRemovesLegacyDirectOwnerStaffingEdges(t *testing.T) {
+	base := governance.OrganizationGraph{
+		ContractVersion: 1,
+		ID:              "sisflow-organization",
+		Version:         9,
+		Participants: []governance.Participant{
+			{ID: "owner", Kind: "agent", DisplayName: "Owner", Status: "active"},
+			{ID: "methodology-head", Kind: "agent", DisplayName: "Methodology Head", Status: "active"},
+			{ID: "curator", Kind: "agent", DisplayName: "Curator", Status: "active"},
+			{ID: "trainer", Kind: "agent", DisplayName: "Trainer", Status: "active"},
+		},
+		Roles: []governance.Role{
+			{ID: "owner", Name: "Owner", AuthorityLevel: 100},
+			{ID: "methodology_head", Name: "Methodology Head", AuthorityLevel: 60},
+			{ID: "curator", Name: "Curator", AuthorityLevel: 10},
+			{ID: "trainer", Name: "Trainer", AuthorityLevel: 10},
+		},
+		RoleAssignments: []governance.RoleAssignment{
+			{ID: "owner-assignment", ParticipantID: "owner", RoleID: "owner", Status: "active"},
+			{ID: "methodology-head-assignment", ParticipantID: "methodology-head", RoleID: "methodology_head", Status: "active"},
+			{ID: "curator-assignment", ParticipantID: "curator", RoleID: "curator", Status: "active"},
+			{ID: "trainer-assignment", ParticipantID: "trainer", RoleID: "trainer", Status: "active"},
+		},
+		Departments: []governance.Department{{ID: "methodology", Name: "Methodology", HeadParticipantID: "methodology-head", HeadRoleID: "methodology_head", MemberParticipantIDs: []string{"methodology-head", "curator"}, Status: "active"}},
+		Relationships: []governance.Relationship{
+			{ID: "owner-delegates-methodology-head", From: "owner", To: "methodology-head", Kind: "delegates_to", RoleID: "methodology_head"},
+			{ID: "methodology-head-reports-owner", From: "methodology-head", To: "owner", Kind: "reports_to"},
+			{ID: "owner-delegates-curator", From: "owner", To: "curator", Kind: "delegates_to", RoleID: "curator"},
+			{ID: "curator-reports-owner", From: "curator", To: "owner", Kind: "reports_to"},
+			{ID: "curator-coordinates-trainer", From: "curator", To: "trainer", Kind: "coordinates_with"},
+		},
+	}
+	staffing := CatalogStaffing{Departments: []CatalogDepartment{{
+		ID: "methodology", Name: "Methodology", HeadRoleID: "methodology_head",
+		Roles: []CatalogStaffRole{
+			{ID: "methodology_head", Name: "Methodology Head", Enabled: true},
+			{ID: "curator", Name: "Curator", Enabled: true},
+		},
+	}}}
+
+	got, err := BuildStaffingOrganizationGraph(base, staffing, 10)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got.Version != 10 || base.Version != 9 {
+		t.Fatalf("versions: got=%d base=%d", got.Version, base.Version)
+	}
+	if len(base.Relationships) != 5 || base.Relationships[2].ID != "owner-delegates-curator" {
+		t.Fatalf("source graph was mutated: relationships=%+v", base.Relationships)
+	}
+	for _, relationship := range got.Relationships {
+		if relationship.Kind == "delegates_to" && relationship.From == "owner" && relationship.To == "curator" {
+			t.Fatalf("legacy direct Owner delegation survived: %+v", relationship)
+		}
+		if relationship.Kind == "reports_to" && relationship.From == "curator" && relationship.To == "owner" {
+			t.Fatalf("legacy direct Owner reporting survived: %+v", relationship)
+		}
+	}
+	want := map[string]bool{
+		"owner-delegates-methodology-head":    false,
+		"methodology-head-reports-owner":      false,
+		"methodology-head-delegates-curator":  false,
+		"methodology-curator-reports-to-head": false,
+		"curator-coordinates-trainer":         false,
+	}
+	for _, relationship := range got.Relationships {
+		if _, ok := want[relationship.ID]; ok {
+			want[relationship.ID] = true
+		}
+	}
+	for id, found := range want {
+		if !found {
+			t.Errorf("expected relationship %q to be preserved or generated", id)
+		}
+	}
+}
