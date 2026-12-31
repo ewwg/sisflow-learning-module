@@ -420,6 +420,34 @@ $fn$`, auditFunction)
 		t.Fatalf("reauthorized process policy version=%d, want %d", reauthProcess.PolicyVersion, previousPolicyVersion)
 	}
 
+	// A configured specialist must not inherit department-head or Owner
+	// authority merely because the role is present in the dynamic staffing
+	// catalog. Trainer is an active staffed participant in the pinned Org Graph,
+	// but Policy Graph v23 does not grant it directive.issue.
+	deniedDirectiveTitle := "Stage 8.4 unauthorized specialist directive " + suffix
+	if _, deniedErr := runtime.Store.CreateDirective(ctx, mainProcess.ID, "trainer",
+		deniedDirectiveTitle, "This protected operation must be denied."); deniedErr == nil ||
+		!strings.Contains(deniedErr.Error(), "Governance Registry denied operation") {
+		t.Fatalf("staffed specialist without directive.issue grant must be denied by Registry, got %v", deniedErr)
+	}
+	var deniedDirectiveRows, deniedDirectiveAudits int
+	if err := db.QueryRowContext(ctx, `
+		SELECT count(*) FROM public.governance_directives
+		WHERE process_id=$1::uuid AND title=$2`, mainProcess.ID, deniedDirectiveTitle).
+		Scan(&deniedDirectiveRows); err != nil {
+		t.Fatalf("verify denied specialist directive was not persisted: %v", err)
+	}
+	if err := db.QueryRowContext(ctx, `
+		SELECT count(*) FROM public.policy_authorization_decisions
+		WHERE operation='directive.issue' AND subject_id='trainer'
+		  AND resource_type='workflow' AND resource_id=$1 AND outcome='not_allowed'`, mainProcess.ID).
+		Scan(&deniedDirectiveAudits); err != nil {
+		t.Fatalf("verify Registry denial audit for staffed specialist: %v", err)
+	}
+	if deniedDirectiveRows != 0 || deniedDirectiveAudits != 1 {
+		t.Fatalf("denied specialist directives=%d Registry denial audits=%d; want=0/1", deniedDirectiveRows, deniedDirectiveAudits)
+	}
+
 	// Directive and assignment creation are performed through their actual
 	// transactional GraphStore methods after the approved analysis decision.
 	directive, err := runtime.Store.CreateDirective(ctx, mainProcess.ID, "owner",

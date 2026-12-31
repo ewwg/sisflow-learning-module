@@ -56,7 +56,9 @@ func (governanceDepartmentMembershipFactProvider) LoadAuthorizationFacts(_ conte
 		if _, ok := value.(bool); !ok {
 			return nil, "", fmt.Errorf("department membership fact %q is not boolean", key)
 		}
-		facts[key] = value
+		// The subject resolver already supplies this trusted server-resolved
+		// attribute. Do not return it again as a trusted fact: the policy
+		// evaluator intentionally rejects duplicate fact keys.
 	}
 	if request.Operation == "assignment.create" {
 		if strings.TrimSpace(request.Resource.TargetID) == "" {
@@ -71,7 +73,8 @@ func (governanceDepartmentMembershipFactProvider) LoadAuthorizationFacts(_ conte
 			if _, ok := value.(bool); !ok {
 				return nil, "", fmt.Errorf("department membership fact %q is not boolean", key)
 			}
-			facts[key] = value
+			// The resource resolver already supplies this trusted server-resolved
+			// attribute. Do not return it again as a trusted fact.
 		}
 	}
 	return facts, fmt.Sprintf("organization-graph:%s@%d:subject:%s:target:%s", organizationID, organizationVersion, request.Subject.ID, request.Resource.TargetID), nil

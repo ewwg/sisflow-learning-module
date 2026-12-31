@@ -57,8 +57,8 @@ func TestGovernanceDepartmentMembershipFactProviderLoadsOnlyRelevantFacts(t *tes
 		if err != nil {
 			t.Fatal(err)
 		}
-		if len(facts) != 4 || facts["subject.department.methodology"] != true {
-			t.Fatalf("unexpected department facts: %#v", facts)
+		if len(facts) != 0 {
+			t.Fatalf("provider duplicated facts already present on the server-resolved subject: %#v", facts)
 		}
 		if source == "" {
 			t.Fatal("expected pinned Organization Graph provenance")
@@ -70,8 +70,8 @@ func TestGovernanceDepartmentMembershipFactProviderLoadsOnlyRelevantFacts(t *tes
 		if err != nil {
 			t.Fatal(err)
 		}
-		if len(facts) != 8 || facts["subject.department.methodology"] != true || facts["resource.target.department.methodology"] != true {
-			t.Fatalf("unexpected department facts: %#v", facts)
+		if len(facts) != 0 {
+			t.Fatalf("provider duplicated facts already present on server-resolved subject/resource: %#v", facts)
 		}
 		if source == "" {
 			t.Fatal("expected pinned Organization Graph provenance")

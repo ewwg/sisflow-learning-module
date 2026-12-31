@@ -689,7 +689,7 @@ func (r governanceProcessResourceResolver) ResolveAuthorizationResource(ctx cont
 		"resource.organization_graph.id":      process.OrganizationGraphID,
 		"resource.organization_graph.version": process.OrganizationVersion,
 	}
-	for key, value := range governance.DepartmentMembershipAttributes(org, "", "resource.target.department.") {
+	for key, value := range governance.DepartmentMembershipAttributes(org, resolvedRef.TargetID, "resource.target.department.") {
 		attributes[key] = value
 	}
 	addGovernanceActionAttributes(attributes, resolvedRef.Attributes)

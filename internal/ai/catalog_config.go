@@ -285,7 +285,7 @@ VALUES($1,$2,$3,'[]'::jsonb,FALSE,$4,$5)`, roleID, name, "Роль «"+name+"» 
 		}
 		_, err = tx.ExecContext(ctx, `
 INSERT INTO public.ai_role_events(role_id,event_type,actor_id,details)
-VALUES($1,'created','config',jsonb_build_object('source','llm.catalog.staffing','enabled',$2))`, roleID, enabled)
+VALUES($1,'created','config',jsonb_build_object('source','llm.catalog.staffing','enabled',$2::boolean))`, roleID, enabled)
 		if err != nil {
 			return fmt.Errorf("record role creation: %w", err)
 		}
@@ -319,7 +319,7 @@ WHERE role_id=$1`, roleID, name, enabled, newPrompt, "Роль «"+name+"» в S
 	}
 	_, err = tx.ExecContext(ctx, `
 INSERT INTO public.ai_role_events(role_id,event_type,actor_id,details)
-VALUES($1,$2,'config',jsonb_build_object('source','llm.catalog.staffing','name',$3,'enabled',$4,'prompt_changed',$5))`, roleID, eventType, name, enabled, currentPrompt != newPrompt)
+VALUES($1,$2,'config',jsonb_build_object('source','llm.catalog.staffing','name',$3::text,'enabled',$4::boolean,'prompt_changed',$5::boolean))`, roleID, eventType, name, enabled, currentPrompt != newPrompt)
 	if err != nil {
 		return fmt.Errorf("record role update: %w", err)
 	}
