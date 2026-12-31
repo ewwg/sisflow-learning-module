@@ -611,6 +611,13 @@ func main() {
 		if aiConnectorHandlers == nil {
 			log.Fatal("register built-in AI connector handlers")
 		}
+		browserConnector := ai.NewBrowserConnector(
+			filepath.Join("data", "ai", "browser-profile"),
+			filepath.Join("data", "content-provider", "downloads"),
+		)
+		if err := aiConnectorHandlers.Register("browser_action", browserConnector.Handler); err != nil {
+			log.Fatalf("register Content Provider browser connector: %v", err)
+		}
 	}
 	var aiConversations *ai.ConversationStore
 	var governanceRuntime *ai.GovernanceRuntime

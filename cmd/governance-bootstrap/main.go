@@ -17,6 +17,7 @@ import (
 
 	_ "github.com/lib/pq"
 
+	"github.com/sisflow/learning-module/internal/ai"
 	"github.com/sisflow/learning-module/internal/config"
 	"github.com/sisflow/learning-module/internal/governance"
 )
@@ -94,14 +95,54 @@ func main() {
 		if existingErr != nil && !errors.Is(existingErr, governance.ErrGraphNotFound) {
 			log.Fatalf("inspect configured %s graph %s v%d: %v", selected.kind, selected.ref.GraphID, selected.ref.Version, existingErr)
 		}
-		item, err := findSelectedExample(*examplesDir, selected.kind, selected.ref)
-		if err != nil {
-			log.Fatalf("resolve configured %s graph: %v", selected.kind, err)
-		}
-		path := filepath.Join(*examplesDir, item.file)
-		raw, err := os.ReadFile(path)
-		if err != nil {
-			log.Fatalf("read %s: %v", path, err)
+		item, exampleErr := findSelectedExample(*examplesDir, selected.kind, selected.ref)
+		var raw []byte
+		sourceLabel := ""
+		if exampleErr == nil {
+			sourceLabel = filepath.Join(*examplesDir, item.file)
+			raw, err = os.ReadFile(sourceLabel)
+			if err != nil {
+				log.Fatalf("read %s: %v", sourceLabel, err)
+			}
+		} else if selected.kind == governance.GraphOrganization && len(cfg.LLM.Catalog.Staffing.Departments) > 0 {
+			baseRef := selected.ref
+			baseRef.Version--
+			var baseRaw []byte
+			baseDoc, baseStatus, baseErr := store.Get(ctx, selected.kind, baseRef.GraphID, baseRef.Version)
+			if baseErr == nil {
+				if baseStatus != "published" {
+					log.Fatalf("staffing source Organization Graph %s v%d is not published", baseRef.GraphID, baseRef.Version)
+				}
+				baseRaw = baseDoc.Definition
+			} else if errors.Is(baseErr, governance.ErrGraphNotFound) {
+				baseItem, lookupErr := findSelectedExample(*examplesDir, selected.kind, baseRef)
+				if lookupErr != nil {
+					log.Fatalf("resolve staffing source Organization Graph: %v", lookupErr)
+				}
+				basePath := filepath.Join(*examplesDir, baseItem.file)
+				baseRaw, lookupErr = os.ReadFile(basePath)
+				if lookupErr != nil {
+					log.Fatalf("read staffing source %s: %v", basePath, lookupErr)
+				}
+			} else {
+				log.Fatalf("read staffing source Organization Graph %s v%d: %v", baseRef.GraphID, baseRef.Version, baseErr)
+			}
+			var baseGraph governance.OrganizationGraph
+			if decodeErr := json.Unmarshal(baseRaw, &baseGraph); decodeErr != nil {
+				log.Fatalf("decode staffing source Organization Graph: %v", decodeErr)
+			}
+			generated, buildErr := ai.BuildStaffingOrganizationGraph(baseGraph, cfg.LLM.Catalog.Staffing, selected.ref.Version)
+			if buildErr != nil {
+				log.Fatalf("build staffing Organization Graph: %v", buildErr)
+			}
+			raw, err = json.MarshalIndent(generated, "", "  ")
+			if err != nil {
+				log.Fatalf("encode staffing Organization Graph: %v", err)
+			}
+			item = example{file: "generated-from-staffing", kind: governance.GraphOrganization}
+			sourceLabel = "generated-from-staffing"
+		} else {
+			log.Fatalf("resolve configured %s graph: %v", selected.kind, exampleErr)
 		}
 		var identity struct {
 			ContractVersion int    `json:"contract_version"`
@@ -109,7 +150,7 @@ func main() {
 			Version         int    `json:"version"`
 		}
 		if err := json.Unmarshal(raw, &identity); err != nil {
-			log.Fatalf("decode identity in %s: %v", path, err)
+			log.Fatalf("decode identity in %s: %v", sourceLabel, err)
 		}
 		doc := governance.Document{
 			ContractVersion: identity.ContractVersion,
@@ -119,18 +160,18 @@ func main() {
 			Definition:      json.RawMessage(raw),
 		}
 		if err := governance.ValidateDocument(doc, nil, nil); err != nil {
-			log.Fatalf("validate %s: %v", path, err)
+			log.Fatalf("validate %s: %v", sourceLabel, err)
 		}
 		result, err := store.EnsurePublished(ctx, doc, actor)
 		if err != nil {
-			log.Fatalf("bootstrap %s: %v", path, err)
+			log.Fatalf("bootstrap %s: %v", sourceLabel, err)
 		}
 		_, status, err := store.Get(ctx, item.kind, doc.ID, doc.Version)
 		if err != nil {
-			log.Fatalf("verify %s: %v", path, err)
+			log.Fatalf("verify %s: %v", sourceLabel, err)
 		}
 		if status != "published" {
-			log.Fatalf("verify %s: expected published, got %q", path, status)
+			log.Fatalf("verify %s: expected published, got %q", sourceLabel, status)
 		}
 		var drafts, published int
 		err = db.QueryRowContext(ctx, `
@@ -141,10 +182,10 @@ func main() {
 			item.kind, doc.ID, doc.Version,
 		).Scan(&drafts, &published)
 		if err != nil {
-			log.Fatalf("verify audit events for %s: %v", path, err)
+			log.Fatalf("verify audit events for %s: %v", sourceLabel, err)
 		}
 		if drafts < 1 || published < 1 {
-			log.Fatalf("verify audit events for %s: expected draft and publish events, got draft=%d publish=%d", path, drafts, published)
+			log.Fatalf("verify audit events for %s: expected draft and publish events, got draft=%d publish=%d", sourceLabel, drafts, published)
 		}
 		fmt.Printf("%s: %s/%s v%d status=%s result=%s audit(draft=%d,published=%d)\n",
 			item.file, item.kind, doc.ID, doc.Version, status, result, drafts, published)

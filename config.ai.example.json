@@ -62,9 +62,91 @@
         "curator": "nemotron-super-vl",
         "trainer": "nemotron-super-vl",
         "psychologist": "nemotron-super-vl",
-        "content_provider": "nemotron-super-vl"
+        "content_provider": "nemotron-super-vl",
+        "methodology_head": "nemotron-super-vl",
+        "regime_control_head": "nemotron-super-vl",
+        "profile_block_head": "nemotron-super-vl",
+        "administrative_apparatus_head": "nemotron-super-vl",
+        "girlfriend": "nemotron-super-vl"
       },
-      "embedding_model_id": "openrouter-embedding-small"
+      "embedding_model_id": "openrouter-embedding-small",
+      "staffing": {
+        "departments": [
+          {
+            "id": "methodology",
+            "name": "Методологический отдел",
+            "head_role_id": "methodology_head",
+            "roles": [
+              {
+                "id": "methodology_head",
+                "name": "Руководитель Методологического отдела",
+                "enabled": true
+              },
+              {
+                "id": "curator",
+                "name": "Curator",
+                "enabled": true
+              },
+              {
+                "id": "content_provider",
+                "name": "Content Provider",
+                "enabled": true
+              }
+            ]
+          },
+          {
+            "id": "regime_control",
+            "name": "Отдел режима и контроля",
+            "head_role_id": "regime_control_head",
+            "roles": [
+              {
+                "id": "regime_control_head",
+                "name": "Руководитель Отдела режима и контроля",
+                "enabled": true
+              }
+            ]
+          },
+          {
+            "id": "profile_block",
+            "name": "Профильный блок",
+            "head_role_id": "profile_block_head",
+            "roles": [
+              {
+                "id": "profile_block_head",
+                "name": "Руководитель Профильного блока",
+                "enabled": true
+              },
+              {
+                "id": "trainer",
+                "name": "Trainer",
+                "enabled": true
+              },
+              {
+                "id": "psychologist",
+                "name": "Psychologist",
+                "enabled": true
+              },
+              {
+                "id": "girlfriend",
+                "name": "Подружка",
+                "enabled": true
+              }
+            ]
+          },
+          {
+            "id": "administrative_apparatus",
+            "name": "Административный аппарат",
+            "head_role_id": "administrative_apparatus_head",
+            "roles": [
+              {
+                "id": "administrative_apparatus_head",
+                "name": "Руководитель Административного аппарата",
+                "enabled": true
+              }
+            ]
+          }
+        ]
+      }
     }
   }
 }
