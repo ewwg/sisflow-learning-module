@@ -22,3 +22,23 @@ func TestGovernanceResourceMatches(t *testing.T) {
 		}
 	}
 }
+
+func TestGovernanceRegistryIdentityForPolicyGraphVersion(t *testing.T) {
+	tests := []struct {
+		version int
+		policy  string
+		ruleSet string
+	}{
+		{version: 7, policy: governanceAccessPolicyID, ruleSet: governanceAccessRuleSetID},
+		{version: 23, policy: governanceAccessPolicyID, ruleSet: governanceAccessRuleSetID},
+		{version: 24, policy: governanceAccessPolicyV24ID, ruleSet: governanceAccessRuleSetV24ID},
+		{version: 25},
+	}
+	for _, tt := range tests {
+		policyID, ruleSetID := governanceRegistryIdentityForPolicyGraphVersion(tt.version)
+		if policyID != tt.policy || ruleSetID != tt.ruleSet {
+			t.Errorf("version %d resolved Registry identity (%q, %q), want (%q, %q)",
+				tt.version, policyID, ruleSetID, tt.policy, tt.ruleSet)
+		}
+	}
+}

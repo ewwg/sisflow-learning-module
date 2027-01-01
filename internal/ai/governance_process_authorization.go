@@ -16,8 +16,10 @@ import (
 )
 
 const (
-	governanceAccessPolicyID  = "sisflow-governance-access"
-	governanceAccessRuleSetID = "sisflow-governance-access.default"
+	governanceAccessPolicyID     = "sisflow-governance-access"
+	governanceAccessRuleSetID    = "sisflow-governance-access.default"
+	governanceAccessPolicyV24ID  = "sisflow-governance-access-v24"
+	governanceAccessRuleSetV24ID = "sisflow-governance-access-v24.default"
 )
 
 type governanceProcessReadAuthorizer struct {
@@ -762,6 +764,21 @@ func governanceActiveParticipantRoles(org governance.OrganizationGraph, particip
 	return roles
 }
 
+// governanceRegistryIdentityForPolicyGraphVersion maps immutable source graph
+// versions to their immutable Registry identities. Historical graph versions
+// continue to use the original Registry identity; Policy Graph v24 gets a new
+// identity so publishing it never retires or mutates Registry v9.
+func governanceRegistryIdentityForPolicyGraphVersion(version int) (policyID, ruleSetID string) {
+	switch version {
+	case 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23:
+		return governanceAccessPolicyID, governanceAccessRuleSetID
+	case 24:
+		return governanceAccessPolicyV24ID, governanceAccessRuleSetV24ID
+	default:
+		return "", ""
+	}
+}
+
 type governanceProcessRuleSetResolver struct{ db *sql.DB }
 
 func (r governanceProcessRuleSetResolver) ResolveAuthorizationRuleSet(ctx context.Context, request policy.AuthorizationRuleSetContext) (policy.AuthorizationRuleSetPin, error) {
@@ -772,6 +789,10 @@ func (r governanceProcessRuleSetResolver) ResolveAuthorizationRuleSet(ctx contex
 	graphVersion, ok := request.Resource.Attributes["resource.policy_graph.version"].(int)
 	if graphID == "" || !ok || graphVersion < 1 {
 		return policy.AuthorizationRuleSetPin{}, errors.New("process-pinned Governance Policy Graph identity is unavailable")
+	}
+	registryPolicyID, expectedRuleSetID := governanceRegistryIdentityForPolicyGraphVersion(graphVersion)
+	if registryPolicyID == "" || expectedRuleSetID == "" {
+		return policy.AuthorizationRuleSetPin{}, fmt.Errorf("no Governance Registry identity is configured for Policy Graph version %d", graphVersion)
 	}
 	var pin policy.AuthorizationRuleSetPin
 	err := r.db.QueryRowContext(ctx, `
@@ -785,7 +806,7 @@ func (r governanceProcessRuleSetResolver) ResolveAuthorizationRuleSet(ctx contex
 		WHERE p.graph_type='policy'
 		  AND p.policy_graph_id=$1 AND p.policy_graph_version=$2
 		  AND rs.policy_id=$3 AND rs.decision_type_id=$4 AND rs.scope=$5`,
-		graphID, graphVersion, governanceAccessPolicyID, request.DecisionTypeID, request.Scope,
+		graphID, graphVersion, registryPolicyID, request.DecisionTypeID, request.Scope,
 	).Scan(&pin.RuleSetID, &pin.Version)
 	if errors.Is(err, sql.ErrNoRows) {
 		return policy.AuthorizationRuleSetPin{}, fmt.Errorf("no published Governance Rule Set pin for %s@%d, decision %s, scope %s", graphID, graphVersion, request.DecisionTypeID, request.Scope)
@@ -793,8 +814,8 @@ func (r governanceProcessRuleSetResolver) ResolveAuthorizationRuleSet(ctx contex
 	if err != nil {
 		return policy.AuthorizationRuleSetPin{}, fmt.Errorf("resolve immutable Governance Rule Set pin: %w", err)
 	}
-	if pin.RuleSetID != governanceAccessRuleSetID {
-		return policy.AuthorizationRuleSetPin{}, fmt.Errorf("unexpected Governance Rule Set %q", pin.RuleSetID)
+	if pin.RuleSetID != expectedRuleSetID {
+		return policy.AuthorizationRuleSetPin{}, fmt.Errorf("unexpected Governance Rule Set %q for Policy Graph v%d", pin.RuleSetID, graphVersion)
 	}
 	return pin, nil
 }

@@ -57,8 +57,8 @@ func TestOrganizationV7PolicyV21RestrictionAuthorizationPostgresE2E(t *testing.T
 	`).Scan(&policyVersion); err != nil {
 		t.Fatalf("load latest published Policy Graph version: %v", err)
 	}
-	if orgVersion != 7 {
-		t.Fatalf("published graph versions are Organization=%d Policy=%d; this E2E requires Organization v7", orgVersion, policyVersion)
+	if orgVersion < 7 {
+		t.Fatalf("published graph versions are Organization=%d Policy=%d; this E2E requires Organization v7 or later", orgVersion, policyVersion)
 	}
 
 	var auditReady bool
@@ -125,7 +125,7 @@ func TestOrganizationV7PolicyV21RestrictionAuthorizationPostgresE2E(t *testing.T
 			if decision.Effect != tc.wantEffect {
 				t.Fatalf("decision=%+v, want effect %q", decision, tc.wantEffect)
 			}
-			if decision.OrganizationGraph != "sisflow-organization" || decision.OrganizationVersion != 7 ||
+			if decision.OrganizationGraph != "sisflow-organization" || decision.OrganizationVersion != orgVersion ||
 				decision.PolicyGraph != "sisflow-ai-governance-policy" || decision.PolicyVersion != policyVersion {
 				t.Fatalf("decision used unexpected graph pins: %+v", decision)
 			}
@@ -202,7 +202,7 @@ func TestOrganizationV7PolicyV21RestrictionAuthorizationPostgresE2E(t *testing.T
 		}
 		if record.effect != want.effect || record.rule.String != want.rule ||
 			!record.orgID.Valid || record.orgID.String != "sisflow-organization" ||
-			!record.orgVer.Valid || record.orgVer.Int64 != 7 ||
+			!record.orgVer.Valid || record.orgVer.Int64 != int64(orgVersion) ||
 			!record.policyID.Valid || record.policyID.String != "sisflow-ai-governance-policy" ||
 			!record.policyVer.Valid || record.policyVer.Int64 != int64(policyVersion) {
 			t.Errorf("audit row %d does not match expected decision/pins: subject=%s effect=%s rule=%q org=%s@%d policy=%s@%d",
@@ -244,5 +244,5 @@ func TestOrganizationV7PolicyV21RestrictionAuthorizationPostgresE2E(t *testing.T
 		}
 	}
 
-	t.Logf("PostgreSQL IAC E2E PASS: Organization v7 / Policy %d; three decisions persisted; audit rows are append-only (first id=%d)", policyVersion, firstAuditID)
+	t.Logf("PostgreSQL IAC E2E PASS: Organization v%d / Policy %d; three decisions persisted; audit rows are append-only (first id=%d)", orgVersion, policyVersion, firstAuditID)
 }

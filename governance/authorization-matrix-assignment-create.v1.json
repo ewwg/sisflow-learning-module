@@ -1,0 +1,64 @@
+{
+  "schema_version": 1,
+  "id": "governance-assignment-authority",
+  "title": "Governance assignment authority matrix",
+  "operation": "assignment.create",
+  "resource": "assignment.*",
+  "values": [
+    "allowed",
+    "not_allowed"
+  ],
+  "rows": [
+    {
+      "actor_role": "owner",
+      "recipients": {
+        "methodology_head": "allowed",
+        "regime_control_head": "allowed",
+        "profile_block_head": "allowed",
+        "administrative_apparatus_head": "allowed",
+        "learner": "allowed",
+        "specialists": "not_allowed",
+        "other_roles": "not_allowed"
+      }
+    },
+    {
+      "actor_role": "methodology_head",
+      "recipients": {
+        "methodology_department_members": "allowed",
+        "other_departments": "not_allowed",
+        "self": "not_allowed"
+      }
+    },
+    {
+      "actor_role": "regime_control_head",
+      "recipients": {
+        "regime_control_department_members": "allowed",
+        "other_departments": "not_allowed",
+        "self": "not_allowed"
+      }
+    },
+    {
+      "actor_role": "profile_block_head",
+      "recipients": {
+        "profile_block_department_members": "allowed",
+        "other_departments": "not_allowed",
+        "self": "not_allowed"
+      }
+    },
+    {
+      "actor_role": "administrative_apparatus_head",
+      "recipients": {
+        "administrative_apparatus_department_members": "allowed",
+        "other_departments": "not_allowed",
+        "self": "not_allowed"
+      }
+    },
+    {
+      "actor_role": "specialists",
+      "recipients": {
+        "all": "not_allowed"
+      }
+    }
+  ],
+  "note": "This matrix describes assignment.create only. Runtime enforcement remains in the existing Policy Registry / AuthorizationService."
+}

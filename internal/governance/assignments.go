@@ -110,6 +110,34 @@ func (s *GraphStore) CreateAssignment(ctx context.Context, directiveID, actorID,
 	return s.CreateAssignmentWithExecution(ctx, directiveID, actorID, assigneeID, title, instructions, nil)
 }
 
+// validateAssignmentExecutionSpec keeps generic background work separate from
+// course-bound learning execution and user-facing dialogue.
+func validateAssignmentExecutionSpec(execution *ExecutionSpec) error {
+	if execution == nil {
+		return nil
+	}
+	execution.CourseID = strings.TrimSpace(execution.CourseID)
+	execution.CourseVersion = strings.TrimSpace(execution.CourseVersion)
+	execution.AssignmentItemID = strings.TrimSpace(execution.AssignmentItemID)
+	switch execution.Mode {
+	case "background":
+		if execution.CourseID != "" || execution.CourseVersion != "" || execution.AssignmentItemID != "" {
+			return fmt.Errorf("background execution must not specify course fields")
+		}
+	case "user_dialogue":
+		if execution.CourseID != "" || execution.CourseVersion != "" || execution.AssignmentItemID != "" {
+			return fmt.Errorf("user_dialogue execution must not specify course fields")
+		}
+	case "", "learning":
+		if execution.CourseID == "" || execution.CourseVersion == "" || execution.AssignmentItemID == "" {
+			return fmt.Errorf("execution.assignment_item_id, course_id and course_version are required")
+		}
+	default:
+		return fmt.Errorf("unsupported assignment execution mode %q", execution.Mode)
+	}
+	return nil
+}
+
 func (s *GraphStore) CreateAssignmentWithExecution(ctx context.Context, directiveID, actorID, assigneeID, title, instructions string, execution *ExecutionSpec, plans ...AssignmentPlan) (Assignment, error) {
 	var plan AssignmentPlan
 	if len(plans) > 0 {
@@ -175,22 +203,8 @@ func (s *GraphStore) CreateAssignmentWithExecution(ctx context.Context, directiv
 	if assigneeID == "sissy" && execution == nil {
 		return Assignment{}, fmt.Errorf("execution specification is required for Sissy assignments")
 	}
-	if execution != nil {
-		execution.CourseID = strings.TrimSpace(execution.CourseID)
-		execution.CourseVersion = strings.TrimSpace(execution.CourseVersion)
-		execution.AssignmentItemID = strings.TrimSpace(execution.AssignmentItemID)
-		switch execution.Mode {
-		case "", "learning", "user_dialogue":
-		default:
-			return Assignment{}, fmt.Errorf("unsupported assignment execution mode %q", execution.Mode)
-		}
-		if execution.Mode == "user_dialogue" {
-			if execution.CourseID != "" || execution.CourseVersion != "" || execution.AssignmentItemID != "" {
-				return Assignment{}, fmt.Errorf("user_dialogue execution must not specify course fields")
-			}
-		} else if execution.CourseID == "" || execution.CourseVersion == "" || execution.AssignmentItemID == "" {
-			return Assignment{}, fmt.Errorf("execution.assignment_item_id, course_id and course_version are required")
-		}
+	if err := validateAssignmentExecutionSpec(execution); err != nil {
+		return Assignment{}, err
 	}
 	executionJSON, err := json.Marshal(execution)
 	if err != nil {

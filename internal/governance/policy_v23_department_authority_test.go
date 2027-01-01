@@ -16,7 +16,7 @@ func loadDepartmentAuthorityExamples(t *testing.T) (OrganizationGraph, PolicyGra
 	if err := json.Unmarshal(orgRaw, &org); err != nil {
 		t.Fatal(err)
 	}
-	policyRaw, err := os.ReadFile("../../governance/examples/v1/policy-v23.example.json")
+	policyRaw, err := os.ReadFile("../../governance/examples/v1/policy-v24.example.json")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -28,7 +28,7 @@ func loadDepartmentAuthorityExamples(t *testing.T) (OrganizationGraph, PolicyGra
 		t.Fatalf("organization v8 invalid: %v", err)
 	}
 	if err := validatePolicy(policy, DefaultCommands()); err != nil {
-		t.Fatalf("policy v23 invalid: %v", err)
+		t.Fatalf("policy v24 invalid: %v", err)
 	}
 	return org, policy
 }
@@ -113,8 +113,16 @@ func TestPolicyV23DepartmentHeadsManageOnlyTheirDepartment(t *testing.T) {
 			t.Errorf("specialist %s unexpectedly retains authority to review/accept own assignment result", specialist)
 		}
 	}
-	if got := engine.AuthorizeForRecipient(org, policy, "owner", "profile-specialist", "assignment.create", "assignment.*", nil); !got.Decision.Allowed {
-		t.Fatalf("Owner must retain cross-department assignment authority: %+v", got.Decision)
+	if got := engine.AuthorizeForRecipient(org, policy, "owner", "profile-specialist", "assignment.create", "assignment.*", nil); got.Decision.Allowed {
+		t.Fatalf("Owner must not assign directly to a specialist: %+v", got.Decision)
+	}
+	for _, head := range []string{"methodology-head", "regime-control-head", "profile-block-head", "administrative-apparatus-head"} {
+		if got := engine.AuthorizeForRecipient(org, policy, "owner", head, "assignment.create", "assignment.*", nil); !got.Decision.Allowed {
+			t.Errorf("Owner must be able to assign to department head %s: %+v", head, got.Decision)
+		}
+	}
+	if got := engine.AuthorizeForRecipient(org, policy, "owner", "sissy", "assignment.create", "assignment.*", nil); !got.Decision.Allowed {
+		t.Fatalf("Owner must retain learner assignment authority: %+v", got.Decision)
 	}
 }
 
@@ -147,5 +155,63 @@ func TestDepartmentMembershipAttributesAreFailClosed(t *testing.T) {
 	facts = DepartmentMembershipAttributes(inactive, "methodology-head", "subject.department.")
 	if facts["subject.department.methodology"] != false {
 		t.Fatalf("inactive participant must not retain department membership: %#v", facts)
+	}
+}
+
+func TestAssignmentAuthorityMatrixMatchesPolicyV24(t *testing.T) {
+	org, policy := loadDepartmentAuthorityExamples(t)
+	org.Participants = append(org.Participants, Participant{ID: "profile-specialist", Kind: "agent", DisplayName: "Profile Specialist", Status: "active"})
+	org.Roles = append(org.Roles, Role{ID: "profile_specialist", Name: "Profile Specialist"})
+	org.RoleAssignments = append(org.RoleAssignments, RoleAssignment{ID: "profile-specialist-role", ParticipantID: "profile-specialist", RoleID: "profile_specialist", Status: "active"})
+	for i := range org.Departments {
+		if org.Departments[i].ID == "profile_block" {
+			org.Departments[i].MemberParticipantIDs = append(org.Departments[i].MemberParticipantIDs, "profile-specialist")
+		}
+	}
+	raw, err := os.ReadFile("../../governance/authorization-matrix-assignment-create.v1.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var matrix struct {
+		Operation string `json:"operation"`
+		Rows      []struct {
+			ActorRole  string            `json:"actor_role"`
+			Recipients map[string]string `json:"recipients"`
+		} `json:"rows"`
+	}
+	if err := json.Unmarshal(raw, &matrix); err != nil {
+		t.Fatal(err)
+	}
+	if matrix.Operation != "assignment.create" {
+		t.Fatalf("unexpected matrix operation %q", matrix.Operation)
+	}
+	var owner map[string]string
+	for _, row := range matrix.Rows {
+		if row.ActorRole == "owner" {
+			owner = row.Recipients
+			break
+		}
+	}
+	if owner == nil {
+		t.Fatal("Owner row missing from assignment matrix")
+	}
+	for _, head := range []struct{ id, role string }{
+		{"methodology-head", "methodology_head"},
+		{"regime-control-head", "regime_control_head"},
+		{"profile-block-head", "profile_block_head"},
+		{"administrative-apparatus-head", "administrative_apparatus_head"},
+	} {
+		if owner[head.role] != "allowed" {
+			t.Errorf("matrix does not allow Owner -> %s", head.role)
+		}
+		if got := (AuthorityEngine{}).AuthorizeForRecipient(org, policy, "owner", head.id, matrix.Operation, "assignment.*", nil); !got.Decision.Allowed {
+			t.Errorf("Policy v24 denies Owner -> %s: %+v", head.role, got.Decision)
+		}
+	}
+	if owner["specialists"] != "not_allowed" {
+		t.Fatal("matrix must deny Owner -> specialists")
+	}
+	if got := (AuthorityEngine{}).AuthorizeForRecipient(org, policy, "owner", "profile-specialist", matrix.Operation, "assignment.*", nil); got.Decision.Allowed {
+		t.Fatalf("Policy v24 allows Owner -> specialist: %+v", got.Decision)
 	}
 }
