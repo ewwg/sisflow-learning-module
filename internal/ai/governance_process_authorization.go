@@ -99,7 +99,7 @@ func (a *governanceProcessReadAuthorizer) authorizeOperationResultWithPolicyPin(
 		Kind: governanceAuthorizationPrincipalKind(actor), ID: actor, Caller: "governance.runtime", RequestID: requestID,
 	}, policy.AuthorizationCommand{
 		DecisionTypeID: "governance.action", Operation: operation, Scope: "governance",
-		SubjectRef: actor + "|" + process.ID, ResourceRef: string(resourceRef),
+		SubjectRef: actor + "|" + process.ID + "|" + operation, ResourceRef: string(resourceRef),
 	})
 	if err != nil {
 		return policy.AuthorizationDecision{}, policy.AuthorizationServiceResult{}, fmt.Errorf("Governance AuthorizationService failed closed: %w", err)
@@ -546,14 +546,29 @@ func (r governanceInteractionResourceResolver) ResolveAuthorizationResource(ctx 
 	return policy.AuthorizationResource{Type: resourceType, ID: ref.TargetID, TargetID: ref.TargetID, Attributes: attrs}, nil
 }
 
+// governanceSubjectRoleResource maps a trusted operation ID to the role-assignment
+// scope used only to establish the actor's active organizational role. The
+// Policy Registry still evaluates the operation against the actual process
+// resource, target and server-resolved facts.
+func governanceSubjectRoleResource(operation, workflowGraphID string) string {
+	switch {
+	case strings.HasPrefix(operation, "assignment."):
+		return "assignment.*"
+	case strings.HasPrefix(operation, "directive."):
+		return "directive.*"
+	default:
+		return "workflow." + workflowGraphID
+	}
+}
+
 type governanceProcessSubjectResolver struct{ db *sql.DB }
 
 func (r governanceProcessSubjectResolver) ResolveAuthorizationSubject(ctx context.Context, principal policy.AuthorizationPrincipal, ref string) (policy.AuthorizationSubject, error) {
 	if r.db == nil || (principal.Kind != "governance_participant") {
 		return policy.AuthorizationSubject{}, errors.New("invalid Governance participant resolver context")
 	}
-	parts := strings.SplitN(ref, "|", 2)
-	if len(parts) != 2 || parts[0] != principal.ID || strings.TrimSpace(parts[1]) == "" {
+	parts := strings.SplitN(ref, "|", 3)
+	if len(parts) < 2 || parts[0] != principal.ID || strings.TrimSpace(parts[1]) == "" {
 		return policy.AuthorizationSubject{}, errors.New("Governance subject reference must bind the authenticated participant to a process")
 	}
 	store := governance.NewGraphStore(r.db)
@@ -575,7 +590,14 @@ func (r governanceProcessSubjectResolver) ResolveAuthorizationSubject(ctx contex
 	if err := json.Unmarshal(orgDoc.Definition, &org); err != nil {
 		return policy.AuthorizationSubject{}, fmt.Errorf("decode process-pinned Organization Graph: %w", err)
 	}
+	// Resolve the actor's role assignment in the operation's authority domain,
+	// not against the parent workflow resource. Department-head assignments are
+	// deliberately scoped to directive.* and assignment.* while the operation's
+	// resource remains the process-pinned workflow graph.
 	resource := "workflow." + process.GraphID
+	if len(parts) == 3 {
+		resource = governanceSubjectRoleResource(parts[2], process.GraphID)
+	}
 	resolved, err := (governance.AuthorityEngine{}).ResolvePrincipal(org, principal.ID, resource)
 	if err != nil {
 		return policy.AuthorizationSubject{}, fmt.Errorf("resolve participant from process-pinned Organization Graph: %w", err)

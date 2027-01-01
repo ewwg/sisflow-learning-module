@@ -456,12 +456,13 @@ $fn$`, auditFunction)
 		t.Fatalf("create directive through Governance service: %v", err)
 	}
 	directiveID = directive.ID
-	assignment, err := runtime.Store.CreateAssignmentWithExecution(ctx, directive.ID, "owner", "trainer",
-		"Stage 6.7 E2E assignment "+suffix, "Exercise real assignment authorization operations.", nil)
-	if err != nil {
-		t.Fatalf("create Trainer assignment through Governance service: %v", err)
+	// Policy v24 explicitly denies Owner -> specialist assignment. Keep this
+	// negative assertion in the lifecycle E2E instead of treating the denial as
+	// a test failure.
+	if _, deniedErr := runtime.Store.CreateAssignmentWithExecution(ctx, directive.ID, "owner", "trainer",
+		"Stage 6.7 forbidden direct Owner assignment "+suffix, "Must be delegated through the department head.", nil); deniedErr == nil {
+		t.Fatal("Policy v24 must deny direct Owner assignment to Trainer")
 	}
-	assignmentID = assignment.ID
 	// Stage 7.5: the current Owner assignment.create decision must carry an
 	// explicit true/false fact for every current Organization role. The old
 	// local-user/owner-superuser path is not a subject or an alias.
@@ -503,6 +504,15 @@ $fn$`, auditFunction)
 	if _, exists := ownerAttributes["subject.role.owner-superuser"]; exists {
 		t.Errorf("assignment.create must not restore the retired owner-superuser fact: %s", assignmentCreateSnapshot)
 	}
+	// Assignment authority follows the organizational chain: Owner delegates
+	// the work to the Profile Block Head, who assigns it to the Trainer in the
+	// department.
+	assignment, err := runtime.Store.CreateAssignmentWithExecution(ctx, directive.ID, "profile-block-head", "trainer",
+		"Stage 6.7 E2E assignment "+suffix, "Exercise real department-scoped assignment authorization operations.", nil)
+	if err != nil {
+		t.Fatalf("create Trainer assignment through Profile Block Head: %v", err)
+	}
+	assignmentID = assignment.ID
 	listedAssignments, listErr := runtime.Store.ListAssignmentsForParticipant(ctx, "trainer", runtime.Selection)
 	if listErr != nil {
 		t.Fatalf("read participant assignments through Registry: %v", listErr)
@@ -675,6 +685,32 @@ $fn$`, auditFunction)
 		counts, ok := seen[operation]
 		if !ok || counts.total == 0 {
 			t.Errorf("operation %s emitted no durable parity observation", operation)
+			continue
+		}
+		if operation == "assignment.create" {
+			// Policy v24 intentionally replaces the legacy PolicyEngine/IAC
+			// assignment gate. Profile Block Head -> Trainer is the one expected
+			// cutover divergence; all other assignment observations must match.
+			if counts.nonMatches != 1 || counts.matches != counts.total-1 {
+				t.Errorf("assignment.create parity total=%d matches=%d non_matches=%d; want exactly one documented v24 cutover divergence", counts.total, counts.matches, counts.nonMatches)
+			}
+			var expectedCutover, allMismatches int
+			if err := db.QueryRowContext(ctx, `
+				SELECT
+				  count(*) FILTER (WHERE parity_status='mismatch'
+				    AND actor_id='profile-block-head' AND target_id='trainer'
+				    AND legacy_outcome='not_allowed' AND registry_outcome='allowed'
+				    AND legacy_gate='policy_engine_and_iac'),
+				  count(*) FILTER (WHERE parity_status<>'match')
+				FROM public.governance_authorization_parity_observations
+				WHERE operation='assignment.create'
+				  AND process_id IN ($1::uuid,$2::uuid,$3::uuid)`,
+				mainProcess.ID, rejectedProcess.ID, reauthProcess.ID).Scan(&expectedCutover, &allMismatches); err != nil {
+				t.Fatalf("verify expected assignment.create v24 cutover divergence: %v", err)
+			}
+			if expectedCutover != 1 || allMismatches != 1 {
+				t.Errorf("assignment.create cutover divergences expected=%d all=%d; want exactly one Profile Block Head -> Trainer legacy-deny/Registry-allow", expectedCutover, allMismatches)
+			}
 			continue
 		}
 		if counts.nonMatches != 0 || counts.matches != counts.total {

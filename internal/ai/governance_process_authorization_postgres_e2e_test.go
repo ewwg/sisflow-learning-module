@@ -93,6 +93,10 @@ func TestGovernanceProcessReadAuthorizationPostgresE2E(t *testing.T) {
 		t.Fatalf("published Governance Policy Graph %s is required: %v", policyID, err)
 	}
 
+	registryPolicyID, expectedRuleSetID := governanceRegistryIdentityForPolicyGraphVersion(policyVersion)
+	if registryPolicyID == "" || expectedRuleSetID == "" {
+		t.Fatalf("no Governance Registry identity configured for Policy Graph %s@%d", policyID, policyVersion)
+	}
 	var registryPolicyVersion, pinnedRuleSetVersion int
 	if err := db.QueryRowContext(ctx, `
 		SELECT rs.policy_version, p.rule_set_version
@@ -103,10 +107,10 @@ func TestGovernanceProcessReadAuthorizationPostgresE2E(t *testing.T) {
 		  ON d.policy_id=rs.policy_id AND d.version=rs.policy_version AND d.status='published'
 		WHERE p.graph_type='policy'
 		  AND p.policy_graph_id=$1 AND p.policy_graph_version=$2
-		  AND p.rule_set_id='sisflow-governance-access.default'
-		  AND rs.policy_id='sisflow-governance-access'
+		  AND p.rule_set_id=$3
+		  AND rs.policy_id=$4
 		  AND rs.decision_type_id='governance.action' AND rs.scope='governance'
-	`, policyID, policyVersion).Scan(&registryPolicyVersion, &pinnedRuleSetVersion); err != nil {
+	`, policyID, policyVersion, expectedRuleSetID, registryPolicyID).Scan(&registryPolicyVersion, &pinnedRuleSetVersion); err != nil {
 		t.Fatalf("published Governance Registry Rule Set pin for %s@%d is required: %v", policyID, policyVersion, err)
 	}
 	if registryPolicyVersion < 1 || pinnedRuleSetVersion < 1 {
@@ -478,8 +482,8 @@ func TestGovernanceProcessReadAuthorizationPostgresE2E(t *testing.T) {
 		if outcome != wantOutcome {
 			t.Errorf("%s outcome=%q, want %q", key, outcome, wantOutcome)
 		}
-		if auditedPolicyID != "sisflow-governance-access" || auditedPolicyVersion != registryPolicyVersion ||
-			ruleSetID != "sisflow-governance-access.default" || ruleSetVersion != pinnedRuleSetVersion {
+		if auditedPolicyID != registryPolicyID || auditedPolicyVersion != registryPolicyVersion ||
+			ruleSetID != expectedRuleSetID || ruleSetVersion != pinnedRuleSetVersion {
 			t.Errorf("%s used unexpected policy pin %s@%d / %s@%d",
 				key, auditedPolicyID, auditedPolicyVersion, ruleSetID, ruleSetVersion)
 		}
